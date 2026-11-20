@@ -181,7 +181,7 @@
 - **非图片内容零改动**：4 份 docx 的 `word/document.xml` 与 HEAD 版本逐字节相同，即 `wp:extent`（显示尺寸）、分页、目录域、题注、页码缓存全部不受影响；zip 条目清单一致、`testzip()` 通过；变更条目全部落在 `word/media/`。
 - **图片比例零偏差**：修复图尺寸与原图完全一致（流程图 1200×640、工作台 1440×960），故 17 张插图仍无拉伸/压缩变形。
 - **证据图未动**：`evidence-05-contract-validation-01.png`（验证日志）与 `fig-03-entity-relationship-01.png`（ER 图）哈希保持原值，文档内仍为原图——不做重绘，避免触碰「不虚构验证证据」红线。
-- **目视复核**：6 张修复图逐张渲染检查，确认无方框重叠、无线穿文字、无文字截断、无擦除色块；「搜索」横排与占位文字「供应商报价」不相撞。
+- **目视复核**：6 张修复图逐张渲染检查，确认无方框重叠、无线穿文字、无文字截断、无擦除色块；「搜索」横排与占位文字「供应商报价」不相撞。修复前后并排对比见 `review/image-layout-fix-comparison.png`（左栏为 Git HEAD 中的原图，右栏为修复后图片）。
 - **可重跑命令与退出码**：
   - `python output/fig-fix/verify_fixes.py` → exit `0`（尺寸、zip 完整性、非图片内容不变性、内嵌图/源图哈希对应、证据图原样，全部通过）
   - `python .harness/scripts/harness.py pre-commit` → exit `0`（Harness 校验通过）
