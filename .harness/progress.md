@@ -2,7 +2,16 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-11-20）
+## 当前交接（2026-11-21）
+
+- 本轮完成：按用户指令修复初赛提交资料的图片布局问题，共 6 张源图 / 8 处 docx 内嵌插图（遮挡框、连线穿字、双线、标签竖排）。修复方式、验证证据与 SHA-256 见 `docs/submissions/review/layout-format-audit.md` 第 6 节；生成源补入 `output/fig-fix/`。
+- 验证：`python output/fig-fix/verify_fixes.py` 与 `python .harness/scripts/harness.py pre-commit` 均 exit 0；4 份 docx 的 `document.xml` 逐字节未变，图片显示尺寸/分页/目录域不受影响；`release-manifest.md` 的 4 行哈希已重算。
+- 保持原状、需人工拍板：① 精简版「图 1 业务闭环」图文不符（需新绘闭环图，属内容创作）；② 契约校验日志图留白（属验证证据，重采样会改变证据呈现；等比放大预览已生成于临时目录、未落地）；③ 图片 100% 版心宽与图题 `keepNext=false`（需改 `document.xml`，会牵动分页）；④ 第 1 节其余文档结构/样式问题；⑤ 真实分页与页数仍须人工在 Word/WPS 实测。
+- 唯一推荐下一动作：由用户确认上述 ①～③ 是否纳入下一轮修复；若确认，优先处理精简版闭环图（P1 且影响「是否讲清业务闭环」），再单独一批处理文档排版，避免分页变化反复。
+- 禁止：把图片修复写成 Phase/质量门通过；`status` 仍为 0/33，本轮不改任何 `passes`、不生成 harness 证据；不得为 `page-budget` 虚构实测页数。
+- Git：本轮仅本地提交，未 push、未发布；远程仍需人工明确批准且先修复代理网络故障（见下方上一轮交接）。
+
+### 上一轮交接（2026-11-20，保留备查）
 
 - 当前分支：`harness/bootstrap`。
 - 本轮完成：按用户确认的方案 A 整理初赛资料设计基线，生成 `docs/submissions/release/` 下 00～06 可编辑成品、契约与静态原型证据；全过程未读取 `demo`。
