@@ -1,6 +1,6 @@
 # 敏感信息与脱敏复核记录
 
-> 复核时间：2026-11-20；范围：`docs/submissions/source/`、`docs/submissions/assets/`、`docs/submissions/release/` 中的可审查文本与图片；全程排除 `demo`。
+> 复核时间：2026-11-20；补充复核：2026-11-21（新增 2 张 demo 来源的钉钉验证截图，已脱敏后归档）。范围：`docs/submissions/source/`、`docs/submissions/assets/`、`docs/submissions/release/` 中的可审查文本与图片；`demo` 原始目录仍排除，仅引入其验证截图的脱敏副本。
 
 | 检查项 | 结果 |
 |---|---|
@@ -9,7 +9,7 @@
 | 真实姓名 | 封面按要求保留报名队伍人员：廖俊健、姚峰；接口示例已移除真实姓名与姓名拼音账号 |
 | 截图中的密钥或 Cookie | 原型截图与契约日志截图为本地静态内容，未见凭据、Cookie、私密聊天或真实平台后台数据 |
 | 内部工作记录或本地路径冒充 AI 链接 | 未发现；所有 AI 链接均使用统一占位模板并标明待替换 |
-| 真实平台验证证据 | 当前无钉钉/飞书真实后台截图，因此不存在未脱敏的平台数据进入提交包的风险 |
+| 真实平台验证证据 | 新增 `assets/validation/evidence-05-dingtalk-group-01.png` 与 `evidence-05-dingtalk-stream-02.png`：真实姓名、群名、会话 ID、内部聊天预览、真人头像均已遮盖，AppKey/AppSecret/Webhook token/加签密钥/userId 等凭证未写入；原图保留在 `main` 分支 demo 供复核，不进入提交包 |
 | 不应出现的视频占位 | 未创建；按用户要求不补录操作演示视频 |
 
 限制：DOCX/XLSX 为二进制文件，本记录依据生成源稿、转换前 HTML、原始截图和转换校验结果审查；最终人工提交前仍应在 Word/WPS 中打开检查隐藏批注、页眉页脚和修订痕迹。未发现不代表可以跳过人工复核。

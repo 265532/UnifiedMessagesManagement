@@ -4,7 +4,12 @@
 
 ## 当前交接（2026-11-21）
 
-- 本轮完成：按用户指令修复初赛提交资料的图片布局问题，共 6 张源图 / 8 处 docx 内嵌插图（遮挡框、连线穿字、双线、标签竖排）。修复方式、验证证据与 SHA-256 见 `docs/submissions/review/layout-format-audit.md` 第 6 节；生成源补入 `output/fig-fix/`。
+- 本轮补充（同日第二批）：按用户指令把钉钉平台侧验证补入 `05_初步验证.docx` 3.4 节与表 1 第 4/5/6 项。证据来自 `main` 分支独立可运行原型 demo（Flask+SQLite、UMM_MODE=mock），与本设计文档技术选型不是同一套实现；按 A 真实平台实测 / B 仅单测覆盖 / C 未验证三层如实分层，明确平台回执、HTTP 回调联调、飞书接收方向仍未验证，不写成统一 Web 产品闭环验证通过。
+- 归档证据：`assets/validation/evidence-05-dingtalk-{group-01,stream-02}.png`（真实姓名/群名/会话 ID/内部聊天/头像已脱敏）、`evidence-05-dingtalk-verification.txt`（口径、分层、可复跑命令与退出码）。本会话实跑 demo 单测 `python -m unittest discover -s tests -v` → 40 tests OK、退出码 0；未配置真实凭证、未连接平台，不作为连通证据。
+- 同步：`source/05-preliminary-validation.md`、`output/submission-05/stage2/` 中间件、`open-issues` OI-01、`final-acceptance-report`、`security-redaction-report`、`release-manifest`（7 项哈希按当前磁盘文件全部重算并逐项复核一致）。脚本在 `output/fig-fix/{redact_dingtalk,patch_05_dingtalk,sync_05_sources,sync_05_reports,finalize_05}.py`。
+- 注意：`01`～`05` 五份 Word 曾被 Word/WPS 打开重存，正文与目录 `PAGEREF` 结果未变，仅 OOXML 序列化属性变化，故清单哈希已全部重算。补充版 docx 采用底层 OOXML 最小改动，仅替换 3.4 段落与表格单元格，目录域结果 `1,1,2,2,3,4,5,5,6` 完整保留。
+- 唯一推荐下一动作：由人工在 Word/WPS 逐页复核脱敏截图与目录页码，并接入平台回执/状态订阅、打通飞书接收方向后，再按 `review/final-acceptance-report.md` 复核；其余待办（PDF 导出、实测页数、AI 链接、产品源码）不变。
+- 本轮完成（同日第一批）：按用户指令修复初赛提交资料的图片布局问题，共 6 张源图 / 8 处 docx 内嵌插图（遮挡框、连线穿字、双线、标签竖排）。修复方式、验证证据与 SHA-256 见 `docs/submissions/review/layout-format-audit.md` 第 6 节；生成源补入 `output/fig-fix/`。
 - 验证：`python output/fig-fix/verify_fixes.py` 与 `python .harness/scripts/harness.py pre-commit` 均 exit 0；4 份 docx 的 `document.xml` 逐字节未变，图片显示尺寸/分页/目录域不受影响；`release-manifest.md` 的 4 行哈希已重算。
 - 保持原状、需人工拍板：① 精简版「图 1 业务闭环」图文不符（需新绘闭环图，属内容创作）；② 契约校验日志图留白（属验证证据，重采样会改变证据呈现；等比放大预览已生成于临时目录、未落地）；③ 图片 100% 版心宽与图题 `keepNext=false`（需改 `document.xml`，会牵动分页）；④ 第 1 节其余文档结构/样式问题；⑤ 真实分页与页数仍须人工在 Word/WPS 实测。
 - 唯一推荐下一动作：由用户确认上述 ①～③ 是否纳入下一轮修复；若确认，优先处理精简版闭环图（P1 且影响「是否讲清业务闭环」），再单独一批处理文档排版，避免分页变化反复。
