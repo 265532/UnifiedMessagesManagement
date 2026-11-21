@@ -4,6 +4,14 @@
 
 ## 当前交接（2026-11-21）
 
+- 本轮补充（同日第三批）：完成初赛提交物提交前全面审查，新增 `docs/submissions/review/pre-submission-comprehensive-audit-2026-11-21.md`。结论：暂不建议正式提交。
+- 核心阻断：`01`～`05` 字号与官方要求不一致且封面多出状态行；AI 专项链接仍为占位；`05` 验证截图不完整且 demo 证据与设计技术栈不一致；当前 `05_初步验证.docx` 相比 HEAD 删除了 3.4 末尾关键「结论边界」段且未提交；多处钉钉/回执口径过时；PDF 与实测页数仍缺。
+- 复核发现：`00_提交清单.xlsx` 格式通过；`04` 登录/当前用户示例仍含真实姓名；`output/validate_openapi_examples.py` 硬编码旧路径；当前 `05` 哈希与 manifest 不符；两个独立 Explore 子任务因 429 失败，报告未引用其结果。
+- 唯一推荐下一动作：先确认并恢复 `05_初步验证.docx` 的「结论边界」段，再按审查报告 P0-01～P0-06 修复格式、AI 链接、验证证据和 PDF/页数，最后统一更新清单、哈希、目录与仓库说明。
+- 未做：不修改任何提交成品，不改 `feature_list.json` 的 `passes`，不运行 `verify`，不 push。
+
+### 2026-11-21 第二批（钉钉证据补充，保留备查）
+
 - 本轮补充（同日第二批）：按用户指令把钉钉平台侧验证补入 `05_初步验证.docx` 3.4 节与表 1 第 4/5/6 项。证据来自 `main` 分支独立可运行原型 demo（Flask+SQLite、UMM_MODE=mock），与本设计文档技术选型不是同一套实现；按 A 真实平台实测 / B 仅单测覆盖 / C 未验证三层如实分层，明确平台回执、HTTP 回调联调、飞书接收方向仍未验证，不写成统一 Web 产品闭环验证通过。
 - 归档证据：`assets/validation/evidence-05-dingtalk-{group-01,stream-02}.png`（真实姓名/群名/会话 ID/内部聊天/头像已脱敏）、`evidence-05-dingtalk-verification.txt`（口径、分层、可复跑命令与退出码）。本会话实跑 demo 单测 `python -m unittest discover -s tests -v` → 40 tests OK、退出码 0；未配置真实凭证、未连接平台，不作为连通证据。
 - 同步：`source/05-preliminary-validation.md`、`output/submission-05/stage2/` 中间件、`open-issues` OI-01、`final-acceptance-report`、`security-redaction-report`、`release-manifest`（7 项哈希按当前磁盘文件全部重算并逐项复核一致）。脚本在 `output/fig-fix/{redact_dingtalk,patch_05_dingtalk,sync_05_sources,sync_05_reports,finalize_05}.py`。
