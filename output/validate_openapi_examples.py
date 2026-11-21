@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-path = Path("C:/doc/project/UnifiedMessagesManagement/contracts/openapi.json")
+path = Path(__file__).resolve().parents[1] / "contracts" / "openapi.json"
 document = json.loads(path.read_text(encoding="utf-8"))
 schemas = document["components"]["schemas"]
 errors = []

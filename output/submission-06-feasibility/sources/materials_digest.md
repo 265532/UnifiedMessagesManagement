@@ -1,6 +1,6 @@
 # 资料摘要
 
-- 主资料：C:\doc\project\UnifiedMessagesManagement\docs\submissions\source\06-feasibility-analysis.md
+- 主资料：E:\WorkBuddyChats\JJBook\UnifiedMessagesManagement\docs\submissions\source\06-feasibility-analysis.md
 - 整理方式：只根据资料整理，保留事实边界与原始结构。
 - 文档：可行性分析
-- 补充约束：封面、自动目录、正文页码；正文与三级标题经用户确认采用宋体小四 12pt。
+- 版式：一级标题宋体小四加粗，二级标题、三级标题及正文宋体五号；正文与标题均为 1.5 倍行距。

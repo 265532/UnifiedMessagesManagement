@@ -2,7 +2,7 @@ from pathlib import Path
 import html
 import re
 
-ROOT = Path("C:/doc/project/UnifiedMessagesManagement")
+ROOT = Path(__file__).resolve().parents[1]
 DOCS = [
     ("submission-01", "01-requirements-analysis.md", "需求分析"),
     ("submission-02", "02-prototype-design.md", "原型设计"),
@@ -18,6 +18,7 @@ def inline(text):
     value = html.escape(text.strip())
     value = re.sub(r"`([^`]+)`", r"<code>\1</code>", value)
     value = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", value)
+    value = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1", value)
     return value
 
 
@@ -33,11 +34,8 @@ def clean_caption(text):
 
 def markdown_to_html(md, title):
     lines = md.splitlines()
-    cover_status = "提交整理稿"
     start = 0
     for index, line in enumerate(lines):
-        if line.startswith("> 状态："):
-            cover_status = line[2:].strip()
         if index > 0 and not line.strip() and index + 1 < len(lines) and lines[index + 1].startswith("## "):
             start = index + 1
             break
@@ -168,13 +166,14 @@ def markdown_to_html(md, title):
   --ff-body: SimSun, 宋体, serif;
   --ff-heading: SimSun, 宋体, serif;
   --ff-mono: Consolas, monospace;
-  --fs-body: 12pt;
+  --fs-body: 10.5pt;
   --fs-h1: 12pt;
-  --fs-h2: 12pt;
-  --fs-h3: 12pt;
+  --fs-h2: 10.5pt;
+  --fs-h3: 10.5pt;
+  --fs-toc: 12pt;
   --fs-cover-project: 16pt;
   --fs-cover-title: 14pt;
-  --fs-caption: 12pt;
+  --fs-caption: 10.5pt;
   --lh-body: 1.5;
   --fw-bold: 700;
   --fw-normal: 400;
@@ -213,18 +212,17 @@ h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); }
 .cover-project { font-family: var(--ff-body); font-size: var(--fs-cover-project); font-weight: var(--fw-bold); text-align: var(--align-center); text-indent: var(--indent-none); margin-top: var(--spacing-cover); }
 .cover-title { font-family: var(--ff-body); font-size: var(--fs-cover-title); font-weight: var(--fw-bold); text-align: var(--align-center); text-indent: var(--indent-none); margin-top: var(--spacing-cover); }
-.cover-meta, .cover-status { font-family: var(--ff-body); font-size: var(--fs-cover-title); font-weight: var(--fw-normal); text-align: var(--align-center); text-indent: var(--indent-none); line-height: var(--lh-body); }
-.cover-status { font-size: var(--fs-body); color: var(--color-muted); margin-top: var(--spacing-cover); }
+.cover-meta { font-family: var(--ff-body); font-size: var(--fs-cover-title); font-weight: var(--fw-normal); text-align: var(--align-center); text-indent: var(--indent-none); line-height: var(--lh-body); }
 .toc-title { font-family: var(--ff-body); font-size: var(--fs-cover-title); font-weight: var(--fw-bold); text-align: var(--align-center); text-indent: var(--indent-none); }
 .toc-list, .toc-list ol, .toc-list ul { list-style: var(--style-none); }
-.toc-list li, .toc-list li a { font-family: var(--ff-body); font-size: var(--fs-body); color: var(--color-text); line-height: var(--lh-body); text-indent: var(--indent-none); }
+.toc-list li, .toc-list li a { font-family: var(--ff-body); font-size: var(--fs-toc); color: var(--color-text); line-height: var(--lh-body); text-indent: var(--indent-none); }
 table { width: var(--width-full); border-collapse: collapse; margin-top: var(--spacing-block); margin-bottom: var(--spacing-block); }
 caption { font-family: var(--ff-body); font-size: var(--fs-caption); font-weight: var(--fw-bold); text-align: var(--align-center); margin-bottom: var(--spacing-image); }
 th, td { border: var(--border-table); font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); text-align: var(--align-left); padding: var(--spacing-image); vertical-align: top; }
 th { font-weight: var(--fw-bold); text-align: var(--align-center); background: var(--color-table-header); }
 figure { margin-top: var(--spacing-block); margin-bottom: var(--spacing-block); }
 figure p, figcaption p { text-align: var(--align-center); text-indent: var(--indent-none); font-family: var(--ff-body); font-size: var(--fs-caption); }
-img { max-width: var(--width-image); }
+img { max-width: 95%; }
 ul, ol { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); }
 li { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); }
 code { font-family: var(--ff-mono); font-size: var(--fs-body); }
@@ -239,7 +237,6 @@ pre code { font-family: var(--ff-mono); font-size: var(--fs-body); }
 <p class="cover-title">{html.escape(title)}</p>
 <p class="cover-meta">报名序号：47</p>
 <p class="cover-meta">队长：廖俊健　队员：姚峰</p>
-<p class="cover-status">{html.escape(cover_status)}</p>
 </section>
 <section role="cover"><nav class="doc-toc" aria-label="文档目录"><p class="toc-title">目录</p><ol class="toc-list">{''.join(toc)}</ol></nav></section>
 <section role="body" data-page-restart="1">{''.join(output)}<p>　</p></section>
@@ -258,11 +255,11 @@ for request_id, filename, title in DOCS:
             match = re.match(r"CREATE TABLE\s+(\w+)", part)
             if match:
                 sql_sections.append(f"### {match.group(1)}\n\n```sql\n{part.strip()}\n```")
-        anchor = "完整建表 SQL 与字段、约束和索引的最终版本见 `contracts/schema.sql`。提交版 Word 将按表拆分为独立 `CREATE TABLE` 语句，确保每张表均可独立审查。"
+        anchor = "完整建表 SQL 与字段、约束和索引的最终版本见 `contracts/schema.sql`。提交版 Word 按表拆分独立 `CREATE TABLE` 语句，确保每张表均可独立审查。"
         replacement = "以下 SQL 与 `contracts/schema.sql` 一致，每张表单独列出可执行建表语句。\n\n" + "\n\n".join(sql_sections)
         text = text.replace(anchor, replacement)
     out = ROOT / "output" / request_id
-    digest = f"# 资料摘要\n\n- 主资料：{source}\n- 整理方式：只根据资料整理，保留事实边界与原始结构。\n- 文档：{title}\n- 补充约束：封面、自动目录、正文页码；正文与三级标题经用户确认采用宋体小四 12pt。\n"
+    digest = f"# 资料摘要\n\n- 主资料：{source}\n- 整理方式：只根据资料整理，保留事实边界与原始结构。\n- 文档：{title}\n- 版式：一级标题宋体小四加粗，二级标题、三级标题及正文宋体五号；正文与标题均为 1.5 倍行距。\n"
     if filename == "03-database-design.md":
         digest += f"- SQL 来源：{ROOT / 'contracts/schema.sql'}\n"
     (out / "sources/materials_digest.md").write_text(digest, encoding="utf-8")

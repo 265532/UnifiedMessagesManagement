@@ -1,5 +1,9 @@
 #!/usr/bin/env python
-"""验证修复同步结果：docx 完整性、非图片内容零改动、图片显示尺寸与比例不变。"""
+"""历史脚本：验证 2026-11-21 图片修复同步结果（docx 完整性、非图片内容零改动、图片显示尺寸与比例不变）。
+
+2026-11-21 P0 修复已重建全部 Word 并替换 05 验证图；本脚本仍以旧版 HEAD 为基线，
+不再适用于当前发布包。当前验证请运行 output/p0-fix/validate_design_artifacts.py 与 harness pre-commit。
+"""
 from __future__ import annotations
 
 import hashlib

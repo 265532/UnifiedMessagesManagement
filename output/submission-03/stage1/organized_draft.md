@@ -3,13 +3,12 @@
 > 项目名称：UnifiedMessagesManagement（多平台连接器与统一消息管理）
 > 报名序号：47
 > 队伍人员：队长廖俊健，队员姚峰
-> 状态：数据库设计稿；以 `contracts/schema.sql` 为准，不代表数据库已部署。
 
 ## 1. 数据表清单
 
 | 序号 | 数据表名 | 作用 | 与其他表关系 |
 |---:|---|---|---|
-| 1 | `users` | 保存统一入口登录用户及口令散列 | 用户操作以 `actor` 审计名称逻辑关联状态历史，不设置外键 |
+| 1 | `users` | 保存统一入口登录账号及口令散列 | 操作记录以 `actor` 审计名称逻辑关联状态历史，不设置外键 |
 | 2 | `platform_accounts` | 保存飞书、钉钉应用账号与凭证引用 | 一个平台账号对应多个会话 |
 | 3 | `conversations` | 保存统一会话及平台会话标识 | 属于平台账号，包含多条消息 |
 | 4 | `messages` | 保存统一消息、方向、状态、幂等键和版本 | 属于会话，可关联回复目标消息 |
@@ -21,17 +20,17 @@
 
 ![图 1 数据表关系图](../assets/database/fig-03-entity-relationship-01.png)
 
-图 1 展示平台账号、会话、消息、附件、状态历史与发送事件之间的关联；用户操作通过状态历史中的操作者字段留痕。其中用户与状态历史、outbox 与消息属于审计或跨聚合场景下的逻辑关联，DDL 未设置这两类外键。
+图 1 展示平台账号、会话、消息、附件、状态历史与发送事件之间的关联；操作记录通过状态历史中的操作者字段留痕。其中账号与状态历史、outbox 与消息属于审计或跨聚合场景下的逻辑关联，DDL 未设置这两类外键。
 
 ### 表 1 `users`
 
 | 表名 | 序号 | 字段英文名 | 字段类型 | 字段中文名 | 字段解释 |
 |---|---:|---|---|---|---|
-| users | 1 | id | BIGINT UNSIGNED | 用户 ID | 主键，自增 |
+| users | 1 | id | BIGINT UNSIGNED | 账号 ID | 主键，自增 |
 | users | 2 | username | VARCHAR(64) | 登录名 | 唯一，不允许重复 |
 | users | 3 | password_hash | VARCHAR(255) | 口令散列 | 不保存明文密码 |
 | users | 4 | display_name | VARCHAR(128) | 显示名称 | 页面展示名称 |
-| users | 5 | status | VARCHAR(16) | 用户状态 | active/disabled |
+| users | 5 | status | VARCHAR(16) | 账号状态 | active/disabled |
 | users | 6 | created_at | DATETIME(6) | 创建时间 | 记录创建时间 |
 | users | 7 | updated_at | DATETIME(6) | 更新时间 | 自动更新 |
 
@@ -74,7 +73,7 @@
 | messages | 4 | platform_event_id | VARCHAR(191) | 平台事件 ID | 平台事件幂等键 |
 | messages | 5 | platform_message_id | VARCHAR(191) | 平台消息 ID | 平台返回的消息标识 |
 | messages | 6 | conversation_id | BIGINT UNSIGNED | 会话 ID | 外键关联会话 |
-| messages | 7 | sender_platform_user_id | VARCHAR(128) | 发送者平台 ID | 平台侧用户标识 |
+| messages | 7 | sender_platform_user_id | VARCHAR(128) | 发送者平台 ID | 平台侧发送者标识 |
 | messages | 8 | sender_name | VARCHAR(128) | 发送者名称 | 页面展示名称 |
 | messages | 9 | message_type | VARCHAR(16) | 消息类型 | text/file/todo |
 | messages | 10 | content_text | MEDIUMTEXT | 文本内容 | 统一文本内容 |
@@ -292,4 +291,6 @@ CREATE TABLE outbox_events (
 
 ## 4. 其他
 
-AI 专项对话链接：待替换为真实、可公开访问且不含隐私信息的链接。
+AI 专项对话链接：[【WorkBuddy】梳理初赛提交资料并整理可提交版本](https://workbuddy.link/p/FkgPphK5AE3nRqE9oyO8bV?shareId=8536fd9b-bc67-4646-bc4e-d517fdaa09e0&ext2=copy_link)
+
+链接地址：https://workbuddy.link/p/FkgPphK5AE3nRqE9oyO8bV?shareId=8536fd9b-bc67-4646-bc4e-d517fdaa09e0&ext2=copy_link

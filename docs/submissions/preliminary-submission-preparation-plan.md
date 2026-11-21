@@ -1,4 +1,6 @@
 # 初赛提交资料准备计划（Sub agents 执行版）
+> 口径更新（2026-11-21）：本文件为历史准备计划。当前正式提交口径不要求 PDF；AI 专项对话链接已统一替换；P0 修复记录见 `review/pre-submission-comprehensive-audit-2026-11-21.md` 第 0 节。以下涉及 PDF、占位链接和“待确认”的表述不再作为当前提交阻塞项。
+
 
 > 项目：UnifiedMessagesManagement（多平台连接器与统一消息管理）
 > 赛题：赛题 A
@@ -125,7 +127,7 @@ docs/submissions/
 - **负责 Sub agent：** Super-Agent；人工提供真实报名与队伍信息。
 - **前置依赖：** 无；`PREP-01` 的人工赛题/报名确认仍需完成。
 - **输出文件路径/命名：** `docs/submissions/source/submission-metadata.md`；阻塞项记录到 `docs/submissions/review/open-issues.md`。
-- **验收标准：** 明确项目名称、文档名称、队伍人员、报名序号、提交入口/时刻、文件大小限制、是否需 PDF、AI 专项对话链接负责人；未知项逐项标注“待补充/待确认”，不虚构。
+- **验收标准：** 明确项目名称、文档名称、队伍人员、报名序号、提交入口/时刻、文件大小限制、是否需要 PDF（当前口径：不需要）、AI 专项对话链接负责人；未知项逐项标注“待补充/待确认”，不虚构。
 - **优先级/预计耗时：** P0 / 0.5 小时（不含人工确认等待）。
 
 ### SUB-01｜编制需求分析提交版
@@ -185,7 +187,7 @@ docs/submissions/
 - **负责 Sub agent：** RA-Agent 主责；Arch-Agent 复核架构/接口/表结构，QA-Agent 复核页数与证据表述。
 - **前置依赖：** SUB-01；精简设计定稿依赖 SUB-03～05 及 `DS-01`～`DS-05`；时间可行性须使用当前真实日期重排，不能沿用已过期承诺。
 - **输出文件路径/命名：** 源稿 `docs/submissions/source/06-feasibility-analysis.md`、`docs/submissions/source/06-preliminary-design.md`；DS-07 规定稿 `docs/submissions/preliminary-design.md`（保持内容同步，避免双事实源）；成品 `docs/submissions/release/06_其他/可行性分析.docx`、`docs/submissions/release/06_其他/设计文档精简版.pdf`。
-- **验收标准：** 可行性含技术、数据、时间三维论证及主要难点/预案，明确已完成与未完成，不将候选技术写成已采用；精简设计含业务闭环图、系统架构图、核心接口、关键表结构；最终 PDF 实测不超过 10 页并记录页数；执行 `python .harness/scripts/harness.py page-budget docs/submissions/preliminary-design.md 10`，最终 PDF 页数由人工复核；无冗余拼贴。
+- **验收标准：** 可行性含技术、数据、时间三维论证及主要难点/预案，明确已完成与未完成，不将候选技术写成已采用；精简设计含业务闭环图、系统架构图、核心接口、关键表结构；Word 成品排版复核并记录页数；执行 `python .harness/scripts/harness.py page-budget docs/submissions/preliminary-design.md 10`，最终 PDF 页数由人工复核；无冗余拼贴。
 - **优先级/预计耗时：** P1 / 3～5 小时。
 
 ### SUB-07｜确认源代码初版、仓库与运行说明
