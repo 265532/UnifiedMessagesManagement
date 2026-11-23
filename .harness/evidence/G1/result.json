@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "gate": "G1",
+  "verified_at": "2026-11-23T01:08:22.158035+00:00",
+  "passed": true,
+  "human_approved_by": null,
+  "required_features": [
+    "RA-01",
+    "RA-02",
+    "RA-03",
+    "RA-04"
+  ],
+  "commands": [],
+  "errors": []
+}
