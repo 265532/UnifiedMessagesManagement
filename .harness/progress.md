@@ -2,7 +2,19 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-11-20）
+## 当前交接（2026-11-23）
+
+- 当前分支：`harness/bootstrap`。网络问题未解决，本轮提交均未推送（与前次一致，push 前须人工修复代理并批准）。
+- 本轮完成：**G1、G2 门禁转正**。PREP-01（廖俊健人工批准，报名 47、赛题 A）、PREP-02（新增 `docs/accounts/checklist.md`）、RA-01~04（需求文档既有内容）、DS-01~06（含三个补齐：schema `msg_type` 别名说明、data-model 索引章节、新增 `docs/design/ui-prototype.md`）共 12 个任务 verify 通过；`gate G1`、`gate G2` 通过并归档。状态 12/33，G0=2/3、G1=4/4、G2=6/6。
+- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）。
+- 未纳入本轮提交：`docs/submissions/review/layout-format-audit.md` 的修改与 `docs/submissions/review/assets/`（上一会话 PDF 审计遗留，属 DS-07/QA-04 范畴）。
+- **PREP-03 阻塞（G0 唯一缺口）**：需钉钉测试企业真实"接收+发送"成对证据。用户提出"运行 demo 生成证据"，已确认仓库无 `demo/`，`web/prototype/` 为纯静态原型（README 自述不可作真实运行证据、零网络调用），按 AGENTS.md 红线拒绝伪造；用户已选择"现在真实操作一次"。
+- 唯一推荐下一动作：用户在钉钉测试企业完成一次真实收发（发送：机器人 Webhook 调用成功 errcode=0 + 群内可见截图；接收：群内 @机器人消息的回调/事件记录），将两份脱敏证据文件交给 Agent 归档 → 计算 SHA-256 → 写 `.harness/evidence/PREP-03/manifest.json`（confirmed_by=廖俊健，飞书/企微如实记未接通）→ `verify PREP-03 --human-approved-by 廖俊健` → `gate G0 --human-approved-by 廖俊健`。
+- 禁止：以静态原型、模拟数据或任何非平台侧真实交互的产物充当 PREP-03 证据。
+
+## 历史摘要
+
+### 2026-11-20 · 初赛资料基线与推送阻塞
 
 - 当前分支：`harness/bootstrap`。
 - 本轮完成：按用户确认的方案 A 整理初赛资料设计基线，生成 `docs/submissions/release/` 下 00～06 可编辑成品、契约与静态原型证据；全过程未读取 `demo`。
@@ -12,8 +24,6 @@
 - 唯一推荐下一动作：由人工在 Word/WPS 中导出两份 PDF、实测精简设计页数并替换 AI 对话链接；随后补齐平台/产品真实验证，再按 `review/final-acceptance-report.md` 复核。任何远程 push、发布或官方提交均须人工明确批准。
 - 禁止：把静态原型、契约解析或 Harness 自检写成产品闭环验证通过；不得为 `page-budget` 虚构实测页数。
 - Git 同步（2026-11-20 晚）：初赛资料本地提交 `656315b`（82 个文件），交接记录提交 `e10e72c`；两条均待推送。pre-commit 27 项测试与空白检查通过。用户明确批准后，`git push origin harness/bootstrap` 与 `git ls-remote` 多轮尝试全部失败（curl 55、SSL EOF、HTTP2 framing、502）。诊断结论：故障在本机网络层，与仓库和 Git 配置无关——环境变量代理 `127.0.0.1:11571` 返回 502，Git 配置的代理 `127.0.0.1:10090` 无法连接，绕过代理直连 github.com 超时；切换 HTTP/1.1 仍失败。已按协议停止重试。下一动作：先由人工修复网络或代理（两个代理端口需核实哪个有效），确认 `curl https://github.com` 能返回 HTTP 200 后，再用 `git ls-remote` 核对远端指向并重试 push，避免重复推送。
-
-## 历史摘要
 
 ### 2026-11-13 · Harness bootstrap
 
