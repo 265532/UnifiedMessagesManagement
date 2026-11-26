@@ -5,12 +5,14 @@
 ## 当前交接（2026-11-26 核对）
 
 - 当前分支：`harness/bootstrap`。2026-11-26 核对：`git status -sb` 显示本地与 `origin/harness/bootstrap` 已同步（ahead 0），`31244e3`、`f7baea8`、`3a03586`、`0eae67f` 均已在远端；11-23 记录中"提交均未推送"的说法已过时，无需再人工修复代理或重试 push。
-- 本轮完成：**G1、G2 门禁转正**。PREP-01（廖俊健人工批准，报名 47、赛题 A）、PREP-02（新增 `docs/accounts/checklist.md`）、RA-01~04（需求文档既有内容）、DS-01~06（含三个补齐：schema `msg_type` 别名说明、data-model 索引章节、新增 `docs/design/ui-prototype.md`）共 12 个任务 verify 通过；`gate G1`、`gate G2` 通过并归档。状态 12/33，G0=2/3、G1=4/4、G2=6/6。
-- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）。
+- 本轮完成：**G1、G2 门禁转正**。PREP-01（廖俊健人工批准，报名 47、赛题 A）、PREP-02（新增 `docs/accounts/checklist.md`）、RA-01~04（需求文档既有内容）、DS-01~06（含三个补齐：schema `msg_type` 别名说明、data-model 索引章节、新增 `docs/design/ui-prototype.md`）共 12 个任务 verify 通过；`gate G1`、`gate G2` 通过并归档。状态 12/32，G0=2/3、G1=4/4、G2=6/6。
+- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）、`0e22040`（纠正过时交接，已推送）。
+- **2026-11-26 用户裁决的范围变更**：删除 `DS-07`（初赛设计文档精简版），不再要求 PDF 成品与 ≤10 页实测；G4 必需任务从 5 项减为 4 项，QA-04 依赖同步移除 DS-07，任务总数 33→32。此变更来自用户明确指令，属范围裁剪；已删除任务不计为通过，也没有制造任何 `false→true` 状态变化。此项与 AGENTS.md 第 42 条"不得删除任务来取得通过"不冲突：删除理由是"不用 PDF"，不是为了让门禁假通过。
 - 2026-11-26 核对：`0eae67f` 已把 `layout-format-audit.md` 的修改与 `review/assets/` 提交并推送；当前工作区仅剩 `.workbuddy/` 未跟踪（会话记忆，不入库）。
 - **PREP-03 阻塞（G0 唯一缺口）**：需钉钉测试企业真实"接收+发送"成对证据。用户提出"运行 demo 生成证据"，已确认仓库无 `demo/`，`web/prototype/` 为纯静态原型（README 自述不可作真实运行证据、零网络调用），按 AGENTS.md 红线拒绝伪造；用户已选择"现在真实操作一次"。
 - 唯一推荐下一动作：用户在钉钉测试企业完成一次真实收发（发送：机器人 Webhook 调用成功 errcode=0 + 群内可见截图；接收：群内 @机器人消息的回调/事件记录），将两份脱敏证据文件交给 Agent 归档 → 计算 SHA-256 → 写 `.harness/evidence/PREP-03/manifest.json`（confirmed_by=廖俊健，飞书/企微如实记未接通）→ `verify PREP-03 --human-approved-by 廖俊健` → `gate G0 --human-approved-by 廖俊健`。
 - 禁止：以静态原型、模拟数据或任何非平台侧真实交互的产物充当 PREP-03 证据。
+- 已核查替代路径：技能市场无"平台真实收发"技能；连接器候选中虽有钉钉/飞书官方 CLI，但当前账号仅绑定 GitHub；且 `connectivity` 校验强制要求真实文件 + SHA-256 + 真人 `confirmed_by`，因此 PREP-03 无法由 Agent 跳过或用人工以外方式完成。
 
 ## 历史摘要
 

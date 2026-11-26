@@ -19,4 +19,4 @@
 - 清单 8 项与发布目录中的 9 个文件（含清单自身）一一对应；生成工作目录已移至 `output/`，正式发布包不含临时文件。
 - `00_提交清单.xlsx` 已完成合规标识写入；无公式，因此无需公式重算。
 - 7 份 Word 均通过转换器的页面要素、目录结构、内容完整性和标题样式校验。
-- 发布包不含 PDF、产品源码、真实平台证据、操作演示视频或 `.env`；这些缺口见 `review/final-acceptance-report.md` 与 `review/open-issues.md`。
+- 发布包不含产品源码、真实平台证据、操作演示视频或 `.env`；这些缺口见 `review/final-acceptance-report.md` 与 `review/open-issues.md`。PDF 已于 2026-11-26 由用户裁决取消（DS-07 删除），不再作为发布包缺口。

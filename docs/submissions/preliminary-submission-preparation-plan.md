@@ -50,7 +50,7 @@
 | 9 | `06_其他/设计文档精简版.pdf` | PDF | 不超过 10 页；业务闭环图、架构图、核心接口、关键表结构 | 缺失 | SUB-06 |
 | 10 | 源代码初版及提交历史 | GitHub/Gitee + 可运行代码 | 可访问仓库、明确评审提交、可运行初版、启动步骤 | 未满足/待验证 | SUB-07 |
 
-> 第 8～10 项用于同时满足赛题原文的“可行性分析、初步验证、源代码初版”和项目 `DS-07/QA-04` 要求。是否还需将精简设计文档放到指定其他位置或平台单独上传：**待确认**，不得自行更改官方要求的 00～06 主文件名。
+> 第 8～10 项用于同时满足赛题原文的“可行性分析、初步验证、源代码初版”和项目 `QA-04` 要求（`DS-07` 已于 2026-11-26 由用户裁决删除）。是否还需将精简设计文档放到指定其他位置或平台单独上传：**待确认**，不得自行更改官方要求的 00～06 主文件名。
 
 ## 3. 统一目录结构与命名规范
 
@@ -67,7 +67,7 @@ docs/submissions/
 │   ├── 04-api-design.md
 │   ├── 05-preliminary-validation.md
 │   ├── 06-feasibility-analysis.md
-│   ├── 06-preliminary-design.md                 # 与 DS-07 规定路径的同步关系见 SUB-06
+│   ├── 06-preliminary-design.md                 # 精简设计源稿，与 docs/submissions/preliminary-design.md 同步（原 DS-07 路径，任务已删除）
 │   └── 06-repository-and-demo.md
 ├── assets/
 │   ├── requirements/                           # 需求流程图
@@ -184,8 +184,8 @@ docs/submissions/
 - **输入材料：** 需求文档第 8～9 章、SUB-01～05 定稿、架构/ADR、真实进度和证据。
 - **负责 Sub agent：** RA-Agent 主责；Arch-Agent 复核架构/接口/表结构，QA-Agent 复核页数与证据表述。
 - **前置依赖：** SUB-01；精简设计定稿依赖 SUB-03～05 及 `DS-01`～`DS-05`；时间可行性须使用当前真实日期重排，不能沿用已过期承诺。
-- **输出文件路径/命名：** 源稿 `docs/submissions/source/06-feasibility-analysis.md`、`docs/submissions/source/06-preliminary-design.md`；DS-07 规定稿 `docs/submissions/preliminary-design.md`（保持内容同步，避免双事实源）；成品 `docs/submissions/release/06_其他/可行性分析.docx`、`docs/submissions/release/06_其他/设计文档精简版.pdf`。
-- **验收标准：** 可行性含技术、数据、时间三维论证及主要难点/预案，明确已完成与未完成，不将候选技术写成已采用；精简设计含业务闭环图、系统架构图、核心接口、关键表结构；最终 PDF 实测不超过 10 页并记录页数；执行 `python .harness/scripts/harness.py page-budget docs/submissions/preliminary-design.md 10`，最终 PDF 页数由人工复核；无冗余拼贴。
+- **输出文件路径/命名：** 源稿 `docs/submissions/source/06-feasibility-analysis.md`、`docs/submissions/source/06-preliminary-design.md`；精简设计稿 `docs/submissions/preliminary-design.md`（保持内容同步，避免双事实源；原为 DS-07 规定稿，任务已删除）；成品 `docs/submissions/release/06_其他/可行性分析.docx`、`docs/submissions/release/06_其他/设计文档精简版.docx`（2026-11-26 用户裁决取消 PDF）。
+- **验收标准：** 可行性含技术、数据、时间三维论证及主要难点/预案，明确已完成与未完成，不将候选技术写成已采用；精简设计含业务闭环图、系统架构图、核心接口、关键表结构；无冗余拼贴。原"PDF 实测不超过 10 页 + `page-budget` + 人工复核页数"已于 2026-11-26 由用户裁决取消（DS-07 删除）。
 - **优先级/预计耗时：** P1 / 3～5 小时。
 
 ### SUB-07｜确认源代码初版、仓库与运行说明
@@ -223,9 +223,9 @@ docs/submissions/
 - **目标：** 独立确认提交包完整、真实、可打开、可复现，再交人工执行官方提交。
 - **输入材料：** 完整 `release/`、源代码评审提交、所有检查记录、官方提交要求。
 - **负责 Sub agent：** QA-Agent；Super-Agent 审核；人工提交人最终确认。
-- **前置依赖：** SUB-09；`DS-07`、`QA-01`～`QA-04` 的依赖与验证满足；人工批准信息齐备。
+- **前置依赖：** SUB-09；`QA-01`～`QA-04` 的依赖与验证满足（`DS-07` 已删除）；人工批准信息齐备。
 - **输出文件路径/命名：** `docs/submissions/review/final-acceptance-report.md`；按 Harness 规则生成 `QA-04` 证据和报告。
-- **验收标准：** 00～06 及源代码初版齐备；逐份实际打开检查，Word 封面/自动目录/页码/字体/行距/图表和 Excel 格式合格；PDF 页数实测；仓库和链接可访问；代码干净 checkout 可运行；敏感信息扫描通过；执行 `python .harness/scripts/harness.py pre-commit`、必要的 `verify`/`gate`，人工任务使用真实 `--human-approved-by`；远程上传/提交由人工执行，AI 不代填批准人。
+- **验收标准：** 00～06 及源代码初版齐备；逐份实际打开检查，Word 封面/自动目录/页码/字体/行距/图表和 Excel 格式合格；仓库和链接可访问；代码干净 checkout 可运行；敏感信息扫描通过；执行 `python .harness/scripts/harness.py pre-commit`、必要的 `verify`/`gate`，人工任务使用真实 `--human-approved-by`；远程上传/提交由人工执行，AI 不代填批准人。原"PDF 页数实测"已随 DS-07 删除取消。
 - **优先级/预计耗时：** P0 / 2～3 小时（不含返工）。
 
 ## 6. 整体执行顺序与并行编组
@@ -280,7 +280,7 @@ Wave 4（串行收口）
 | 架构、Schema、DDL、OpenAPI、原型均缺失 | 高 | 4 份核心文档无事实依据 | 按 DS 依赖先冻结契约，再并行汇编，禁止各 Agent 自行发明不同字段 |
 | 多 Agent 文档不一致或覆盖 | 中高 | 返工、评审矛盾 | 严格使用分配文件；共享事实来自契约与 metadata；QA 做跨文档核对 |
 | Word 自动目录、页码、字体不合规 | 中高 | 形式审查不通过 | 必须在 Word/WPS 实测，不以 Markdown 样式推断；最终人工复核 |
-| 精简设计超过 10 页 | 中 | 不满足赛题要求 | 先控制源稿，再对最终 PDF 实测页数；不得只运行源稿预算检查就声称 PDF 合规 |
+| ~~精简设计超过 10 页~~ | — | 2026-11-26 用户裁决取消该风险（DS-07 删除，不再要求 PDF 与页数实测）；此行为历史记录 | — |
 | 密钥、个人信息或内部链接泄露 | 高 | 安全与合规问题 | 截图和日志脱敏，扫描 release 与 Git；AI 对话分享前检查访问权限和隐私 |
 | 仓库不可公开访问或评审提交不明确 | 高 | 评委无法获取代码 | 非作者环境验证 URL、分支、完整 SHA 和历史；任何 push 需人工明确批准 |
 | 把计划项写成已完成 | 高 | 提交真实性失效 | 状态只以实际文件、命令、证据和 Harness verify 为准；缺失保留“待补充/待确认” |

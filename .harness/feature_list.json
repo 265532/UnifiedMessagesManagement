@@ -638,49 +638,6 @@
       }
     },
     {
-      "id": "DS-07",
-      "title": "初赛设计文档精简版",
-      "phase": 4,
-      "gate": "G4",
-      "owner": "RA-Agent",
-      "priority": "Must",
-      "due": "2026-11-19",
-      "human_required": false,
-      "depends_on": [
-        "DS-01",
-        "DS-02",
-        "DS-03",
-        "DS-04",
-        "DS-05"
-      ],
-      "passes": false,
-      "dod": [
-        "不超过 10 页",
-        "含闭环流程图、架构图、核心接口、关键表结构",
-        "最终 PDF 页数由提交人复核"
-      ],
-      "verification": {
-        "ready": true,
-        "manual": false,
-        "files": [
-          {
-            "path": "docs/submissions/preliminary-design.md",
-            "contains": [
-              "业务闭环",
-              "系统架构",
-              "接口",
-              "表结构",
-              "页数"
-            ]
-          }
-        ],
-        "commands": [
-          "python .harness/scripts/harness.py page-budget docs/submissions/preliminary-design.md 10"
-        ]
-      },
-      "last_verification": null
-    },
-    {
       "id": "IM-01",
       "title": "项目脚手架、分支规范、CI 与配置外部化",
       "phase": 3,
@@ -957,7 +914,6 @@
       "due": "2026-11-20",
       "human_required": true,
       "depends_on": [
-        "DS-07",
         "QA-01",
         "QA-02",
         "QA-03"

@@ -47,8 +47,8 @@
 | DS-04 | Arch-Agent | 数据库表设计（messages/conversations/platform_accounts/todo_items/sync_status） | ER图+DDL | 满足状态回流查询，含索引设计 |
 | DS-05 | Arch-Agent | REST API + WebSocket 接口契约（OpenAPI） | OpenAPI文档 | 请求/响应/错误码完整，可生成Mock |
 | DS-06 | Dev-FE | 统一入口UI原型（消息流/待办/回复框） | 原型图 | 覆盖闭环全部交互点 |
-| DS-07 | RA-Agent | **设计文档精简版 ≤10页**（闭环流程图/架构图/接口定义/表结构） | 初赛设计文档 | 页数合规，DS-01~05内容收敛 |
-**G2 通过条件**：**Schema 与 API 契约冻结**（此后变更需 Super Agent 审批），设计文档通过页数与完整性检查。
+| ~~DS-07~~ | ~~RA-Agent~~ | ~~设计文档精简版 ≤10页~~（2026-11-26 用户裁决删除：不再要求 PDF 与页数实测；以 `feature_list.json` 为准） | — | 已移除 |
+**G2 通过条件**：**Schema 与 API 契约冻结**（此后变更需 Super Agent 审批）。原"设计文档通过页数与完整性检查"中的页数要求已随 DS-07 删除取消；初赛提交格式以 `docs/初赛提交资料要求.docx` 为准。
 ---
 ## Phase 3｜实现（11/12–11/18）→ 质量门 G3（M1–M3里程碑）
 | 任务ID | 负责Agent | 任务内容 | 交付物 | DoD | 依赖 |
