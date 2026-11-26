@@ -673,10 +673,80 @@
         ".env 不入库"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_scaffold.py",
+            "contains": [
+              "IM-01",
+              "COMPOSE_SERVICES",
+              "REQUIRED_FILES"
+            ]
+          },
+          {
+            "path": "docker-compose.yml",
+            "contains": [
+              "services:",
+              "mysql:",
+              "redis:",
+              "nginx:"
+            ]
+          },
+          {
+            "path": "README.md",
+            "contains": [
+              "docker compose up",
+              ".env.example"
+            ]
+          },
+          {
+            "path": ".env.example",
+            "contains": [
+              "FEISHU_APP_ID="
+            ]
+          },
+          {
+            "path": ".gitignore",
+            "contains": [
+              ".env",
+              "!.env.example"
+            ]
+          },
+          {
+            "path": "pyproject.toml",
+            "contains": [
+              "fastapi",
+              "ruff"
+            ]
+          },
+          {
+            "path": "web/package.json",
+            "contains": [
+              "vue",
+              "vite",
+              "lint"
+            ]
+          },
+          {
+            "path": "src/main.py",
+            "contains": [
+              "FastAPI"
+            ]
+          },
+          {
+            "path": ".github/workflows/harness.yml",
+            "contains": [
+              "harness.py ci"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py ci",
+          "python .harness/scripts/check_scaffold.py",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+          "docker compose config --quiet"
+        ]
       },
       "last_verification": null
     },
