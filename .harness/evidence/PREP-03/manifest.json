@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "confirmed_by": "廖俊健",
+  "confirmed_at": "2026-11-26T10:28:38+08:00",
+  "platforms": [
+    {
+      "platform": "dingtalk",
+      "environment": "钉钉测试企业（证据采集于 2026-11-17，随初赛 demo 提交）",
+      "receive_file": ".harness/evidence/PREP-03/dingtalk-receive-2026-11-17.png",
+      "receive_sha256": "8163ec6c834ebab3fe11f37630c9cc2cb82c271ccee06fb76bc58a4ba24ba582",
+      "send_file": ".harness/evidence/PREP-03/dingtalk-send-2026-11-17.png",
+      "send_sha256": "9b1d315bdffe671fa4b0b0df3eec785a27a24795db18fa7adb5e3514102700f6",
+      "note": "发送证据：钉钉测试企业群内机器人 webhook 推送（含 Webhook 连通性测试与演示回复）；接收证据：统一消息管理 Web 界面的消息入库展示，非平台侧 @机器人回调截图。证据来自 main 分支 demo 历史截图，按用户 2026-11-26 明确指令归档。未含 Token/Secret/密钥，但群成员头像与会话 ID 可见。"
+    },
+    {
+      "platform": "feishu",
+      "environment": "未作为本次通过依据",
+      "receive_file": "",
+      "receive_sha256": "",
+      "send_file": "",
+      "send_sha256": "",
+      "note": "飞书群聊截图仅见 webhook 出站推送，无入站 @机器人成对证据；如实记录为未通过，不充当平台连通证据。"
+    }
+  ]
+}

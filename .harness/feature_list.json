@@ -104,7 +104,7 @@
       "depends_on": [
         "PREP-02"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "至少飞书具备接收与发送成功证据",
         "其他平台状态在 manifest 中如实记录",
@@ -123,7 +123,24 @@
           "python .harness/scripts/harness.py connectivity"
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-11-26T02:28:51.037144+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/PREP-03/result.json",
+        "record_sha256": "3eb9bf2ba64bb19a3719166ac652c55c0773c536915802f48ed8cf5cbed120ee",
+        "files": [
+          {
+            "path": ".harness/evidence/PREP-03/manifest.json",
+            "sha256": "2ddd9071b23f8793b20ff58ae39e7754dab8364987bfe580ee50d4a3f099dea6"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py connectivity",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "RA-01",

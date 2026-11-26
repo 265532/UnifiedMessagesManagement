@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "gate": "G0",
+  "verified_at": "2026-11-26T02:28:52.262660+00:00",
+  "passed": true,
+  "human_approved_by": "廖俊健",
+  "required_features": [
+    "PREP-01",
+    "PREP-02",
+    "PREP-03"
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py connectivity",
+      "exit_code": 0,
+      "output_tail": "至少一个平台的收发证据完整；真实性由人工批准负责"
+    }
+  ],
+  "errors": []
+}
