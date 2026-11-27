@@ -16,7 +16,7 @@
 - **IM-01 验证规则已补齐（2026-11-26）**：依 AGENTS.md 第 4 节第 38 条，由 Arch/Super 按 ADR-0001 技术栈定义并**单独提交**验证规则；未写任何产品实现，未改 `passes`、DoD、依赖、负责人。`verification.ready=false→true`，状态仍 13/32，IM-01 由 `[needs-verification]` 变为 `[ready]`，`passes=false` 不变；**未运行 `verify IM-01`**（脚手架尚不存在，避免生成无意义失败记录）。
 - 新增治理层验证器 `.harness/scripts/check_scaffold.py`（受保护路径、仅标准库、跨平台、`--root` 可自测），把阈值变成可执行判定：①必需脚手架文件 8/8 ②Compose 服务 6/6（web/api/worker/mysql/redis/nginx）③入库 `.env` 类文件 0 个 ④`.env.example` 非空赋值 0 个（仅允许 `TOKEN_REFRESH_SKEW_SECONDS`、`SESSION_IDLE_MINUTES` 两个非敏感默认值）⑤源码硬编码凭据 0 处 ⑥lint 接线 4/4 ⑦分支规范 2/2 ⑧README 一键启动说明 1/1。
 - IM-01 规则含 9 项 `files` 证据与 **3 条 `commands`**：`harness.py ci`、`check_scaffold.py`、Harness 单测。**2026-11-27 裁决 5 已实施**：移除 `docker compose config --quiet`（不可重跑、依赖 Docker 与 cwd），其语义由验证器第 2 项 Compose 服务 6/6 承担，判定力不降；该验证规则变更单独提交。**2026-11-27 更正**：`files` 条目只有 `path`+`contains`、无 `sha256` 字段；`harness.py:113-120` 的哈希比对经 `:250-259` 只对 `passes=true` 任务生效，IM-01 尚未通过且 `last_verification=null`，因此当前改动验证器**不会**触发 `ci` 的"需重新 verify"。原"改动阈值会造成哈希变化，被 `ci` 判定需重新 verify"的表述不成立，见下方裁决 4。
-- 判定力实测（脚本输出计的是「通过项数」）：当前仓库 `FAIL (4/8 项通过)`（退出码 1）；临时完整夹具 `PASS (8/8 项通过)`（退出码 0）；注入一处硬编码凭据后 `FAIL (7/8 项通过)`（退出码 1）并精确命中 `src/main.py:3`。`scan-secrets` 对新脚本无误报，Harness 27 项单测通过。
+- 判定力实测（脚本输出计的是「通过项数」）：当前仓库 `FAIL (4/8 项通过)`（退出码 1）；临时完整夹具 `PASS (8/8 项通过)`（退出码 0）；注入一处硬编码凭据后 `FAIL (7/8 项通过)`（退出码 1）并精确命中 `src/main.py:3`。**2026-11-27 补强后复测**：默认仓库 4/8 FAIL、完整夹具 8/8 PASS、子目录 `deploy/.env.production` 注入 7/8 FAIL、JSON 形式凭据赋值注入 7/8 FAIL、注释中的同类字符串仍 8/8 PASS（不再误报）。`scan-secrets` 无误报，Harness 单测 **33 项通过**（原 27 项 + 新增 6 项验证器回归用例）。
 - **原两处未决已于 2026-11-27 裁决**（详见下节，此处不再列为待裁决）：
   1. `roles.json` 中 Dev-Core 仅可写 `src/`、`tests/`、`scripts/`、`.harness/evidence/IM-`；规则要求的 `docker-compose.yml`、`pyproject.toml`、`README.md`（仓库根）相对 Dev-Core 越界；`web/package.json` 属 Dev-FE、`.github/workflows/*.yml` 属 DevOps（原交接"均越界"表述已更正）。按第 57 条须由 Super Agent 调整任务或授权范围，Dev-Core 不得静默扩大权限。CI lint 步骤可新建 `.github/workflows/lint.yml`，无需改受保护的 `harness.yml`。
   2. DoD 写"lint 与 Harness CI 通过"，`verification.commands` 未写 `ruff` / `npm run lint`；验证器只判定 lint 已接线（配置 + 脚本 + CI 步骤 4/4）。AGENTS.md 第 9 节原文只要求"跨平台可重跑的简单命令"，未明文禁止第三方命令，原交接"不依赖需额外安装第三方"属过度解读（已更正）。裁决见下节 2。
@@ -28,12 +28,12 @@
 
 > 裁决依据：AGENTS.md 第 2 节事实源顺序（赛题原文 > `feature_list.json` > `gates.json` > `roles.json` > …），冲突时取共同约束，不自行选择最有利的一份。本记录只定口径与边界；涉及状态文件、验证器或权限文件的**实施动作仍须按第 4、9 节单独提交并经 Owner 审查，本次未执行**。
 
-1. **写路径**：裁决「按角色分工 + 一次性授权」，不改 `roles.json` 的全局权限。IM-01 开工前由 Super Agent 在独立提交中授权 Dev-Core 创建仓库根 `docker-compose.yml`、`pyproject.toml`、`README.md`；`web/package.json` 由 Dev-FE、`.github/workflows/lint.yml` 由 DevOps 各自创建，受保护的 `harness.yml` 不改。授权仅对 IM-01 有效且须随提交留痕，不得静默扩权。
+1. **写路径**：裁决「按角色分工 + 一次性授权」，不改 `roles.json` 的全局权限。IM-01 开工前由 Super Agent 在独立提交中授权 Dev-Core 创建仓库根 `docker-compose.yml`、`pyproject.toml`、`README.md`；`web/package.json` 由 Dev-FE、`.github/workflows/lint.yml` 由 DevOps 各自创建，受保护的 `harness.yml` 不改。授权仅对 IM-01 有效且须随提交留痕，不得静默扩权；已于 2026-11-27 第一笔提交完成，见下方授权记录。
 2. **lint 口径**：裁决「不另立证据口径」。DoD 不改，`commands` 不写 ruff/npm；`check_scaffold.py` 的「lint 接线 4/4」只证明接线，**不得表述为 lint 已通过**。实际跑绿由 IM-01 实现后新增的 CI 必需检查承担；当前 `harness.yml` 无 lint 步骤（实测 0/4），`lint.yml` 随脚手架一并实现。
 3. **H1 描述与证据边界**：裁决「不改写任务描述」。PREP-03 的 title/DoD 保持原文（第 4 节禁止改写任务描述；`passes=true` 来自 11-26 用户明确指令）。通过状态的技术含义限定为「证据归档 + `connectivity` 预检 + 真人批准」，**不等于**平台侧真实收发闭环验证。证据边界固定为：应用 Web 界面消息入库展示 + IM 群机器人 webhook 出站（含「演示回复」）；飞书未通过、无平台侧入站回调、图片未完全脱敏。平台侧成对证据列为后续待办，不删不改 `passes`；若 Owner 坚持修订 title/DoD，须另行书面授权并记录 ADR。
 4. **H2 哈希保护**：裁决「修正表述，机制现状如实记录」。哈希比对只对 `passes=true` 生效，IM-01 无 sha256 字段、`last_verification=null`，改动验证器当前不会触发重新验证（见上方更正）。「未通过任务的规则文件哈希锚定」列为后续独立 Harness 治理变更（改 `harness.py` + 单测 + 单独提交）；在此之前，任何对 `check_scaffold.py` 的改动必须随同一提交重新定义规则并登记，不得静默改动。
 5. **compose 命令**：裁决「从 `verification.commands` 移除 `docker compose config --quiet`」。理由：不以 `python ` 开头、依赖 Docker 安装、Compose 向上搜索父目录使结果依赖 cwd，不满足第 9 节「跨平台可重跑」；当前仓库无 compose 文件时 EXIT=1。其语义由验证器第 2 项（Compose 服务 6/6）承担，判定力不降。此属验证规则变更，已于 2026-11-27 经用户批准后由 Arch/Super 单独提交实施。
-6. **验证器判定力**：裁决「补强安全检测，接受静态检查边界」。批准修正 3 处：子目录 `.env` 入库漏检、`{"app_secret": "..."}` 类写法漏检、注释误报；8 项量化阈值不变（不提高也不降低）。「文件名 + 子串」弱判定接受为静态检查的设计边界——「纯净 checkout 可一键启动」由后续 DP/QA 实际运行验证承担，**8/8 PASS 不等于脚手架可运行**。补强须配单测与临时夹具复现，单独提交。
+6. **验证器判定力**：裁决「补强安全检测，接受静态检查边界」。批准修正 3 处：子目录 `.env` 入库漏检、`{"app_secret": "..."}` 类写法漏检、注释误报；8 项量化阈值不变（不提高也不降低）。「文件名 + 子串」弱判定接受为静态检查的设计边界——「纯净 checkout 可一键启动」由后续 DP/QA 实际运行验证承担，**8/8 PASS 不等于脚手架可运行**。已于 2026-11-27 经用户批准后单独提交实施：新增 `.harness/scripts/test_check_scaffold.py`（6 项回归用例），单测总数 27→33，三组夹具实测见上方判定力记录；`check_scaffold.py` 的 docstring 也已同步修正哈希机制与 lint/compose 口径。
 7. **裁决边界（赛题原文 ≤10 页）**：裁决「取两者交集，不覆盖最高事实源」。`docs/智能应用创新开发大赛_比赛设计文档.md:201` 的「设计文档精简版不超过 10 页」作为**内容目标**保留，不删除、不改写赛题原文；11-26 用户裁决取消的是 PDF 成品、`page-budget` 门禁与 DS-07 任务。Word 成品页数由人工目测确认，不作为 Harness 证据；DS-07 删除后不再有任务承载该门禁，也不得重新引入 PDF 或页数实测要求。
 
 **固定口径与禁止项**：PREP-03 `passes=true` / G0 通过只表示证据归档与人工批准完成，不得对外声称平台侧真实收发闭环已验证；IM-01 `[ready]` 不等于通过；8/8 PASS 不等于可运行；lint 接线不等于 lint 已通过。未经用户明确批准不 push、不改 `passes`、不改写任务描述、不删除失败用例、不降低阈值。
@@ -42,7 +42,7 @@
 
 **IM-01 一次性授权（2026-11-27 用户批准，已生效）**：依裁决 1，Super Agent 授权 Dev-Core 在 IM-01 实现中额外创建仓库根 `docker-compose.yml`、`pyproject.toml`、`README.md`；`web/package.json` 由 Dev-FE、`.github/workflows/lint.yml` 由 DevOps 在各自可写路径内创建；`.github/workflows/harness.yml`、`.harness/roles.json`、`.harness/feature_list.json` 不在授权范围内，不得改动。授权仅对 IM-01 有效，IM-01 通过后由 Super Agent 复核收回；`roles.json` 全局权限未改，Dev-Core 开工时须引用本条授权，不得据此扩大到其他任务。批准来源：用户 2026-11-27 09:57 明确批准三项实施动作分笔提交。
 
-**唯一推荐下一动作**：三项实施动作已获批准，正按「一次提交一个明确 Harness 变更」分笔提交（① 授权留痕与口径同步 ② 移除 compose 命令 ③ 验证器补强 + 单测），每笔提交前运行 `pre-commit`；三笔完成后 Dev-Core 方可按已冻结的 8 项阈值开工 IM-01，实现完成后运行 `verify IM-01`。本轮未开工实现；在此之前不得 push、不得把 `[ready]` 说成任务已通过。
+**唯一推荐下一动作**：三项实施动作已完成并按「一次提交一个明确 Harness 变更」分笔提交（① 授权留痕与口径同步 ② 移除 compose 命令 ③ 验证器补强 + 单测），每笔提交前 `pre-commit` 均通过，提交哈希见本轮 Agent 报告。下一步由 Dev-Core 引用上方一次性授权记录、按已冻结的 8 项阈值开工 IM-01，实现完成后运行 `verify IM-01`。本轮**未开工实现、未 push**；IM-01 `[ready]` 不等于通过。
 
 ## 历史摘要
 

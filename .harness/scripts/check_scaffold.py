@@ -3,26 +3,30 @@
 
 由 Arch/Super 依据 ADR-0001 的既定技术栈定义阈值；本文件位于受保护路径
 `.harness/scripts/`，Dev-Core 无权修改。改动阈值等同改动验收标准，需 Super
-Agent 批准并经 CODEOWNERS Owner 审查。IM-01 的 `verification.files` 也把本
-文件列为证据，任何改动都会造成哈希变化、被 `harness.py ci` 判为需重新 verify。
+Agent 批准并经 CODEOWNERS Owner 审查。本文件也是 IM-01 的 `verification.files`
+证据之一；但 IM-01 尚未通过时 `harness.py ci` 不会因本文件改动触发「需重新
+verify」，因此任何阈值改动必须随 Harness 规则变更单独提交并登记，不得静默改动。
 
 量化阈值（8 项，全部硬性；任一不满足即退出码 1）：
   1. 必需脚手架文件      8/8 存在、非空、且各自包含约定标记
   2. Compose 服务        6/6：web / api / worker / mysql / redis / nginx
-  3. 入库 .env 类文件     0 个（.env.example 除外）
+  3. 入库 .env 类文件     0 个（.env.example 除外；含任意子目录）
   4. .env.example 赋值    0 个非空值（仅 NON_SECRET_DEFAULTS 允许默认值）
-  5. 源码硬编码凭据      0 处
+  5. 源码硬编码凭据      0 处（含 JSON 形式赋值；忽略注释行）
   6. lint 接线           4/4：后端配置、前端脚本、CI 后端步骤、CI 前端步骤
   7. 分支规范            2/2：CODEOWNERS 非空 + README 声明 main 保护
   8. 一键启动说明        1/1：README 含 `docker compose up`
 
 边界说明：
 - lint 工具的实际执行由 `.github/workflows/` 的必需检查承担；本验证器只判定
-  「lint 已接线」，不把配置存在冒充为 lint 已跑绿。AGENTS.md 第 9 节要求
-  `verification.commands` 不依赖需额外安装第三方的命令，故未把 `ruff`/`npm`
-  调用写入 commands。
-- `docker compose config --quiet`（编排可被解析）与 `harness.py ci`（结构、
-  密钥扫描、已通过任务证据复核）由 feature_list.json 的 commands 单独执行。
+  「lint 已接线」，不把配置存在冒充为 lint 已跑绿。AGENTS.md 第 9 节只要求
+  `verification.commands` 跨平台可重跑，故未把 `ruff`/`npm` 调用写入 commands。
+- `harness.py ci`（结构、密钥扫描、已通过任务证据复核）由 feature_list.json 的
+  commands 执行；Compose 编排的静态判定由本验证器第 2 项承担。
+  `docker compose config --quiet` 因不可重跑、依赖 Docker 与 cwd，已于
+  2026-11-27 裁决从 commands 移除。
+- 「文件名 + 子串」属静态检查的设计边界：8/8 PASS 不等于脚手架可一键运行，
+  可运行性由后续 DP/QA 的实际启动验证承担。
 - 本验证器只用 Python 标准库，跨平台、可重跑；`--root` 仅用于自测夹具。
 """
 
@@ -54,10 +58,12 @@ SOURCE_SUFFIXES = {".py", ".js", ".ts", ".vue"}
 
 ENV_LINE = re.compile(r"^([A-Z][A-Z0-9_]*)=(.*)$")
 SERVICE_LINE = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
-TRACKED_ENV = re.compile(r"^\.env(?:\.|$)")
+# 匹配任意目录层级下的 .env / .env.<name>（Git 路径统一用 / 分隔）。
+TRACKED_ENV = re.compile(r"(?:^|/)\.env(?:\.|$)")
+# 允许 JSON 形式的 "key": "value"；值前后的引号与键后的闭合引号均兼容。
 HARDCODED_CREDENTIAL = re.compile(
     r"(?i)(?:app[_-]?secret|client[_-]?secret|access[_-]?token|api[_-]?key|"
-    r"encrypt[_-]?key|aes[_-]?key|verification[_-]?token)\s*[:=]\s*"
+    r"encrypt[_-]?key|aes[_-]?key|verification[_-]?token)[\"']?\s*[:=]\s*"
     r"['\"][^'\"\s]{8,}['\"]"
 )
 
@@ -144,7 +150,10 @@ def check_compose_services(root: Path, report: Report) -> None:
 
 
 def tracked_env_files(root: Path) -> tuple[list[str], bool]:
-    """返回 (命中的 .env 类文件, 是否使用 Git 元数据判定)。"""
+    """返回 (命中的 .env 类文件, 是否使用 Git 元数据判定)。
+
+    命中范围含任意子目录下的 .env*；`.env.example` 是受控模板，不计入。
+    """
     if (root / ".git").exists():
         result = subprocess.run(
             ["git", "-c", "core.quotepath=false", "ls-files", "--cached"],
@@ -159,13 +168,18 @@ def tracked_env_files(root: Path) -> tuple[list[str], bool]:
         hits = [
             name.strip()
             for name in result.stdout.splitlines()
-            if name.strip() != ".env.example" and TRACKED_ENV.match(name.strip())
+            if name.strip()
+            and name.strip().rsplit("/", 1)[-1] != ".env.example"
+            and TRACKED_ENV.search(name.strip())
         ]
         return hits, True
     hits = [
         path.relative_to(root).as_posix()
-        for path in root.glob(".env*")
-        if path.is_file() and path.name != ".env.example" and TRACKED_ENV.match(path.name)
+        for path in root.rglob(".env*")
+        if path.is_file()
+        and ".git" not in path.relative_to(root).parts
+        and path.name != ".env.example"
+        and TRACKED_ENV.search(path.relative_to(root).as_posix())
     ]
     return hits, False
 
@@ -219,6 +233,9 @@ def check_hardcoded_credentials(root: Path, report: Report) -> None:
             if path.stat().st_size > 1_000_000:
                 continue
             for number, line in enumerate(read_text(path).splitlines(), 1):
+                stripped = line.lstrip()
+                if stripped.startswith(("#", "//", "/*", "<!--")):
+                    continue
                 if HARDCODED_CREDENTIAL.search(line):
                     hits.append(f"{path.relative_to(root).as_posix()}:{number}")
     scanned = ", ".join(name for name in SOURCE_DIRS if (root / name).is_dir()) or "无源码目录"
