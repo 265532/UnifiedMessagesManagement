@@ -21,10 +21,12 @@ verify」，因此任何阈值改动必须随 Harness 规则变更单独提交�
 - lint 工具的实际执行由 `.github/workflows/` 的必需检查承担；本验证器只判定
   「lint 已接线」，不把配置存在冒充为 lint 已跑绿。AGENTS.md 第 9 节只要求
   `verification.commands` 跨平台可重跑，故未把 `ruff`/`npm` 调用写入 commands。
-- `harness.py ci`（结构、密钥扫描、已通过任务证据复核）由 feature_list.json 的
-  commands 执行；Compose 编排的静态判定由本验证器第 2 项承担。
-  `docker compose config --quiet` 因不可重跑、依赖 Docker 与 cwd，已于
-  2026-11-27 裁决从 commands 移除。
+- 结构与密钥扫描由 feature_list.json 的 commands 中的 `validate` / `scan-secrets`
+  执行；`harness.py ci` 由 CI 与 pre-commit 入口独立调用。commands 中不得写入
+  `harness.py ci` 本身：ci 会重跑所有已通过任务的 commands，自引用会无限递归
+  （2026-11-27 实现 IM-01 时发现并修复）。Compose 编排的静态判定由本验证器
+  第 2 项承担；`docker compose config --quiet` 因不可重跑、依赖 Docker 与 cwd，
+  已于 2026-11-27 裁决从 commands 移除。
 - 「文件名 + 子串」属静态检查的设计边界：8/8 PASS 不等于脚手架可一键运行，
   可运行性由后续 DP/QA 的实际启动验证承担。
 - 本验证器只用 Python 标准库，跨平台、可重跑；`--root` 仅用于自测夹具。
