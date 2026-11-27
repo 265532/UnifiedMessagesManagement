@@ -2,27 +2,47 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-11-26 核对）
+## 当前交接（2026-11-27 核对）
 
-- 当前分支：`harness/bootstrap`。2026-11-26 10:40 核对：`0e22040` 及更早提交均已推送到 `origin/harness/bootstrap`；本地另有 `1194d96`（删 DS-07 / 取消 PDF）、`b39696c`（PREP-03 归档与 G0 转正）两笔**未推送，ahead 2**。11-23 记录中"提交均未推送"的说法已过时。未经用户明确批准不 push。
-- 本轮完成：**G1、G2 门禁转正**。PREP-01（廖俊健人工批准，报名 47、赛题 A）、PREP-02（新增 `docs/accounts/checklist.md`）、RA-01~04（需求文档既有内容）、DS-01~06（含三个补齐：schema `msg_type` 别名说明、data-model 索引章节、新增 `docs/design/ui-prototype.md`）共 12 个任务 verify 通过；`gate G1`、`gate G2` 通过并归档。状态 12/32，G0=2/3、G1=4/4、G2=6/6。
-- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）、`0e22040`（纠正过时交接，已推送）、`1194d96`（范围裁剪）、`b39696c`（PREP-03 / G0），后两笔未推送。
+- 当前分支：`harness/bootstrap`。2026-11-27 09:24 核对：`0e22040` 及更早提交均已推送到 `origin/harness/bootstrap`；当时本地有 `1194d96`（删 DS-07 / 取消 PDF）、`b39696c`（PREP-03 归档与 G0 转正）、`3044f07`（IM-01 验证规则）三笔**未推送，ahead 3**。本轮 11-27 分笔提交后未推送数量递增，实时值以 `git branch -vv` 为准；11-26 交接中"ahead 2"与提交列表缺 `3044f07` 的说法已过时（本次更正）。未经用户明确批准不 push。
+- 当前状态：**13/32**，G0=3/3、G1=4/4、G2=6/6，G3 起为 0；IM-01 为 `[ready]`、`passes=false`。`doctor`、`validate`、`ci` 通过（2026-11-27 复核，`CI_EXIT=0`）。
+- G1、G2 转正（2026-11-23）：PREP-01（廖俊健人工批准，报名 47、赛题 A）、PREP-02（新增 `docs/accounts/checklist.md`）、RA-01~04、DS-01~06 共 12 个任务 verify 通过；当时状态 12/32、G0=2/3。PREP-03 与 G0 于 11-26 转正后为 13/32、G0=3/3。
+- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）、`0e22040`（纠正过时交接，已推送）、`1194d96`（范围裁剪）、`b39696c`（PREP-03 / G0）、`3044f07`（IM-01 验证规则），后三笔未推送。
 - **2026-11-26 用户裁决的范围变更**：删除 `DS-07`（初赛设计文档精简版），不再要求 PDF 成品与 ≤10 页实测；G4 必需任务从 5 项减为 4 项，QA-04 依赖同步移除 DS-07，任务总数 33→32。此变更来自用户明确指令，属范围裁剪；已删除任务不计为通过，也没有制造任何 `false→true` 状态变化。此项与 AGENTS.md 第 42 条"不得删除任务来取得通过"不冲突：删除理由是"不用 PDF"，不是为了让门禁假通过。
-- 2026-11-26 核对：`0eae67f` 已把 `layout-format-audit.md` 的修改与 `review/assets/` 提交并推送；当前工作区仅剩 `.workbuddy/` 未跟踪（会话记忆，不入库）。
-- **PREP-03 与 G0 已通过（2026-11-26）**：状态 **13/32**，G0=3/3、G1=4/4、G2=6/6。用户明确指令"直接归档，过了 PREP-03"，批准人廖俊健。证据取自 `main` 分支 `demo/统一消息管理_初赛提交/docs/assets/verify/` 的两张 2026-11-17 真实钉钉截图：`dingtalk-receive-2026-11-17.png`（Web 界面消息入库展示，**非平台侧 @机器人回调截图**）与 `dingtalk-send-2026-11-17.png`（钉钉群内机器人 webhook 推送，含"演示回复"）。已算 SHA-256、写 `.harness/evidence/PREP-03/manifest.json`、`connectivity` 预检通过、`verify PREP-03` 与 `gate G0` 均通过。
+- 2026-11-26 核对：`0eae67f` 已把 `layout-format-audit.md` 的修改与 `review/assets/` 提交并推送；工作区除 `.workbuddy/`（会话记忆，不入库）外无未跟踪文件。
+- **PREP-03 与 G0 已通过（2026-11-26）**：用户明确指令"直接归档，过了 PREP-03"，批准人廖俊健。证据取自 `main` 分支 `demo/统一消息管理_初赛提交/docs/assets/verify/` 的两张 2026-11-17 真实钉钉截图：`dingtalk-receive-2026-11-17.png`（Web 界面消息入库展示，**非平台侧 @机器人回调截图**）与 `dingtalk-send-2026-11-17.png`（钉钉群内机器人 webhook 推送，含"演示回复"）。已算 SHA-256、写 `.harness/evidence/PREP-03/manifest.json`、`connectivity` 预检通过、`verify PREP-03` 与 `gate G0` 均通过。
 - **证据局限（如实记录）**：接收侧是应用侧 Web 界面而非平台侧入站回调，发送侧含"演示回复"字样，群成员头像与会话 ID 可见（未完全脱敏）。飞书截图仅有出站 webhook 推送、无入站成对证据，manifest 中如实记为未通过。此归档基于用户明确指令与人工批准，不改变证据本身的语义边界；不得在对外材料中把它表述为"完整的平台侧真实收发闭环验证"。
 - 事实更正：11-23 记录"仓库无 demo"是不完整的——`demo/` 在 `main`/`origin/main` 分支（42 个文件），当前 `harness/bootstrap` 分支从未包含它。用户后来解除"忽略 demo"禁令，授权核查其中验证图。
-- **IM-01 验证规则已补齐（2026-11-26）**：依 AGENTS.md 第 4 节第 38 条，由 Arch/Super 按 ADR-0001 技术栈定义并**单独提交**验证规则；未写任何产品实现，未改 `passes`、DoD、依赖、负责人。`verification.ready=false→true`，状态仍 **13/32**，IM-01 由 `[needs-verification]` 变为 `[ready]`，`passes=false` 不变；**未运行 `verify IM-01`**（脚手架尚不存在，避免生成无意义失败记录）。
+- **IM-01 验证规则已补齐（2026-11-26）**：依 AGENTS.md 第 4 节第 38 条，由 Arch/Super 按 ADR-0001 技术栈定义并**单独提交**验证规则；未写任何产品实现，未改 `passes`、DoD、依赖、负责人。`verification.ready=false→true`，状态仍 13/32，IM-01 由 `[needs-verification]` 变为 `[ready]`，`passes=false` 不变；**未运行 `verify IM-01`**（脚手架尚不存在，避免生成无意义失败记录）。
 - 新增治理层验证器 `.harness/scripts/check_scaffold.py`（受保护路径、仅标准库、跨平台、`--root` 可自测），把阈值变成可执行判定：①必需脚手架文件 8/8 ②Compose 服务 6/6（web/api/worker/mysql/redis/nginx）③入库 `.env` 类文件 0 个 ④`.env.example` 非空赋值 0 个（仅允许 `TOKEN_REFRESH_SKEW_SECONDS`、`SESSION_IDLE_MINUTES` 两个非敏感默认值）⑤源码硬编码凭据 0 处 ⑥lint 接线 4/4 ⑦分支规范 2/2 ⑧README 一键启动说明 1/1。
-- IM-01 规则含 9 项 `files` 证据（含验证器自身；改动阈值会造成哈希变化，被 `ci` 判定需重新 verify）与 4 条 `commands`：`harness.py ci`、`check_scaffold.py`、Harness 27 项单测、`docker compose config --quiet`。
-- 判定力实测：当前仓库 **4/8 FAIL**（脚手架未实现，退出码 1）；临时完整夹具 **8/8 PASS**（退出码 0）；注入一处硬编码凭据后 **7/8 FAIL** 并精确命中 `src/main.py:3`。`scan-secrets` 对新脚本无误报。
-- **两处待 Super Agent / Owner 裁决（不得自行选择，AGENTS.md 第 2、5 条）**：
-  1. `roles.json` 中 Dev-Core 仅可写 `src/`、`tests/`、`scripts/`、`.harness/evidence/IM-`；而规则要求的 `docker-compose.yml`、`pyproject.toml`、`README.md`（仓库根）、`web/package.json`（Dev-FE）、`.github/workflows/*.yml`（DevOps）均越界。按第 57 条须先由 Super Agent 调整任务或授权范围，Dev-Core 不得静默扩大权限。CI lint 步骤可新建 `.github/workflows/lint.yml`，无需改受保护的 `harness.yml`。
-  2. DoD 写"lint 与 Harness CI 通过"，但 AGENTS.md 第 9 节要求 `verification.commands` 不依赖需额外安装第三方的命令，因此未把 `ruff` / `npm run lint` 写入 commands；验证器只判定 lint 已接线（配置 + 脚本 + CI 步骤 4/4），**lint 实际跑绿由 CI 必需检查承担**。此取舍不得表述为"lint 已通过"，需 Owner 确认是否为 lint 执行结果另立证据口径。
-- 本轮改动落在受保护路径 `.harness/feature_list.json`、`.harness/scripts/`（见 `project.json.policy.protected_paths`）。本地提交不等于外部信任锚，合并 `main` 时须 CODEOWNERS Owner 审查与必需 CI 状态检查。
-- **唯一推荐下一动作**：先由 Super Agent 裁决上述写路径与 lint 证据口径；裁决后 Dev-Core 再按已冻结的 8 项阈值实现 IM-01 脚手架，随后运行 `verify IM-01`。在此之前不得开工实现，也不得把 `[ready]` 说成任务已通过。
+- IM-01 规则含 9 项 `files` 证据与 4 条 `commands`：`harness.py ci`、`check_scaffold.py`、Harness 27 项单测、`docker compose config --quiet`。**2026-11-27 更正**：`files` 条目只有 `path`+`contains`、无 `sha256` 字段；`harness.py:113-120` 的哈希比对经 `:250-259` 只对 `passes=true` 任务生效，IM-01 尚未通过且 `last_verification=null`，因此当前改动验证器**不会**触发 `ci` 的"需重新 verify"。原"改动阈值会造成哈希变化，被 `ci` 判定需重新 verify"的表述不成立，见下方裁决 4。
+- 判定力实测（脚本输出计的是「通过项数」）：当前仓库 `FAIL (4/8 项通过)`（退出码 1）；临时完整夹具 `PASS (8/8 项通过)`（退出码 0）；注入一处硬编码凭据后 `FAIL (7/8 项通过)`（退出码 1）并精确命中 `src/main.py:3`。`scan-secrets` 对新脚本无误报，Harness 27 项单测通过。
+- **原两处未决已于 2026-11-27 裁决**（详见下节，此处不再列为待裁决）：
+  1. `roles.json` 中 Dev-Core 仅可写 `src/`、`tests/`、`scripts/`、`.harness/evidence/IM-`；规则要求的 `docker-compose.yml`、`pyproject.toml`、`README.md`（仓库根）相对 Dev-Core 越界；`web/package.json` 属 Dev-FE、`.github/workflows/*.yml` 属 DevOps（原交接"均越界"表述已更正）。按第 57 条须由 Super Agent 调整任务或授权范围，Dev-Core 不得静默扩大权限。CI lint 步骤可新建 `.github/workflows/lint.yml`，无需改受保护的 `harness.yml`。
+  2. DoD 写"lint 与 Harness CI 通过"，`verification.commands` 未写 `ruff` / `npm run lint`；验证器只判定 lint 已接线（配置 + 脚本 + CI 步骤 4/4）。AGENTS.md 第 9 节原文只要求"跨平台可重跑的简单命令"，未明文禁止第三方命令，原交接"不依赖需额外安装第三方"属过度解读（已更正）。裁决见下节 2。
+- 11-26 的改动落在受保护路径 `.harness/feature_list.json`、`.harness/scripts/`（见 `project.json.policy.protected_paths`）。本地提交不等于外部信任锚，合并 `main` 时须 CODEOWNERS Owner 审查与必需 CI 状态检查。
 - 禁止：以静态原型、模拟数据或任何非平台侧真实交互的产物充当 PREP-03 证据；不得将本次归档的证据局限隐去后对外声称完整闭环已验证。
 - 已核查替代路径：技能市场无"平台真实收发"技能；连接器候选中虽有钉钉/飞书官方 CLI，但当前账号仅绑定 GitHub；且 `connectivity` 校验强制要求真实文件 + SHA-256 + 真人 `confirmed_by`，因此 PREP-03 无法由 Agent 跳过或用人工以外方式完成。
+
+## 2026-11-27 裁决记录（用户明确授权 Super Agent 一并裁决）
+
+> 裁决依据：AGENTS.md 第 2 节事实源顺序（赛题原文 > `feature_list.json` > `gates.json` > `roles.json` > …），冲突时取共同约束，不自行选择最有利的一份。本记录只定口径与边界；涉及状态文件、验证器或权限文件的**实施动作仍须按第 4、9 节单独提交并经 Owner 审查，本次未执行**。
+
+1. **写路径**：裁决「按角色分工 + 一次性授权」，不改 `roles.json` 的全局权限。IM-01 开工前由 Super Agent 在独立提交中授权 Dev-Core 创建仓库根 `docker-compose.yml`、`pyproject.toml`、`README.md`；`web/package.json` 由 Dev-FE、`.github/workflows/lint.yml` 由 DevOps 各自创建，受保护的 `harness.yml` 不改。授权仅对 IM-01 有效且须随提交留痕，不得静默扩权。
+2. **lint 口径**：裁决「不另立证据口径」。DoD 不改，`commands` 不写 ruff/npm；`check_scaffold.py` 的「lint 接线 4/4」只证明接线，**不得表述为 lint 已通过**。实际跑绿由 IM-01 实现后新增的 CI 必需检查承担；当前 `harness.yml` 无 lint 步骤（实测 0/4），`lint.yml` 随脚手架一并实现。
+3. **H1 描述与证据边界**：裁决「不改写任务描述」。PREP-03 的 title/DoD 保持原文（第 4 节禁止改写任务描述；`passes=true` 来自 11-26 用户明确指令）。通过状态的技术含义限定为「证据归档 + `connectivity` 预检 + 真人批准」，**不等于**平台侧真实收发闭环验证。证据边界固定为：应用 Web 界面消息入库展示 + IM 群机器人 webhook 出站（含「演示回复」）；飞书未通过、无平台侧入站回调、图片未完全脱敏。平台侧成对证据列为后续待办，不删不改 `passes`；若 Owner 坚持修订 title/DoD，须另行书面授权并记录 ADR。
+4. **H2 哈希保护**：裁决「修正表述，机制现状如实记录」。哈希比对只对 `passes=true` 生效，IM-01 无 sha256 字段、`last_verification=null`，改动验证器当前不会触发重新验证（见上方更正）。「未通过任务的规则文件哈希锚定」列为后续独立 Harness 治理变更（改 `harness.py` + 单测 + 单独提交）；在此之前，任何对 `check_scaffold.py` 的改动必须随同一提交重新定义规则并登记，不得静默改动。
+5. **compose 命令**：裁决「从 `verification.commands` 移除 `docker compose config --quiet`」。理由：不以 `python ` 开头、依赖 Docker 安装、Compose 向上搜索父目录使结果依赖 cwd，不满足第 9 节「跨平台可重跑」；当前仓库无 compose 文件时 EXIT=1。其语义由验证器第 2 项（Compose 服务 6/6）承担，判定力不降。此属验证规则变更，须由 Arch/Super 单独提交并留痕，本次仅记录裁决。
+6. **验证器判定力**：裁决「补强安全检测，接受静态检查边界」。批准修正 3 处：子目录 `.env` 入库漏检、`{"app_secret": "..."}` 类写法漏检、注释误报；8 项量化阈值不变（不提高也不降低）。「文件名 + 子串」弱判定接受为静态检查的设计边界——「纯净 checkout 可一键启动」由后续 DP/QA 实际运行验证承担，**8/8 PASS 不等于脚手架可运行**。补强须配单测与临时夹具复现，单独提交。
+7. **裁决边界（赛题原文 ≤10 页）**：裁决「取两者交集，不覆盖最高事实源」。`docs/智能应用创新开发大赛_比赛设计文档.md:201` 的「设计文档精简版不超过 10 页」作为**内容目标**保留，不删除、不改写赛题原文；11-26 用户裁决取消的是 PDF 成品、`page-budget` 门禁与 DS-07 任务。Word 成品页数由人工目测确认，不作为 Harness 证据；DS-07 删除后不再有任务承载该门禁，也不得重新引入 PDF 或页数实测要求。
+
+**固定口径与禁止项**：PREP-03 `passes=true` / G0 通过只表示证据归档与人工批准完成，不得对外声称平台侧真实收发闭环已验证；IM-01 `[ready]` 不等于通过；8/8 PASS 不等于可运行；lint 接线不等于 lint 已通过。未经用户明确批准不 push、不改 `passes`、不改写任务描述、不删除失败用例、不降低阈值。
+
+**关于历史产物的标注**：`output/00_提交清单.ref/build.py:35`、`output/submission-06-design/stage1/`、`stage2/` 及 `docs/submissions/review/layout-format-audit.md` 第 4 节中残留的 PDF / 页数实测表述，属 2026-11-20 历史构建产物与历史审计发现，按 11-26 裁决保留原发现、不作为当前待办；重跑构建脚本前须先同步源稿口径。`output/` 不在任何角色可写路径内，本次不修改。
+
+**IM-01 一次性授权（2026-11-27 用户批准，已生效）**：依裁决 1，Super Agent 授权 Dev-Core 在 IM-01 实现中额外创建仓库根 `docker-compose.yml`、`pyproject.toml`、`README.md`；`web/package.json` 由 Dev-FE、`.github/workflows/lint.yml` 由 DevOps 在各自可写路径内创建；`.github/workflows/harness.yml`、`.harness/roles.json`、`.harness/feature_list.json` 不在授权范围内，不得改动。授权仅对 IM-01 有效，IM-01 通过后由 Super Agent 复核收回；`roles.json` 全局权限未改，Dev-Core 开工时须引用本条授权，不得据此扩大到其他任务。批准来源：用户 2026-11-27 09:57 明确批准三项实施动作分笔提交。
+
+**唯一推荐下一动作**：三项实施动作已获批准，正按「一次提交一个明确 Harness 变更」分笔提交（① 授权留痕与口径同步 ② 移除 compose 命令 ③ 验证器补强 + 单测），每笔提交前运行 `pre-commit`；三笔完成后 Dev-Core 方可按已冻结的 8 项阈值开工 IM-01，实现完成后运行 `verify IM-01`。本轮未开工实现；在此之前不得 push、不得把 `[ready]` 说成任务已通过。
 
 ## 历史摘要
 
