@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "task_id": "IM-05",
+  "verified_at": "2026-11-28T04:43:46.946581+00:00",
+  "git_head": "eff608c965f0844c75325abd920a58014a0a0bfa",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": ".harness/scripts/check_web.py",
+      "sha256": "466ff2459a87804ed857f3d8a771bde40d7d07f0c4fded40b9272499a3c45fb1"
+    },
+    {
+      "path": "contracts/openapi.json",
+      "sha256": "2704b3127ae898d2c99324585d57a0d2d6452ed70590442f62bf69a3d515345b"
+    },
+    {
+      "path": "web/index.html",
+      "sha256": "f83e55c57379becce6200ae3e3aca5ce5234fc3c97ca55e2ab28808cee9a04ae"
+    },
+    {
+      "path": "web/src/main.js",
+      "sha256": "94b703fafecdc89fecf5dea411938d3854d191d3eed8314265a16ce53dfe84b3"
+    },
+    {
+      "path": "web/src/App.vue",
+      "sha256": "89430f1330058ee6dc9084b07997713b414b3c707522f36c26931d0e815f7db9"
+    },
+    {
+      "path": "web/src/api/client.js",
+      "sha256": "4e2ae5ca23075ff3660dd7f538cb3dea66c79a74f35d48729cd67ba741ec2784"
+    },
+    {
+      "path": "web/src/api/stream.js",
+      "sha256": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277"
+    },
+    {
+      "path": "web/src/store/state.js",
+      "sha256": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb"
+    },
+    {
+      "path": "web/src/config.js",
+      "sha256": "02d11948e957df66b6852eb6876528b447b3174193b3f83b6a5fbabca2eec905"
+    },
+    {
+      "path": "tests/test_web_contract.py",
+      "sha256": "be31a9023c0a3bd854cb0901c3662b965e412ba7362ac3edf3c8bc2ce7973144"
+    },
+    {
+      "path": "tests/test_web_state.py",
+      "sha256": "40f90cf83340993199cf6fe1e1025d25784384d8bcd945f8489bf7abc4923e0d"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_web.py",
+      "exit_code": 0,
+      "output_tail": "[PASS] 前端入口文件 8/8\n[PASS] 界面组件 6/6\n[PASS] API 路由 8/8\n[PASS] WebSocket 事件 5/5\n[PASS] 断线补拉 4/4\n[PASS] 登录与失败可见性 1/1\n[PASS] 平台隔离 1/1\n       - web/src 无平台专有地址或凭据\n[PASS] 测试套件 2/2\nIM-05 web check: PASS (8/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".....................................................\n----------------------------------------------------------------------\nRan 53 tests in 0.060s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.744s\n\nOK"
+    }
+  ],
+  "errors": []
+}
