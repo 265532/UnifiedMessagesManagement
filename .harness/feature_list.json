@@ -1308,7 +1308,7 @@
       "depends_on": [
         "IM-02"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "格式映射、去重、状态机流转全绿",
         "覆盖率阈值在验证命令中明确，不使用达标等模糊措辞"
@@ -1317,17 +1317,86 @@
         "ready": true,
         "manual": false,
         "files": [
-          {"path": ".harness/scripts/check_qa_core.py", "contains": ["QA-01", "QA_TEST_FILES", "MIN_LINE_COVERAGE"]},
-          {"path": "contracts/message.schema.json", "contains": ["UnifiedMessage", "platform_event_id"]},
-          {"path": "src/core/schema.py", "contains": ["validate_message", "SCHEMA_ENUMS"]},
-          {"path": "src/core/state_machine.py", "contains": ["ALLOWED_TRANSITIONS", "TransitionError"]},
-          {"path": "src/core/store.py", "contains": ["MessageStore", "uk_inbound_event"]},
-          {"path": "src/core/mapping.py", "contains": ["to_unified", "to_outbound"]},
-          {"path": "src/core/router.py", "contains": ["MessageRouter", "UnknownRoute"]},
-          {"path": "src/core/service.py", "contains": ["MessageService", "parse_failed"]},
-          {"path": "tests/test_qa_core_boundaries.py", "contains": ["unittest", "assertRaises"]},
-          {"path": "tests/test_qa_core_faults.py", "contains": ["unittest", "assertRaises", "duplicate"]},
-          {"path": "docs/testing/core-unit-report.md", "contains": ["命令", "退出码", "用例数"]}
+          {
+            "path": ".harness/scripts/check_qa_core.py",
+            "contains": [
+              "QA-01",
+              "QA_TEST_FILES",
+              "MIN_LINE_COVERAGE"
+            ]
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "contains": [
+              "UnifiedMessage",
+              "platform_event_id"
+            ]
+          },
+          {
+            "path": "src/core/schema.py",
+            "contains": [
+              "validate_message",
+              "SCHEMA_ENUMS"
+            ]
+          },
+          {
+            "path": "src/core/state_machine.py",
+            "contains": [
+              "ALLOWED_TRANSITIONS",
+              "TransitionError"
+            ]
+          },
+          {
+            "path": "src/core/store.py",
+            "contains": [
+              "MessageStore",
+              "uk_inbound_event"
+            ]
+          },
+          {
+            "path": "src/core/mapping.py",
+            "contains": [
+              "to_unified",
+              "to_outbound"
+            ]
+          },
+          {
+            "path": "src/core/router.py",
+            "contains": [
+              "MessageRouter",
+              "UnknownRoute"
+            ]
+          },
+          {
+            "path": "src/core/service.py",
+            "contains": [
+              "MessageService",
+              "parse_failed"
+            ]
+          },
+          {
+            "path": "tests/test_qa_core_boundaries.py",
+            "contains": [
+              "unittest",
+              "assertRaises"
+            ]
+          },
+          {
+            "path": "tests/test_qa_core_faults.py",
+            "contains": [
+              "unittest",
+              "assertRaises",
+              "duplicate"
+            ]
+          },
+          {
+            "path": "docs/testing/core-unit-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "用例数"
+            ]
+          }
         ],
         "commands": [
           "python .harness/scripts/harness.py validate",
@@ -1337,7 +1406,80 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-11-28T07:08:35.418835+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/QA-01/result.json",
+        "record_sha256": "671d756f690bb15310b403bbbb6d9af6c890ed04fdb814f67028a90b3b373d41",
+        "files": [
+          {
+            "path": ".harness/scripts/check_qa_core.py",
+            "sha256": "3208a425bb2b2793896978cb8cc0bc0d356cfa6d719c072c7d4f301e8aa05a4f"
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
+          },
+          {
+            "path": "src/core/schema.py",
+            "sha256": "6804091cfaef1b477cb90496a78d82b4eafd2357c446d391abf1bba93891a2b9"
+          },
+          {
+            "path": "src/core/state_machine.py",
+            "sha256": "ae8e3a4e17b0df66b1667e526131d000fc2ba3bc4e16ad2ce64f73894859ccc0"
+          },
+          {
+            "path": "src/core/store.py",
+            "sha256": "9fc52ffa2c6fe44b39baa5b50a12e7eff8618b14fc4ff19ca1b58d13c65c40a8"
+          },
+          {
+            "path": "src/core/mapping.py",
+            "sha256": "573d65543016e55005e63bb65e256c84480942eeaff101f513761945edfcd380"
+          },
+          {
+            "path": "src/core/router.py",
+            "sha256": "727167f99388b394a05115423b2f0d91221e629db8249cab1b92c7b086f5525e"
+          },
+          {
+            "path": "src/core/service.py",
+            "sha256": "8e312cba7b3ad24332667a45d1ea35b7b0264d6c8e378a4ed1dc308978a65672"
+          },
+          {
+            "path": "tests/test_qa_core_boundaries.py",
+            "sha256": "5acd376fc55d6932ddf9ca83149141fe37dcecf652396869dd48ad43a1db4435"
+          },
+          {
+            "path": "tests/test_qa_core_faults.py",
+            "sha256": "cdf5f0887426d3d739e4172ceace4763eb7aa8e1c3984034a465cb0e7ecfeacb"
+          },
+          {
+            "path": "docs/testing/core-unit-report.md",
+            "sha256": "3e03dcc6d76ff6e084b324e22e01f571fd6741074023df9d47114b77d4170145"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_qa_core.py --min-line-coverage 80",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "QA-02",
