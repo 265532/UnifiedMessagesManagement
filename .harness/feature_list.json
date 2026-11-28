@@ -1074,10 +1074,28 @@
         "登录认证生效"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {"path": ".harness/scripts/check_web.py", "contains": ["IM-05", "WEB_ENTRY_FILES", "WS_EVENTS"]},
+          {"path": "contracts/openapi.json", "contains": ["openapi", "/api/v1/messages"]},
+          {"path": "web/index.html", "contains": ["id=\"app\"", "main.js"]},
+          {"path": "web/src/main.js", "contains": ["createApp", "App.vue"]},
+          {"path": "web/src/App.vue", "contains": ["MessageWorkbench", "LoginView"]},
+          {"path": "web/src/api/client.js", "contains": ["API_ROUTES", "401", "reply"]},
+          {"path": "web/src/api/stream.js", "contains": ["/ws/v1", "cursor", "reconnect"]},
+          {"path": "web/src/store/state.js", "contains": ["replying", "send_failed", "unauthorized"]},
+          {"path": "web/src/config.js", "contains": ["API_BASE", "WS_URL"]},
+          {"path": "tests/test_web_contract.py", "contains": ["unittest", "assertRaises"]},
+          {"path": "tests/test_web_state.py", "contains": ["unittest", "assertRaises"]}
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_web.py",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },

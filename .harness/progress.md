@@ -63,7 +63,14 @@
 - **验证**：`check_core.py` **8/8 PASS**（核心模块 6/6、测试套件 5/5、状态机 13/13 + 3/3、幂等去重、契约枚举 4/4、双向转换、平台隔离、路由分发）；产品单测 **38 项 OK**（Schema 映射与异常分支、乐观锁冲突、非法转移、重复事件、parse_failed、send_failed→dead）；Harness 单测 33 项 OK；`verify IM-02` 成功，证据 `.harness/evidence/IM-02/result.json`（`git_head=dc77e3b`、11 个证据文件 SHA-256、5 条命令退出码全 0）；状态 **15/32、G3=2/6**。
 - **实现取舍与边界（不得夸大）**：持久化用标准库 `sqlite3` 承载可重跑单测，两组幂等唯一约束语义与 `contracts/schema.sql` 一致，**MySQL 8 实际部署由后续 DP 任务承担**；本轮未实现 REST/WebSocket API 层、Outbox Worker 的真实发送、平台验签或回执，也未连接任何真实平台。`IM-02 passes=true` 只表示核心服务按冻结阈值通过静态与单测验证，**不等于消息闭环、平台连通或部署已验证**。
 
-**唯一推荐下一动作**：IM-02 已完成。`IM-03`/`IM-04`/`IM-05` 当前均为 `[needs-verification]`；按用户口径，飞书 `IM-03` 等待用户补齐接口后再推进，钉钉 `IM-04` 的真实平台调用须人工批准与真实测试企业，本轮不开工。故由 Arch/Super 先补齐 `IM-05`（Web 统一入口与实时推送）的文件、命令与量化阈值并**单独提交验证规则**，之后才允许 Dev-FE 开工；补规则不等于任务通过。本轮未 push。
+## IM-05 验证规则（2026-11-28 补齐，单独提交）
+
+- 依 AGENTS.md 第 4 节第 38 条，由 Arch/Super 先补齐 `IM-05` 的 `verification`：**仅** `ready=false→true`、11 项 `files`、5 条 `commands`（`validate`、`scan-secrets`、`check_web.py`、产品单测、Harness 单测）；未改 `passes`（仍 false）、DoD、依赖、负责人。补规则时 `check_web.py` 为 **0/8 FAIL**，证明补规则≠通过。
+- 新增受保护验证器 `.harness/scripts/check_web.py`，8 项量化阈值：①前端入口文件 8/8 ②界面组件 6/6（消息流/回复/待办/状态/异常/登录）③API 路由 8/8 覆盖且全部落在 `contracts/openapi.json` 的 paths 内 ④WebSocket 事件 5/5 与 `docs/design/websocket-events.md` 一致 ⑤断线补拉 cursor/reconnect/补拉/去重 4/4 ⑥登录 401 拦截 + 发送中/失败/重试 3/3 + 无乐观假报成功 ⑦平台隔离（`web/src` 0 处平台专有地址或凭据）⑧测试套件 2/2。
+- **验证边界（不得夸大）**：本机无 node/npm/浏览器，也无可运行的 API 服务；规则只做静态结构 + 标准库单测判定。DoD 中的「与核心服务双向联调」「登录认证生效」的实际运行验证由后续 QA/DP 任务与 CI 必需检查承担，**不得据 `check_web.py` 8/8 PASS 声称已联调或登录已实测**。前端只通过冻结 `/api/v1` 与 `/ws/v1` 契约访问后端，不直连数据库、不保存平台密钥。
+- 用户 11-28 口径继续有效：飞书 `IM-03` 等待用户补齐接口；钉钉 `IM-04` 真实平台调用须人工批准与真实测试企业，本轮不开工。当前仍 **15/32、G3=2/6**。
+
+**唯一推荐下一动作**：按已冻结的 8 项阈值实现 `IM-05` 的 Web 统一入口与实时推送（Dev-FE 只在 `web/`、`tests/`、`.harness/evidence/IM-05` 可写路径内），运行 `check_web.py`、产品单测与 `verify IM-05`；在此之前不得声称 IM-05 通过。本轮未 push。
 
 ## 历史摘要
 
