@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "task_id": "IM-02",
+  "verified_at": "2026-11-28T03:30:58.577925+00:00",
+  "git_head": "dc77e3bdaebfc1c48013789b74b88d4da7d971ed",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": ".harness/scripts/check_core.py",
+      "sha256": "c8d0322f29999ff7da557190421aed365363e191a97c8816cc98787b1676ea9b"
+    },
+    {
+      "path": "contracts/message.schema.json",
+      "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
+    },
+    {
+      "path": "src/core/schema.py",
+      "sha256": "6804091cfaef1b477cb90496a78d82b4eafd2357c446d391abf1bba93891a2b9"
+    },
+    {
+      "path": "src/core/state_machine.py",
+      "sha256": "ae8e3a4e17b0df66b1667e526131d000fc2ba3bc4e16ad2ce64f73894859ccc0"
+    },
+    {
+      "path": "src/core/store.py",
+      "sha256": "9fc52ffa2c6fe44b39baa5b50a12e7eff8618b14fc4ff19ca1b58d13c65c40a8"
+    },
+    {
+      "path": "src/core/mapping.py",
+      "sha256": "573d65543016e55005e63bb65e256c84480942eeaff101f513761945edfcd380"
+    },
+    {
+      "path": "src/core/router.py",
+      "sha256": "727167f99388b394a05115423b2f0d91221e629db8249cab1b92c7b086f5525e"
+    },
+    {
+      "path": "src/core/service.py",
+      "sha256": "8e312cba7b3ad24332667a45d1ea35b7b0264d6c8e378a4ed1dc308978a65672"
+    },
+    {
+      "path": "src/adapters/base.py",
+      "sha256": "4a4a988e71e4fc669998170ee6cc9bc0f84f43e8f41049d933980868bb217018"
+    },
+    {
+      "path": "tests/test_service.py",
+      "sha256": "5f378d0335114d6752a6113b9f50a3118428ea0446eca9c6dc25f35544eef1a5"
+    },
+    {
+      "path": "tests/test_store.py",
+      "sha256": "325be798628c2916f66de860390fe668e812aadd97d7d0f6a2a98eef5edd9543"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_core.py",
+      "exit_code": 0,
+      "output_tail": "[PASS] 核心模块 6/6\n[PASS] 测试套件 5/5\n[PASS] 状态机 合法 13/13 + 非法 3/3\n[PASS] 幂等去重 1/1\n       - 首次 inserted=True，重复 inserted=False，消息数=1\n[PASS] 契约枚举 4/4\n       - platform: 契约 2 项 / 实现 2 项\n       - message_type: 契约 3 项 / 实现 3 项\n       - direction: 契约 2 项 / 实现 2 项\n       - status: 契约 11 项 / 实现 11 项\n[PASS] 双向转换 1/1\n       - 保留字段 3/3；异常载荷拒绝=True\n[PASS] 平台隔离 1/1\n       - src/core 无平台专有调用；Adapter 仅暴露抽象接口\n[PASS] 路由分发 1/1\n       - 已注册命中=True；未注册拒绝=True\nIM-02 core check: PASS (8/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": "......................................\n----------------------------------------------------------------------\nRan 38 tests in 0.054s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.878s\n\nOK"
+    }
+  ],
+  "errors": []
+}

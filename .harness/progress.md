@@ -5,9 +5,9 @@
 ## 当前交接（2026-11-28 11:20 核对）
 
 - 当前分支：`harness/bootstrap`。2026-11-27 09:24 核对：`0e22040` 及更早提交均已推送到 `origin/harness/bootstrap`；当时本地有 `1194d96`（删 DS-07 / 取消 PDF）、`b39696c`（PREP-03 归档与 G0 转正）、`3044f07`（IM-01 验证规则）三笔**未推送，ahead 3**。11-27 分笔提交后未推送数量递增，实时值以 `git branch -vv` 为准；11-26 交接中"ahead 2"与提交列表缺 `3044f07` 的说法已过时。未经用户明确批准不 push。
-- 当前状态：**14/32**，G0=3/3、G1=4/4、G2=6/6、**G3=1/6**；IM-01 已通过（`passes=true`，`last_verification` 已归档）。`doctor`、`validate`、`ci`、`pre-commit`、`scan-secrets` 均通过（2026-11-27 复核，退出码均为 0）。
-- G1、G2 转正（2026-11-23）：PREP-01（廖俊健人工批准，报名 47、赛题 A）、PREP-02（新增 `docs/accounts/checklist.md`）、RA-01~04、DS-01~06 共 12 个任务 verify 通过；当时状态 12/32、G0=2/3。PREP-03 与 G0 于 11-26 转正后为 13/32、G0=3/3；IM-01 于 11-27 转正后为 14/32、G3=1/6。
-- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）、`0e22040`（纠正过时交接，已推送）、`1194d96`（范围裁剪）、`b39696c`（PREP-03 / G0）、`3044f07`（IM-01 验证规则）；11-27 另有 `9497d92`（裁决与授权）、`d418415`（移除 compose 命令）、`becd412`（验证器补强 + 单测）三笔实施提交，以及本笔 IM-01 实现提交，均未推送。完整列表见 `git log`。
+- 当前状态：**15/32**，G0=3/3、G1=4/4、G2=6/6、**G3=2/6**；IM-01、IM-02 已通过（`passes=true`，`last_verification` 均已归档）。`doctor`、`validate`、`ci`、`pre-commit`、`scan-secrets` 均通过（2026-11-28 复核，退出码均为 0）。
+- G1、G2 转正（2026-11-23）：PREP-01（廖俊健人工批准，报名 47、赛题 A）、PREP-02（新增 `docs/accounts/checklist.md`）、RA-01~04、DS-01~06 共 12 个任务 verify 通过；当时状态 12/32、G0=2/3。PREP-03 与 G0 于 11-26 转正后为 13/32、G0=3/3；IM-01 于 11-27 转正后为 14/32、G3=1/6；IM-02 于 11-28 转正后为 15/32、G3=2/6。
+- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）、`0e22040`（纠正过时交接，已推送）、`1194d96`（范围裁剪）、`b39696c`（PREP-03 / G0）、`3044f07`（IM-01 验证规则）；11-27 有 `9497d92`（裁决与授权）、`d418415`（移除 compose 命令）、`becd412`（验证器补强 + 单测）、`d2c3571`（IM-01 实现）；11-28 有 `dc77e3b`（IM-02 验证规则）与本笔 IM-02 实现提交，均未推送。完整列表见 `git log`。
 - **2026-11-26 用户裁决的范围变更**：删除 `DS-07`（初赛设计文档精简版），不再要求 PDF 成品与 ≤10 页实测；G4 必需任务从 5 项减为 4 项，QA-04 依赖同步移除 DS-07，任务总数 33→32。此变更来自用户明确指令，属范围裁剪；已删除任务不计为通过，也没有制造任何 `false→true` 状态变化。此项与 AGENTS.md 第 42 条"不得删除任务来取得通过"不冲突：删除理由是"不用 PDF"，不是为了让门禁假通过。
 - 2026-11-26 核对：`0eae67f` 已把 `layout-format-audit.md` 的修改与 `review/assets/` 提交并推送；`.workbuddy/` 为会话记忆，不入库。
 - **PREP-03 与 G0 已通过（2026-11-26）**：用户明确指令"直接归档，过了 PREP-03"，批准人廖俊健。证据取自 `main` 分支 `demo/统一消息管理_初赛提交/docs/assets/verify/` 的两张 2026-11-17 真实钉钉截图：`dingtalk-receive-2026-11-17.png`（Web 界面消息入库展示，**非平台侧 @机器人回调截图**）与 `dingtalk-send-2026-11-17.png`（钉钉群内机器人 webhook 推送，含"演示回复"）。已算 SHA-256、写 `.harness/evidence/PREP-03/manifest.json`、`connectivity` 预检通过、`verify PREP-03` 与 `gate G0` 均通过。
@@ -56,7 +56,14 @@
 - **IM-02 验证规则已补齐并单独提交**（Arch/Super 依第 4 节第 38 条）：仅把 `verification.ready=false→true`，定义 11 项 `files` 证据与 5 条 `commands`（`validate`、`scan-secrets`、`check_core.py`、产品单测、Harness 单测）；未改 `passes`（仍 false）、DoD、依赖、负责人。新增受保护验证器 `.harness/scripts/check_core.py`，8 项量化阈值：①核心模块 6/6 ②测试套件 5/5（含异常分支断言）③状态机合法转移 13/13 + 非法 3/3 ④幂等去重（同 `(platform, platform_event_id)` 二次入库仍 1 条）⑤契约枚举 4/4 与 `message.schema.json` 一致 ⑥双向转换 round-trip + 异常载荷拒绝 ⑦平台隔离（`src/core` 0 处平台专有调用，Adapter 只留抽象接口）⑧路由分发命中/未注册各 1/1。**补规则不等于任务通过**，当前仍 14/32、G3=1/6。
 - **DoD 与实现边界**：IM-02 只做平台无关核心（入库、双向转换、去重、路由、状态机），产品单测覆盖 Schema 映射与异常分支；平台 Adapter 只留接口，不发生真实调用。真实钉钉/飞书收发属 IM-03/IM-04，仍待人工批准与真实测试企业。
 
-**唯一推荐下一动作**：按已冻结的 8 项阈值实现 IM-02 核心与单测，运行 `check_core.py`、产品单测与 `verify IM-02`；在此之前不得声称 IM-02 通过。本轮未 push。
+## IM-02 实现与验证（2026-11-28）
+
+- **实现范围（平台无关）**：`src/core/schema.py`（对齐 `message.schema.json` 的运行时校验）、`state_machine.py`（13 条合法转移，异常分支可追踪）、`store.py`（`uk_inbound_event` 与 `uk_reply_request` 两组幂等唯一约束、乐观锁、状态历史与全局游标、outbox）、`mapping.py`（平台载荷 ↔ 统一消息 ↔ 出站载荷双向转换）、`router.py`（按平台与消息类型分发，未注册路线显式拒绝）、`service.py`（接收、去重入库、路由、状态流转、回复受理与发送失败重试/死信）。`src/adapters/base.py` 定义 `PlatformAdapter` 抽象接口；`feishu.py` 与 `dingtalk.py` 为占位，所有真实调用一律抛 `NotImplementedError`。
+- **用户口径落实**：飞书本轮跳过、只留接口，由用户后续补齐；钉钉参考 demo 的**接口形态与字段语义**（幂等事件标识、单向文本通道、加签与时间戳、收件人须用真实 userId 而非回调加密串、单聊会话名回落），仅写入占位文件的说明文字，**未复制 demo 任何技术实现代码，未写入任何真实 AppKey、Webhook 地址、口令或人员标识，未发起任何真实平台调用**。`feature_list.json` 中 `IM-03`/`IM-04` 的任务描述、`passes`、依赖、`human_required=true` 均未改动。
+- **验证**：`check_core.py` **8/8 PASS**（核心模块 6/6、测试套件 5/5、状态机 13/13 + 3/3、幂等去重、契约枚举 4/4、双向转换、平台隔离、路由分发）；产品单测 **38 项 OK**（Schema 映射与异常分支、乐观锁冲突、非法转移、重复事件、parse_failed、send_failed→dead）；Harness 单测 33 项 OK；`verify IM-02` 成功，证据 `.harness/evidence/IM-02/result.json`（`git_head=dc77e3b`、11 个证据文件 SHA-256、5 条命令退出码全 0）；状态 **15/32、G3=2/6**。
+- **实现取舍与边界（不得夸大）**：持久化用标准库 `sqlite3` 承载可重跑单测，两组幂等唯一约束语义与 `contracts/schema.sql` 一致，**MySQL 8 实际部署由后续 DP 任务承担**；本轮未实现 REST/WebSocket API 层、Outbox Worker 的真实发送、平台验签或回执，也未连接任何真实平台。`IM-02 passes=true` 只表示核心服务按冻结阈值通过静态与单测验证，**不等于消息闭环、平台连通或部署已验证**。
+
+**唯一推荐下一动作**：IM-02 已完成。`IM-03`/`IM-04`/`IM-05` 当前均为 `[needs-verification]`；按用户口径，飞书 `IM-03` 等待用户补齐接口后再推进，钉钉 `IM-04` 的真实平台调用须人工批准与真实测试企业，本轮不开工。故由 Arch/Super 先补齐 `IM-05`（Web 统一入口与实时推送）的文件、命令与量化阈值并**单独提交验证规则**，之后才允许 Dev-FE 开工；补规则不等于任务通过。本轮未 push。
 
 ## 历史摘要
 

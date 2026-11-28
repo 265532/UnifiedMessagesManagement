@@ -826,7 +826,7 @@
         "DS-03",
         "DS-04"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "入库、双向转换、去重、路由、状态机",
         "Schema 映射与异常分支单测全绿"
@@ -835,17 +835,86 @@
         "ready": true,
         "manual": false,
         "files": [
-          {"path": ".harness/scripts/check_core.py", "contains": ["IM-02", "CORE_MODULES", "LEGAL_TRANSITIONS"]},
-          {"path": "contracts/message.schema.json", "contains": ["UnifiedMessage", "platform_event_id"]},
-          {"path": "src/core/schema.py", "contains": ["UnifiedMessage", "validate_message", "SCHEMA_ENUMS"]},
-          {"path": "src/core/state_machine.py", "contains": ["ALLOWED_TRANSITIONS", "TransitionError"]},
-          {"path": "src/core/store.py", "contains": ["MessageStore", "uk_inbound_event"]},
-          {"path": "src/core/mapping.py", "contains": ["to_unified", "to_outbound", "MappingError"]},
-          {"path": "src/core/router.py", "contains": ["MessageRouter", "UnknownRoute"]},
-          {"path": "src/core/service.py", "contains": ["MessageService", "parse_failed"]},
-          {"path": "src/adapters/base.py", "contains": ["PlatformAdapter", "build_send_payload"]},
-          {"path": "tests/test_service.py", "contains": ["unittest", "assertRaises"]},
-          {"path": "tests/test_store.py", "contains": ["unittest", "assertRaises"]}
+          {
+            "path": ".harness/scripts/check_core.py",
+            "contains": [
+              "IM-02",
+              "CORE_MODULES",
+              "LEGAL_TRANSITIONS"
+            ]
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "contains": [
+              "UnifiedMessage",
+              "platform_event_id"
+            ]
+          },
+          {
+            "path": "src/core/schema.py",
+            "contains": [
+              "UnifiedMessage",
+              "validate_message",
+              "SCHEMA_ENUMS"
+            ]
+          },
+          {
+            "path": "src/core/state_machine.py",
+            "contains": [
+              "ALLOWED_TRANSITIONS",
+              "TransitionError"
+            ]
+          },
+          {
+            "path": "src/core/store.py",
+            "contains": [
+              "MessageStore",
+              "uk_inbound_event"
+            ]
+          },
+          {
+            "path": "src/core/mapping.py",
+            "contains": [
+              "to_unified",
+              "to_outbound",
+              "MappingError"
+            ]
+          },
+          {
+            "path": "src/core/router.py",
+            "contains": [
+              "MessageRouter",
+              "UnknownRoute"
+            ]
+          },
+          {
+            "path": "src/core/service.py",
+            "contains": [
+              "MessageService",
+              "parse_failed"
+            ]
+          },
+          {
+            "path": "src/adapters/base.py",
+            "contains": [
+              "PlatformAdapter",
+              "build_send_payload"
+            ]
+          },
+          {
+            "path": "tests/test_service.py",
+            "contains": [
+              "unittest",
+              "assertRaises"
+            ]
+          },
+          {
+            "path": "tests/test_store.py",
+            "contains": [
+              "unittest",
+              "assertRaises"
+            ]
+          }
         ],
         "commands": [
           "python .harness/scripts/harness.py validate",
@@ -855,7 +924,80 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-11-28T03:30:58.577925+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/IM-02/result.json",
+        "record_sha256": "20aacea6a1044ac631174c988d2fe441402d019f00ef073666c391cea33881c3",
+        "files": [
+          {
+            "path": ".harness/scripts/check_core.py",
+            "sha256": "c8d0322f29999ff7da557190421aed365363e191a97c8816cc98787b1676ea9b"
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
+          },
+          {
+            "path": "src/core/schema.py",
+            "sha256": "6804091cfaef1b477cb90496a78d82b4eafd2357c446d391abf1bba93891a2b9"
+          },
+          {
+            "path": "src/core/state_machine.py",
+            "sha256": "ae8e3a4e17b0df66b1667e526131d000fc2ba3bc4e16ad2ce64f73894859ccc0"
+          },
+          {
+            "path": "src/core/store.py",
+            "sha256": "9fc52ffa2c6fe44b39baa5b50a12e7eff8618b14fc4ff19ca1b58d13c65c40a8"
+          },
+          {
+            "path": "src/core/mapping.py",
+            "sha256": "573d65543016e55005e63bb65e256c84480942eeaff101f513761945edfcd380"
+          },
+          {
+            "path": "src/core/router.py",
+            "sha256": "727167f99388b394a05115423b2f0d91221e629db8249cab1b92c7b086f5525e"
+          },
+          {
+            "path": "src/core/service.py",
+            "sha256": "8e312cba7b3ad24332667a45d1ea35b7b0264d6c8e378a4ed1dc308978a65672"
+          },
+          {
+            "path": "src/adapters/base.py",
+            "sha256": "4a4a988e71e4fc669998170ee6cc9bc0f84f43e8f41049d933980868bb217018"
+          },
+          {
+            "path": "tests/test_service.py",
+            "sha256": "5f378d0335114d6752a6113b9f50a3118428ea0446eca9c6dc25f35544eef1a5"
+          },
+          {
+            "path": "tests/test_store.py",
+            "sha256": "325be798628c2916f66de860390fe668e812aadd97d7d0f6a2a98eef5edd9543"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_core.py",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "IM-03",
