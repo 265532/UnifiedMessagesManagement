@@ -2,7 +2,7 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-11-27 11:10 核对）
+## 当前交接（2026-11-28 11:20 核对）
 
 - 当前分支：`harness/bootstrap`。2026-11-27 09:24 核对：`0e22040` 及更早提交均已推送到 `origin/harness/bootstrap`；当时本地有 `1194d96`（删 DS-07 / 取消 PDF）、`b39696c`（PREP-03 归档与 G0 转正）、`3044f07`（IM-01 验证规则）三笔**未推送，ahead 3**。11-27 分笔提交后未推送数量递增，实时值以 `git branch -vv` 为准；11-26 交接中"ahead 2"与提交列表缺 `3044f07` 的说法已过时。未经用户明确批准不 push。
 - 当前状态：**14/32**，G0=3/3、G1=4/4、G2=6/6、**G3=1/6**；IM-01 已通过（`passes=true`，`last_verification` 已归档）。`doctor`、`validate`、`ci`、`pre-commit`、`scan-secrets` 均通过（2026-11-27 复核，退出码均为 0）。
@@ -49,7 +49,14 @@
 - **执行中发现并修复的阻断（如实记录）**：首次 `verify IM-01` 后运行 `ci` 被 SIGTERM 中断，诊断确认 `verification.commands` 首条 `harness.py ci` 造成自引用递归（`ci()` 会重跑所有已通过任务的 commands）。已把该条拆为等价的 `validate` + `scan-secrets`（判定力不降），并同步修正 `check_scaffold.py` docstring。修正后第一次重跑 `verify` 因 `validate` 检查到旧证据哈希而按 Harness 设计失败、`passes` 回退 13/32 并归档失败记录；在回退状态上第二次 `verify` 成功，最终归档为成功记录。**失败记录按 Harness 行为被成功记录覆盖，未手工删除任何 evidence**；此经过在此留痕。
 - **DoD 与证据边界（不得夸大）**：本轮**未执行 `docker compose up`、未实测服务启动，也未运行 `ruff` / `npm run lint`**；8/8 PASS 只表示静态接线齐全，「纯净 checkout 可一键启动」与 lint 实际跑绿由后续 DP 部署演练和 CI 必需检查承担。镜像构建脚本（`deploy/`）、数据库迁移与产品闭环仍待 IM-02 起实现；`src/main.py` 只有健康检查端点，不得说成消息闭环已实现。
 
-**唯一推荐下一动作**：IM-01 已完成并解锁下游，但 `IM-02`、`IM-05` 当前均为 `[needs-verification]`（`verification.ready=false`）。按 AGENTS.md 第 4 节第 38 条，**先由 Arch/Super 补齐 IM-02 的文件、命令与量化阈值并单独提交验证规则**，之后才允许 Dev-Core 开工 IM-02；IM-05 的规则补齐按「一次只选一个主任务」顺延。补规则不等于任务通过。本轮未开工 IM-02、未 push。
+## 2026-11-28 用户口径与 IM-02 验证规则
+
+- **用户 11-28 明确口径**：钉钉的真实调用信息可参考 `main` 分支 demo；飞书暂时跳过、只留接口，后续由用户补齐；若 demo 无法参考，钉钉同飞书一致（仅留接口）。此为用户陈述，**不改变** `feature_list.json` 中 `IM-03`/`IM-04` 的任务描述、`passes` 或依赖；两任务仍为 `human_required=true`，真实平台操作须人工批准。
+- **demo 评估（只读，未搬代码）**：`main:demo/统一消息管理_初赛提交/` 下的 `docs/钉钉接入指南.md`、`docs/验证记录.md`、`README.md`、`.env.example` 提供了可参考的钉钉调用形态——群机器人 Webhook 加签（HMAC-SHA256 + 毫秒时间戳 + URL 编码）、Stream 长连接入站（免公网）、机器人单聊发送接口、`msgId` 作幂等键、`senderId` 为加密串需换通讯录真实 userId、单聊会话名回落昵称、群机器人只能发文本且单向。这些**仅作为后续 IM-04 接口设计参考**。文档同时含真实 AppKey、userId、Webhook 地址片段与人员标识，按 AGENTS.md 第 1、6 节一律不写入本分支、报告、截图或日志；本轮未复制 demo 任何技术实现代码。
+- **IM-02 验证规则已补齐并单独提交**（Arch/Super 依第 4 节第 38 条）：仅把 `verification.ready=false→true`，定义 11 项 `files` 证据与 5 条 `commands`（`validate`、`scan-secrets`、`check_core.py`、产品单测、Harness 单测）；未改 `passes`（仍 false）、DoD、依赖、负责人。新增受保护验证器 `.harness/scripts/check_core.py`，8 项量化阈值：①核心模块 6/6 ②测试套件 5/5（含异常分支断言）③状态机合法转移 13/13 + 非法 3/3 ④幂等去重（同 `(platform, platform_event_id)` 二次入库仍 1 条）⑤契约枚举 4/4 与 `message.schema.json` 一致 ⑥双向转换 round-trip + 异常载荷拒绝 ⑦平台隔离（`src/core` 0 处平台专有调用，Adapter 只留抽象接口）⑧路由分发命中/未注册各 1/1。**补规则不等于任务通过**，当前仍 14/32、G3=1/6。
+- **DoD 与实现边界**：IM-02 只做平台无关核心（入库、双向转换、去重、路由、状态机），产品单测覆盖 Schema 映射与异常分支；平台 Adapter 只留接口，不发生真实调用。真实钉钉/飞书收发属 IM-03/IM-04，仍待人工批准与真实测试企业。
+
+**唯一推荐下一动作**：按已冻结的 8 项阈值实现 IM-02 核心与单测，运行 `check_core.py`、产品单测与 `verify IM-02`；在此之前不得声称 IM-02 通过。本轮未 push。
 
 ## 历史摘要
 

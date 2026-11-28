@@ -832,10 +832,28 @@
         "Schema 映射与异常分支单测全绿"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {"path": ".harness/scripts/check_core.py", "contains": ["IM-02", "CORE_MODULES", "LEGAL_TRANSITIONS"]},
+          {"path": "contracts/message.schema.json", "contains": ["UnifiedMessage", "platform_event_id"]},
+          {"path": "src/core/schema.py", "contains": ["UnifiedMessage", "validate_message", "SCHEMA_ENUMS"]},
+          {"path": "src/core/state_machine.py", "contains": ["ALLOWED_TRANSITIONS", "TransitionError"]},
+          {"path": "src/core/store.py", "contains": ["MessageStore", "uk_inbound_event"]},
+          {"path": "src/core/mapping.py", "contains": ["to_unified", "to_outbound", "MappingError"]},
+          {"path": "src/core/router.py", "contains": ["MessageRouter", "UnknownRoute"]},
+          {"path": "src/core/service.py", "contains": ["MessageService", "parse_failed"]},
+          {"path": "src/adapters/base.py", "contains": ["PlatformAdapter", "build_send_payload"]},
+          {"path": "tests/test_service.py", "contains": ["unittest", "assertRaises"]},
+          {"path": "tests/test_store.py", "contains": ["unittest", "assertRaises"]}
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_core.py",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
