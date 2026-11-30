@@ -2,12 +2,12 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-11-30 11:00 核对）
+## 当前交接（2026-11-30 11:15 核对）
 
 - 当前分支：`harness/bootstrap`。2026-11-27 09:24 核对：`0e22040` 及更早提交均已推送到 `origin/harness/bootstrap`；当时本地有 `1194d96`（删 DS-07 / 取消 PDF）、`b39696c`（PREP-03 归档与 G0 转正）、`3044f07`（IM-01 验证规则）三笔**未推送，ahead 3**。11-27/11-28/11-30 分笔提交后未推送数量递增，实时值以 `git branch -vv` 为准；11-26 交接中"ahead 2"与提交列表缺 `3044f07` 的说法已过时。未经用户明确批准不 push。
-- 当前状态：**17/32**，G0=3/3、G1=4/4、G2=6/6、**G3=3/6、G4=1/4**；IM-01、IM-02、IM-05、QA-01 已通过（`passes=true`）。`IM-03` 验证规则已补齐、`IM-04` 规则待补，两者 `passes` 均仍为 false、未实现、未 verify。`doctor`、`validate`、`ci`、`pre-commit`、`scan-secrets` 均通过（2026-11-30 复核，退出码均为 0）。
+- 当前状态：**17/32**，G0=3/3、G1=4/4、G2=6/6、**G3=3/6、G4=1/4**；IM-01、IM-02、IM-05、QA-01 已通过（`passes=true`）。`IM-03`、`IM-04` 验证规则均已补齐（`ready=true`、`manual=true`），但两者 `passes` 仍为 false、未实现、未 verify。`doctor`、`validate`、`ci`、`pre-commit`、`scan-secrets` 均通过（2026-11-30 复核，退出码均为 0）。
 - G1、G2 转正（2026-11-23）：PREP-01（廖俊健人工批准，报名 47、赛题 A）、PREP-02（新增 `docs/accounts/checklist.md`）、RA-01~04、DS-01~06 共 12 个任务 verify 通过；当时状态 12/32、G0=2/3。PREP-03 与 G0 于 11-26 转正后为 13/32、G0=3/3；IM-01 于 11-27 转正后为 14/32、G3=1/6；IM-02 于 11-28 转正后为 15/32、G3=2/6；IM-05 转正后为 16/32、G3=3/6；QA-01 转正后为 17/32、G4=1/4。
-- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）、`0e22040`（纠正过时交接，已推送）、`1194d96`（范围裁剪）、`b39696c`（PREP-03 / G0）、`3044f07`（IM-01 验证规则）；11-27 有 `9497d92`（裁决与授权）、`d418415`（移除 compose 命令）、`becd412`（验证器补强 + 单测）、`d2c3571`（IM-01 实现）；11-28 有 `dc77e3b`（IM-02 验证规则）、`e1a3cbc`（IM-02 实现）、`eff608c`（IM-05 验证规则）、`e1ec0be`（IM-05 实现）、`8a51aac`（QA-01 验证规则）、`a7300f2`（QA-01 实现）；11-30 有本笔 IM-03 验证规则提交，均未推送。完整列表见 `git log`。
+- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）、`0e22040`（纠正过时交接，已推送）、`1194d96`（范围裁剪）、`b39696c`（PREP-03 / G0）、`3044f07`（IM-01 验证规则）；11-27 有 `9497d92`（裁决与授权）、`d418415`（移除 compose 命令）、`becd412`（验证器补强 + 单测）、`d2c3571`（IM-01 实现）；11-28 有 `dc77e3b`（IM-02 验证规则）、`e1a3cbc`（IM-02 实现）、`eff608c`（IM-05 验证规则）、`e1ec0be`（IM-05 实现）、`8a51aac`（QA-01 验证规则）、`a7300f2`（QA-01 实现）；11-30 有 `ac80353`（IM-03 验证规则 + 共享验证器）与本笔 IM-04 验证规则提交，均未推送。完整列表见 `git log`。
 - **2026-11-26 用户裁决的范围变更**：删除 `DS-07`（初赛设计文档精简版），不再要求 PDF 成品与 ≤10 页实测；G4 必需任务从 5 项减为 4 项，QA-04 依赖同步移除 DS-07，任务总数 33→32。此变更来自用户明确指令，属范围裁剪；已删除任务不计为通过，也没有制造任何 `false→true` 状态变化。此项与 AGENTS.md 第 42 条"不得删除任务来取得通过"不冲突：删除理由是"不用 PDF"，不是为了让门禁假通过。
 - 2026-11-26 核对：`0eae67f` 已把 `layout-format-audit.md` 的修改与 `review/assets/` 提交并推送；`.workbuddy/` 为会话记忆，不入库。
 - **PREP-03 与 G0 已通过（2026-11-26）**：用户明确指令"直接归档，过了 PREP-03"，批准人廖俊健。证据取自 `main` 分支 `demo/统一消息管理_初赛提交/docs/assets/verify/` 的两张 2026-11-17 真实钉钉截图：`dingtalk-receive-2026-11-17.png`（Web 界面消息入库展示，**非平台侧 @机器人回调截图**）与 `dingtalk-send-2026-11-17.png`（钉钉群内机器人 webhook 推送，含"演示回复"）。已算 SHA-256、写 `.harness/evidence/PREP-03/manifest.json`、`connectivity` 预检通过、`verify PREP-03` 与 `gate G0` 均通过。
@@ -102,7 +102,9 @@
 - **用户 11-30 选择**：只补齐 `IM-03` / `IM-04` 的验证规则并各单独提交；不归档证据、不跑 verify、不触碰真实平台、不 push。
 - **IM-03 验证规则已补齐并单独提交**：仅 `verification.ready=false→true`（保留 `manual=true`、`human_required=true`），定义 7 项 `files` 与 5 条 `commands`；未改 `passes`（仍 false）、DoD、依赖、负责人。新增共享受保护验证器 `.harness/scripts/check_connector.py`（`--platform feishu|dingtalk --min-evidence 1`），8 项量化阈值：Adapter 实现、统一接口复用 4/4、离线单测（验签/映射/幂等/token）、无硬编码凭据、M1/M2 manifest 5/5（真人 `confirmed_by`）、真实收发成对证据（文件存在 + SHA-256 匹配）、平台成功返回码与语义边界、Mock 与真实分离。规则明确 **Mock 通过不等于 M1/M2 通过**，不降低 DoD 的真实收发与证据归档要求。补规则阶段实测 `check_connector.py --platform feishu --min-evidence 1` 为 **FAIL (0/8)**，证明补规则≠通过。
 
-**唯一推荐下一动作**：按用户 11-30 选择，补齐 `IM-04`（钉钉）的验证规则并**单独提交**（复用同一验证器，不改验证器文件以免破坏 IM-03 证据哈希）；仍不归档证据、不跑 verify、不 push。
+- **IM-04 验证规则已补齐并单独提交**：仅 `verification.ready=false→true`（保留 `manual=true`、`human_required=true`），定义 7 项 `files` 与 5 条 `commands`，复用 `check_connector.py --platform dingtalk --min-evidence 1`；**未修改验证器文件**（避免影响 IM-03 的证据口径），未改 `passes`/DoD/依赖/负责人。补规则阶段该命令实测 **FAIL (0/8)**，同样证明补规则≠通过。
+
+**唯一推荐下一动作（受阻交接）**：`IM-03` / `IM-04` 验证规则均已补齐并分别单独提交，两任务仍 `human_required=true`、`passes=false`。要推进验收，须由用户明确三件事：① `verify` 所需的**真人批准人姓名**（AI 不得代填）；② 是否授权后续真实测试企业收发操作；③ 补齐 M1/M2 **原始可复核证据**（日志/截图、SHA-256、平台返回码、真人 `confirmed_by`），并先把 `docs/多平台连接器-信息.txt` 排除出 Git 跟踪范围。在此之前本轮不归档证据、不跑 `verify`、不自行开工 Adapter 实现、不 push。
 
 ## 历史摘要
 
