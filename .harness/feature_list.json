@@ -749,10 +749,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-11-27T03:17:11.585306+00:00",
+        "verified_at": "2026-11-30T03:32:17.507997+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-01/result.json",
-        "record_sha256": "d6b9796e20462e13cf40e0a4a4466a6e717deeec88edacb3087ece7552de1dd8",
+        "record_sha256": "07dfe27a9512a238f0f5c82efa0ba77093e0ae8ecb593906177ebd49060aa75d",
         "files": [
           {
             "path": ".harness/scripts/check_scaffold.py",
@@ -772,7 +772,7 @@
           },
           {
             "path": ".gitignore",
-            "sha256": "d964c9be64740bb17831b7e958cfad6fd661c4bbc3daf8209e8999cd83449fcd"
+            "sha256": "856db516d7fe26873a8550e20bfc09e1ab483a686ab4e8751f0e910a9fef9f4f"
           },
           {
             "path": "pyproject.toml",
@@ -925,10 +925,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-11-28T03:30:58.577925+00:00",
+        "verified_at": "2026-11-30T03:32:28.777892+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-02/result.json",
-        "record_sha256": "20aacea6a1044ac631174c988d2fe441402d019f00ef073666c391cea33881c3",
+        "record_sha256": "bcaafdaed71c1bea18d91a9d32b586fbac1ce93f4df0b49be5dcee945523789d",
         "files": [
           {
             "path": ".harness/scripts/check_core.py",
@@ -1022,13 +1022,59 @@
         "ready": true,
         "manual": true,
         "files": [
-          {"path": ".harness/scripts/check_connector.py", "contains": ["IM-03", "IM-04", "CONNECTOR_SPECS"]},
-          {"path": "src/adapters/base.py", "contains": ["PlatformAdapter", "build_send_payload"]},
-          {"path": "contracts/message.schema.json", "contains": ["UnifiedMessage", "platform_event_id"]},
-          {"path": "contracts/openapi.json", "contains": ["/webhooks/{platform}", "/api/v1/messages"]},
-          {"path": "connectors/feishu_adapter.py", "contains": ["PlatformAdapter", "normalize", "verify_signature", "build_send_payload"]},
-          {"path": "tests/test_feishu_adapter.py", "contains": ["unittest", "assertRaises"]},
-          {"path": ".harness/evidence/IM-03/manifest.json", "contains": ["confirmed_by", "confirmed_at", "sha256"]}
+          {
+            "path": ".harness/scripts/check_connector.py",
+            "contains": [
+              "IM-03",
+              "IM-04",
+              "CONNECTOR_SPECS"
+            ]
+          },
+          {
+            "path": "src/adapters/base.py",
+            "contains": [
+              "PlatformAdapter",
+              "build_send_payload"
+            ]
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "contains": [
+              "UnifiedMessage",
+              "platform_event_id"
+            ]
+          },
+          {
+            "path": "contracts/openapi.json",
+            "contains": [
+              "/webhooks/{platform}",
+              "/api/v1/messages"
+            ]
+          },
+          {
+            "path": "connectors/feishu_adapter.py",
+            "contains": [
+              "PlatformAdapter",
+              "normalize",
+              "verify_signature",
+              "build_send_payload"
+            ]
+          },
+          {
+            "path": "tests/test_feishu_adapter.py",
+            "contains": [
+              "unittest",
+              "assertRaises"
+            ]
+          },
+          {
+            "path": ".harness/evidence/IM-03/manifest.json",
+            "contains": [
+              "confirmed_by",
+              "confirmed_at",
+              "sha256"
+            ]
+          }
         ],
         "commands": [
           "python .harness/scripts/harness.py validate",
@@ -1063,13 +1109,59 @@
         "ready": true,
         "manual": true,
         "files": [
-          {"path": ".harness/scripts/check_connector.py", "contains": ["IM-03", "IM-04", "CONNECTOR_SPECS"]},
-          {"path": "src/adapters/base.py", "contains": ["PlatformAdapter", "build_send_payload"]},
-          {"path": "contracts/message.schema.json", "contains": ["UnifiedMessage", "platform_event_id"]},
-          {"path": "contracts/openapi.json", "contains": ["/webhooks/{platform}", "/api/v1/messages"]},
-          {"path": "connectors/dingtalk_adapter.py", "contains": ["PlatformAdapter", "normalize", "verify_signature", "build_send_payload"]},
-          {"path": "tests/test_dingtalk_adapter.py", "contains": ["unittest", "assertRaises"]},
-          {"path": ".harness/evidence/IM-04/manifest.json", "contains": ["confirmed_by", "confirmed_at", "sha256"]}
+          {
+            "path": ".harness/scripts/check_connector.py",
+            "contains": [
+              "IM-03",
+              "IM-04",
+              "CONNECTOR_SPECS"
+            ]
+          },
+          {
+            "path": "src/adapters/base.py",
+            "contains": [
+              "PlatformAdapter",
+              "build_send_payload"
+            ]
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "contains": [
+              "UnifiedMessage",
+              "platform_event_id"
+            ]
+          },
+          {
+            "path": "contracts/openapi.json",
+            "contains": [
+              "/webhooks/{platform}",
+              "/api/v1/messages"
+            ]
+          },
+          {
+            "path": "connectors/dingtalk_adapter.py",
+            "contains": [
+              "PlatformAdapter",
+              "normalize",
+              "verify_signature",
+              "build_send_payload"
+            ]
+          },
+          {
+            "path": "tests/test_dingtalk_adapter.py",
+            "contains": [
+              "unittest",
+              "assertRaises"
+            ]
+          },
+          {
+            "path": ".harness/evidence/IM-04/manifest.json",
+            "contains": [
+              "confirmed_by",
+              "confirmed_at",
+              "sha256"
+            ]
+          }
         ],
         "commands": [
           "python .harness/scripts/harness.py validate",
@@ -1196,10 +1288,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-11-28T04:43:46.946581+00:00",
+        "verified_at": "2026-11-30T03:32:45.085754+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-05/result.json",
-        "record_sha256": "5561bde393e33c96b19bd950c7e831f01698fe7befd5c83f985a87f64a86812c",
+        "record_sha256": "466eaafede1c5aa6d5e91da11920eead68973aeea005c5e493b775c8274e10d5",
         "files": [
           {
             "path": ".harness/scripts/check_web.py",
@@ -1435,10 +1527,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-11-28T07:08:35.418835+00:00",
+        "verified_at": "2026-11-30T03:33:00.161304+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-01/result.json",
-        "record_sha256": "671d756f690bb15310b403bbbb6d9af6c890ed04fdb814f67028a90b3b373d41",
+        "record_sha256": "a8139c081cb8ebea7c411952f1556b6222890a95ea70f6126c987300a417a4ea",
         "files": [
           {
             "path": ".harness/scripts/check_qa_core.py",

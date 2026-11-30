@@ -15,3 +15,6 @@ Thumbs.db
 .vscode/
 .idea/
 .harness/evidence/**/*.tmp
+
+# 真实平台凭据（禁止入库；仅通过本地 .env / 环境变量提供）
+docs/多平台连接器-信息.txt
