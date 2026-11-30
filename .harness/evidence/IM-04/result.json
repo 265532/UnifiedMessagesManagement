@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "task_id": "IM-04",
+  "verified_at": "2026-11-30T03:55:12.979258+00:00",
+  "git_head": "43234da9cabf54417284d5dd22ed5b295bcfb58d",
+  "passed": false,
+  "human_approved_by": "廖俊健",
+  "files": [
+    {
+      "path": ".harness/scripts/check_connector.py",
+      "sha256": "c3e69274fb94df4124f42737e9b45a4d914982bc7865b700a74bd35317a64227"
+    },
+    {
+      "path": "src/adapters/base.py",
+      "sha256": "4a4a988e71e4fc669998170ee6cc9bc0f84f43e8f41049d933980868bb217018"
+    },
+    {
+      "path": "contracts/message.schema.json",
+      "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
+    },
+    {
+      "path": "contracts/openapi.json",
+      "sha256": "2704b3127ae898d2c99324585d57a0d2d6452ed70590442f62bf69a3d515345b"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_connector.py --platform dingtalk --min-evidence 1",
+      "exit_code": 1,
+      "output_tail": "[FAIL] Adapter 实现 0/1\n       - 缺失或缺少统一接口标记: connectors/dingtalk_adapter.py\n[FAIL] 统一接口复用 0/4\n       - 未实现方法: normalize\n       - 未实现方法: build_send_payload\n       - 未实现方法: verify_signature\n       - 未实现方法: send\n[FAIL] 离线单测 0/1\n       - 缺少: unittest\n       - 缺少: assertRaises\n       - 缺少: 场景:verify_signature\n       - 缺少: 场景:signature\n       - 缺少: 场景:normalize\n       - 缺少: 场景:duplicate\n       - 缺少: 场景:token\n[FAIL] 无硬编码凭据 0/1\n       - Adapter 与单测文件尚未齐备，无法判定\n[FAIL] M1/M2 manifest 0/5\n       - 缺失或不可解析: .harness/evidence/IM-04/manifest.json\n[FAIL] 真实收发成对证据 0/2\n       - manifest 不可用\n[FAIL] 平台返回与语义边界 0/3\n       - manifest 不可用\n[FAIL] Mock 与真实分离 0/1\n       - 单测未标注 Mock 用例\n       - manifest 未把证据标注为 real / platform\n       - tests/test_dingtalk_adapter.py: 不可解析\nconnector check: FAIL (0/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": "..............................................................................................\n----------------------------------------------------------------------\nRan 94 tests in 0.151s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.708s\n\nOK"
+    }
+  ],
+  "errors": [
+    "证据文件缺失或为空: connectors/dingtalk_adapter.py",
+    "证据文件缺失或为空: tests/test_dingtalk_adapter.py",
+    "证据文件缺失或为空: .harness/evidence/IM-04/manifest.json",
+    "验证命令失败 (1): python .harness/scripts/check_connector.py --platform dingtalk --min-evidence 1; [FAIL] Adapter 实现 0/1\n       - 缺失或缺少统一接口标记: connectors/dingtalk_adapter.py\n[FAIL] 统一接口复用 0/4\n       - 未实现方法: normalize\n       - 未实现方法: build_send_payload\n       - 未实现方法: verify_signature\n       - 未实现方法: send\n[FAIL] 离线单测 0/1\n       - 缺少: unittest\n       - 缺少: assertRaises\n       - 缺少: 场景:verify_signature\n       - 缺少: 场景:signature\n       - 缺少: 场景:normalize\n       - 缺少: 场景:duplicate\n       - 缺少: 场景:token\n[FAIL] 无硬编码凭据 0/1\n       - Adapter 与单测文件尚未齐备，无法判定\n[FAIL] M1/M2 manifest 0/5\n       - 缺失或不可解析: .harness/evidence/IM-04/manifest.json\n[FAIL] 真实收发成对证据 0/2\n       - manifest 不可用\n[FAIL] 平台返回与语义边界 0/3\n       - manifest 不可用\n[FAIL] Mock 与真实分离 0/1\n       - 单测未标注 Mock 用例\n       - manifest 未把证据标注为 real / platform\n       - tests/test_dingtalk_adapter.py: 不可解析\nconnector check: FAIL (0/8 项通过)"
+  ]
+}

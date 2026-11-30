@@ -2,12 +2,12 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-11-30 11:15 核对）
+## 当前交接（2026-11-30 11:52 核对）
 
 - 当前分支：`harness/bootstrap`。2026-11-27 09:24 核对：`0e22040` 及更早提交均已推送到 `origin/harness/bootstrap`；当时本地有 `1194d96`（删 DS-07 / 取消 PDF）、`b39696c`（PREP-03 归档与 G0 转正）、`3044f07`（IM-01 验证规则）三笔**未推送，ahead 3**。11-27/11-28/11-30 分笔提交后未推送数量递增，实时值以 `git branch -vv` 为准；11-26 交接中"ahead 2"与提交列表缺 `3044f07` 的说法已过时。未经用户明确批准不 push。
-- 当前状态：**17/32**，G0=3/3、G1=4/4、G2=6/6、**G3=3/6、G4=1/4**；IM-01、IM-02、IM-05、QA-01 已通过（`passes=true`）。`IM-03`、`IM-04` 验证规则均已补齐（`ready=true`、`manual=true`），但两者 `passes` 仍为 false、未实现、未 verify。`doctor`、`validate`、`ci`、`pre-commit`、`scan-secrets` 均通过（2026-11-30 复核，退出码均为 0）。
+- 当前状态：**17/32**，G0=3/3、G1=4/4、G2=6/6、**G3=3/6、G4=1/4**；IM-01、IM-02、IM-05、QA-01 已通过（`passes=true`）。`IM-03`、`IM-04` 规则均已补齐（`ready=true`、`manual=true`、`human_required=true`）；2026-11-30 11:52 带真人批准人廖俊健运行 `verify` **两者均失败**（各 3 个证据文件缺失 + `check_connector.py` 0/8），`passes` 仍 false、`last_verification` 仍 null，失败记录已归档到 `.harness/evidence/IM-03|IM-04/result.json`。`doctor`、`validate`、`ci`、`pre-commit`、`scan-secrets` 均通过（2026-11-30 复核，退出码均为 0）。
 - G1、G2 转正（2026-11-23）：PREP-01（廖俊健人工批准，报名 47、赛题 A）、PREP-02（新增 `docs/accounts/checklist.md`）、RA-01~04、DS-01~06 共 12 个任务 verify 通过；当时状态 12/32、G0=2/3。PREP-03 与 G0 于 11-26 转正后为 13/32、G0=3/3；IM-01 于 11-27 转正后为 14/32、G3=1/6；IM-02 于 11-28 转正后为 15/32、G3=2/6；IM-05 转正后为 16/32、G3=3/6；QA-01 转正后为 17/32、G4=1/4。
-- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）、`0e22040`（纠正过时交接，已推送）、`1194d96`（范围裁剪）、`b39696c`（PREP-03 / G0）、`3044f07`（IM-01 验证规则）；11-27 有 `9497d92`（裁决与授权）、`d418415`（移除 compose 命令）、`becd412`（验证器补强 + 单测）、`d2c3571`（IM-01 实现）；11-28 有 `dc77e3b`（IM-02 验证规则）、`e1a3cbc`（IM-02 实现）、`eff608c`（IM-05 验证规则）、`e1ec0be`（IM-05 实现）、`8a51aac`（QA-01 验证规则）、`a7300f2`（QA-01 实现）；11-30 有 `ac80353`（IM-03 验证规则 + 共享验证器）与本笔 IM-04 验证规则提交，均未推送。完整列表见 `git log`。
+- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）、`0e22040`（纠正过时交接，已推送）、`1194d96`（范围裁剪）、`b39696c`（PREP-03 / G0）、`3044f07`（IM-01 验证规则）；11-27 有 `9497d92`（裁决与授权）、`d418415`（移除 compose 命令）、`becd412`（验证器补强 + 单测）、`d2c3571`（IM-01 实现）；11-28 有 `dc77e3b`（IM-02 验证规则）、`e1a3cbc`（IM-02 实现）、`eff608c`（IM-05 验证规则）、`e1ec0be`（IM-05 实现）、`8a51aac`（QA-01 验证规则）、`a7300f2`（QA-01 实现）；11-30 有 `ac80353`（IM-03 规则 + 共享验证器）、`a8707b9`（IM-04 规则）、`43234da`（用户本人提交：三份平台记录入库、`.gitignore` 排除凭据、重跑四个已通过任务的 verify）与本笔三项确认归档 + verify 失败证据提交。**事实更正**：`origin/harness/bootstrap` 的本地引用已指向 `43234da`、本地领先 0；此前多轮报告"ahead 13 / 远端停在 `0e22040`"是远端引用缓存过期所致。完整列表见 `git log`；未经用户明确批准不 push。
 - **2026-11-26 用户裁决的范围变更**：删除 `DS-07`（初赛设计文档精简版），不再要求 PDF 成品与 ≤10 页实测；G4 必需任务从 5 项减为 4 项，QA-04 依赖同步移除 DS-07，任务总数 33→32。此变更来自用户明确指令，属范围裁剪；已删除任务不计为通过，也没有制造任何 `false→true` 状态变化。此项与 AGENTS.md 第 42 条"不得删除任务来取得通过"不冲突：删除理由是"不用 PDF"，不是为了让门禁假通过。
 - 2026-11-26 核对：`0eae67f` 已把 `layout-format-audit.md` 的修改与 `review/assets/` 提交并推送；`.workbuddy/` 为会话记忆，不入库。
 - **PREP-03 与 G0 已通过（2026-11-26）**：用户明确指令"直接归档，过了 PREP-03"，批准人廖俊健。证据取自 `main` 分支 `demo/统一消息管理_初赛提交/docs/assets/verify/` 的两张 2026-11-17 真实钉钉截图：`dingtalk-receive-2026-11-17.png`（Web 界面消息入库展示，**非平台侧 @机器人回调截图**）与 `dingtalk-send-2026-11-17.png`（钉钉群内机器人 webhook 推送，含"演示回复"）。已算 SHA-256、写 `.harness/evidence/PREP-03/manifest.json`、`connectivity` 预检通过、`verify PREP-03` 与 `gate G0` 均通过。
@@ -104,7 +104,16 @@
 
 - **IM-04 验证规则已补齐并单独提交**：仅 `verification.ready=false→true`（保留 `manual=true`、`human_required=true`），定义 7 项 `files` 与 5 条 `commands`，复用 `check_connector.py --platform dingtalk --min-evidence 1`；**未修改验证器文件**（避免影响 IM-03 的证据口径），未改 `passes`/DoD/依赖/负责人。补规则阶段该命令实测 **FAIL (0/8)**，同样证明补规则≠通过。
 
-**唯一推荐下一动作（受阻交接）**：`IM-03` / `IM-04` 验证规则均已补齐并分别单独提交，两任务仍 `human_required=true`、`passes=false`。要推进验收，须由用户明确三件事：① `verify` 所需的**真人批准人姓名**（AI 不得代填）；② 是否授权后续真实测试企业收发操作；③ 补齐 M1/M2 **原始可复核证据**（日志/截图、SHA-256、平台返回码、真人 `confirmed_by`），并先把 `docs/多平台连接器-信息.txt` 排除出 Git 跟踪范围。在此之前本轮不归档证据、不跑 `verify`、不自行开工 Adapter 实现、不 push。
+## 2026-11-30 11:52 三项确认归档与 verify 复核
+
+- **来源**：用户廖俊健在本对话明确「我是廖俊健，已确认这三件事」；待确认事项出自本文件上一版「唯一推荐下一动作（受阻交接）」第 ①②③ 条。关联提交 `43234da`（作者 JJL / 用户本人，2026-11-30 11:34:18 +0800）已把三份平台记录入库、`.gitignore` 排除 `docs/多平台连接器-信息.txt`、并对 `IM-01`/`IM-02`/`IM-05`/`QA-01` 重新 verify 刷新 `.gitignore` 变更引发的文件证据哈希。三项确认的来源、时间线、结论、证据分类、哈希线索与语义边界已归档到 `docs/平台接入三项确认归档记录.md`。
+- **三项结论**：① 真人批准人 = **廖俊健**（用户陈述 / 真人批准，用于 `--human-approved-by`，AI 未代填）；② 真实测试企业收发操作 = 用户已授权，但**本轮未执行**——未连网关、未发消息、未安装 SDK、未读取凭据文件的值；③ 凭据排除 Git **已完成且可复核**（`.gitignore:19-20`、`git ls-files` 无该文件、`git check-ignore` 命中），但 M1/M2 原始证据**尚未按验证器格式归档**（6 个文件全缺）。「用户确认要补齐」不等于「补齐已完成」。
+- **verify 结果**：`verify IM-03 --human-approved-by "廖俊健"` 与 `verify IM-04 --human-approved-by "廖俊健"` 均 `EXIT=1`、`passed=false`。各 4 条错误：3 个证据文件缺失（`connectors/*_adapter.py`、`tests/test_*_adapter.py`、`.harness/evidence/IM-0X/manifest.json`）+ `check_connector.py --min-evidence 1` 退出码 1（**FAIL 0/8**）。每条记录 `files=4`（7 项规则中 4 个已存在文件记录哈希）、`commands=5` 退出码 `[0,0,1,0,0]`、`human_approved_by=廖俊健`、`git_head=43234da9`。失败记录已归档到两个 `result.json`；`passes` 保持 false、`last_verification` 保持 null，**无级联失效**（`verify` 失败不会改动未通过任务的状态）。
+- **通过项**：`validate`、`scan-secrets`、`ci`、产品单测 94 项、Harness 单测 33 项、5 条 commands 中的 4 条，以及凭据排除 Git 一项。
+- **异常根因**：三项确认属「授权与批准」，不能替代 `check_connector.py` 要求的 Adapter 实现、离线单测与成对原始证据；已入库三份记录是脱敏文档（无 `confirmed_by`、无证据 SHA-256 绑定、非 manifest 结构），系统临时目录的日志未入库且是独立临时脚本 + 官方 SDK 的产物，不是本仓库 `connectors/` Adapter 的交互证据。这不是环境污染或执行错误，而是实现与证据尚未落地，故 `verify` 必然失败。
+- **证据边界**：归档记录是「用户陈述 / 授权 / 材料线索」，**不是**平台侧可复核原始证据；不得据此把 `passes` 写成 true，不得对外宣称「本项目 Adapter 已实现 / 平台闭环已验收」。临时目录日志能否等价替代本仓库 Adapter 证据属 Super/Owner 裁决范围，AI 未自行选择；本轮也未把独立脚本的收发结果写成项目验收结论。
+
+**唯一推荐下一动作**：按「一次只选一个主任务」由 Dev-Connector 先实现其中一个平台的 `connectors/*_adapter.py` 与 `tests/test_*_adapter.py`（统一接口 4/4、验签/映射/幂等/Token 场景、无硬编码凭据），并在用户已授权的前提下把**本仓库 Adapter** 的真实测试企业收发原始证据脱敏后入库、逐文件绑定 SHA-256、由真人 `confirmed_by` 签署 M1/M2 manifest，之后重新运行 `verify <TASK_ID> --human-approved-by "廖俊健"`。在此之前不得把 `[ready]` 说成通过、不得用用户确认或独立脚本日志冒充验收证据、不得 push。
 
 ## 历史摘要
 
