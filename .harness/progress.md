@@ -26,6 +26,8 @@
 - 禁止：以静态原型、模拟数据或任何非平台侧真实交互的产物充当 PREP-03 证据；不得将本次归档的证据局限隐去后对外声称完整闭环已验证。
 - 已核查替代路径：技能市场无"平台真实收发"技能；连接器候选中虽有钉钉/飞书官方 CLI，但当前账号仅绑定 GitHub；且 `connectivity` 校验强制要求真实文件 + SHA-256 + 真人 `confirmed_by`，因此 PREP-03 无法由 Agent 跳过或用人工以外方式完成。
 
+- **G5 统计口径澄清（2026-12-01 会话）**：`harness.py status` 的 `G5=0/5` 按任务的 `gate` 字段归属计数（IM-07、ENH-01、DP-01～03 共 5 项）；`gates.json` 中 G5 的 `required_features` 仅为 DP-01～03。IM-07、ENH-01 是 G5 标签下的非门禁加分项；G3/G4/G6 的 `required_features` 与任务归属一致。本澄清不修改 `feature_list.json`、`gates.json` 或任何任务状态。
+
 ## 2026-11-27 裁决记录（用户明确授权 Super Agent 一并裁决）
 
 > 裁决依据：AGENTS.md 第 2 节事实源顺序（赛题原文 > `feature_list.json` > `gates.json` > `roles.json` > …），冲突时取共同约束，不自行选择最有利的一份。三项实施动作已于 11-27 经用户批准后分笔提交完成；以下裁决口径继续有效。
