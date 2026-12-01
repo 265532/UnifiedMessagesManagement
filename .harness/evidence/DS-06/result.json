@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "task_id": "DS-06",
+  "verified_at": "2026-11-23T01:08:16.867117+00:00",
+  "git_head": "698977ab40a9e38fca67c5000295a4ba8c8a70f5",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "docs/design/ui-prototype.md",
+      "sha256": "e16481c09516a6aa74b19f224fb1a39e9689777c78114b86b75ed7e6ee70447e"
+    }
+  ],
+  "commands": [],
+  "errors": []
+}

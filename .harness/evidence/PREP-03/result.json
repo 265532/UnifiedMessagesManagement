@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "PREP-03",
+  "verified_at": "2026-11-26T02:28:51.037144+00:00",
+  "git_head": "1194d967005fe48d3fef121adac22e3a16082c36",
+  "passed": true,
+  "human_approved_by": "廖俊健",
+  "files": [
+    {
+      "path": ".harness/evidence/PREP-03/manifest.json",
+      "sha256": "2ddd9071b23f8793b20ff58ae39e7754dab8364987bfe580ee50d4a3f099dea6"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py connectivity",
+      "exit_code": 0,
+      "output_tail": "至少一个平台的收发证据完整；真实性由人工批准负责"
+    }
+  ],
+  "errors": []
+}

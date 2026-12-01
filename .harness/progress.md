@@ -1,48 +1,147 @@
 # Harness 进度与交接
 
+<!-- 2026-12-01 merge: 本地 10 笔初赛资料整理提交（图片布局修复、P0 修复、审计与归档，4267c0a..290c8f8）已 merge 到 origin/harness/bootstrap 主线；文本冲突按 2026-11-26 用户裁决的最新口径取远端版本，二进制图片/docx 修复保留本地工作树结果。下方交接为主线最新内容，任务状态以 feature_list.json 为准。 -->
+
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-11-22）
+## 当前交接（2026-11-30 13:03 核对）
 
-### 2026-11-22 未跟踪文件整理
+- 当前分支：`harness/bootstrap`。2026-11-27 09:24 核对：`0e22040` 及更早提交均已推送到 `origin/harness/bootstrap`；当时本地有 `1194d96`（删 DS-07 / 取消 PDF）、`b39696c`（PREP-03 归档与 G0 转正）、`3044f07`（IM-01 验证规则）三笔**未推送，ahead 3**。11-27/11-28/11-30 分笔提交后未推送数量递增，实时值以 `git branch -vv` 为准；11-26 交接中"ahead 2"与提交列表缺 `3044f07` 的说法已过时。未经用户明确批准不 push。
+- 当前状态：**17/32**，G0=3/3、G1=4/4、G2=6/6、**G3=3/6、G4=1/4**；IM-01、IM-02、IM-05、QA-01 已通过（`passes=true`）。`IM-03`、`IM-04` 规则均已补齐（`ready=true`、`manual=true`、`human_required=true`），两者 `passes` 仍 false、`last_verification` 仍 null。13:03 用户明确**撤销 11-28「飞书接口由用户补齐」口径**，已同步占位注释与交接；据此实现 `IM-03` 飞书 Adapter + 20 项离线单测，`check_connector.py` 两平台现均为 **FAIL (4/8)**（钉钉已于 12:28 达 4/8）。同批两张平台客户端真人收发截图已登记为证据线索（`docs/平台客户端截图证据核查.md`），**未入库原图、未创建 M1/M2 manifest、未跑 verify**。`doctor`、`validate`、`ci`、`pre-commit`、`scan-secrets` 均通过（2026-11-30 复核，退出码均为 0）。
+- G1、G2 转正（2026-11-23）：PREP-01（廖俊健人工批准，报名 47、赛题 A）、PREP-02（新增 `docs/accounts/checklist.md`）、RA-01~04、DS-01~06 共 12 个任务 verify 通过；当时状态 12/32、G0=2/3。PREP-03 与 G0 于 11-26 转正后为 13/32、G0=3/3；IM-01 于 11-27 转正后为 14/32、G3=1/6；IM-02 于 11-28 转正后为 15/32、G3=2/6；IM-05 转正后为 16/32、G3=3/6；QA-01 转正后为 17/32、G4=1/4。
+- 提交：`31244e3`（验收前置文档）、`f7baea8`（Harness 验证与门禁状态）、`0e22040`（纠正过时交接，已推送）、`1194d96`（范围裁剪）、`b39696c`（PREP-03 / G0）、`3044f07`（IM-01 验证规则）；11-27 有 `9497d92`（裁决与授权）、`d418415`（移除 compose 命令）、`becd412`（验证器补强 + 单测）、`d2c3571`（IM-01 实现）；11-28 有 `dc77e3b`（IM-02 验证规则）、`e1a3cbc`（IM-02 实现）、`eff608c`（IM-05 验证规则）、`e1ec0be`（IM-05 实现）、`8a51aac`（QA-01 验证规则）、`a7300f2`（QA-01 实现）；11-30 有 `ac80353`（IM-03 规则 + 共享验证器）、`a8707b9`（IM-04 规则）、`43234da`（用户本人提交：三份平台记录入库、`.gitignore` 排除凭据、重跑四个已通过任务的 verify）、`7c56e08`（三项确认归档 + 首次 verify 失败证据）、`d29074c`（IM-04 钉钉 Adapter 实现 + 第二次 verify 失败证据）与本笔飞书口径撤销 + IM-03 实现 + 截图证据核查提交。**事实更正**：`origin/harness/bootstrap` 的本地引用已指向 `43234da`、本地领先 0；此前多轮报告"ahead 13 / 远端停在 `0e22040`"是远端引用缓存过期所致。完整列表见 `git log`；未经用户明确批准不 push。
+- **2026-11-26 用户裁决的范围变更**：删除 `DS-07`（初赛设计文档精简版），不再要求 PDF 成品与 ≤10 页实测；G4 必需任务从 5 项减为 4 项，QA-04 依赖同步移除 DS-07，任务总数 33→32。此变更来自用户明确指令，属范围裁剪；已删除任务不计为通过，也没有制造任何 `false→true` 状态变化。此项与 AGENTS.md 第 42 条"不得删除任务来取得通过"不冲突：删除理由是"不用 PDF"，不是为了让门禁假通过。
+- 2026-11-26 核对：`0eae67f` 已把 `layout-format-audit.md` 的修改与 `review/assets/` 提交并推送；`.workbuddy/` 为会话记忆，不入库。
+- **PREP-03 与 G0 已通过（2026-11-26）**：用户明确指令"直接归档，过了 PREP-03"，批准人廖俊健。证据取自 `main` 分支 `demo/统一消息管理_初赛提交/docs/assets/verify/` 的两张 2026-11-17 真实钉钉截图：`dingtalk-receive-2026-11-17.png`（Web 界面消息入库展示，**非平台侧 @机器人回调截图**）与 `dingtalk-send-2026-11-17.png`（钉钉群内机器人 webhook 推送，含"演示回复"）。已算 SHA-256、写 `.harness/evidence/PREP-03/manifest.json`、`connectivity` 预检通过、`verify PREP-03` 与 `gate G0` 均通过。
+- **证据局限（如实记录）**：接收侧是应用侧 Web 界面而非平台侧入站回调，发送侧含"演示回复"字样，群成员头像与会话 ID 可见（未完全脱敏）。飞书截图仅有出站 webhook 推送、无入站成对证据，manifest 中如实记为未通过。此归档基于用户明确指令与人工批准，不改变证据本身的语义边界；不得在对外材料中把它表述为"完整的平台侧真实收发闭环验证"。
+- 事实更正：11-23 记录"仓库无 demo"是不完整的——`demo/` 在 `main`/`origin/main` 分支（42 个文件），当前 `harness/bootstrap` 分支从未包含它。用户后来解除"忽略 demo"禁令，授权核查其中验证图。
+- **IM-01 验证规则补齐（2026-11-26，历史）**：依 AGENTS.md 第 4 节第 38 条，由 Arch/Super 按 ADR-0001 技术栈定义并**单独提交**验证规则；当时未写产品实现、未改 `passes`/DoD/依赖/负责人，**当时**状态 13/32、IM-01 `[ready]` 且 `passes=false`，**当时未运行 `verify IM-01`**。
+- 新增治理层验证器 `.harness/scripts/check_scaffold.py`（受保护路径、仅标准库、跨平台、`--root` 可自测），把阈值变成可执行判定：①必需脚手架文件 8/8 ②Compose 服务 6/6（web/api/worker/mysql/redis/nginx）③入库 `.env` 类文件 0 个 ④`.env.example` 非空赋值 0 个（仅允许 `TOKEN_REFRESH_SKEW_SECONDS`、`SESSION_IDLE_MINUTES` 两个非敏感默认值）⑤源码硬编码凭据 0 处 ⑥lint 接线 4/4 ⑦分支规范 2/2 ⑧README 一键启动说明 1/1。
+- IM-01 规则含 9 项 `files` 证据与 **4 条 `commands`**：`validate`、`scan-secrets`、`check_scaffold.py`、Harness 单测。**2026-11-27 两次规则修正**：① 移除 `docker compose config --quiet`（不可重跑、依赖 Docker 与 cwd）；② 移除自引用的 `harness.py ci`，拆成等价的 `validate` + `scan-secrets`——`ci()` 会重跑所有已通过任务的 commands，把 ci 本身写进 commands 会无限递归（实现 IM-01 时发现，详见下节）。**哈希机制实况**：`harness.py:113-120` 的比对经 `:250-259` 只对 `passes=true` 任务生效；IM-01 现已通过，`last_verification.files` 记录了 9 个证据文件的 SHA-256，改动其中任一文件都会触发 `ci` 的"需重新 verify"。
+- 判定力实测：补强前当前仓库 `FAIL (4/8 项通过)`（退出码 1）、临时夹具 `PASS (8/8)`、注入凭据 `FAIL (7/8)`；补强后夹具复测为子目录 `deploy/.env.production` 注入 7/8 FAIL、JSON 形式凭据注入 7/8 FAIL、注释中的同类字符串仍 8/8 PASS（不再误报）。**IM-01 实现后当前仓库为 `PASS (8/8 项通过)`（退出码 0）**。`scan-secrets` 无误报，Harness 单测 **33 项通过**。
+- **原两处未决已于 2026-11-27 裁决**（详见下节）：
+  1. `roles.json` 中 Dev-Core 仅可写 `src/`、`tests/`、`scripts/`、`.harness/evidence/IM-`；仓库根 `docker-compose.yml`、`pyproject.toml`、`README.md` 相对 Dev-Core 越界；`web/package.json` 属 Dev-FE、`.github/workflows/*.yml` 属 DevOps（原交接"均越界"表述已更正）。按第 57 条由 Super Agent 一次性授权留痕，不得静默扩权；受保护的 `harness.yml` 未改。
+  2. DoD 写"lint 与 Harness CI 通过"，`verification.commands` 不写 `ruff`/`npm run lint`；验证器只判定 lint 已接线（4/4）。AGENTS.md 第 9 节原文只要求"跨平台可重跑的简单命令"，原交接"不依赖需额外安装第三方"属过度解读（已更正）。现已新建 `.github/workflows/lint.yml` 完成接线，但本地未跑 lint。
+- 11-26、11-27 的改动落在受保护路径 `.harness/feature_list.json`、`.harness/scripts/`（见 `project.json.policy.protected_paths`）。本地提交不等于外部信任锚，合并 `main` 时须 CODEOWNERS Owner 审查与必需 CI 状态检查。
+- 禁止：以静态原型、模拟数据或任何非平台侧真实交互的产物充当 PREP-03 证据；不得将本次归档的证据局限隐去后对外声称完整闭环已验证。
+- 已核查替代路径：技能市场无"平台真实收发"技能；连接器候选中虽有钉钉/飞书官方 CLI，但当前账号仅绑定 GitHub；且 `connectivity` 校验强制要求真实文件 + SHA-256 + 真人 `confirmed_by`，因此 PREP-03 无法由 Agent 跳过或用人工以外方式完成。
 
-- 未跟踪项共 5 类：`.workbuddy/`（2 份本地记忆）、`demo/统一消息管理_初赛提交/.workbuddy/`（1 份本地记忆）、`docs/submissions/release/site/`（WPS ribbon 缓存 PNG）、`output/p0-fix/backup/`（21 个修复前备份，1.9 MB）、最终提交 ZIP（1.7 MB）。
-- 处理：前四类写入 `.gitignore`，保留在磁盘但不入库；最终 ZIP 作为交付物入库。已复核 ZIP SHA-256 `5fd61d2f4903f42505ece4a05eb108268beacd26c7c5b5363ee4595a5795d8c1` 与交接一致，内容为 9 个正式文件 + `06_其他/` 目录项。
-- `harness pre-commit` 通过；本地提交 `f1de8a5`。未 push、未发布；未改 `passes`、未生成 harness 证据；`status` 仍为 0/33。
-- 唯一推荐下一动作不变：人工在 Word/WPS 复核真实分页、目录页码与图片呈现，从非作者环境验证 AI 链接与仓库可访问性，核对官方入口规则后由人工上传 ZIP。
+## 2026-11-27 裁决记录（用户明确授权 Super Agent 一并裁决）
 
-### 2026-11-21 提交包 P0 修复与归档（保留备查）
+> 裁决依据：AGENTS.md 第 2 节事实源顺序（赛题原文 > `feature_list.json` > `gates.json` > `roles.json` > …），冲突时取共同约束，不自行选择最有利的一份。三项实施动作已于 11-27 经用户批准后分笔提交完成；以下裁决口径继续有效。
 
-- 本轮补充（同日第四批）：按审查报告 P0 口径完成提交物修复。7 份 Word 已从统一 HTML 源稿重建；`00_提交清单.xlsx`、源稿、元数据、审查报告、发布清单和交接记录已同步。
-- P0-01～P0-03：一级标题宋体小四加粗、二级标题/三级标题/正文宋体五号、1.5 倍行距；删除全部封面状态行；01～05 统一使用可点击 AI 专项对话链接并保留可复制 URL。
-- P0-04：采用“验证清单契约化”方案，05 验证范围收敛为 4 项与设计工件一致的已验证内容；新增实际命令日志、日志图和 8 张原型截图拼版；运行时平台联调移至 3.4 后续实现验证计划。
-- P0-05：按要求忽略，以重建后的 05 成品为准；P0-06：项目基线统一改为不要求 PDF，不生成 PDF 占位或虚构页数。
-- 其他同步：删除第三人称叙述与“提交源稿/状态”口径，接口示例改为中性测试账号；`output/validate_openapi_examples.py` 改为相对仓库路径；`release-manifest.md` 已按当前磁盘 9 个文件重算 SHA-256。
-- 本轮补充（同日第五批）：已生成最终 ZIP `初赛提交资料_报名序号47.zip`；根目录仅含 `release-manifest.md` 列出的 9 个正式文件及 `06_其他/` 目录项，排除 WPS 缓存、审查报告、源稿、脚本、备份、临时文件和 PDF。ZIP 回读哈希全部一致，SHA-256 `5fd61d2f4903f42505ece4a05eb108268beacd26c7c5b5363ee4595a5795d8c1`。
-- 唯一推荐下一动作：人工在 Word/WPS 复核真实分页、目录页码与图片呈现，并从非作者环境验证 AI 链接和仓库可访问性，最后按官方入口规则上传该 ZIP。
-- Git：本轮主要修复以本地提交 `42b6a9e` 归档，交接哈希记录提交 `b62f1f0`；ZIP 与交接补充未 push、未发布。
-- 未做：不改 `feature_list.json` 的 `passes`，不运行 `verify`，不 push，不生成 harness 证据。
+1. **写路径**：裁决「按角色分工 + 一次性授权」，不改 `roles.json` 的全局权限。由 Super Agent 在独立提交中授权 Dev-Core 创建仓库根 `docker-compose.yml`、`pyproject.toml`、`README.md`；`web/package.json` 由 Dev-FE、`.github/workflows/lint.yml` 由 DevOps 各自创建，受保护的 `harness.yml` 不改。授权仅对 IM-01 有效且随提交留痕；已完成，见下方授权记录。
+2. **lint 口径**：裁决「不另立证据口径」。DoD 不改，`commands` 不写 ruff/npm；`check_scaffold.py` 的「lint 接线 4/4」只证明接线，**不得表述为 lint 已通过**。实际跑绿由 IM-01 实现后新增的 CI 必需检查承担；`lint.yml` 已随脚手架建立（接线 4/4），但本轮未在本地运行 ruff/npm。
+3. **H1 描述与证据边界**：裁决「不改写任务描述」。PREP-03 的 title/DoD 保持原文（第 4 节禁止改写任务描述；`passes=true` 来自 11-26 用户明确指令）。通过状态的技术含义限定为「证据归档 + `connectivity` 预检 + 真人批准」，**不等于**平台侧真实收发闭环验证。证据边界固定为：应用 Web 界面消息入库展示 + IM 群机器人 webhook 出站（含「演示回复」）；飞书未通过、无平台侧入站回调、图片未完全脱敏。平台侧成对证据列为后续待办，不删不改 `passes`；若 Owner 坚持修订 title/DoD，须另行书面授权并记录 ADR。
+4. **H2 哈希保护**：裁决「修正表述，机制现状如实记录」。`verification.files` 只有 `path`+`contains`、无 sha256 字段；哈希比对只对 `passes=true` 生效。IM-01 未通过时改动验证器不会触发重新验证（当时原交接的不实表述已更正）；IM-01 现已通过，9 个证据文件的 SHA-256 已记入 `last_verification`，改动任一证据文件都会触发「需重新 verify」。「未通过任务的规则文件哈希锚定」仍列为后续独立 Harness 治理变更。
+5. **compose 命令**：裁决「从 `verification.commands` 移除 `docker compose config --quiet`」。理由：不以 `python ` 开头、依赖 Docker 安装、Compose 向上搜索父目录使结果依赖 cwd，不满足第 9 节「跨平台可重跑」。其语义由验证器第 2 项（Compose 服务 6/6）承担，判定力不降；已单独提交实施。
+6. **验证器判定力**：裁决「补强安全检测，接受静态检查边界」。批准修正 3 处：子目录 `.env` 入库漏检、JSON 形式凭据漏检、注释误报；8 项量化阈值不变（不提高也不降低）。「文件名 + 子串」弱判定接受为静态检查的设计边界——「纯净 checkout 可一键启动」由后续 DP/QA 实际运行验证承担，**8/8 PASS 不等于脚手架可运行**。已新增 `.harness/scripts/test_check_scaffold.py`（6 项回归用例），单测总数 27→33。
+7. **裁决边界（赛题原文 ≤10 页）**：裁决「取两者交集，不覆盖最高事实源」。`docs/智能应用创新开发大赛_比赛设计文档.md:201` 的「设计文档精简版不超过 10 页」作为**内容目标**保留，不删除、不改写赛题原文；11-26 用户裁决取消的是 PDF 成品、`page-budget` 门禁与 DS-07 任务。Word 成品页数由人工目测确认，不作为 Harness 证据；也不得重新引入 PDF 或页数实测要求。
 
-### 2026-11-21 第三批（提交前全面审查，保留备查）
+**固定口径与禁止项**：PREP-03 `passes=true` / G0 通过只表示证据归档与人工批准完成，不得对外声称平台侧真实收发闭环已验证；IM-01 已通过，但 8/8 PASS 不等于可运行、lint 接线不等于 lint 已通过；未经用户明确批准不 push、不改 `passes`、不改写任务描述、不删除失败用例、不降低阈值。
 
-- 完成初赛提交物提交前全面审查，新增 `docs/submissions/review/pre-submission-comprehensive-audit-2026-11-21.md`；该报告第 0 节记录 P0 修复结果，后文保留为历史审查依据。
-- 两个独立 Explore 子任务曾因 429 频率限制失败，报告未引用其结果。
+**关于历史产物的标注**：`output/00_提交清单.ref/build.py:35`、`output/submission-06-design/stage1/`、`stage2/` 及 `docs/submissions/review/layout-format-audit.md` 第 4 节中残留的 PDF / 页数实测表述，属 2026-11-20 历史构建产物与历史审计发现，按 11-26 裁决保留原发现、不作为当前待办；重跑构建脚本前须先同步源稿口径。`output/` 不在任何角色可写路径内，未修改。
 
-### 2026-11-21 第二批（钉钉证据补充，保留备查）
+**IM-01 一次性授权（2026-11-27 用户批准，已使用，随 IM-01 通过而失效）**：授权 Dev-Core 在 IM-01 实现中额外创建仓库根 `docker-compose.yml`、`pyproject.toml`、`README.md`；`web/package.json`、`web/eslint.config.js` 由 Dev-FE 路径，`.github/workflows/lint.yml` 由 DevOps 路径，`src/main.py` 在 Dev-Core 原有路径。`.env.example`、`.gitignore`、`.github/CODEOWNERS`、`.github/workflows/harness.yml` 原有内容已满足标记，未改动；`.harness/roles.json` 未改，`.harness/feature_list.json` 仅由 `verify` 写入状态。批准来源：用户 2026-11-27 09:57 明确批准三项实施动作分笔提交。
 
-- 本轮补充（同日第二批）：按用户指令把钉钉平台侧验证补入 `05_初步验证.docx` 3.4 节与表 1 第 4/5/6 项。证据来自 `main` 分支独立可运行原型 demo（Flask+SQLite、UMM_MODE=mock），与本设计文档技术选型不是同一套实现；按 A 真实平台实测 / B 仅单测覆盖 / C 未验证三层如实分层，明确平台回执、HTTP 回调联调、飞书接收方向仍未验证，不写成统一 Web 产品闭环验证通过。
-- 归档证据：`assets/validation/evidence-05-dingtalk-{group-01,stream-02}.png`（真实姓名/群名/会话 ID/内部聊天/头像已脱敏）、`evidence-05-dingtalk-verification.txt`（口径、分层、可复跑命令与退出码）。本会话实跑 demo 单测 `python -m unittest discover -s tests -v` → 40 tests OK、退出码 0；未配置真实凭证、未连接平台，不作为连通证据。
-- 同步：`source/05-preliminary-validation.md`、`output/submission-05/stage2/` 中间件、`open-issues` OI-01、`final-acceptance-report`、`security-redaction-report`、`release-manifest`（7 项哈希按当前磁盘文件全部重算并逐项复核一致）。脚本在 `output/fig-fix/{redact_dingtalk,patch_05_dingtalk,sync_05_sources,sync_05_reports,finalize_05}.py`。
-- 注意：`01`～`05` 五份 Word 曾被 Word/WPS 打开重存，正文与目录 `PAGEREF` 结果未变，仅 OOXML 序列化属性变化，故清单哈希已全部重算。补充版 docx 采用底层 OOXML 最小改动，仅替换 3.4 段落与表格单元格，目录域结果 `1,1,2,2,3,4,5,5,6` 完整保留。
-- 唯一推荐下一动作：由人工在 Word/WPS 逐页复核脱敏截图与目录页码，并接入平台回执/状态订阅、打通飞书接收方向后，再按 `review/final-acceptance-report.md` 复核；其余待办（PDF 导出、实测页数、AI 链接、产品源码）不变。
-- 本轮完成（同日第一批）：按用户指令修复初赛提交资料的图片布局问题，共 6 张源图 / 8 处 docx 内嵌插图（遮挡框、连线穿字、双线、标签竖排）。修复方式、验证证据与 SHA-256 见 `docs/submissions/review/layout-format-audit.md` 第 6 节；生成源补入 `output/fig-fix/`。
-- 验证：`python output/fig-fix/verify_fixes.py` 与 `python .harness/scripts/harness.py pre-commit` 均 exit 0；4 份 docx 的 `document.xml` 逐字节未变，图片显示尺寸/分页/目录域不受影响；`release-manifest.md` 的 4 行哈希已重算。
-- 保持原状、需人工拍板：① 精简版「图 1 业务闭环」图文不符（需新绘闭环图，属内容创作）；② 契约校验日志图留白（属验证证据，重采样会改变证据呈现；等比放大预览已生成于临时目录、未落地）；③ 图片 100% 版心宽与图题 `keepNext=false`（需改 `document.xml`，会牵动分页）；④ 第 1 节其余文档结构/样式问题；⑤ 真实分页与页数仍须人工在 Word/WPS 实测。
-- 唯一推荐下一动作：由用户确认上述 ①～③ 是否纳入下一轮修复；若确认，优先处理精简版闭环图（P1 且影响「是否讲清业务闭环」），再单独一批处理文档排版，避免分页变化反复。
-- 禁止：把图片修复写成 Phase/质量门通过；`status` 仍为 0/33，本轮不改任何 `passes`、不生成 harness 证据；不得为 `page-budget` 虚构实测页数。
-- Git：本轮本地提交 `4267c0a`（17 个文件：6 张源图、4 份 docx、2 份 review 报告、4 个 `output/fig-fix/` 脚本、progress）；未 push、未发布。远程仍需人工明确批准且先修复代理网络故障（见下方上一轮交接）。
+## IM-01 实现与验证（2026-11-27）
 
-### 上一轮交接（2026-11-20，保留备查）
+- 依一次性授权与已冻结的 8 项阈值实现脚手架：新建 `docker-compose.yml`（6 服务 web/api/worker/mysql/redis/nginx，凭据全部走环境变量与本地 `.env`）、`pyproject.toml`（FastAPI / SQLAlchemy 2 / Alembic + ruff 配置）、`src/main.py`（仅 `/healthz`）、`web/package.json` 与 `web/eslint.config.js`（Vue 3 + Vite + Element Plus + lint 脚本）、`.github/workflows/lint.yml`（ruff 与 npm run lint 两步）；修改 `README.md` 增加一键启动与配置外部化说明。
+- **验证**：`check_scaffold.py` **8/8 PASS**（退出码 0）；`validate`、`ci`、`pre-commit`、`scan-secrets` 全通过；33 项单测 OK；`verify IM-01` 成功，证据 `.harness/evidence/IM-01/result.json`（`git_head=becd412...`、`passed=true`、4 条命令退出码全 0、9 个证据文件 SHA-256）；状态 **14/32、G3=1/6**。
+- **执行中发现并修复的阻断（如实记录）**：首次 `verify IM-01` 后运行 `ci` 被 SIGTERM 中断，诊断确认 `verification.commands` 首条 `harness.py ci` 造成自引用递归（`ci()` 会重跑所有已通过任务的 commands）。已把该条拆为等价的 `validate` + `scan-secrets`（判定力不降），并同步修正 `check_scaffold.py` docstring。修正后第一次重跑 `verify` 因 `validate` 检查到旧证据哈希而按 Harness 设计失败、`passes` 回退 13/32 并归档失败记录；在回退状态上第二次 `verify` 成功，最终归档为成功记录。**失败记录按 Harness 行为被成功记录覆盖，未手工删除任何 evidence**；此经过在此留痕。
+- **DoD 与证据边界（不得夸大）**：本轮**未执行 `docker compose up`、未实测服务启动，也未运行 `ruff` / `npm run lint`**；8/8 PASS 只表示静态接线齐全，「纯净 checkout 可一键启动」与 lint 实际跑绿由后续 DP 部署演练和 CI 必需检查承担。镜像构建脚本（`deploy/`）、数据库迁移与产品闭环仍待 IM-02 起实现；`src/main.py` 只有健康检查端点，不得说成消息闭环已实现。
+
+## 2026-11-28 用户口径与 IM-02 验证规则
+
+- **用户 11-28 明确口径**：钉钉的真实调用信息可参考 `main` 分支 demo；飞书暂时跳过、只留接口，后续由用户补齐；若 demo 无法参考，钉钉同飞书一致（仅留接口）。此为用户陈述，**不改变** `feature_list.json` 中 `IM-03`/`IM-04` 的任务描述、`passes` 或依赖；两任务仍为 `human_required=true`，真实平台操作须人工批准。
+- **demo 评估（只读，未搬代码）**：`main:demo/统一消息管理_初赛提交/` 下的 `docs/钉钉接入指南.md`、`docs/验证记录.md`、`README.md`、`.env.example` 提供了可参考的钉钉调用形态——群机器人 Webhook 加签（HMAC-SHA256 + 毫秒时间戳 + URL 编码）、Stream 长连接入站（免公网）、机器人单聊发送接口、`msgId` 作幂等键、`senderId` 为加密串需换通讯录真实 userId、单聊会话名回落昵称、群机器人只能发文本且单向。这些**仅作为后续 IM-04 接口设计参考**。文档同时含真实 AppKey、userId、Webhook 地址片段与人员标识，按 AGENTS.md 第 1、6 节一律不写入本分支、报告、截图或日志；本轮未复制 demo 任何技术实现代码。
+- **IM-02 验证规则已补齐并单独提交**（Arch/Super 依第 4 节第 38 条）：仅把 `verification.ready=false→true`，定义 11 项 `files` 证据与 5 条 `commands`（`validate`、`scan-secrets`、`check_core.py`、产品单测、Harness 单测）；未改 `passes`（仍 false）、DoD、依赖、负责人。新增受保护验证器 `.harness/scripts/check_core.py`，8 项量化阈值：①核心模块 6/6 ②测试套件 5/5（含异常分支断言）③状态机合法转移 13/13 + 非法 3/3 ④幂等去重（同 `(platform, platform_event_id)` 二次入库仍 1 条）⑤契约枚举 4/4 与 `message.schema.json` 一致 ⑥双向转换 round-trip + 异常载荷拒绝 ⑦平台隔离（`src/core` 0 处平台专有调用，Adapter 只留抽象接口）⑧路由分发命中/未注册各 1/1。**补规则不等于任务通过**，当前仍 14/32、G3=1/6。
+- **DoD 与实现边界**：IM-02 只做平台无关核心（入库、双向转换、去重、路由、状态机），产品单测覆盖 Schema 映射与异常分支；平台 Adapter 只留接口，不发生真实调用。真实钉钉/飞书收发属 IM-03/IM-04，仍待人工批准与真实测试企业。
+
+## IM-02 实现与验证（2026-11-28）
+
+- **实现范围（平台无关）**：`src/core/schema.py`（对齐 `message.schema.json` 的运行时校验）、`state_machine.py`（13 条合法转移，异常分支可追踪）、`store.py`（`uk_inbound_event` 与 `uk_reply_request` 两组幂等唯一约束、乐观锁、状态历史与全局游标、outbox）、`mapping.py`（平台载荷 ↔ 统一消息 ↔ 出站载荷双向转换）、`router.py`（按平台与消息类型分发，未注册路线显式拒绝）、`service.py`（接收、去重入库、路由、状态流转、回复受理与发送失败重试/死信）。`src/adapters/base.py` 定义 `PlatformAdapter` 抽象接口；`feishu.py` 与 `dingtalk.py` 为占位，所有真实调用一律抛 `NotImplementedError`。
+- **用户口径落实**：飞书本轮跳过、只留接口，由用户后续补齐；钉钉参考 demo 的**接口形态与字段语义**（幂等事件标识、单向文本通道、加签与时间戳、收件人须用真实 userId 而非回调加密串、单聊会话名回落），仅写入占位文件的说明文字，**未复制 demo 任何技术实现代码，未写入任何真实 AppKey、Webhook 地址、口令或人员标识，未发起任何真实平台调用**。`feature_list.json` 中 `IM-03`/`IM-04` 的任务描述、`passes`、依赖、`human_required=true` 均未改动。
+- **验证**：`check_core.py` **8/8 PASS**（核心模块 6/6、测试套件 5/5、状态机 13/13 + 3/3、幂等去重、契约枚举 4/4、双向转换、平台隔离、路由分发）；产品单测 **38 项 OK**（Schema 映射与异常分支、乐观锁冲突、非法转移、重复事件、parse_failed、send_failed→dead）；Harness 单测 33 项 OK；`verify IM-02` 成功，证据 `.harness/evidence/IM-02/result.json`（`git_head=dc77e3b`、11 个证据文件 SHA-256、5 条命令退出码全 0）；状态 **15/32、G3=2/6**。
+- **实现取舍与边界（不得夸大）**：持久化用标准库 `sqlite3` 承载可重跑单测，两组幂等唯一约束语义与 `contracts/schema.sql` 一致，**MySQL 8 实际部署由后续 DP 任务承担**；本轮未实现 REST/WebSocket API 层、Outbox Worker 的真实发送、平台验签或回执，也未连接任何真实平台。`IM-02 passes=true` 只表示核心服务按冻结阈值通过静态与单测验证，**不等于消息闭环、平台连通或部署已验证**。
+
+## IM-05 验证规则（2026-11-28 补齐，单独提交）
+
+- 依 AGENTS.md 第 4 节第 38 条，由 Arch/Super 先补齐 `IM-05` 的 `verification`：**仅** `ready=false→true`、11 项 `files`、5 条 `commands`（`validate`、`scan-secrets`、`check_web.py`、产品单测、Harness 单测）；未改 `passes`（仍 false）、DoD、依赖、负责人。补规则时 `check_web.py` 实测为 **FAIL (1/8 项通过)**（唯一通过项是 IM-01 已建立的 `web/package.json`），证明补规则≠通过。
+- 新增受保护验证器 `.harness/scripts/check_web.py`，8 项量化阈值：①前端入口文件 8/8 ②界面组件 6/6（消息流/回复/待办/状态/异常/登录）③API 路由 8/8 覆盖且全部落在 `contracts/openapi.json` 的 paths 内 ④WebSocket 事件 5/5 与 `docs/design/websocket-events.md` 一致 ⑤断线补拉 cursor/reconnect/补拉/去重 4/4 ⑥登录 401 拦截 + 发送中/失败/重试 3/3 + 无乐观假报成功 ⑦平台隔离（`web/src` 0 处平台专有地址或凭据）⑧测试套件 2/2。
+- **验证边界（不得夸大）**：本机无 node/npm/浏览器，也无可运行的 API 服务；规则只做静态结构 + 标准库单测判定。DoD 中的「与核心服务双向联调」「登录认证生效」的实际运行验证由后续 QA/DP 任务与 CI 必需检查承担，**不得据 `check_web.py` 8/8 PASS 声称已联调或登录已实测**。前端只通过冻结 `/api/v1` 与 `/ws/v1` 契约访问后端，不直连数据库、不保存平台密钥。
+- 用户 11-28 口径继续有效：飞书 `IM-03` 等待用户补齐接口；钉钉 `IM-04` 真实平台调用须人工批准与真实测试企业，本轮不开工。当前仍 **15/32、G3=2/6**。
+
+## IM-05 实现与验证（2026-11-28）
+
+- **实现范围**：`web/index.html`、`main.js`、`App.vue`、`styles.css`、`config.js`；`api/client.js`（10 条 API_ROUTES 全部落在 `contracts/openapi.json` paths 内，401 统一拦截）、`api/stream.js`（`/ws/v1`、5 类事件、`cursor` 保存与补拉、指数退避重连、轮询降级、按游标去重）、`store/state.js`（11 个状态标签、4 种连接态、加载/空态/错误/未认证）；6 个界面组件覆盖消息工作台、会话处理与回复、待办中心、状态回流、异常与恢复、登录。回复区只显示 `replying` / `send_failed` / `dead` 与重试入口，**不乐观假报成功**；前端不保存平台密钥、不直连数据库。
+- **验证**：`check_web.py` **8/8 PASS**（入口 8/8、组件 6/6、API 路由 8/8、WS 事件 5/5、断线补拉 4/4、登录与失败可见性 1/1、平台隔离 1/1、测试套件 2/2）；产品单测 **53 项 OK**（原 38 项 + 新增 15 项前端契约与状态用例）；Harness 单测 33 项 OK；`validate`/`ci`/`pre-commit`/`scan-secrets`=0；`verify IM-05` 成功，证据 `.harness/evidence/IM-05/result.json`（`git_head=eff608c`、11 个证据文件 SHA-256、5 条命令退出码全 0）；状态 **16/32、G3=3/6**。
+- **DoD 边界（不得夸大）**：DoD 中的「与核心服务双向联调」「登录认证生效」**本轮未实测**——本机无 node/npm/浏览器，也无可运行的 API 服务；未执行 `npm run build`、未启动前端、未与后端真实联调、未做真实登录。`IM-05 passes=true` 的技术含义仅为：按冻结的 8 项静态阈值与单测通过接线与状态覆盖；联调与认证生效由后续 QA/DP 任务及 CI 必需检查承担。
+- 用户 11-28 口径继续有效：飞书 `IM-03` 等待用户补齐接口；钉钉 `IM-04` 真实平台调用须人工批准与真实测试企业；`feature_list.json` 中两任务定义未改。
+
+## QA-01 验证规则（2026-11-28 补齐，单独提交）
+
+- 用户 13:05 明确批准「先补齐 QA-01 的验证规则并提交」；本轮**只补规则、未实现 QA-01**。
+- 依 AGENTS.md 第 4 节第 38 条，由 Arch/Super **仅**把 `verification.ready=false→true`，定义 11 项 `files` 与 5 条 `commands`；未改 `passes`（仍 false）、DoD、依赖、负责人，未运行 `verify QA-01`。
+- **DoD 第 2 条落实**：`commands` 含 `python .harness/scripts/check_qa_core.py --min-line-coverage 80`，**覆盖率阈值 80% 明确写在命令中**，不使用「达标」等模糊措辞。覆盖率用标准库 `trace` 统计 `src/core/*.py` 的可执行行命中率，不依赖第三方 coverage 工具。
+- 新增受保护验证器 `.harness/scripts/check_qa_core.py`，8 项量化阈值：①QA 测试与报告文件 3/3 ②核心模块被测引用 6/6 ③场景覆盖 6/6（格式映射/去重/状态机/解析失败/发送失败/死信）④故障注入 5/5（重复事件/版本冲突/解析失败/发送失败/重试耗尽）⑤`assertRaises` ≥8 处 ⑥行覆盖率 ≥80% 且 QA 用例全绿 ⑦`docs/testing/core-unit-report.md` 含命令/退出码/用例数/环境/证据路径/阈值且无模糊措辞 ⑧无 skip/TODO 且 QA 测试文件可被 ast 解析。
+- 补规则阶段实测 `check_qa_core.py --min-line-coverage 80` 为 **FAIL (0/8 项通过)**（QA 用例与报告尚未建立、覆盖率 0.0%），证明「补规则≠通过」。
+- QA-Agent 可写路径仅 `tests/`、`docs/testing/`、`.harness/evidence/QA-`；发现产品缺陷应报告 Dev 修复，不得改产品代码、删除失败用例或降低阈值。用户 11-28 口径继续有效（飞书等待补齐、钉钉真实调用须人工批准）。
+
+## QA-01 实现与验证（2026-11-28）
+
+- **实现（QA-Agent 独立）**：`tests/test_qa_core_boundaries.py`（Schema 边界、状态机 13 条合法与非法转移、双向映射、路由、持久化去重/乐观锁/状态历史/outbox）、`tests/test_qa_core_faults.py`（重复事件、解析失败、版本冲突、发送失败→重试→死信、空回复、未知路由、重复回复、Adapter 归一化注入），共 **41 个独立用例、23 处 `assertRaises`**；`docs/testing/core-unit-report.md` 记录命令、退出码、用例数、环境、证据路径与 `min-line-coverage 80` 阈值。
+- **验证**：`check_qa_core.py --min-line-coverage 80` **8/8 PASS**（文件 3/3、核心模块 6/6、场景 6/6、故障注入 5/5、断言 23/8、行覆盖率 **95.2%**（239/251 个可执行行，阈值 80%）、报告完整 1/1、无跳过 1/1）；产品单测 **94 项 OK**、Harness 单测 33 项 OK；`validate`/`scan-secrets`/`ci`/`pre-commit`=0；`verify QA-01` 成功，证据 `.harness/evidence/QA-01/result.json`（`git_head=8a51aac`、11 个证据文件 SHA-256、5 条命令退出码全 0）；状态 **17/32、G4=1/4**。
+- **修正**：QA 故障注入首跑有 1 个 error（辅助方法只推进到 `processed`，却在 `replying` 状态下调用发送结果判定），改为显式补一次回复后 41 项全绿，覆盖率由 93.2% 升至 95.2%。
+- **边界**：本轮只做代码内故障注入，未连接真实平台、未启动 API 服务、未做浏览器联调或登录实测；覆盖率仅反映 QA 用例对 `src/core` 可执行行的命中，不代表集成或端到端覆盖。QA 未修改任何产品代码、未删除失败用例、未降低阈值。
+
+## 2026-11-30 平台联调记录核查与 IM-03 验证规则
+
+- **用户陈述**：钉钉、飞书均已真实接入并跑通测试，依据 `docs/钉钉Stream联调记录.md`、`docs/飞书凭证联调记录.md`（两份均为未跟踪文件）。此为**用户陈述 + 脱敏文档化记录**，不等于仓库内可复核的原始证据。
+- **记录支持的结论**：钉钉 `get_access_token()` 通过、SDK `State.OPEN`、09:50 真人单聊入站 6 条、10:31 经 `sessionWebhook` 原路回复返回 `errcode=0`；飞书 `tenant_access_token` 与 `im/v1/chats` 均 `code=0`、官方 `lark-oapi` 长连接免公网、10:54 真人「你好」→ 原路回复 `code=0/success`。飞书记录同时更正 demo 旧结论「飞书必须公网回调」。
+- **证据边界（不得夸大）**：测试使用系统临时目录里的独立脚本与官方 SDK，记录明确「未改动 demo 源码、Harness 状态或任何平台配置」；原始日志、脚本、ticket 均未入库，msgId / message_id 已截断或脱敏，仓库内没有日志、截图、SHA-256 或命令退出码文件。本仓库 `src/adapters/feishu.py`、`src/adapters/dingtalk.py` 仍是各 3 处 `NotImplementedError` 占位，没有真实调用。故「平台凭证有效 + 临时脚本真人收发闭环跑通」可信，但**不等于本项目 IM-03 / IM-04 Adapter 已实现或已验收**。
+- **安全风险（高）**：`docs/多平台连接器-信息.txt`（350 字节，含可用 AppSecret 等）是未跟踪且**未被 `.gitignore` 排除**的文件，`git add .` 会把它带入提交。两份记录已写明禁止提交、建议轮换；同目录另有 `docs/平台接入准备清单.md` 未跟踪。本轮未读取该凭据文件的任何值，未提交任何未跟踪文件，提交一律精确 `git add`。
+- **用户 11-30 选择**：只补齐 `IM-03` / `IM-04` 的验证规则并各单独提交；不归档证据、不跑 verify、不触碰真实平台、不 push。
+- **IM-03 验证规则已补齐并单独提交**：仅 `verification.ready=false→true`（保留 `manual=true`、`human_required=true`），定义 7 项 `files` 与 5 条 `commands`；未改 `passes`（仍 false）、DoD、依赖、负责人。新增共享受保护验证器 `.harness/scripts/check_connector.py`（`--platform feishu|dingtalk --min-evidence 1`），8 项量化阈值：Adapter 实现、统一接口复用 4/4、离线单测（验签/映射/幂等/token）、无硬编码凭据、M1/M2 manifest 5/5（真人 `confirmed_by`）、真实收发成对证据（文件存在 + SHA-256 匹配）、平台成功返回码与语义边界、Mock 与真实分离。规则明确 **Mock 通过不等于 M1/M2 通过**，不降低 DoD 的真实收发与证据归档要求。补规则阶段实测 `check_connector.py --platform feishu --min-evidence 1` 为 **FAIL (0/8)**，证明补规则≠通过。
+
+- **IM-04 验证规则已补齐并单独提交**：仅 `verification.ready=false→true`（保留 `manual=true`、`human_required=true`），定义 7 项 `files` 与 5 条 `commands`，复用 `check_connector.py --platform dingtalk --min-evidence 1`；**未修改验证器文件**（避免影响 IM-03 的证据口径），未改 `passes`/DoD/依赖/负责人。补规则阶段该命令实测 **FAIL (0/8)**，同样证明补规则≠通过。
+
+## 2026-11-30 11:52 三项确认归档与 verify 复核
+
+- **来源**：用户廖俊健在本对话明确「我是廖俊健，已确认这三件事」；待确认事项出自本文件上一版「唯一推荐下一动作（受阻交接）」第 ①②③ 条。关联提交 `43234da`（作者 JJL / 用户本人，2026-11-30 11:34:18 +0800）已把三份平台记录入库、`.gitignore` 排除 `docs/多平台连接器-信息.txt`、并对 `IM-01`/`IM-02`/`IM-05`/`QA-01` 重新 verify 刷新 `.gitignore` 变更引发的文件证据哈希。三项确认的来源、时间线、结论、证据分类、哈希线索与语义边界已归档到 `docs/平台接入三项确认归档记录.md`。
+- **三项结论**：① 真人批准人 = **廖俊健**（用户陈述 / 真人批准，用于 `--human-approved-by`，AI 未代填）；② 真实测试企业收发操作 = 用户已授权，但**本轮未执行**——未连网关、未发消息、未安装 SDK、未读取凭据文件的值；③ 凭据排除 Git **已完成且可复核**（`.gitignore:19-20`、`git ls-files` 无该文件、`git check-ignore` 命中），但 M1/M2 原始证据**尚未按验证器格式归档**（6 个文件全缺）。「用户确认要补齐」不等于「补齐已完成」。
+- **verify 结果**：`verify IM-03 --human-approved-by "廖俊健"` 与 `verify IM-04 --human-approved-by "廖俊健"` 均 `EXIT=1`、`passed=false`。各 4 条错误：3 个证据文件缺失（`connectors/*_adapter.py`、`tests/test_*_adapter.py`、`.harness/evidence/IM-0X/manifest.json`）+ `check_connector.py --min-evidence 1` 退出码 1（**FAIL 0/8**）。每条记录 `files=4`（7 项规则中 4 个已存在文件记录哈希）、`commands=5` 退出码 `[0,0,1,0,0]`、`human_approved_by=廖俊健`、`git_head=43234da9`。失败记录已归档到两个 `result.json`；`passes` 保持 false、`last_verification` 保持 null，**无级联失效**（`verify` 失败不会改动未通过任务的状态）。
+- **通过项**：`validate`、`scan-secrets`、`ci`、产品单测 94 项、Harness 单测 33 项、5 条 commands 中的 4 条，以及凭据排除 Git 一项。
+- **异常根因**：三项确认属「授权与批准」，不能替代 `check_connector.py` 要求的 Adapter 实现、离线单测与成对原始证据；已入库三份记录是脱敏文档（无 `confirmed_by`、无证据 SHA-256 绑定、非 manifest 结构），系统临时目录的日志未入库且是独立临时脚本 + 官方 SDK 的产物，不是本仓库 `connectors/` Adapter 的交互证据。这不是环境污染或执行错误，而是实现与证据尚未落地，故 `verify` 必然失败。
+- **证据边界**：归档记录是「用户陈述 / 授权 / 材料线索」，**不是**平台侧可复核原始证据；不得据此把 `passes` 写成 true，不得对外宣称「本项目 Adapter 已实现 / 平台闭环已验收」。临时目录日志能否等价替代本仓库 Adapter 证据属 Super/Owner 裁决范围，AI 未自行选择；本轮也未把独立脚本的收发结果写成项目验收结论。
+
+## 2026-11-30 12:28 IM-04 钉钉 Adapter 实现与第二次 verify
+
+- **主任务选择**：按 AGENTS.md 第 3 节「一次只选一个已解锁的主任务」选 `IM-04`（钉钉）。理由：11-28 用户明确「钉钉真实调用信息可参考 demo」，而 `src/adapters/feishu.py` 占位写明「飞书暂时跳过，留下接口，后续我再补齐」——飞书实现留给用户，本轮未动 `IM-03` 的任何定义与证据。
+- **交付**（Dev-Connector 可写路径内）：新增 `connectors/dingtalk_adapter.py` 与 `tests/test_dingtalk_adapter.py`。Adapter 复用 `src/adapters/base.py` 的 `PlatformAdapter`，实现 `normalize` / `build_send_payload` / `verify_signature` / `send` 四接口；含 HMAC-SHA256 群机器人加签（毫秒时间戳、5 分钟偏移）、`TokenCache`（提前 60 秒刷新、失败不沿用旧值）、`msgId` 作 `platform_event_id` 幂等键、`sessionWebhook` 原路回复 / `robot_chat`（收件人须真实 userId）/ `webhook` 三通道载荷、`errcode=0` 判定与有限重试。
+- **网络边界**：所有真实网络调用通过可注入的 `transport` 完成；未注入 transport 或未配置凭证时抛 `CredentialsMissing` 失败关闭，不伪造平台响应。代码与单测只登记环境变量名，不含任何真实 AppKey、口令、Webhook 地址或人员标识。单测 20 项全部为 Mock transport 离线用例（验签正确/篡改/缺密钥/时间戳越界、字段映射、群与单聊、重复 msgId、缺字段、Token 刷新、三通道载荷、发送成功/重试失败/凭证缺失、与 `core.mapping` 双向串联）。**Mock 通过不等于 M1/M2 通过**。
+- **阈值变化**：`check_connector.py --platform dingtalk --min-evidence 1` 由 `FAIL (0/8)` 提升为 **`FAIL (4/8)`**：Adapter 实现 1/1、统一接口 4/4、离线单测 1/1、无硬编码凭据 1/1 全 PASS；剩余 4 项（M2 manifest 5/5、真实收发成对证据、平台返回与语义边界、Mock 与真实分离）全部因 `.harness/evidence/IM-04/manifest.json` 不存在而 FAIL。`IM-03` 仍 `FAIL (0/8)`。
+- **第二次 `verify IM-04 --human-approved-by "廖俊健"`**：`EXIT=1`、`passed=false`，**2 条错误**（M2 manifest 缺失 + check_connector 退出码 1）；`files=6`（7 项规则中 6 个已存在文件记哈希）、`commands=5` 退出码 `[0,0,1,0,0]`、`git_head=7c56e088`。失败记录覆盖归档到 `.harness/evidence/IM-04/result.json`（Harness 正常覆盖行为，未手工删除证据）；`passes` 保持 false、`last_verification` 保持 null，无级联失效。批准人沿用用户 11-30 本人确认的姓名，AI 未代填。
+- **校验**：产品单测 **114 项 OK**（原 94 + 新增 20）、Harness 单测 33 项 OK、`validate` / `scan-secrets` / `ci` / `check_scaffold.py 8/8` / `git diff --check` 全部退出码 0；新增 `connectors/` 未触发硬编码凭据扫描误报。
+- **未做且不得代劳**：M2 manifest **未创建**。`confirmed_by` 是对原始证据真实性的真人签署，AI 不得代填；`receive` / `send` 成对证据必须是**本仓库 Adapter** 在真实测试企业产生的交互，不能用用户确认、脱敏文档或 `%TEMP%` 独立临时脚本日志冒充。本轮未连接平台网关、未发消息、未读取凭据文件的值、未安装 SDK。
+- **§7 停止条件**：`IM-04` 已连续 2 次 `verify` 失败（11:52 为 0/8 / 4 条错误，12:28 为 4/8 / 2 条错误）。信号有变化但根因相同（缺真实证据），按 AGENTS.md 第 7 节**停止自动重试**、标记受阻并交接，不得第 3 次空跑 `verify`。
+- **路径说明**：`src/adapters/dingtalk.py` 仍是 IM-02 的占位（3 处 `NotImplementedError`），新实现位于验证器与 `feature_list.json` 指定的 `connectors/` 路径；两者并存是角色边界所致（Dev-Connector 不可写 `src/`），本次未改 `src/`，后续由 Super Agent 裁决集成方式。
+
+## 2026-11-30 13:03 飞书口径撤销、IM-03 实现与客户端截图证据核查
+
+- **用户指令**：用户廖俊健明确撤销 2026-11-28「飞书暂时跳过、留下接口、后续由用户补齐」口径，并提供两张平台客户端截图，陈述为「真人真实跑通钉钉和飞书的证据」。本文件历史章节中「11-28 口径继续有效」「飞书等待用户补齐」「须先明确撤销口径」等均为当时快照，**自 13:00 起作废**；历史记录按项目惯例保留并加注本次裁决。
+- **口径同步**：`src/adapters/feishu.py` 的占位注释与 3 处异常文案已改（行为不变，仍为 IM-02 接口占位、抛 `NotImplementedError`，`tests/test_adapters.py` 断言保持有效）；该路径属 Dev-Core 可写范围，本次是用户明确授权下的**纯文案口径变更**，未改行为。新增 `docs/平台客户端截图证据核查.md`；本文件顶部与会话记忆同步。飞书实现改由本项目承担。
+- **IM-03 交付**（Dev-Connector 可写路径）：新增 `connectors/feishu_adapter.py` 与 `tests/test_feishu_adapter.py`。复用 `PlatformAdapter` 四接口；入站按官方 `lark-oapi` 长连接 `im.message.receive_v1` 事件形态归一化（message_id 幂等键、chat_id、chat_type p2p/group、content 为 JSON 字符串、create_time 毫秒→ISO、sender open_id，缺字段拒绝编造）；出站支持 `im/v1/messages/{message_id}/reply` 原路回复、`im/v1/messages` 主动发送、群机器人 Webhook 加签三通道；`verify_signature` 做 Verification Token 比对 + 可选签名（**算法未与真实飞书回调联调，docstring 已标注上线前须校准实测**）；含 TokenCache、`code=0` 判定与有限重试。网络调用全部注入 transport，缺凭证失败关闭，不含真实凭据。20 项 Mock 离线单测覆盖验签、映射、duplicate、token、三通道、发送成功/重试/失败关闭、与 `core.mapping` 双向串联。
+- **修复**：首跑 5 个用例报错，原因是飞书长连接事件的 `sender` 位于 `event` 层而非 `event.message` 层，归一化取值路径漏层；补齐后 20 项全绿。**非验证器或阈值问题**。
+- **截图证据边界**（详见新文档）：两图分别为飞书 10:54、钉钉 10:31 的平台客户端界面，可见真人消息与机器人回复「你好呀，我是多平台智能连接机器人」，含真人昵称 / 姓名引用 / 头像与会话标题，未完全脱敏；画面无 `code=0` / `errcode=0`、无 message_id / msgId、无接口或进程标识。时间与上午 `%TEMP%` 独立临时脚本 + 官方 SDK 联调完全对应，故证明的是「独立脚本的机器人回复在平台客户端可见」，**不能**归因到本仓库 `connectors/` Adapter。已登记文件名、字节、SHA-256 与逐项可见内容，**原图未复制入库**（AGENTS.md 第 6 节与人员信息红线），未创建 M1/M2 manifest、未填 `confirmed_by`、未跑 verify、未改 `passes`。
+- **校验**：产品单测 **134 项 OK**（114 + 新增 20）、Harness 单测 33 项 OK、`check_connector.py` 飞书与钉钉均 **FAIL (4/8)**（后 4 项均因 manifest 不存在）、`validate` / `scan-secrets` / `ci` / `check_scaffold.py 8/8` / `git diff --check` 全 0。**未运行 verify**：两任务前置条件（M1/M2 原始证据与真人签署）未满足，且 IM-04 已按 §7 连续 2 次失败并停止重试，空跑只会产生重复失败记录。
+- **未裁决**：「独立脚本截图能否等价替代本仓库 Adapter 证据」属 Super/Owner 权限，用户本次未明示该项裁决，AI 未自行选择；如需走此路径须记录 ADR 与审批、在 manifest 标注 `source_type=independent_script` 并保留全部语义局限。
+
+**唯一推荐下一动作（受阻，需真人配合或裁决）**：二选一 —— ① 严格路径：用本仓库 `connectors/feishu_adapter.py` / `connectors/dingtalk_adapter.py` 在已授权真实测试企业各完成一次成对收发，产生带平台返回码的原始回执，脱敏入库 + SHA-256 绑定 + 真人本人签署 M1/M2 manifest，再分别运行 `verify`；② 若用户明确裁决「独立脚本截图可等价替代」，给出书面裁决与批准人后，按 ADR 留痕、在 manifest 如实标注来源局限再归档。在此之前不得把 4/8 说成通过、不得把 `[ready]` 说成通过、不得用 Mock 单测或独立脚本截图冒充 M1/M2 证据、不得 push。
+
+## 历史摘要
+
+### 2026-11-20 · 初赛资料基线与推送阻塞
 
 - 当前分支：`harness/bootstrap`。
 - 本轮完成：按用户确认的方案 A 整理初赛资料设计基线，生成 `docs/submissions/release/` 下 00～06 可编辑成品、契约与静态原型证据；全过程未读取 `demo`。
@@ -52,8 +151,6 @@
 - 唯一推荐下一动作：由人工在 Word/WPS 中导出两份 PDF、实测精简设计页数并替换 AI 对话链接；随后补齐平台/产品真实验证，再按 `review/final-acceptance-report.md` 复核。任何远程 push、发布或官方提交均须人工明确批准。
 - 禁止：把静态原型、契约解析或 Harness 自检写成产品闭环验证通过；不得为 `page-budget` 虚构实测页数。
 - Git 同步（2026-11-20 晚）：初赛资料本地提交 `656315b`（82 个文件），交接记录提交 `e10e72c`；两条均待推送。pre-commit 27 项测试与空白检查通过。用户明确批准后，`git push origin harness/bootstrap` 与 `git ls-remote` 多轮尝试全部失败（curl 55、SSL EOF、HTTP2 framing、502）。诊断结论：故障在本机网络层，与仓库和 Git 配置无关——环境变量代理 `127.0.0.1:11571` 返回 502，Git 配置的代理 `127.0.0.1:10090` 无法连接，绕过代理直连 github.com 超时；切换 HTTP/1.1 仍失败。已按协议停止重试。下一动作：先由人工修复网络或代理（两个代理端口需核实哪个有效），确认 `curl https://github.com` 能返回 HTTP 200 后，再用 `git ls-remote` 核对远端指向并重试 push，避免重复推送。
-
-## 历史摘要
 
 ### 2026-11-13 · Harness bootstrap
 

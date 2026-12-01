@@ -16,13 +16,5 @@ Thumbs.db
 .idea/
 .harness/evidence/**/*.tmp
 
-# Agent 本地记忆（非交付物，保留在磁盘但不入库）
-.workbuddy/
-**/.workbuddy/
-
-# WPS/Word 打开文档时生成的缓存与锁文件
-~$*
-docs/submissions/release/site/
-
-# P0 修复前的备份副本；正式成品见 release/ 与 output/p0-fix/*.py
-output/p0-fix/backup/
+# 真实平台凭据（禁止入库；仅通过本地 .env / 环境变量提供）
+docs/多平台连接器-信息.txt

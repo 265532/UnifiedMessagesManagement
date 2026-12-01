@@ -36,6 +36,40 @@ erDiagram
 - `message_status_history.id`：全局递增，作为 WebSocket 与 REST 断线补拉游标；新消息入库时至少写入一条初始历史。
 - `users` 与状态历史中的 `actor` 为审计口径的逻辑关联，不设置外键；`outbox_events.aggregate_id` 在 `aggregate_type=message` 时逻辑关联 `messages.id`，不设置跨聚合外键。
 
-## 4. 字段说明
+## 4. 索引设计
+
+以 `contracts/schema.sql` 为唯一 DDL 事实源，索引分三类：
+
+**幂等去重唯一索引（UNIQUE KEY）**
+
+| 索引 | 表 | 用途 |
+|---|---|---|
+| `uk_inbound_event (platform, platform_event_id)` | messages | 平台事件入库去重 |
+| `uk_reply_request (platform, conversation_id, client_request_id)` | messages | 客户端回复幂等 |
+| `uk_platform_conversation (platform, platform_conversation_id)` | conversations | 会话去重 |
+| `uk_platform_account (platform, account_name)` | platform_accounts | 平台账号唯一 |
+| `uk_outbox_idempotency (idempotency_key)` | outbox_events | 待发送事件不重复创建 |
+| `uk_users_username (username)` | users | 登录名唯一 |
+
+**查询索引（KEY）**
+
+| 索引 | 表 | 支撑查询 |
+|---|---|---|
+| `idx_message_list (platform, conversation_id, occurred_at DESC, id DESC)` | messages | 会话内消息流分页 |
+| `idx_status_feedback (platform, conversation_id, status, updated_at DESC, id DESC)` | messages | 状态回流结果追踪 |
+| `idx_message_todo (message_type, status, occurred_at DESC)` | messages | 待办聚合查询 |
+| `idx_conversation_recent (platform, last_message_at DESC, id DESC)` | conversations | 会话列表按最近消息排序 |
+| `idx_platform_status (platform, status)` | platform_accounts | 按平台与状态过滤账号 |
+| `idx_attachments_message (message_id)` | attachments | 消息附件查询 |
+| `idx_status_history_message (message_id, occurred_at)` | message_status_history | 消息状态时间线 |
+| `idx_outbox_dispatch (status, next_retry_at, id)` | outbox_events | 待发送事件调度扫描 |
+
+**索引设计原则**
+
+- 入站幂等与出站幂等均由唯一索引兜底，应用层失败时以数据库约束为最终防线。
+- 状态回流查询索引覆盖"平台 + 会话 + 状态 + 时间"组合，支撑状态追踪页与断线补拉。
+- 历史表索引以消息维度为主，写入路径追加、读取按消息聚合，避免宽索引维护成本。
+
+## 5. 字段说明
 
 完整字段、类型、中文名和解释以提交版 `03_数据库设计` 为准；可执行建表语句以 `contracts/schema.sql` 为准。

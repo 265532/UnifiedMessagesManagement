@@ -4,9 +4,21 @@
   "gates": {
     "G2": {
       "record_path": ".harness/evidence/G2/result.json",
-      "record_sha256": "161372b3b8c5a32dfe0747451ceef377555c4a7941b6caec5747a007e8c7098a",
-      "passed": false,
-      "verified_at": "2026-11-13T04:57:36.925498+00:00"
+      "record_sha256": "99dcb3a0b5c1fae516febe35ffeab1c2291dcb27658b93e391fbc36b2fdff1e0",
+      "passed": true,
+      "verified_at": "2026-11-23T01:08:22.979767+00:00"
+    },
+    "G1": {
+      "record_path": ".harness/evidence/G1/result.json",
+      "record_sha256": "74af728c115c19fa0790c022d175cfc194771a26354cda79ed1cb07bd8c80a17",
+      "passed": true,
+      "verified_at": "2026-11-23T01:08:22.158035+00:00"
+    },
+    "G0": {
+      "record_path": ".harness/evidence/G0/result.json",
+      "record_sha256": "5115931aa1ca01321e376bdd350c912759a0ef1fb018016196f412c4f4314ed5",
+      "passed": true,
+      "verified_at": "2026-11-26T02:28:52.262660+00:00"
     }
   }
 }

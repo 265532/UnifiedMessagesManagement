@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "task_id": "PREP-01",
+  "verified_at": "2026-11-23T01:08:03.681778+00:00",
+  "git_head": "698977ab40a9e38fca67c5000295a4ba8c8a70f5",
+  "passed": true,
+  "human_approved_by": "廖俊健",
+  "files": [
+    {
+      "path": ".harness/evidence/PREP-01/confirmation.md",
+      "sha256": "3f89c1c5d397909870b94738534127b3cbf8d7ff1a44e0326f261f4b2916efbc"
+    }
+  ],
+  "commands": [],
+  "errors": []
+}

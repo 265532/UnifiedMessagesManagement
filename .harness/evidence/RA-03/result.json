@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "task_id": "RA-03",
+  "verified_at": "2026-11-23T01:08:09.313373+00:00",
+  "git_head": "698977ab40a9e38fca67c5000295a4ba8c8a70f5",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "docs/需求分析文档.md",
+      "sha256": "84867b066583c4bffdf7f75dcb83771ed69c08f68680905ee366f4f142ee266a"
+    }
+  ],
+  "commands": [],
+  "errors": []
+}

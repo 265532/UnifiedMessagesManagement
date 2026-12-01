@@ -52,7 +52,7 @@
         "display_name": {"type": ["string", "null"]}
       }
     },
-    "message_type": {"type": "string", "enum": ["text", "file", "todo"]},
+    "message_type": {"type": "string", "enum": ["text", "file", "todo"], "description": "统一消息类型；Harness 任务验收口径（feature_list DS-02）中记作 msg_type，契约字段命名采用 message_type，两者为同一概念。"},
     "content": {
       "type": "object",
       "additionalProperties": false,
