@@ -14,6 +14,7 @@ import json
 import threading
 from datetime import datetime, timezone
 
+from ..core.feedback import FeedbackTracker
 from ..core.service import MessageService
 from ..core.store import DuplicateReply, MessageStore, VersionConflict
 
@@ -46,6 +47,7 @@ class RuntimeRepo:
     def __init__(self, path: str):
         self.store = MessageStore(path)
         self.service = MessageService(self.store)
+        self.feedback = FeedbackTracker(self.store)
         self.lock = threading.RLock()
         with self.lock:
             self.store.conn.execute("PRAGMA journal_mode=WAL")
@@ -148,7 +150,7 @@ class RuntimeRepo:
     def detail(self, message_id: int) -> dict:
         with self.lock:
             message = flatten(self.store.get_message(message_id))
-            message["status_history"] = self.store.history(message_id)
+            message["status_history"] = self.feedback.status_history(message_id)
             return message
 
     def cursor(self) -> int:
@@ -237,24 +239,10 @@ class RuntimeRepo:
             )
             return flatten(message)
 
-    def todos(self, limit: int = 50) -> dict:
+    def todos(self, limit: int = 50, platform: str | None = None, status: str | None = None) -> dict:
+        """跨平台待办聚合由核心 feedback 模块承担；items 对齐 /api/v1/todos 枚举。"""
         with self.lock:
-            rows = self.store.conn.execute(
-                "SELECT id FROM messages WHERE status IN ('stored','displayed','processed') "
-                "ORDER BY id DESC LIMIT ?",
-                (limit,),
-            ).fetchall()
-            items = []
-            for row in rows:
-                message = self.store.get_message(row["id"])
-                items.append({
-                    "message_id": message["message_id"],
-                    "platform": message["platform"],
-                    "title": (message.get("content") or {}).get("text") or "（无文本）",
-                    "status": "processed" if message["status"] == "processed" else "pending",
-                    "occurred_at": message["occurred_at"],
-                })
-            return {"items": items}
+            return self.feedback.aggregate_todos(platform=platform, status=status, limit=limit)
 
 
 __all__ = ["RuntimeRepo", "flatten", "DuplicateReply", "VersionConflict"]

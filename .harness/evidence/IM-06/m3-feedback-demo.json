@@ -1,0 +1,103 @@
+{
+  "milestone": "M3",
+  "task": "IM-06",
+  "command": "python scripts/m3_feedback_demo.py",
+  "exit_code": 0,
+  "scenarios_total": 17,
+  "scenarios_failed": 0,
+  "steps": [
+    {
+      "step": "核心链路：两平台 replied -> confirmed",
+      "ok": true,
+      "statuses": [
+        "confirmed",
+        "confirmed"
+      ]
+    },
+    {
+      "step": "重复回执不二次推进",
+      "ok": true
+    },
+    {
+      "step": "他人回执被拒绝且状态保持 replied",
+      "ok": true
+    },
+    {
+      "step": "未回复消息收到回执按状态机拒绝",
+      "ok": true
+    },
+    {
+      "step": "运行时链路：平台 errcode=0 -> 入口 replied",
+      "ok": true,
+      "reason": "平台返回 errcode=0；http=200；invalidStaffIdList=[]；filteredStaffIdList=[]；flowControlledStaffIdList=[]；processQueryKey=pq-demo"
+    },
+    {
+      "step": "入口侧回执确认 -> confirmed",
+      "ok": true,
+      "event": "message.status_changed",
+      "cursor": 7
+    },
+    {
+      "step": "状态时间线包含 confirmed 与回执记录",
+      "ok": true,
+      "rows": 8
+    },
+    {
+      "step": "未超时不补偿",
+      "ok": true
+    },
+    {
+      "step": "replied 超时且无查询通道：登记 receipt_timeout、状态不伪造",
+      "ok": true,
+      "status": "replied"
+    },
+    {
+      "step": "超时项在失败列表可见且不可重试",
+      "ok": true
+    },
+    {
+      "step": "有查询通道：补偿为 confirmed",
+      "ok": true
+    },
+    {
+      "step": "补偿后失败列表不再包含该消息",
+      "ok": true
+    },
+    {
+      "step": "replying 超时：转 send_failed 可重试",
+      "ok": true
+    },
+    {
+      "step": "跨平台待办聚合",
+      "ok": true,
+      "by_platform": {
+        "feishu": 1,
+        "dingtalk": 1
+      },
+      "by_message_type": {
+        "text": 1,
+        "todo": 1
+      }
+    },
+    {
+      "step": "按 status 过滤",
+      "ok": true
+    },
+    {
+      "step": "契约外 status 过滤被拒绝",
+      "ok": true
+    },
+    {
+      "step": "send_failed 可见且可重试",
+      "ok": true
+    }
+  ],
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "storage": "sqlite3 :memory:",
+    "network": "none (Mock transport)"
+  },
+  "boundary": "离线演示不冒充平台侧现场验收；真实回执一致性由 DP/QA 联调与 gate G3 承担",
+  "generated_at": "2026-12-07T13:04:19.479750+00:00"
+}

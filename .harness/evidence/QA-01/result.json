@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "QA-01",
-  "verified_at": "2026-12-07T10:54:00.223250+00:00",
-  "git_head": "6756cd137e2986284f1769b418647354f26b3c15",
+  "verified_at": "2026-12-07T13:08:46.225982+00:00",
+  "git_head": "5654291abce6ad092bd1613108608a2c1b7572da",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -48,34 +48,34 @@
     },
     {
       "path": "docs/testing/core-unit-report.md",
-      "sha256": "3e03dcc6d76ff6e084b324e22e01f571fd6741074023df9d47114b77d4170145"
+      "sha256": "8813e197a43f068a7ea7ed221fa41291b4c62851333a9f9c2bedcec15a2041fd"
     }
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
       "output_tail": "Harness 结构校验通过"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
       "output_tail": "密钥扫描通过"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_qa_core.py --min-line-coverage 80",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_qa_core.py --min-line-coverage 80",
       "exit_code": 0,
-      "output_tail": "[PASS] QA 测试与报告文件 3/3\n[PASS] 核心模块被测引用 6/6\n[PASS] 场景覆盖 6/6\n[PASS] 故障注入 5/5\n[PASS] 异常分支断言 23/8\n[PASS] 行覆盖率 95.2% / 阈值 80%\n       - QA 用例数=41，全绿=True；统计范围 src/core/*.py 的可执行行\n[PASS] 测试报告完整性 1/1\n[PASS] 无跳过与假绿 1/1\n       - ast 解析通过 2/2\nQA-01 core-test check: PASS (8/8 项通过)"
+      "output_tail": "[PASS] QA 测试与报告文件 3/3\n[PASS] 核心模块被测引用 6/6\n[PASS] 场景覆盖 6/6\n[PASS] 故障注入 5/5\n[PASS] 异常分支断言 23/8\n[PASS] 行覆盖率 93.2% / 阈值 80%\n       - QA 用例数=54，全绿=True；统计范围 src/core/*.py 的可执行行\n[PASS] 测试报告完整性 1/1\n[PASS] 无跳过与假绿 1/1\n       - ast 解析通过 2/2\nQA-01 core-test check: PASS (8/8 项通过)"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "..............................................................................................出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n..................................................\n----------------------------------------------------------------------\nRan 148 tests in 0.136s\n\nOK"
+      "output_tail": "arning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000021BAEE25210>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000021BAEE25300>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000021BAEE253F0>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000021BAEE254E0>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...................................\n----------------------------------------------------------------------\nRan 172 tests in 0.130s\n\nOK"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.294s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.281s\n\nOK"
     }
   ],
   "errors": []

@@ -15,8 +15,8 @@
 | 命令 | 退出码 | 结果 |
 |---|---|---|
 | `python .harness/scripts/check_qa_core.py --min-line-coverage 80` | 0 | 8/8 项通过 |
-| `python -m unittest discover -s tests -p "test_qa_*.py"` | 0 | 41 项 OK |
-| `python -m unittest discover -s tests -p "test_*.py"` | 0 | 94 项 OK（含 IM-02 / IM-05 既有用例） |
+| `python -m unittest discover -s tests -p "test_qa_*.py"` | 0 | 54 项 OK（原 41 + 2026-12-07 新增 `test_qa_feedback.py` 13） |
+| `python -m unittest discover -s tests -p "test_*.py"` | 0 | 172 项 OK（含 IM-02 / IM-05 / IM-06 既有用例） |
 | `python -m unittest discover -s .harness/scripts -p "test_*.py"` | 0 | 33 项 OK |
 | `python .harness/scripts/harness.py validate` | 0 | 结构校验通过 |
 | `python .harness/scripts/harness.py scan-secrets` | 0 | 密钥扫描通过 |
@@ -25,14 +25,14 @@
 
 ## 3. 用例数与阈值
 
-- QA 独立用例数：**41**（2 个测试文件，`assertRaises` 23 处，阈值 ≥8 处）。
-- 行覆盖率：**95.2%**，阈值 `min-line-coverage 80`（数值直接写在验证命令中）。分母为 `src/core/*.py` 的 251 个可执行行，命中 239 行；统计只运行 `test_qa_*.py`，不拿既有用例凑数。
+- QA 独立用例数：**54**（3 个测试文件，`assertRaises` 27 处，阈值 ≥8 处）。
+- 行覆盖率：**93.2%**，阈值 `min-line-coverage 80`（数值直接写在验证命令中）。分母为 `src/core/*.py` 的 385 个可执行行，命中 359 行；统计只运行 `test_qa_*.py`，不拿既有用例凑数。2026-12-07 复核：IM-06 新增 `src/core/feedback.py`（134 行）进入分母后覆盖率一度降为 62.1%，由新增的 `tests/test_qa_feedback.py` 13 项独立用例覆盖恢复，阈值未改、未删除任何用例。
 - 核心模块被测引用 6/6；场景覆盖 6/6（格式映射、幂等去重、状态机流转、解析失败、发送失败、死信与重试）；故障注入 5/5（duplicate、VersionConflict、parse_failed、send_failed、retry_send）；无 skip 与未完成标记，ast 解析 2/2。
 
 ## 4. 证据路径
 
 - 阈值判定器：`.harness/scripts/check_qa_core.py`
-- QA 独立用例：`tests/test_qa_core_boundaries.py`、`tests/test_qa_core_faults.py`
+- QA 独立用例：`tests/test_qa_core_boundaries.py`、`tests/test_qa_core_faults.py`、`tests/test_qa_feedback.py`
 - 本报告：`docs/testing/core-unit-report.md`
 - 任务证据：`.harness/evidence/QA-01/result.json`（由 `verify QA-01` 生成，含命令摘要、退出码与文件 SHA-256）
 - 状态指针：`.harness/feature_list.json` 中 QA-01 的 `last_verification`

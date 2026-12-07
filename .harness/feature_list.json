@@ -1490,7 +1490,7 @@
         "IM-04",
         "IM-05"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "回复后平台侧与入口侧状态一致",
         "回执超时补偿与失败可见",
@@ -1575,7 +1575,72 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-07T13:09:07.481684+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/IM-06/result.json",
+        "record_sha256": "770543288bfd84b8ff8b4051d307061e76a907f5cbaf49311b236a7dfc17ba5b",
+        "files": [
+          {
+            "path": ".harness/scripts/check_feedback.py",
+            "sha256": "d06ec3ed75e80d756afc6576bb5987f4e512bf74755df21a82e8361ed5b7da4c"
+          },
+          {
+            "path": "src/core/state_machine.py",
+            "sha256": "ae8e3a4e17b0df66b1667e526131d000fc2ba3bc4e16ad2ce64f73894859ccc0"
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
+          },
+          {
+            "path": "contracts/openapi.json",
+            "sha256": "2704b3127ae898d2c99324585d57a0d2d6452ed70590442f62bf69a3d515345b"
+          },
+          {
+            "path": "docs/design/state-machine.md",
+            "sha256": "0de9744a93863f4a6d8c85d1d267b31c40ad1e12207766aef1f5d2f83fb1d7dc"
+          },
+          {
+            "path": "src/core/feedback.py",
+            "sha256": "253022289a06be7f418a8eccba4c4d3f48e9b6832bc38cacf7bd3107d5afe600"
+          },
+          {
+            "path": "tests/test_feedback.py",
+            "sha256": "6ed73467a5b685f67923173274072c40b2885768bb46421d125b6410026e736d"
+          },
+          {
+            "path": "web/src/store/state.js",
+            "sha256": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb"
+          },
+          {
+            "path": "docs/testing/m3-feedback-demo.md",
+            "sha256": "20afa9b96f47a089a6addda422432e8f5ac3a4ddd01dff3a93e34d78a9dcc789"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_feedback.py",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "IM-07",
@@ -1714,10 +1779,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-07T10:54:00.223250+00:00",
+        "verified_at": "2026-12-07T13:08:46.225982+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-01/result.json",
-        "record_sha256": "cf9285b9e4ae3fd5d967a4d888422c0c9a9c7c0ed3127b6e2888337ca1c5c873",
+        "record_sha256": "17ec5c8f2ef3db16c492d252d5330fb6d64a7a277600ed56d71392d5605f239c",
         "files": [
           {
             "path": ".harness/scripts/check_qa_core.py",
@@ -1761,28 +1826,28 @@
           },
           {
             "path": "docs/testing/core-unit-report.md",
-            "sha256": "3e03dcc6d76ff6e084b324e22e01f571fd6741074023df9d47114b77d4170145"
+            "sha256": "8813e197a43f068a7ea7ed221fa41291b4c62851333a9f9c2bedcec15a2041fd"
           }
         ],
         "commands": [
           {
-            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
             "exit_code": 0
           },
           {
-            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
             "exit_code": 0
           },
           {
-            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_qa_core.py --min-line-coverage 80",
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_qa_core.py --min-line-coverage 80",
             "exit_code": 0
           },
           {
-            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
             "exit_code": 0
           },
           {
-            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
             "exit_code": 0
           }
         ]

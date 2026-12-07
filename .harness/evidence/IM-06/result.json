@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "task_id": "IM-06",
+  "verified_at": "2026-12-07T13:09:07.481684+00:00",
+  "git_head": "5654291abce6ad092bd1613108608a2c1b7572da",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": ".harness/scripts/check_feedback.py",
+      "sha256": "d06ec3ed75e80d756afc6576bb5987f4e512bf74755df21a82e8361ed5b7da4c"
+    },
+    {
+      "path": "src/core/state_machine.py",
+      "sha256": "ae8e3a4e17b0df66b1667e526131d000fc2ba3bc4e16ad2ce64f73894859ccc0"
+    },
+    {
+      "path": "contracts/message.schema.json",
+      "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
+    },
+    {
+      "path": "contracts/openapi.json",
+      "sha256": "2704b3127ae898d2c99324585d57a0d2d6452ed70590442f62bf69a3d515345b"
+    },
+    {
+      "path": "docs/design/state-machine.md",
+      "sha256": "0de9744a93863f4a6d8c85d1d267b31c40ad1e12207766aef1f5d2f83fb1d7dc"
+    },
+    {
+      "path": "src/core/feedback.py",
+      "sha256": "253022289a06be7f418a8eccba4c4d3f48e9b6832bc38cacf7bd3107d5afe600"
+    },
+    {
+      "path": "tests/test_feedback.py",
+      "sha256": "6ed73467a5b685f67923173274072c40b2885768bb46421d125b6410026e736d"
+    },
+    {
+      "path": "web/src/store/state.js",
+      "sha256": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb"
+    },
+    {
+      "path": "docs/testing/m3-feedback-demo.md",
+      "sha256": "20afa9b96f47a089a6addda422432e8f5ac3a4ddd01dff3a93e34d78a9dcc789"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_feedback.py",
+      "exit_code": 0,
+      "output_tail": "[PASS] 状态回流模块 1/1\n[PASS] 状态机复用 4/4\n[PASS] 回执超时补偿 2/2\n[PASS] 待办聚合 3/3\n[PASS] 失败可见 3/3\n[PASS] 入口侧接线 3/3\n[PASS] 离线单测 1/1\n[PASS] M3 演示与边界 2/2\nfeedback check: PASS (8/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": "arning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A094BD5210>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A094BD5300>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A094BD53F0>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A094BD54E0>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...................................\n----------------------------------------------------------------------\nRan 172 tests in 0.126s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.168s\n\nOK"
+    }
+  ],
+  "errors": []
+}
