@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "task_id": "IM-04",
+  "platform": "dingtalk",
+  "environment": "真实测试企业：钉钉企业内部应用 + Stream 长连接（免公网 IP）",
+  "evidence_type": "real",
+  "source_type": "independent_script",
+  "producer": "系统临时目录独立脚本 + 官方 SDK（非本仓库 connectors/dingtalk_adapter.py）",
+  "confirmed_by": "廖俊健",
+  "confirmed_at": "2026-12-07T10:12:33+08:00",
+  "decision_ref": "docs/design/adr/0002-platform-evidence-equivalence.md",
+  "boundary_ref": "docs/平台客户端截图证据核查.md",
+  "corroborating_records": [
+    "docs/钉钉Stream联调记录.md"
+  ],
+  "occurred_at": "2026-11-30T10:31:49+08:00",
+  "result": "平台客户端截图显示真人「确认」「你好」与机器人回复同时可见；平台返回 errcode=0 / errmsg=ok 引自 docs/钉钉Stream联调记录.md 的 10:31:51 sessionWebhook 原路回复记录，不是截图画面内容，也不是本仓库 Adapter 的回执。",
+  "receive": [
+    {
+      "path": ".harness/evidence/IM-04/dingtalk-receive-send-2026-11-30.png",
+      "sha256": "591322257d4e4b06c8ae364ff2f0bea74e8cb2c19eaa309f338e444bfc5a606b",
+      "occurred_at": "2026-11-30T10:31:49+08:00",
+      "observation": "inbound_message_bubble",
+      "same_frame_as_send": true,
+      "result": "真人单聊「你好」（另有「确认」「收到」）在平台客户端可见（截图 10:31 时间标记）"
+    }
+  ],
+  "send": [
+    {
+      "path": ".harness/evidence/IM-04/dingtalk-receive-send-2026-11-30.png",
+      "sha256": "591322257d4e4b06c8ae364ff2f0bea74e8cb2c19eaa309f338e444bfc5a606b",
+      "occurred_at": "2026-11-30T10:31:51+08:00",
+      "observation": "outbound_reply_bubble",
+      "same_frame_as_receive": true,
+      "result": "机器人回复「你好呀，我是多平台智能连接机器人」在平台客户端可见；平台返回 errcode=0 / errmsg=ok 引自脱敏联调记录（截图画面不含返回码）"
+    }
+  ],
+  "limitations": [
+    "截图为平台客户端界面，无 errcode=0 / msgId / 接口路径 / 进程标识，无法把回复归因到本仓库任何代码。",
+    "交互由系统临时目录独立脚本 + 官方 SDK 产生，对应 docs/钉钉Stream联调记录.md 的 10:31 关键词自动回复联调；该记录写明未改动 demo 源码、Harness 状态或任何平台配置。",
+    "截图含真人昵称、姓名引用与头像，会话标题与左上角返回字样可见，未完全脱敏；截图不含密钥、token 或 Webhook 地址。",
+    "本裁决是证据来源口径的等价认定，不等于本仓库 Adapter 已完成真实平台调用，也不等于产品闭环、部署或平台侧完整回调链路已验证。",
+    "IM-04 的 passes=true 仅表示按冻结的 8 项阈值与 ADR-0002 证据口径通过 verify，不得对外表述为平台侧完整闭环已验证。"
+  ],
+  "review": {
+    "approved_by": "廖俊健",
+    "approved_at": "2026-12-07T10:12:33+08:00",
+    "note": "用户在本对话明确指令「走等价裁决，按 ADR 留痕归档」；姓名依据用户 2026-11-30 自述，AI 未自拟。"
+  }
+}

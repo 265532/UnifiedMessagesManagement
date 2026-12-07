@@ -1012,7 +1012,7 @@
         "IM-02",
         "PREP-03"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "Webhook 验签接收、API 发送、Token 管理",
         "真实测试企业收发成功",
@@ -1084,7 +1084,64 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-07T02:21:10.248355+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/IM-03/result.json",
+        "record_sha256": "72876a6bbaa2b128e06f584677c0eff593c8debe99c64817979b337b6b8b26b3",
+        "files": [
+          {
+            "path": ".harness/scripts/check_connector.py",
+            "sha256": "c3e69274fb94df4124f42737e9b45a4d914982bc7865b700a74bd35317a64227"
+          },
+          {
+            "path": "src/adapters/base.py",
+            "sha256": "4a4a988e71e4fc669998170ee6cc9bc0f84f43e8f41049d933980868bb217018"
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
+          },
+          {
+            "path": "contracts/openapi.json",
+            "sha256": "2704b3127ae898d2c99324585d57a0d2d6452ed70590442f62bf69a3d515345b"
+          },
+          {
+            "path": "connectors/feishu_adapter.py",
+            "sha256": "956afc444fd6c740054f7f89f1a50a846797a5e2e9f71817a0c0a3beb619f65e"
+          },
+          {
+            "path": "tests/test_feishu_adapter.py",
+            "sha256": "bb8f98026d4fd07141355d323723938a60b5115e981dcb081d3e27aae6c0ac45"
+          },
+          {
+            "path": ".harness/evidence/IM-03/manifest.json",
+            "sha256": "6d5708b34507701dc0e423063acc45f9a956858ce0975c45b445e2dbea07aa34"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_connector.py --platform feishu --min-evidence 1",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "IM-04",
@@ -1099,7 +1156,7 @@
         "IM-02",
         "PREP-03"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "复用统一 Adapter 接口",
         "真实测试企业双向收发成功",
@@ -1171,7 +1228,64 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-07T02:21:19.628008+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/IM-04/result.json",
+        "record_sha256": "1399e63521d8dc88ccfc3de1ee1acf005f3cb769927c9e43115ea2067ded4d9d",
+        "files": [
+          {
+            "path": ".harness/scripts/check_connector.py",
+            "sha256": "c3e69274fb94df4124f42737e9b45a4d914982bc7865b700a74bd35317a64227"
+          },
+          {
+            "path": "src/adapters/base.py",
+            "sha256": "4a4a988e71e4fc669998170ee6cc9bc0f84f43e8f41049d933980868bb217018"
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
+          },
+          {
+            "path": "contracts/openapi.json",
+            "sha256": "2704b3127ae898d2c99324585d57a0d2d6452ed70590442f62bf69a3d515345b"
+          },
+          {
+            "path": "connectors/dingtalk_adapter.py",
+            "sha256": "b4b84587df04c53821504436e59d81624fe23dd583bf1abd5ed62f1203f61ab6"
+          },
+          {
+            "path": "tests/test_dingtalk_adapter.py",
+            "sha256": "686f6f8a8c031956dd62a69afae3c84f01771ec5da94cfc599803f9b18679157"
+          },
+          {
+            "path": ".harness/evidence/IM-04/manifest.json",
+            "sha256": "f610fde82136680e2f6c984e2b6c69d7b7e51a1337fcd8e0e7f90838beb1c879"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_connector.py --platform dingtalk --min-evidence 1",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "IM-05",

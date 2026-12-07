@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "task_id": "IM-03",
-  "verified_at": "2026-11-30T03:54:56.808761+00:00",
-  "git_head": "43234da9cabf54417284d5dd22ed5b295bcfb58d",
-  "passed": false,
+  "verified_at": "2026-12-07T02:21:10.248355+00:00",
+  "git_head": "3e3291bd83f78acaeb34a343dddc95485c9a1860",
+  "passed": true,
   "human_approved_by": "廖俊健",
   "files": [
     {
@@ -21,6 +21,18 @@
     {
       "path": "contracts/openapi.json",
       "sha256": "2704b3127ae898d2c99324585d57a0d2d6452ed70590442f62bf69a3d515345b"
+    },
+    {
+      "path": "connectors/feishu_adapter.py",
+      "sha256": "956afc444fd6c740054f7f89f1a50a846797a5e2e9f71817a0c0a3beb619f65e"
+    },
+    {
+      "path": "tests/test_feishu_adapter.py",
+      "sha256": "bb8f98026d4fd07141355d323723938a60b5115e981dcb081d3e27aae6c0ac45"
+    },
+    {
+      "path": ".harness/evidence/IM-03/manifest.json",
+      "sha256": "6d5708b34507701dc0e423063acc45f9a956858ce0975c45b445e2dbea07aa34"
     }
   ],
   "commands": [
@@ -36,24 +48,19 @@
     },
     {
       "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_connector.py --platform feishu --min-evidence 1",
-      "exit_code": 1,
-      "output_tail": "[FAIL] Adapter 实现 0/1\n       - 缺失或缺少统一接口标记: connectors/feishu_adapter.py\n[FAIL] 统一接口复用 0/4\n       - 未实现方法: normalize\n       - 未实现方法: build_send_payload\n       - 未实现方法: verify_signature\n       - 未实现方法: send\n[FAIL] 离线单测 0/1\n       - 缺少: unittest\n       - 缺少: assertRaises\n       - 缺少: 场景:verify_signature\n       - 缺少: 场景:signature\n       - 缺少: 场景:normalize\n       - 缺少: 场景:duplicate\n       - 缺少: 场景:token\n[FAIL] 无硬编码凭据 0/1\n       - Adapter 与单测文件尚未齐备，无法判定\n[FAIL] M1/M2 manifest 0/5\n       - 缺失或不可解析: .harness/evidence/IM-03/manifest.json\n[FAIL] 真实收发成对证据 0/2\n       - manifest 不可用\n[FAIL] 平台返回与语义边界 0/3\n       - manifest 不可用\n[FAIL] Mock 与真实分离 0/1\n       - 单测未标注 Mock 用例\n       - manifest 未把证据标注为 real / platform\n       - tests/test_feishu_adapter.py: 不可解析\nconnector check: FAIL (0/8 项通过)"
+      "exit_code": 0,
+      "output_tail": "[PASS] Adapter 实现 1/1\n[PASS] 统一接口复用 4/4\n[PASS] 离线单测 1/1\n[PASS] 无硬编码凭据 1/1\n[PASS] M1/M2 manifest 5/5\n[PASS] 真实收发成对证据 2/2\n       - receive: 有效证据 1 个（阈值 1）\n       - send: 有效证据 1 个（阈值 1）\n[PASS] 平台返回与语义边界 3/3\n[PASS] Mock 与真实分离 1/1\nconnector check: PASS (8/8 项通过)"
     },
     {
       "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "..............................................................................................\n----------------------------------------------------------------------\nRan 94 tests in 0.131s\n\nOK"
+      "output_tail": "......................................................................................................................................\n----------------------------------------------------------------------\nRan 134 tests in 0.105s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.803s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.150s\n\nOK"
     }
   ],
-  "errors": [
-    "证据文件缺失或为空: connectors/feishu_adapter.py",
-    "证据文件缺失或为空: tests/test_feishu_adapter.py",
-    "证据文件缺失或为空: .harness/evidence/IM-03/manifest.json",
-    "验证命令失败 (1): python .harness/scripts/check_connector.py --platform feishu --min-evidence 1; [FAIL] Adapter 实现 0/1\n       - 缺失或缺少统一接口标记: connectors/feishu_adapter.py\n[FAIL] 统一接口复用 0/4\n       - 未实现方法: normalize\n       - 未实现方法: build_send_payload\n       - 未实现方法: verify_signature\n       - 未实现方法: send\n[FAIL] 离线单测 0/1\n       - 缺少: unittest\n       - 缺少: assertRaises\n       - 缺少: 场景:verify_signature\n       - 缺少: 场景:signature\n       - 缺少: 场景:normalize\n       - 缺少: 场景:duplicate\n       - 缺少: 场景:token\n[FAIL] 无硬编码凭据 0/1\n       - Adapter 与单测文件尚未齐备，无法判定\n[FAIL] M1/M2 manifest 0/5\n       - 缺失或不可解析: .harness/evidence/IM-03/manifest.json\n[FAIL] 真实收发成对证据 0/2\n       - manifest 不可用\n[FAIL] 平台返回与语义边界 0/3\n       - manifest 不可用\n[FAIL] Mock 与真实分离 0/1\n       - 单测未标注 Mock 用例\n       - manifest 未把证据标注为 real / platform\n       - tests/test_feishu_adapter.py: 不可解析\nconnector check: FAIL (0/8 项通过)"
-  ]
+  "errors": []
 }
