@@ -1497,10 +1497,26 @@
         "M3 可演示"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {"path": ".harness/scripts/check_feedback.py", "contains": ["IM-06", "M3", "FEEDBACK_SPEC"]},
+          {"path": "src/core/state_machine.py", "contains": ["ALLOWED_TRANSITIONS", "confirmed"]},
+          {"path": "contracts/message.schema.json", "contains": ["UnifiedMessage", "platform_event_id"]},
+          {"path": "contracts/openapi.json", "contains": ["/api/v1/todos", "/api/v1/messages/{messageId}/retry"]},
+          {"path": "docs/design/state-machine.md", "contains": ["replied --> confirmed", "message_status_history"]},
+          {"path": "src/core/feedback.py", "contains": ["confirm_ack", "compensate_timeout", "aggregate_todos"]},
+          {"path": "tests/test_feedback.py", "contains": ["unittest", "assertRaises"]},
+          {"path": "web/src/store/state.js", "contains": ["confirmed", "send_failed"]},
+          {"path": "docs/testing/m3-feedback-demo.md", "contains": ["命令", "退出码", "证据路径"]}
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_feedback.py",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
