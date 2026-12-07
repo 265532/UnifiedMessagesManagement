@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-01",
-  "verified_at": "2026-11-30T03:32:17.507997+00:00",
-  "git_head": "a8707b9dd79e86e3360ddd99d2cea8b292c806b6",
+  "verified_at": "2026-12-07T10:53:14.981993+00:00",
+  "git_head": "6756cd137e2986284f1769b418647354f26b3c15",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -24,7 +24,7 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "856db516d7fe26873a8550e20bfc09e1ab483a686ab4e8751f0e910a9fef9f4f"
+      "sha256": "8d99df9174efb10145c55f9167c48a76daf2ca8662874a35bc7db9f57baf0baa"
     },
     {
       "path": "pyproject.toml",
@@ -57,12 +57,12 @@
     {
       "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_scaffold.py",
       "exit_code": 0,
-      "output_tail": "[PASS] 必需脚手架文件 8/8\n[PASS] Compose 服务 6/6\n       - 检出服务: web, api, worker, mysql, redis, nginx\n[PASS] 入库 .env 类文件 0 个\n[PASS] .env.example 非空赋值 0 个\n       - 允许的非敏感默认值: SESSION_IDLE_MINUTES, TOKEN_REFRESH_SKEW_SECONDS\n[PASS] 源码硬编码凭据 0 处\n       - 已扫描目录: src, web\n[PASS] lint 接线 4/4\n       - lint 实际执行由 CI 必需检查承担；此处仅判定已接线\n[PASS] 分支规范 2/2\n[PASS] 一键启动说明 1/1\nIM-01 scaffold check: PASS (8/8 项通过)"
+      "output_tail": "[PASS] 必需脚手架文件 8/8\n[PASS] Compose 服务 6/6\n       - 检出服务: web, api, worker, mysql, redis, nginx\n[PASS] 入库 .env 类文件 0 个\n[PASS] .env.example 非空赋值 0 个\n       - 允许的非敏感默认值: SESSION_IDLE_MINUTES, TOKEN_REFRESH_SKEW_SECONDS\n[PASS] 源码硬编码凭据 0 处\n       - 已扫描目录: src, connectors, web\n[PASS] lint 接线 4/4\n       - lint 实际执行由 CI 必需检查承担；此处仅判定已接线\n[PASS] 分支规范 2/2\n[PASS] 一键启动说明 1/1\nIM-01 scaffold check: PASS (8/8 项通过)"
     },
     {
       "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 6.028s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.533s\n\nOK"
     }
   ],
   "errors": []

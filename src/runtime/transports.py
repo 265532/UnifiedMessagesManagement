@@ -1,0 +1,228 @@
+"""平台 HTTP transport：只负责网络、鉴权头与原始响应保留。
+
+- 平台格式转换、发送载荷构造、成功码判定全部由 ``connectors/*_adapter.py``
+  负责；本文件不复制任何 Adapter 业务逻辑。
+- 钉钉 v1.0 机器人单聊接口（``robot/oToMessages/batchSend``）按官方文档只返回
+  ``processQueryKey`` 与三个接收者列表，不回显 ``errcode``。为让 Adapter 的
+  "errcode=0 才算成功"判定可用，这里按 **HTTP 200 且三个列表全为空** 折算
+  ``errcode=0``，并在响应里原样保留 ``http_status`` 与三个列表；折算规则在
+  证据文件中显式标注，不隐藏。
+"""
+
+from __future__ import annotations
+
+import json
+import socket
+import time
+import urllib.error
+import urllib.request
+from urllib.parse import urlencode
+
+DINGTALK_API = "https://api.dingtalk.com"
+FEISHU_API = "https://open.feishu.cn/open-apis"
+RECEIVER_LISTS = ("invalidStaffIdList", "filteredStaffIdList", "flowControlledStaffIdList")
+
+# 本机 DNS 对钉钉域名优先返回 IPv6（2401:...），而本机没有 IPv6 出口，连接会
+# 长时间无响应（socket 超时对这类黑洞连接不生效）。平台调用一律优先 IPv4；
+# 只影响本进程，不修改系统 DNS 与 hosts。
+_ORIGINAL_GETADDRINFO = socket.getaddrinfo
+
+
+def _prefer_ipv4(host, port, family=0, type=0, proto=0, flags=0):
+    infos = _ORIGINAL_GETADDRINFO(host, port, family, type, proto, flags)
+    if family in (0, socket.AF_UNSPEC):
+        ipv4 = [info for info in infos if info[0] == socket.AF_INET]
+        if ipv4:
+            return ipv4
+    return infos
+
+
+if socket.getaddrinfo is not _prefer_ipv4:
+    socket.getaddrinfo = _prefer_ipv4
+
+
+
+class TransportError(RuntimeError):
+    """网络或平台响应异常，调用方必须失败关闭。"""
+
+
+def post_json(url: str, body: dict, headers: dict | None = None, timeout: float = 20.0):
+    """POST JSON，返回 (HTTP 状态码, 解析后的响应体)；HTTP 4xx/5xx 也返回响应体。"""
+    data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        url,
+        data=data,
+        method="POST",
+        headers={"Content-Type": "application/json", **(headers or {})},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read().decode("utf-8", "replace")
+            status = response.status
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", "replace")
+        status = exc.code
+    except urllib.error.URLError as exc:
+        raise TransportError(f"网络不可达: {exc.reason}") from exc
+    try:
+        parsed = json.loads(raw) if raw.strip() else {}
+    except json.JSONDecodeError:
+        parsed = {"non_json_body": raw[:500]}
+    if not isinstance(parsed, dict):
+        parsed = {"non_object_body": parsed}
+    return status, parsed
+
+
+class DingTalkToken:
+    """钉钉企业内部应用 accessToken；供 Adapter 的 TokenCache 调用。"""
+
+    def __init__(self, app_key: str, app_secret: str):
+        self._app_key = app_key
+        self._app_secret = app_secret
+
+    def __call__(self) -> dict:
+        status, body = post_json(
+            f"{DINGTALK_API}/v1.0/oauth2/accessToken",
+            {"appKey": self._app_key, "appSecret": self._app_secret},
+        )
+        token = body.get("accessToken")
+        if status != 200 or not token:
+            raise TransportError(
+                f"钉钉 accessToken 获取失败: http={status} code={body.get('code')} message={body.get('message')}"
+            )
+        return {"token": token, "expires_in": body.get("expireIn", 7200)}
+
+
+class FeishuToken:
+    """飞书 tenant_access_token；供 Adapter 的 TokenCache 调用。"""
+
+    def __init__(self, app_id: str, app_secret: str):
+        self._app_id = app_id
+        self._app_secret = app_secret
+
+    def __call__(self) -> dict:
+        status, body = post_json(
+            f"{FEISHU_API}/auth/v3/tenant_access_token/internal",
+            {"app_id": self._app_id, "app_secret": self._app_secret},
+        )
+        token = body.get("tenant_access_token")
+        if status != 200 or body.get("code") != 0 or not token:
+            raise TransportError(
+                f"飞书 tenant_access_token 获取失败: http={status} code={body.get('code')} msg={body.get('msg')}"
+            )
+        return {"token": token, "expires_in": body.get("expire", 7200)}
+
+
+def _normalize_batch_send(status: int, body: dict) -> dict:
+    lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}
+    if status == 200 and not any(lists.values()):
+        return {
+            "errcode": 0,
+            "errmsg": "ok",
+            "http_status": status,
+            "processQueryKey": body.get("processQueryKey"),
+            **lists,
+        }
+    return {
+        "errcode": body.get("code") or status,
+        "errmsg": body.get("message") or body.get("errmsg") or "batchSend rejected",
+        "http_status": status,
+        "raw": body,
+        **lists,
+    }
+
+
+class _CachedToken:
+    """把 provider 返回的 ``{"token", "expires_in"}`` 收敛成字符串并缓存。
+
+    Token provider（``DingTalkToken`` / ``FeishuToken``）返回的是字典，直接塞进
+    HTTP 头会拼出非法值；这里统一取 ``token`` 字段，并提前 60 秒刷新。
+    """
+
+    def __init__(self, provider, skew_seconds: float = 60.0):
+        self._provider = provider
+        self._skew = skew_seconds
+        self._value = ""
+        self._expires_at = 0.0
+
+    def __call__(self) -> str:
+        now = time.time()
+        if self._value and now < self._expires_at - self._skew:
+            return self._value
+        result = self._provider()
+        if not isinstance(result, dict) or not result.get("token"):
+            raise TransportError("token 响应缺少 token 字段")
+        self._value = str(result["token"])
+        self._expires_at = now + float(result.get("expires_in", 7200))
+        return self._value
+
+    def invalidate(self) -> None:
+        """判定 token 失效时强制刷新（如飞书 99991668）。"""
+        self._value = ""
+        self._expires_at = 0.0
+
+
+def make_dingtalk_transport(app_key: str, app_secret: str, timeout: float = 20.0):
+    """返回 Adapter 可注入的 transport；每次调用现场取 token（本地缓存）。"""
+    token = _CachedToken(DingTalkToken(app_key, app_secret))
+
+    def transport(payload: dict) -> dict:
+        channel = payload.get("channel")
+        if channel == "session_webhook":
+            status, body = post_json(payload["url"], payload["body"], timeout=timeout)
+            body = dict(body)
+            body.setdefault("http_status", status)
+            return body
+        if channel == "robot_chat":
+            status, body = post_json(
+                f"{DINGTALK_API}/v1.0/robot/oToMessages/batchSend",
+                payload["body"],
+                headers={"x-acs-dingtalk-access-token": token()},
+                timeout=timeout,
+            )
+            return _normalize_batch_send(status, body)
+        if channel == "webhook":
+            separator = "&" if "?" in payload["url"] else "?"
+            url = payload["url"] + separator + urlencode(
+                {"timestamp": payload["timestamp"], "sign": payload["sign"]}
+            )
+            status, body = post_json(url, payload["body"], timeout=timeout)
+            body = dict(body)
+            body.setdefault("http_status", status)
+            return body
+        raise TransportError(f"钉钉不支持的发送通道: {channel}")
+
+    return transport
+
+
+def make_feishu_transport(app_id: str, app_secret: str, timeout: float = 20.0):
+    """返回 Adapter 可注入的 transport；Authorization 用租户 token。
+
+    飞书刚签发的 token 偶发被回复接口判为 ``99991668``（token 未生效）；该错误
+    表示请求未被受理，重取 token 后重试一次是安全的，不会产生重复消息。
+    """
+    token = _CachedToken(FeishuToken(app_id, app_secret))
+
+    def transport(payload: dict) -> dict:
+        channel = payload.get("channel")
+        if channel in {"reply", "im_send"}:
+            url = f"{FEISHU_API}/{payload['url']}"
+            status, body = post_json(
+                url, payload["body"], headers={"Authorization": f"Bearer {token()}"}, timeout=timeout
+            )
+            if body.get("code") == 99991668:
+                token.invalidate()
+                status, body = post_json(
+                    url, payload["body"], headers={"Authorization": f"Bearer {token()}"}, timeout=timeout
+                )
+            body = dict(body)
+            body.setdefault("http_status", status)
+            return body
+        if channel == "webhook":
+            status, body = post_json(payload["url"], payload["body"], timeout=timeout)
+            body = dict(body)
+            body.setdefault("http_status", status)
+            return body
+        raise TransportError(f"飞书不支持的发送通道: {channel}")
+
+    return transport

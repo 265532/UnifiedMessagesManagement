@@ -1,0 +1,317 @@
+"""统一入口 API：对齐 ``contracts/openapi.json`` 的路由集合。
+
+与冻结契约的差异（仅两处，均为了本页面可用，已在交接文档说明）：
+1. 列表/详情按 openapi 示例的扁平字段返回（``sender_name`` / ``content_text``），
+   而不是 ``UnifiedMessageBase`` 的嵌套投影；契约示例本身即此形态。
+2. 列表项附带 ``cursor``（该消息最大状态历史 id），供前端断线轮询补拉去重。
+"""
+
+from __future__ import annotations
+
+import hmac
+import json
+import os
+import secrets
+import threading
+import time
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from ..core.store import DuplicateReply, VersionConflict
+from .repo import RuntimeRepo, flatten
+
+SESSION_COOKIE = "um_session"
+SESSION_TTL = timedelta(hours=8)
+
+
+def _error(status: int, code: str, message: str, retryable: bool = False) -> JSONResponse:
+    return JSONResponse(
+        status_code=status,
+        content={"code": code, "message": message, "retryable": retryable},
+    )
+
+
+def _iso_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class SessionStore:
+    def __init__(self) -> None:
+        self._sessions: dict[str, dict] = {}
+        self._lock = threading.Lock()
+
+    def create(self, username: str, display_name: str) -> tuple[str, str]:
+        token = secrets.token_urlsafe(32)
+        expires = datetime.now(timezone.utc) + SESSION_TTL
+        with self._lock:
+            self._sessions[token] = {
+                "user_id": 1,
+                "username": username,
+                "display_name": display_name,
+                "session_expires_at": expires.isoformat(),
+                "_expires": time.time() + SESSION_TTL.total_seconds(),
+            }
+        return token, expires.isoformat()
+
+    def get(self, token: str | None) -> dict | None:
+        if not token:
+            return None
+        with self._lock:
+            record = self._sessions.get(token)
+            if not record:
+                return None
+            if record["_expires"] < time.time():
+                self._sessions.pop(token, None)
+                return None
+            return {k: v for k, v in record.items() if not k.startswith("_")}
+
+    def drop(self, token: str | None) -> None:
+        if token:
+            with self._lock:
+                self._sessions.pop(token, None)
+
+
+def create_app(
+    repo: RuntimeRepo,
+    hub,
+    outbox,
+    adapters: dict,
+    static_dir: str | Path | None = None,
+    ingress=None,
+) -> FastAPI:
+    sessions = SessionStore()
+    admin_user = os.environ.get("UM_ADMIN_USERNAME", "admin")
+    admin_password = os.environ.get("UM_ADMIN_PASSWORD", "admin123")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        import asyncio
+
+        hub.bind_loop(asyncio.get_running_loop())
+        yield
+
+    app = FastAPI(title="Unified Messages Management", version="0.2.0", lifespan=lifespan)
+
+    def current_user(request: Request) -> dict | None:
+        return sessions.get(request.cookies.get(SESSION_COOKIE))
+
+    def require(request: Request) -> dict:
+        user = current_user(request)
+        if user is None:
+            raise PermissionError("unauthorized")
+        return user
+
+    @app.exception_handler(PermissionError)
+    async def _unauthorized(_request: Request, _exc: PermissionError):
+        return _error(401, "unauthorized", "未认证或会话失效")
+
+    # --- Auth ---------------------------------------------------------
+    @app.post("/api/v1/auth/login")
+    async def login(request: Request):
+        try:
+            body = await request.json()
+        except json.JSONDecodeError:
+            return _error(422, "validation_error", "请求体不是合法 JSON")
+        username = str(body.get("username") or "")
+        password = str(body.get("password") or "")
+        if not (username and password):
+            return _error(422, "validation_error", "用户名与密码必填")
+        if not (hmac.compare_digest(username, admin_user) and hmac.compare_digest(password, admin_password)):
+            return _error(401, "unauthorized", "用户名或密码错误")
+        token, expires = sessions.create(username, username)
+        response = JSONResponse({
+            "user_id": 1,
+            "username": username,
+            "display_name": username,
+            "session_expires_at": expires,
+        })
+        response.set_cookie(
+            SESSION_COOKIE, token, httponly=True, samesite="lax", max_age=int(SESSION_TTL.total_seconds())
+        )
+        return response
+
+    @app.post("/api/v1/auth/logout")
+    async def logout(request: Request):
+        require(request)
+        sessions.drop(request.cookies.get(SESSION_COOKIE))
+        response = JSONResponse({"ok": True})
+        response.delete_cookie(SESSION_COOKIE)
+        return response
+
+    @app.get("/api/v1/auth/me")
+    async def me(request: Request):
+        return require(request)
+
+    # --- Messages -----------------------------------------------------
+    @app.get("/api/v1/messages")
+    async def list_messages(request: Request, limit: int = 50, platform: str | None = None,
+                            status: str | None = None, cursor: int | None = None):
+        require(request)
+        limit = max(1, min(int(limit), 100))
+        return repo.list_messages(limit=limit, platform=platform, status=status)
+
+    @app.get("/api/v1/messages/{message_id}")
+    async def get_message(request: Request, message_id: int):
+        require(request)
+        try:
+            return repo.detail(message_id)
+        except KeyError:
+            return _error(404, "not_found", "消息不存在")
+
+    @app.post("/api/v1/messages/{message_id}/process")
+    async def process_message(request: Request, message_id: int):
+        require(request)
+        try:
+            body = await request.json()
+        except json.JSONDecodeError:
+            return _error(422, "validation_error", "请求体不是合法 JSON")
+        version = body.get("version")
+        if not isinstance(version, int) or version < 0:
+            return _error(422, "validation_error", "version 必须是非负整数")
+        try:
+            message = repo.process(message_id, version, body.get("note"))
+        except KeyError:
+            return _error(404, "not_found", "消息不存在")
+        except VersionConflict as exc:
+            return _error(409, "conflict", str(exc))
+        hub.broadcast({
+            "type": "message.status_changed",
+            "cursor": repo.cursor(),
+            "data": {"message": message},
+        })
+        return message
+
+    @app.post("/api/v1/messages/{message_id}/reply")
+    async def reply_message(request: Request, message_id: int):
+        require(request)
+        try:
+            body = await request.json()
+        except json.JSONDecodeError:
+            return _error(422, "validation_error", "请求体不是合法 JSON")
+        text = body.get("text")
+        request_id = str(body.get("client_request_id") or "")
+        if not isinstance(text, str) or not text.strip():
+            return _error(400, "bad_request", "回复内容不能为空")
+        if len(request_id) < 8:
+            return _error(422, "validation_error", "client_request_id 长度至少 8")
+        try:
+            accepted = repo.accept_reply(message_id, text, request_id)
+        except KeyError:
+            return _error(404, "not_found", "消息不存在")
+        except VersionConflict as exc:
+            return _error(409, "conflict", str(exc))
+        except DuplicateReply as exc:
+            return _error(409, "duplicate_reply", str(exc))
+        hub.broadcast({
+            "type": "message.reply_accepted",
+            "cursor": repo.cursor(),
+            "data": {"message": flatten(repo.get_message(message_id))},
+        })
+        threading.Thread(target=outbox.send, args=(message_id,), daemon=True).start()
+        return JSONResponse(
+            status_code=202,
+            content={
+                "message_id": message_id,
+                "status": "replying",
+                "accepted_at": accepted["accepted_at"],
+            },
+        )
+
+    @app.post("/api/v1/messages/{message_id}/retry")
+    async def retry_message(request: Request, message_id: int):
+        require(request)
+        try:
+            body = await request.json()
+        except Exception:  # noqa: BLE001 - retry 允许空体
+            body = {}
+        try:
+            message = repo.mark_retrying(message_id)
+        except KeyError:
+            return _error(404, "not_found", "消息不存在")
+        except VersionConflict as exc:
+            return _error(409, "conflict", str(exc))
+        hub.broadcast({
+            "type": "message.reply_accepted",
+            "cursor": repo.cursor(),
+            "data": {"message": message},
+        })
+        threading.Thread(target=outbox.send, args=(message_id,), daemon=True).start()
+        return JSONResponse(
+            status_code=202,
+            content={"message_id": message_id, "status": "replying", "accepted_at": _iso_now()},
+        )
+
+    # --- Todos --------------------------------------------------------
+    @app.get("/api/v1/todos")
+    async def list_todos(request: Request, limit: int = 50, platform: str | None = None,
+                         status: str | None = None):
+        require(request)
+        data = repo.todos(limit=max(1, min(int(limit), 100)))
+        if platform:
+            data["items"] = [item for item in data["items"] if item["platform"] == platform]
+        if status:
+            data["items"] = [item for item in data["items"] if item["status"] == status]
+        return data
+
+    # --- System -------------------------------------------------------
+    @app.get("/api/v1/health")
+    async def health():
+        return {
+            "status": "ok",
+            "checks": {
+                "database": "ok",
+                "adapters": ",".join(sorted(adapters)) or "none",
+                "websocket_clients": str(hub.client_count()),
+            },
+        }
+
+    @app.post("/webhooks/{platform}")
+    async def webhook(platform: str, request: Request):
+        adapter = adapters.get(platform)
+        if adapter is None:
+            return _error(400, "bad_request", f"未知平台: {platform}")
+        body = await request.body()
+        headers = {k.lower(): v for k, v in request.headers.items()}
+        if not adapter.verify_signature(headers, body):
+            return _error(401, "signature_invalid", "验签失败")
+        try:
+            payload = json.loads(body or b"{}")
+        except json.JSONDecodeError:
+            return _error(400, "bad_request", "请求体不是合法 JSON")
+        result = ingress.handle(platform, payload) if ingress else {"result": "no_ingress"}
+        if result.get("result") == "duplicate":
+            return JSONResponse(status_code=409, content={"ok": True})
+        return {"ok": True}
+
+    # --- WebSocket ----------------------------------------------------
+    @app.websocket("/ws/v1")
+    async def websocket_endpoint(websocket: WebSocket):
+        if sessions.get(websocket.cookies.get(SESSION_COOKIE)) is None:
+            await websocket.close(code=4401)
+            return
+        await websocket.accept()
+        hub.attach(websocket)
+        try:
+            await websocket.send_json({
+                "type": "connection.ready",
+                "cursor": repo.cursor(),
+                "data": {},
+            })
+            while True:
+                await websocket.receive_text()
+        except WebSocketDisconnect:
+            pass
+        finally:
+            hub.detach(websocket)
+
+    if static_dir:
+        directory = Path(static_dir)
+        if directory.is_dir():
+            app.mount("/", StaticFiles(directory=str(directory), html=True), name="web")
+
+    return app

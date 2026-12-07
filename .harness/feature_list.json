@@ -749,10 +749,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-11-30T03:32:17.507997+00:00",
+        "verified_at": "2026-12-07T10:53:14.981993+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-01/result.json",
-        "record_sha256": "07dfe27a9512a238f0f5c82efa0ba77093e0ae8ecb593906177ebd49060aa75d",
+        "record_sha256": "db8829a54527178f038396aef2b2d6c2985deadd3ab0f2c49918ca38fe1cea1a",
         "files": [
           {
             "path": ".harness/scripts/check_scaffold.py",
@@ -772,7 +772,7 @@
           },
           {
             "path": ".gitignore",
-            "sha256": "856db516d7fe26873a8550e20bfc09e1ab483a686ab4e8751f0e910a9fef9f4f"
+            "sha256": "8d99df9174efb10145c55f9167c48a76daf2ca8662874a35bc7db9f57baf0baa"
           },
           {
             "path": "pyproject.toml",
@@ -925,10 +925,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-11-30T03:32:28.777892+00:00",
+        "verified_at": "2026-12-07T10:53:25.645870+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-02/result.json",
-        "record_sha256": "bcaafdaed71c1bea18d91a9d32b586fbac1ce93f4df0b49be5dcee945523789d",
+        "record_sha256": "ea7926bf51e04d74ab7e770953f5eee97a340a07bcaf2b0b5c65dc1dcd5a1e18",
         "files": [
           {
             "path": ".harness/scripts/check_core.py",
@@ -1085,10 +1085,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-07T02:21:10.248355+00:00",
+        "verified_at": "2026-12-07T10:56:19.660108+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/IM-03/result.json",
-        "record_sha256": "72876a6bbaa2b128e06f584677c0eff593c8debe99c64817979b337b6b8b26b3",
+        "record_sha256": "f2038b2a1b4bd4f5326a1c1ae802e7abaa4d1cc01e89b2de76e8c8aeb3e33779",
         "files": [
           {
             "path": ".harness/scripts/check_connector.py",
@@ -1229,10 +1229,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-07T02:21:19.628008+00:00",
+        "verified_at": "2026-12-07T10:56:32.893933+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/IM-04/result.json",
-        "record_sha256": "1399e63521d8dc88ccfc3de1ee1acf005f3cb769927c9e43115ea2067ded4d9d",
+        "record_sha256": "946155bdde7d77f5e3c0ccfb2d6579587dd3c4e4faab5710196ffddeb7d87609",
         "files": [
           {
             "path": ".harness/scripts/check_connector.py",
@@ -1402,10 +1402,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-11-30T03:32:45.085754+00:00",
+        "verified_at": "2026-12-07T10:53:42.897243+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-05/result.json",
-        "record_sha256": "466eaafede1c5aa6d5e91da11920eead68973aeea005c5e493b775c8274e10d5",
+        "record_sha256": "c731a9ddb8237eb4d311df7f7b8a0fdddcb66deb77cbbe97dc55ab2893c71254",
         "files": [
           {
             "path": ".harness/scripts/check_web.py",
@@ -1429,7 +1429,7 @@
           },
           {
             "path": "web/src/api/client.js",
-            "sha256": "4e2ae5ca23075ff3660dd7f538cb3dea66c79a74f35d48729cd67ba741ec2784"
+            "sha256": "4eb6082060baca97b4dc8c4f5b5e34c9960bb1f6fb5f5280eacb917c142317e3"
           },
           {
             "path": "web/src/api/stream.js",
@@ -1500,15 +1500,72 @@
         "ready": true,
         "manual": false,
         "files": [
-          {"path": ".harness/scripts/check_feedback.py", "contains": ["IM-06", "M3", "FEEDBACK_SPEC"]},
-          {"path": "src/core/state_machine.py", "contains": ["ALLOWED_TRANSITIONS", "confirmed"]},
-          {"path": "contracts/message.schema.json", "contains": ["UnifiedMessage", "platform_event_id"]},
-          {"path": "contracts/openapi.json", "contains": ["/api/v1/todos", "/api/v1/messages/{messageId}/retry"]},
-          {"path": "docs/design/state-machine.md", "contains": ["replied --> confirmed", "message_status_history"]},
-          {"path": "src/core/feedback.py", "contains": ["confirm_ack", "compensate_timeout", "aggregate_todos"]},
-          {"path": "tests/test_feedback.py", "contains": ["unittest", "assertRaises"]},
-          {"path": "web/src/store/state.js", "contains": ["confirmed", "send_failed"]},
-          {"path": "docs/testing/m3-feedback-demo.md", "contains": ["命令", "退出码", "证据路径"]}
+          {
+            "path": ".harness/scripts/check_feedback.py",
+            "contains": [
+              "IM-06",
+              "M3",
+              "FEEDBACK_SPEC"
+            ]
+          },
+          {
+            "path": "src/core/state_machine.py",
+            "contains": [
+              "ALLOWED_TRANSITIONS",
+              "confirmed"
+            ]
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "contains": [
+              "UnifiedMessage",
+              "platform_event_id"
+            ]
+          },
+          {
+            "path": "contracts/openapi.json",
+            "contains": [
+              "/api/v1/todos",
+              "/api/v1/messages/{messageId}/retry"
+            ]
+          },
+          {
+            "path": "docs/design/state-machine.md",
+            "contains": [
+              "replied --> confirmed",
+              "message_status_history"
+            ]
+          },
+          {
+            "path": "src/core/feedback.py",
+            "contains": [
+              "confirm_ack",
+              "compensate_timeout",
+              "aggregate_todos"
+            ]
+          },
+          {
+            "path": "tests/test_feedback.py",
+            "contains": [
+              "unittest",
+              "assertRaises"
+            ]
+          },
+          {
+            "path": "web/src/store/state.js",
+            "contains": [
+              "confirmed",
+              "send_failed"
+            ]
+          },
+          {
+            "path": "docs/testing/m3-feedback-demo.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "证据路径"
+            ]
+          }
         ],
         "commands": [
           "python .harness/scripts/harness.py validate",
@@ -1657,10 +1714,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-11-30T03:33:00.161304+00:00",
+        "verified_at": "2026-12-07T10:54:00.223250+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-01/result.json",
-        "record_sha256": "a8139c081cb8ebea7c411952f1556b6222890a95ea70f6126c987300a417a4ea",
+        "record_sha256": "cf9285b9e4ae3fd5d967a4d888422c0c9a9c7c0ed3127b6e2888337ca1c5c873",
         "files": [
           {
             "path": ".harness/scripts/check_qa_core.py",

@@ -18,3 +18,6 @@ Thumbs.db
 
 # 真实平台凭据（禁止入库；仅通过本地 .env / 环境变量提供）
 docs/多平台连接器-信息.txt
+
+# 实时运行产物（sqlite、证据 JSONL、服务日志）
+.runtime/

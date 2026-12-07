@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-05",
-  "verified_at": "2026-11-30T03:32:45.085754+00:00",
-  "git_head": "a8707b9dd79e86e3360ddd99d2cea8b292c806b6",
+  "verified_at": "2026-12-07T10:53:42.897243+00:00",
+  "git_head": "6756cd137e2986284f1769b418647354f26b3c15",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -28,7 +28,7 @@
     },
     {
       "path": "web/src/api/client.js",
-      "sha256": "4e2ae5ca23075ff3660dd7f538cb3dea66c79a74f35d48729cd67ba741ec2784"
+      "sha256": "4eb6082060baca97b4dc8c4f5b5e34c9960bb1f6fb5f5280eacb917c142317e3"
     },
     {
       "path": "web/src/api/stream.js",
@@ -70,12 +70,12 @@
     {
       "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "..............................................................................................\n----------------------------------------------------------------------\nRan 94 tests in 0.177s\n\nOK"
+      "output_tail": "..............................................................................................出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n..................................................\n----------------------------------------------------------------------\nRan 148 tests in 0.137s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.581s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.357s\n\nOK"
     }
   ],
   "errors": []

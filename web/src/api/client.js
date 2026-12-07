@@ -59,12 +59,13 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
     getMessage: (messageId) => request(API_ROUTES.message, { messageId }),
     process: (messageId, version) =>
       request(API_ROUTES.process, { method: "POST", messageId, body: { version } }),
-    reply: (messageId, text, clientRequestId) =>
+    reply: (messageId, { text, clientRequestId, messageType = "text" } = {}) =>
       request(API_ROUTES.reply, {
         method: "POST", messageId,
-        body: { text, client_request_id: clientRequestId },
+        body: { text, client_request_id: clientRequestId, message_type: messageType },
       }),
-    retry: (messageId) => request(API_ROUTES.retry, { method: "POST", messageId }),
+    retry: (messageId, reason = "用户手动重试") =>
+      request(API_ROUTES.retry, { method: "POST", messageId, body: { reason } }),
     listTodos: (query = "") => request(API_ROUTES.todos, { query }),
     health: () => request(API_ROUTES.health),
   };

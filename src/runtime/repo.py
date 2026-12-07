@@ -1,0 +1,260 @@
+"""实时运行仓储：串行化 SQLite 访问 + 回复上下文（原路回复所需）。
+
+核心消息/状态/outbox 仍由 ``src/core/store.py`` 与 ``src/core/service.py``
+承担；本文件只加两件事：
+1. 一把可重入锁：API 线程、Stream 入口线程、发送线程共用一个 sqlite 连接；
+2. ``reply_contexts`` 表：保存``sessionWebhook``、真实 userId、openConversationId
+   等**平台回复定位信息**。这些字段不属于统一消息契约，因此单独存表，不塞进
+   ``payload_json``，也不对外返回。
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from datetime import datetime, timezone
+
+from ..core.service import MessageService
+from ..core.store import DuplicateReply, MessageStore, VersionConflict
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def flatten(message: dict) -> dict:
+    """把统一消息压成前端使用的列表/详情行（对齐 openapi 示例字段）。"""
+    sender = message.get("sender") or {}
+    content = message.get("content") or {}
+    return {
+        "schema_version": message.get("schema_version", "1.0.0"),
+        "message_id": message.get("message_id"),
+        "platform": message["platform"],
+        "conversation": message.get("conversation"),
+        "sender_name": sender.get("display_name"),
+        "message_type": message["message_type"],
+        "content_text": content.get("text"),
+        "direction": message["direction"],
+        "status": message["status"],
+        "occurred_at": message["occurred_at"],
+        "version": message["version"],
+        "client_request_id": message.get("client_request_id"),
+    }
+
+
+class RuntimeRepo:
+    def __init__(self, path: str):
+        self.store = MessageStore(path)
+        self.service = MessageService(self.store)
+        self.lock = threading.RLock()
+        with self.lock:
+            self.store.conn.execute("PRAGMA journal_mode=WAL")
+            self.store.conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS reply_contexts (
+                  message_id INTEGER PRIMARY KEY,
+                  platform TEXT NOT NULL,
+                  payload_json TEXT NOT NULL,
+                  created_at TEXT NOT NULL
+                );
+                """
+            )
+            self.store.conn.commit()
+
+    # --- 入站 -------------------------------------------------------------
+    def receive(self, platform: str, raw_payload: dict, adapter) -> dict:
+        with self.lock:
+            return self.service.receive(platform, raw_payload, adapter)
+
+    def save_context(self, message_id: int, platform: str, context: dict) -> None:
+        with self.lock:
+            self.store.conn.execute(
+                "INSERT OR REPLACE INTO reply_contexts (message_id, platform, payload_json, created_at) "
+                "VALUES (?, ?, ?, ?)",
+                (message_id, platform, json.dumps(context, ensure_ascii=False), _now_iso()),
+            )
+            self.store.conn.commit()
+
+    def load_context(self, message_id: int) -> dict:
+        with self.lock:
+            row = self.store.conn.execute(
+                "SELECT payload_json FROM reply_contexts WHERE message_id = ?", (message_id,)
+            ).fetchone()
+            return json.loads(row["payload_json"]) if row else {}
+
+    # --- Outbox -----------------------------------------------------------
+    def latest_outbox(self, message_id: int) -> dict | None:
+        """取该消息最近一次受理的出站载荷（回复正文以 outbox 为准）。"""
+        with self.lock:
+            row = self.store.conn.execute(
+                "SELECT id, payload_json, status FROM outbox_events "
+                "WHERE message_id = ? ORDER BY id DESC LIMIT 1",
+                (message_id,),
+            ).fetchone()
+            if row is None:
+                return None
+            payload = json.loads(row["payload_json"])
+            payload["outbox_id"] = row["id"]
+            payload["outbox_status"] = row["status"]
+            return payload
+
+    def mark_outbox(self, outbox_id: int, status: str) -> None:
+        with self.lock:
+            self.store.conn.execute(
+                "UPDATE outbox_events SET status = ? WHERE id = ?", (status, outbox_id)
+            )
+            self.store.conn.commit()
+
+    # --- 查询 -------------------------------------------------------------
+    def get_message(self, message_id: int) -> dict:
+        with self.lock:
+            return self.store.get_message(message_id)
+
+    def list_messages(
+        self, limit: int = 50, platform: str | None = None, status: str | None = None
+    ) -> dict:
+        with self.lock:
+            sql = "SELECT id FROM messages"
+            clauses, params = [], []
+            if platform:
+                clauses.append("platform = ?")
+                params.append(platform)
+            if status:
+                clauses.append("status = ?")
+                params.append(status)
+            if clauses:
+                sql += " WHERE " + " AND ".join(clauses)
+            sql += " ORDER BY id DESC LIMIT ?"
+            params.append(limit)
+            rows = self.store.conn.execute(sql, params).fetchall()
+            items = []
+            for row in rows:
+                message = self.store.get_message(row["id"])
+                item = flatten(message)
+                item["cursor"] = self._message_cursor(row["id"])
+                if message["status"] in ("send_failed", "dead", "parse_failed"):
+                    history = self.store.history(row["id"])
+                    item["error_message"] = history[-1]["reason"] if history else None
+                items.append(item)
+            return {"items": items, "next_cursor": self.store.cursor()}
+
+    def _message_cursor(self, message_id: int) -> int:
+        row = self.store.conn.execute(
+            "SELECT COALESCE(MAX(id), 0) FROM message_status_history WHERE message_id = ?",
+            (message_id,),
+        ).fetchone()
+        return int(row[0] or 0)
+
+    def detail(self, message_id: int) -> dict:
+        with self.lock:
+            message = flatten(self.store.get_message(message_id))
+            message["status_history"] = self.store.history(message_id)
+            return message
+
+    def cursor(self) -> int:
+        with self.lock:
+            return self.store.cursor()
+
+    # --- 处理与回复 -------------------------------------------------------
+    def _advance_to_processed(self, message_id: int, note: str = "用户处理") -> dict:
+        message = self.store.get_message(message_id)
+        if message["status"] == "stored":
+            message = self.store.update_status(
+                message_id, "stored", "displayed", message["version"], "web", "前端展示"
+            )
+        if message["status"] == "displayed":
+            message = self.store.update_status(
+                message_id, "displayed", "processed", message["version"], "user", note
+            )
+        return message
+
+    def process(self, message_id: int, version: int, note: str | None = None) -> dict:
+        with self.lock:
+            message = self.store.get_message(message_id)
+            if message["status"] == "stored":
+                message = self.store.update_status(
+                    message_id, "stored", "displayed", version, "web", "前端展示"
+                )
+                version = message["version"]
+            message = self.store.update_status(
+                message_id, "displayed", "processed", version, "user", note or "用户处理"
+            )
+            return flatten(message)
+
+    def accept_reply(self, message_id: int, text: str, client_request_id: str) -> dict:
+        with self.lock:
+            message = self._advance_to_processed(message_id, "回复前标记已处理")
+            accepted = self.service.reply(
+                message_id, message["version"], text, client_request_id
+            )
+            return {
+                "message_id": message_id,
+                "status": "replying",
+                "accepted_at": _now_iso(),
+                "outbox_id": accepted["outbox_id"],
+                "client_request_id": accepted["client_request_id"],
+            }
+
+    def recover_interrupted(self, reason: str = "服务重启，发送中断（可重试）") -> int:
+        """把上次进程遗留的 replying 消息落为 send_failed，保证页面可重试。
+
+        发送线程随进程退出会遗留 replying；状态机允许 replying -> send_failed，
+        这里只做崩溃恢复，不改动其他状态。
+        """
+        with self.lock:
+            rows = self.store.conn.execute(
+                "SELECT id FROM messages WHERE status = 'replying'"
+            ).fetchall()
+            recovered = 0
+            for row in rows:
+                message = self.store.get_message(row["id"])
+                self.store.update_status(
+                    row["id"], "replying", "send_failed", message["version"], "system", reason
+                )
+                recovered += 1
+            return recovered
+
+    def mark_retrying(self, message_id: int) -> dict:
+        with self.lock:
+            current = self.store.get_message(message_id)
+            if current["status"] != "send_failed":
+                raise VersionConflict(f"消息 {message_id} 当前状态 {current['status']} 不允许重试")
+            message = self.store.update_status(
+                message_id, "send_failed", "replying", current["version"], "worker", "用户手动重试"
+            )
+            return flatten(message)
+
+    def finish_send(self, message_id: int, ok: bool, reason: str) -> dict:
+        with self.lock:
+            current = self.store.get_message(message_id)
+            if current["status"] != "replying":
+                raise VersionConflict(
+                    f"消息 {message_id} 当前状态 {current['status']}，不在 replying"
+                )
+            target = "replied" if ok else "send_failed"
+            message = self.store.update_status(
+                message_id, "replying", target, current["version"], "worker", reason[:500]
+            )
+            return flatten(message)
+
+    def todos(self, limit: int = 50) -> dict:
+        with self.lock:
+            rows = self.store.conn.execute(
+                "SELECT id FROM messages WHERE status IN ('stored','displayed','processed') "
+                "ORDER BY id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+            items = []
+            for row in rows:
+                message = self.store.get_message(row["id"])
+                items.append({
+                    "message_id": message["message_id"],
+                    "platform": message["platform"],
+                    "title": (message.get("content") or {}).get("text") or "（无文本）",
+                    "status": "processed" if message["status"] == "processed" else "pending",
+                    "occurred_at": message["occurred_at"],
+                })
+            return {"items": items}
+
+
+__all__ = ["RuntimeRepo", "flatten", "DuplicateReply", "VersionConflict"]

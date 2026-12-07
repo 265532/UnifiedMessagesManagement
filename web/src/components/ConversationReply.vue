@@ -21,7 +21,11 @@ async function submit() {
   phase.value = "replying";
   error.value = "";
   try {
-    await props.client.reply(props.message.message_id, text.value, `web-${props.message.message_id}-${Date.now()}`);
+    await props.client.reply(props.message.message_id, {
+      text: text.value,
+      clientRequestId: `web-${props.message.message_id}-${Date.now()}`,
+      messageType: "text",
+    });
     // 回复受理后保持「回复中」，最终状态由服务端 WebSocket 事件回流，不乐观假报成功。
     text.value = "";
     emit("refresh");
