@@ -10,7 +10,7 @@
 - **QA-01 连带处理（如实记录）**：`feedback.py` 134 行进入 `check_qa_core.py` 覆盖率分母后，QA-01 命令实测 **FAIL (7/8)，覆盖率 62.1% < 80**。按 QA 可写路径新增 `tests/test_qa_feedback.py` 13 项独立边界 / 故障注入用例，覆盖率恢复 **93.2%**（385 行命中 359），阈值与既有用例未改、未删；`docs/testing/core-unit-report.md` 数字同步更新。随后 `verify QA-01` 第一次因旧哈希按设计失败并回退（Harness 行为），第二次通过，QA-01 仍 `passes=true`。第一次 `verify IM-06` 因该哈希未刷新而 `validate` 失败并归档失败记录，刷新后再次 `verify IM-06` 通过（失败记录被成功记录覆盖，未手工删除）。
 - **校验**：`check_feedback.py` **PASS (8/8)**；`verify IM-06` `EXIT=0`、`passed=true`、9 项文件 SHA-256、5 条命令退出码全 0、`git_head=5654291`；产品单测 **172 项 OK**（148 + 11 + 13）、Harness 单测 33 项 OK；`check_core` / `check_web` / `check_scaffold` 8/8、`check_qa_core` 8/8、`validate` / `scan-secrets` / `ci` / `git diff --check` 均为 0。状态 **20/32、G3=6/6**。
 - **边界（不得夸大）**：IM-06 `passes=true` 表示状态回流的内部一致性、超时补偿、失败可见、入口侧接线与可重跑离线演示按冻结阈值通过；平台回执在单测 / 演示中均为伪造字典或 Mock transport，**不等于**飞书 / 钉钉真实回执已与入口对齐；运行时尚未接入平台侧主动查询通道（`query` 为空按无回执处理）；未启动 API 服务、未做浏览器联调。`gate G3` 现已满足结构前提（6/6，`human_approval_required=false`），但「三里程碑现场验收」属 Owner / Super 现场职责，**本轮未运行 `gate G3`、不声称 Phase 3 完成**。`docs/testing/m3-feedback-demo.md` 与 `core-unit-report.md` 位于 QA / Super 可写路径而非 Dev-Core，本轮由 Super 角色写入。
-- **Git**：本轮改动本地提交（见下方提交列表最新一笔），**未 push**；工作区仍有用户未跟踪的 `PROJECT_CONTEXT.md` 与仓库根凭据文件，精确 `git add` 未带入。
+- **Git**：本轮改动已本地提交 `f7133b1`（实现 + 证据 + QA 覆盖复核）与随后的交接哈希补记，**未 push**（本地领先远端 `d2a226e` 3 笔，推前先 `git ls-remote` 核对）；工作区仍有用户未跟踪的 `PROJECT_CONTEXT.md` 与仓库根凭据文件，精确 `git add` 未带入。
 
 **唯一推荐下一动作**：由用户决定是否现场执行 `python .harness/scripts/harness.py gate G3`（需 Owner 确认 M1/M2/M3 三里程碑现场验收；未确认前不跑、不声称 Phase 3 完成）；随后下一个已解锁主任务为 **QA-02**（`verification.ready=false`，须先由 Arch / Super 单独提交验证规则，再开工实现 429 / Token 过期 / 重复 Webhook / 网络超时故障注入与未授权访问测试）。
 
