@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "task_id": "IM-03",
+  "platform": "feishu",
+  "evidence_type": "real",
+  "source_type": "repository_adapter",
+  "producer": "本仓库 connectors/feishu_adapter.py（由 src/runtime 装配，真实飞书长连接）",
+  "captured_at": "2026-12-07T11:54:31.728221+00:00",
+  "occurred_at": "2026-12-07T11:54:31.728221+00:00",
+  "conversation_type": "group",
+  "scenario": "飞书群内 @机器人 发消息 → 统一入口出现 → 页面发送回复 → 平台返回 code=0",
+  "result": "平台真实返回 code=0 / msg=success / http=200，回复消息 message_id=om_x100b7e5da96d44a8de14149c8222790，parent_id 指回入站群消息，sender_type=app",
+  "receive": {
+    "captured_at": "2026-12-07T11:53:36.055730+00:00",
+    "kind": "inbound_accepted",
+    "payload": {
+      "platform": "feishu",
+      "message_id": 1,
+      "platform_event_id_sha256": "ac319c1b47a8786ba2cd384c9626236a",
+      "conversation_type": "group",
+      "text": "严格路径测试飞书群",
+      "sender_name_present": false
+    }
+  },
+  "send": {
+    "outbound_request": {
+      "captured_at": "2026-12-07T11:54:30.754880+00:00",
+      "kind": "outbound_request",
+      "payload": {
+        "platform": "feishu",
+        "message_id": 1,
+        "channel": "reply",
+        "text": "收到，这条回复来自统一入口页面（飞书群严格路径）",
+        "client_request_id": "web-1-1796644470684"
+      }
+    },
+    "outbound_result": {
+      "captured_at": "2026-12-07T11:54:31.728221+00:00",
+      "kind": "outbound_result",
+      "payload": {
+        "platform": "feishu",
+        "message_id": 1,
+        "ok": true,
+        "reason": "平台返回 code=0；msg=success；http=200；message_id=om_x100b7e5da96d44a8de14149c8222790",
+        "platform_response": {
+          "code": 0,
+          "data": {
+            "body": {
+              "content": "{\"text\":\"收到，这条回复来自统一入口页面（飞书群严格路径）\"}"
+            },
+            "chat_id_sha256": "c28328bf333bf0427c4807e79022558d",
+            "create_time": "1796644474132",
+            "deleted": false,
+            "message_id": "om_x100b7e5da96d44a8de14149c8222790",
+            "msg_type": "text",
+            "parent_id": "om_x100b7e5daadb44a8c1f0a2cc42d5695",
+            "root_id": "om_x100b7e5daadb44a8c1f0a2cc42d5695",
+            "sender": {
+              "id": "cli_aa7ba60e25b8dcfa",
+              "id_type": "app_id",
+              "sender_type": "app",
+              "tenant_key": "199491225ec2da4a"
+            },
+            "update_time": "1796644474132",
+            "updated": false
+          },
+          "msg": "success",
+          "http_status": 200
+        }
+      }
+    }
+  },
+  "status_chain": [
+    "received",
+    "stored",
+    "displayed",
+    "processed",
+    "replying",
+    "replied"
+  ],
+  "run_context": {
+    "host": "WIN-NMIL7TBQNOV（本地真实 Windows，单进程 uvicorn）",
+    "start_command": "python -m src.runtime.serve --port 8000",
+    "adapters": [
+      "dingtalk",
+      "feishu"
+    ],
+    "credential_fingerprints": {
+      "dingtalk_app_key": "38822bf16b3e",
+      "feishu_app_id": "d0d77a23518e"
+    },
+    "inbound_transport": {
+      "dingtalk": "Stream 长连接 wss://wss-open-connection-union.dingtalk.com:443/connect",
+      "feishu": "WebSocket wss://msg-frontier.feishu.cn/ws/v2"
+    },
+    "code_path": "平台事件 → src/runtime/ingress.py → connectors/<platform>_adapter.py normalize → src/core 入库 → Web 入口 → src/runtime/outbox.py → connectors/<platform>_adapter.py build_send_payload/send",
+    "note": "全程未使用独立临时脚本、未使用 Mock；页面操作为真实点击与输入。"
+  },
+  "sanitization": "token、chat_id、message 内容外的平台标识按 src/runtime/evidence.py 规则处理；chat_id 仅存 SHA-256 前 32 位。"
+}

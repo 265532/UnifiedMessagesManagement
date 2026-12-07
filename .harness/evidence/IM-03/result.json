@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-03",
-  "verified_at": "2026-12-07T10:56:19.660108+00:00",
-  "git_head": "6756cd137e2986284f1769b418647354f26b3c15",
+  "verified_at": "2026-12-07T12:05:24.448319+00:00",
+  "git_head": "d2a226e9cb25599faeb658f31beb0d06f0542fea",
   "passed": true,
   "human_approved_by": "廖俊健",
   "files": [
@@ -32,34 +32,34 @@
     },
     {
       "path": ".harness/evidence/IM-03/manifest.json",
-      "sha256": "6d5708b34507701dc0e423063acc45f9a956858ce0975c45b445e2dbea07aa34"
+      "sha256": "f65f3111f4185fe7d3ba989ed5496ed5560027004f628a241fed0d8618833081"
     }
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
       "output_tail": "Harness 结构校验通过"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
       "output_tail": "密钥扫描通过"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_connector.py --platform feishu --min-evidence 1",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" .harness/scripts/check_connector.py --platform feishu --min-evidence 1",
       "exit_code": 0,
-      "output_tail": "[PASS] Adapter 实现 1/1\n[PASS] 统一接口复用 4/4\n[PASS] 离线单测 1/1\n[PASS] 无硬编码凭据 1/1\n[PASS] M1/M2 manifest 5/5\n[PASS] 真实收发成对证据 2/2\n       - receive: 有效证据 1 个（阈值 1）\n       - send: 有效证据 1 个（阈值 1）\n[PASS] 平台返回与语义边界 3/3\n[PASS] Mock 与真实分离 1/1\nconnector check: PASS (8/8 项通过)"
+      "output_tail": "[PASS] Adapter 实现 1/1\n[PASS] 统一接口复用 4/4\n[PASS] 离线单测 1/1\n[PASS] 无硬编码凭据 1/1\n[PASS] M1/M2 manifest 5/5\n[PASS] 真实收发成对证据 2/2\n       - receive: 有效证据 2 个（阈值 1）\n       - send: 有效证据 2 个（阈值 1）\n[PASS] 平台返回与语义边界 3/3\n[PASS] Mock 与真实分离 1/1\nconnector check: PASS (8/8 项通过)"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "..............................................................................................出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n..................................................\n----------------------------------------------------------------------\nRan 148 tests in 0.133s\n\nOK"
+      "output_tail": "..............................................................................................出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n..................................................\n----------------------------------------------------------------------\nRan 148 tests in 0.100s\n\nOK"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.216s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.932s\n\nOK"
     }
   ],
   "errors": []

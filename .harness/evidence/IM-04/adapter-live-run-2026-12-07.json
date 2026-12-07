@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "task_id": "IM-04",
+  "platform": "dingtalk",
+  "evidence_type": "real",
+  "source_type": "repository_adapter",
+  "producer": "本仓库 connectors/dingtalk_adapter.py（由 src/runtime 装配，真实钉钉 Stream 长连接）",
+  "captured_at": "2026-12-07T12:01:09.882365+00:00",
+  "occurred_at": "2026-12-07T12:01:09.882365+00:00",
+  "scenario": "钉钉手机端 1:1 单聊与群 @机器人 各发一条 → 统一入口出现 → 页面发送回复 → 平台返回 errcode=0",
+  "result": "单聊走 robot/oToMessages/batchSend：errcode=0 / errmsg=ok / http=200，invalidStaffIdList=[]、filteredStaffIdList=[]、flowControlledStaffIdList=[]，processQueryKey=TnbpPoOSj3y5qayL1XkZCFkbsaqaXDQdPpzHofXx9dM=；群 @ 走 sessionWebhook：errcode=0 / errmsg=ok / http=200",
+  "receive": [
+    {
+      "captured_at": "2026-12-07T11:58:43.701657+00:00",
+      "kind": "inbound_accepted",
+      "payload": {
+        "platform": "dingtalk",
+        "message_id": 2,
+        "platform_event_id_sha256": "ef2665e16c5ea21ecaf5b78910197094",
+        "conversation_type": "group",
+        "text": "   严格路径测试飞书群",
+        "sender_name_present": true
+      }
+    },
+    {
+      "captured_at": "2026-12-07T12:00:43.365365+00:00",
+      "kind": "inbound_accepted",
+      "payload": {
+        "platform": "dingtalk",
+        "message_id": 4,
+        "platform_event_id_sha256": "d3335d9f0fc716ce7e97cb1ff94fca91",
+        "conversation_type": "direct",
+        "text": "  严格路径测试钉钉",
+        "sender_name_present": true
+      }
+    }
+  ],
+  "send": [
+    {
+      "channel": "session_webhook",
+      "outbound_request": {
+        "captured_at": "2026-12-07T11:59:21.218535+00:00",
+        "kind": "outbound_request",
+        "payload": {
+          "platform": "dingtalk",
+          "message_id": 2,
+          "channel": "session_webhook",
+          "text": "收到，这条回复来自统一入口页面（钉钉群严格路径·本机）",
+          "client_request_id": "web-2-1796644761173"
+        }
+      },
+      "outbound_result": {
+        "captured_at": "2026-12-07T11:59:21.426984+00:00",
+        "kind": "outbound_result",
+        "payload": {
+          "platform": "dingtalk",
+          "message_id": 2,
+          "ok": true,
+          "reason": "平台返回 errcode=0；http=200",
+          "platform_response": {
+            "errcode": 0,
+            "errmsg": "ok",
+            "http_status": 200
+          }
+        }
+      }
+    },
+    {
+      "channel": "robot_chat",
+      "outbound_request": {
+        "captured_at": "2026-12-07T12:01:09.424472+00:00",
+        "kind": "outbound_request",
+        "payload": {
+          "platform": "dingtalk",
+          "message_id": 4,
+          "channel": "robot_chat",
+          "text": "收到，这条回复来自统一入口页面（钉钉单聊严格路径·本机）",
+          "client_request_id": "web-4-1796644869357"
+        }
+      },
+      "outbound_result": {
+        "captured_at": "2026-12-07T12:01:09.882365+00:00",
+        "kind": "outbound_result",
+        "payload": {
+          "platform": "dingtalk",
+          "message_id": 4,
+          "ok": true,
+          "reason": "平台返回 errcode=0；http=200；invalidStaffIdList=[]；filteredStaffIdList=[]；flowControlledStaffIdList=[]；processQueryKey=TnbpPoOSj3y5qayL1XkZCFkbsaqaXDQdPpzHofXx9dM=",
+          "platform_response": {
+            "errcode": 0,
+            "errmsg": "ok",
+            "http_status": 200,
+            "processQueryKey": "TnbpPoOSj3y5qayL1XkZCFkbsaqaXDQdPpzHofXx9dM=",
+            "invalidStaffIdList": [],
+            "filteredStaffIdList": [],
+            "flowControlledStaffIdList": []
+          }
+        }
+      }
+    }
+  ],
+  "receiver_lists": {
+    "invalidStaffIdList": [],
+    "filteredStaffIdList": [],
+    "flowControlledStaffIdList": [],
+    "processQueryKey": "TnbpPoOSj3y5qayL1XkZCFkbsaqaXDQdPpzHofXx9dM="
+  },
+  "status_chain": [
+    "received",
+    "stored",
+    "displayed",
+    "processed",
+    "replying",
+    "replied"
+  ],
+  "run_context": {
+    "host": "WIN-NMIL7TBQNOV（本地真实 Windows，单进程 uvicorn）",
+    "start_command": "python -m src.runtime.serve --port 8000",
+    "adapters": [
+      "dingtalk",
+      "feishu"
+    ],
+    "credential_fingerprints": {
+      "dingtalk_app_key": "38822bf16b3e",
+      "feishu_app_id": "d0d77a23518e"
+    },
+    "inbound_transport": {
+      "dingtalk": "Stream 长连接 wss://wss-open-connection-union.dingtalk.com:443/connect",
+      "feishu": "WebSocket wss://msg-frontier.feishu.cn/ws/v2"
+    },
+    "code_path": "平台事件 → src/runtime/ingress.py → connectors/<platform>_adapter.py normalize → src/core 入库 → Web 入口 → src/runtime/outbox.py → connectors/<platform>_adapter.py build_send_payload/send",
+    "note": "全程未使用独立临时脚本、未使用 Mock；页面操作为真实点击与输入。"
+  },
+  "sanitization": "sessionWebhook 地址、access_token 在采集阶段即打码；staff_id / conversationId 仅存 SHA-256 前 32 位。"
+}
