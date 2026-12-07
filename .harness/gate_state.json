@@ -19,6 +19,12 @@
       "record_sha256": "5115931aa1ca01321e376bdd350c912759a0ef1fb018016196f412c4f4314ed5",
       "passed": true,
       "verified_at": "2026-11-26T02:28:52.262660+00:00"
+    },
+    "G3": {
+      "record_path": ".harness/evidence/G3/result.json",
+      "record_sha256": "af59a2b68aaec961e67749c3e269084ae00e933907e4441734748270e9e40e64",
+      "passed": true,
+      "verified_at": "2026-12-07T13:21:46.374479+00:00"
     }
   }
 }

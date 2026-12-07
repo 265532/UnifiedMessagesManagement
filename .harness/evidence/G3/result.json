@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "gate": "G3",
+  "verified_at": "2026-12-07T13:21:46.374479+00:00",
+  "passed": true,
+  "human_approved_by": null,
+  "required_features": [
+    "IM-01",
+    "IM-02",
+    "IM-03",
+    "IM-04",
+    "IM-05",
+    "IM-06"
+  ],
+  "commands": [],
+  "errors": []
+}
