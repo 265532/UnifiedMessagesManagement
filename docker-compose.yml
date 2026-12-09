@@ -1,22 +1,36 @@
-# IM-01 脚手架：定义 6 个服务的拓扑与配置外部化。
-# 镜像构建脚本（deploy/）、数据库迁移与启动演练由后续 DP 任务补齐；
-# 本轮未执行 docker compose up，不声称服务已可运行。
+# DP-01 Docker 独立部署包：6 个服务。
+#   web     前端静态站（Node 构建 + nginx 托管）
+#   api     统一入口（FastAPI + 钉钉 Stream + 飞书长连接）
+#   worker  后台工作进程（周期执行回执超时补偿）
+#   mysql / redis  契约存储服务
+#   nginx   边缘反向代理：/api、/ws 转发到 api，其余转发到 web
+#
+# 启动：先执行 cp .env.example .env 并填写 .env，再执行 docker compose up -d --wait
+# 配置外部化：凭据只从同目录的 .env（已被 .gitignore 排除）或环境变量读取，镜像内不含凭据。
+# 存储说明：MySQL 与 Redis 随包启动并纳入健康检查，但当前应用数据仍保存在 api-data 卷中的
+# SQLite 文件里，尚未切换到 MySQL / Redis；切换存储是后续任务，本文件不代表已经完成。
 services:
   web:
     build:
       context: ./web
-    environment:
-      API_BASE_URL: http://api:8000
-    depends_on:
-      - api
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
   api:
     build:
       context: .
       dockerfile: deploy/api.Dockerfile
+    command: ["python", "-m", "src.runtime.serve", "--host", "0.0.0.0", "--port", "8000"]
+    env_file: .env
     ports:
       - "8000:8000"
-    env_file: .env
+    volumes:
+      - api-data:/app/.runtime
+    restart: unless-stopped
     depends_on:
       mysql:
         condition: service_healthy
@@ -27,10 +41,18 @@ services:
     build:
       context: .
       dockerfile: deploy/worker.Dockerfile
+    command: ["python", "-m", "src.runtime.worker", "--interval", "15"]
     env_file: .env
+    volumes:
+      - api-data:/app/.runtime
+    restart: unless-stopped
     depends_on:
-      - mysql
-      - redis
+      api:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   mysql:
     image: mysql:8
@@ -39,21 +61,28 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    # 经 TCP 探测：镜像初始化时会先启动一个只监听本地 socket 的临时实例，
+    # 用 -h localhost 探测会把该临时实例误判为已就绪
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
-      retries: 5
+      timeout: 5s
+      retries: 12
+      start_period: 30s
     volumes:
       - mysql-data:/var/lib/mysql
+    restart: unless-stopped
 
   redis:
     image: redis:7
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
+      timeout: 3s
       retries: 5
     volumes:
       - redis-data:/data
+    restart: unless-stopped
 
   nginx:
     image: nginx:stable
@@ -62,9 +91,19 @@ services:
     volumes:
       - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - web
-      - api
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    # 经边缘代理探测 api 的健康端点，同时验证反向代理链路
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
 volumes:
   mysql-data:
   redis-data:
+  api-data:

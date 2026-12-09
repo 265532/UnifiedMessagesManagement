@@ -1,0 +1,11 @@
+# 运行镜像依赖，deploy/api.Dockerfile 与 deploy/worker.Dockerfile 共用这一份清单。
+# 版本取自 2026-12 真机联调解释器中已安装、并通过产品单测与真实平台收发的版本；
+# 镜像内为 Python 3.12，其余传递依赖由 pip 在构建时解析（未完全锁定，见构建报告）。
+# 注意：钉钉 Stream 与飞书长连接 SDK 尚未登记在 pyproject.toml，新增运行时依赖时两处同步。
+fastapi==0.136.1
+# starlette 与 pydantic 不锁版本时会解析到更新的次版本，这里按单测实际使用的版本锁定
+starlette==1.0.0
+pydantic==2.13.4
+uvicorn[standard]==0.47.0
+dingtalk-stream==0.24.3
+lark-oapi==1.9.0

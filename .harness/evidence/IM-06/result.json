@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-06",
-  "verified_at": "2026-12-09T02:23:58.201947+00:00",
-  "git_head": "582198e2156143c2940ef96e8e87142e8f2df86e",
+  "verified_at": "2026-12-09T05:27:09.810835+00:00",
+  "git_head": "8bc403579e90e8432dc0bfded644bc30e5c320b8",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -28,7 +28,7 @@
     },
     {
       "path": "src/core/feedback.py",
-      "sha256": "253022289a06be7f418a8eccba4c4d3f48e9b6832bc38cacf7bd3107d5afe600"
+      "sha256": "d670b8956ce0bf6b20aa03427588b3ef9a09689c316a39f99b6e5d18d358c46f"
     },
     {
       "path": "tests/test_feedback.py",
@@ -62,12 +62,12 @@
     {
       "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "................E:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000137522F1E40>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000137522F1F30>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000137522F2020>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000137522F2110>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n..................................................\n----------------------------------------------------------------------\nRan 197 tests in 0.386s\n\nOK"
+      "output_tail": " tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020E3DDCC310>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020E3DDCC5E0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020E3DDCC6D0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020E3DDCC9A0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020E3DDCC4F0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.............................\n----------------------------------------------------------------------\nRan 202 tests in 0.434s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.248s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.024s\n\nOK"
     }
   ],
   "errors": []

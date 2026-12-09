@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-02",
-  "verified_at": "2026-12-07T10:53:25.645870+00:00",
-  "git_head": "6756cd137e2986284f1769b418647354f26b3c15",
+  "verified_at": "2026-12-09T05:26:04.887851+00:00",
+  "git_head": "8bc403579e90e8432dc0bfded644bc30e5c320b8",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -53,29 +53,29 @@
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
       "output_tail": "Harness 结构校验通过"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
       "output_tail": "密钥扫描通过"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_core.py",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_core.py",
       "exit_code": 0,
       "output_tail": "[PASS] 核心模块 6/6\n[PASS] 测试套件 5/5\n[PASS] 状态机 合法 13/13 + 非法 3/3\n[PASS] 幂等去重 1/1\n       - 首次 inserted=True，重复 inserted=False，消息数=1\n[PASS] 契约枚举 4/4\n       - platform: 契约 2 项 / 实现 2 项\n       - message_type: 契约 3 项 / 实现 3 项\n       - direction: 契约 2 项 / 实现 2 项\n       - status: 契约 11 项 / 实现 11 项\n[PASS] 双向转换 1/1\n       - 保留字段 3/3；异常载荷拒绝=True\n[PASS] 平台隔离 1/1\n       - src/core 无平台专有调用；Adapter 仅暴露抽象接口\n[PASS] 路由分发 1/1\n       - 已注册命中=True；未注册拒绝=True\nIM-02 core check: PASS (8/8 项通过)"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "..............................................................................................出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n..................................................\n----------------------------------------------------------------------\nRan 148 tests in 0.132s\n\nOK"
+      "output_tail": " tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001A98F6EC310>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001A98F6EC5E0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001A98F6EC6D0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001A98F6EC9A0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001A98F6EC4F0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.............................\n----------------------------------------------------------------------\nRan 202 tests in 0.420s\n\nOK"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.349s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.705s\n\nOK"
     }
   ],
   "errors": []

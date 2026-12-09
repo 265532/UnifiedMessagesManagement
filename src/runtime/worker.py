@@ -1,0 +1,87 @@
+"""后台工作进程（compose 的 worker 服务）：周期执行回执超时补偿。
+
+职责有意收窄，原因如下：
+- 只扫描 ``replied``：超过回执时限仍未确认的消息登记 ``receipt_timeout``，在失败列表中
+  保持可见（IM-06 的超时补偿由此有了周期执行者）。本进程没有平台查询通道，
+  因此不伪造回执，只登记超时。
+- 不碰 ``replying``：发送线程运行在 API 进程内，两个进程之间没有共享锁。工作进程若在
+  发送进行期间把 ``replying`` 改成 ``send_failed``，会与稍后返回的发送结果冲突。
+  进程崩溃遗留的 ``replying`` 由 API 启动时的 ``recover_interrupted`` 处理。
+- 与 API 共用同一个 SQLite 文件（compose 中两个服务挂同一个 api-data 卷，WAL 模式）。
+  API 进程内的事件推送不会包含本进程写入的记录，前端按 cursor 轮询时补拉。
+
+边界：本模块不连接任何平台、不读取平台凭据。
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import signal
+import sqlite3
+import threading
+import time
+from pathlib import Path
+
+from .repo import RuntimeRepo
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DB = str(ROOT / ".runtime" / "unified.sqlite3")
+COMPENSATED_STATUSES = ("replied",)
+logger = logging.getLogger("runtime.worker")
+
+
+def run_once(repo: RuntimeRepo, now=None) -> dict:
+    """执行一轮回执超时补偿，只处理 ``replied``；返回补偿报告。"""
+    with repo.lock:
+        return repo.feedback.compensate_timeout(now=now, statuses=COMPENSATED_STATUSES)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="统一消息后台工作进程（回执超时补偿）")
+    parser.add_argument("--db", default=DEFAULT_DB, help="与 API 共用的 SQLite 文件")
+    parser.add_argument("--interval", type=float, default=15.0, help="两轮补偿之间的间隔秒数")
+    parser.add_argument("--once", action="store_true", help="只执行一轮后退出")
+    args = parser.parse_args(argv)
+
+    if args.interval <= 0:
+        parser.error("--interval 必须大于 0")
+    Path(args.db).parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
+    repo = RuntimeRepo(args.db)
+
+    stopping = threading.Event()
+
+    def _stop(_signum, _frame):
+        stopping.set()
+
+    for name in ("SIGTERM", "SIGINT"):
+        handler = getattr(signal, name, None)
+        if handler is not None:
+            signal.signal(handler, _stop)
+
+    while not stopping.is_set():
+        started = time.monotonic()
+        try:
+            report = run_once(repo)
+        except sqlite3.OperationalError as exc:
+            # 与 API 进程同时写入时会遇到数据库忙；放弃本轮，下一轮再试，不让工作进程退出
+            logger.warning("本轮补偿跳过（数据库忙）: %s", exc)
+        else:
+            logger.info(
+                "补偿完成: receipt_timeouts=%d confirmed=%d",
+                len(report["receipt_timeouts"]),
+                len(report["confirmed"]),
+            )
+        if args.once:
+            break
+        stopping.wait(max(1.0, args.interval - (time.monotonic() - started)))
+    repo.store.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

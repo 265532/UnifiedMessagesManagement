@@ -1,0 +1,21 @@
+# 后端镜像构建上下文（仓库根）排除项。
+# 两个 Dockerfile 只 COPY src/、connectors/ 与 deploy/requirements.txt，这里是第二道防线：
+# 本地凭据文件、运行产物、证据与测试都不进入构建上下文。
+.git
+.harness
+.runtime
+docs
+tests
+scripts
+web
+deploy/*.md
+__pycache__
+*.pyc
+*.sqlite3
+*.log
+*.txt
+.env
+.env.*
+PROJECT_CONTEXT.md
+# 依赖清单必须留在上下文里
+!deploy/requirements.txt

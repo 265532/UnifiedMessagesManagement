@@ -22,9 +22,9 @@
     },
     "G3": {
       "record_path": ".harness/evidence/G3/result.json",
-      "record_sha256": "5ca01d7d63b85050588453a110a28e1f155d7a69d94c2be9423b70595e30e4cf",
+      "record_sha256": "09ad32ca1d4200f93f70aa323cc9c447860303db0acb84facb186912b6117acf",
       "passed": true,
-      "verified_at": "2026-12-09T02:25:45.549783+00:00"
+      "verified_at": "2026-12-09T05:28:52.511003+00:00"
     }
   }
 }

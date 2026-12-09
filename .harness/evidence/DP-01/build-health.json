@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "command": "python scripts/deploy_health_check.py",
+    "environment": "Windows 11 (AMD64); Python 3.13.16; Docker Desktop（Linux 容器）",
+    "docker_version": "client=29.5.2 server=29.5.2",
+    "compose_version": "5.1.3",
+    "git_head": "8bc403579e90e8432dc0bfded644bc30e5c320b8",
+    "working_tree_dirty": true,
+    "generated_at": "2026-12-09T05:19:22+00:00",
+    "platform_credentials": "未配置（容器内 adapters=none，本次不连接任何平台）",
+    "base_images": {
+      "python:3.12-slim": "[\"docker.1ms.run/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\",\"python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\"]",
+      "node:22-alpine": "[\"docker.1ms.run/library/node@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694\",\"node@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694\"]",
+      "nginx:alpine": "[\"docker.1ms.run/library/nginx@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae\",\"nginx@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae\"]",
+      "nginx:stable": "[\"docker.1ms.run/library/nginx@sha256:755983e0e0e568e4c86297cc91485d7a6f9fb73e42d8a19cdba3eac9e8b8cfc9\",\"nginx@sha256:755983e0e0e568e4c86297cc91485d7a6f9fb73e42d8a19cdba3eac9e8b8cfc9\"]",
+      "mysql:8": "[\"docker.1ms.run/library/mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378\",\"mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378\"]",
+      "redis:7": "[\"docker.1ms.run/library/redis@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738\",\"redis@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738\"]"
+    },
+    "limitations": [
+      "本机构建与启动通过不等于纯净 Linux 从零部署演练（DP-02 承担）",
+      "应用数据仍保存在 api-data 卷中的 SQLite 文件，MySQL 与 Redis 仅启动并通过健康检查，应用尚未接入",
+      "未连接飞书或钉钉：容器内未配置平台凭据，平台收发链路不在本次验证范围内"
+    ]
+  },
+  "build": {
+    "command": "docker compose build --no-cache",
+    "exit_code": 0,
+    "seconds": 187.0,
+    "tail": "#21 DONE 173.4s\n#28 [api 6/8] COPY src ./src\n#28 DONE 0.2s\n#29 [worker 7/8] COPY connectors ./connectors\n#29 DONE 0.1s\n#30 [api 8/8] RUN mkdir -p /app/.runtime && chown -R um:um /app\n#30 DONE 0.4s\n#31 [worker] exporting to image\n#31 exporting layers\n#31 exporting layers 4.5s done\n#31 exporting manifest sha256:08cf6c0b9ff020c9d80ed1592bc4fcc77222dd67e9ee35c92f829d3412128aaf 0.0s done\n#31 exporting config sha256:48a5aa3a17833f0efb4eafb3804ba5cd2e9c82640f97a517c91ebb1355a642b2 0.0s done\n#31 exporting attestation manifest sha256:ac11a3d9ec2d45d7af47419e20920e2b088aec9204f4930b9b93301bb23167d7 0.1s done\n#31 exporting manifest list sha256:a636e25eeb97369567b4ee10feb4de4cc3902ec017b30cd78e75d9af519ba252\n#31 exporting manifest list sha256:a636e25eeb97369567b4ee10feb4de4cc3902ec017b30cd78e75d9af519ba252 0.0s done\n#31 naming to docker.io/library/unifiedmessagesmanagement-worker:latest done\n#31 unpacking to docker.io/library/unifiedmessagesmanagement-worker:latest\n#31 ...\n#32 [api] exporting to image\n#32 exporting layers 4.5s done\n#32 exporting manifest sha256:b12f0fcc3e416f3633c8c16bd2cb30915a7d2555e2455dd32cbafd243641bbdb 0.0s done\n#32 exporting config sha256:c55c5d6bef24fe73ed3e7d4f0338c525da60fd15b0469a2262507488367e28c9 0.0s done\n#32 exporting attestation manifest sha256:40135c2606ad2e0928015d2d9607ab9a734528f8da5f0da457dac673245394ee 0.1s done\n#32 exporting manifest list sha256:7e852a53dc7d256a106ae8809a08f0e388e0192091b9c729a1d4e044de56cbfd 0.0s done\n#32 naming to docker.io/library/unifiedmessagesmanagement-api:latest done\n#32 unpacking to docker.io/library/unifiedmessagesmanagement-api:latest 5.3s done\n#32 DONE 10.1s\n#31 [worker] exporting to image\n#31 unpacking to docker.io/library/unifiedmessagesmanagement-worker:latest 5.4s done\n#31 DONE 10.1s\n#33 [api] resolving provenance for metadata file\n#33 DONE 0.1s\n#34 [worker] resolving provenance for metadata file\n#34 DONE 0.0s\n Image unifiedmessagesmanagement-worker Building \n Image unifiedmessagesmanagement-web Building \n Image unifiedmessagesmanagement-api Building \n Image unifiedmessagesmanagement-api Built \n Image unifiedmessagesmanagement-web Built \n Image unifiedmessagesmanagement-worker Built "
+  },
+  "up": {
+    "command": "docker compose up -d --wait --wait-timeout 300",
+    "exit_code": 0,
+    "seconds": 38.6,
+    "tail": " Container unifiedmessagesmanagement-worker-1 Created \n Container unifiedmessagesmanagement-nginx-1 Created \n Container unifiedmessagesmanagement-redis-1 Starting \n Container unifiedmessagesmanagement-mysql-1 Starting \n Container unifiedmessagesmanagement-web-1 Starting \n Container unifiedmessagesmanagement-mysql-1 Started \n Container unifiedmessagesmanagement-redis-1 Started \n Container unifiedmessagesmanagement-redis-1 Waiting \n Container unifiedmessagesmanagement-mysql-1 Waiting \n Container unifiedmessagesmanagement-web-1 Started \n Container unifiedmessagesmanagement-redis-1 Healthy \n Container unifiedmessagesmanagement-mysql-1 Healthy \n Container unifiedmessagesmanagement-api-1 Starting \n Container unifiedmessagesmanagement-api-1 Started \n Container unifiedmessagesmanagement-mysql-1 Waiting \n Container unifiedmessagesmanagement-api-1 Waiting \n Container unifiedmessagesmanagement-redis-1 Waiting \n Container unifiedmessagesmanagement-web-1 Waiting \n Container unifiedmessagesmanagement-api-1 Waiting \n Container unifiedmessagesmanagement-web-1 Healthy \n Container unifiedmessagesmanagement-redis-1 Healthy \n Container unifiedmessagesmanagement-mysql-1 Healthy \n Container unifiedmessagesmanagement-api-1 Healthy \n Container unifiedmessagesmanagement-nginx-1 Starting \n Container unifiedmessagesmanagement-api-1 Healthy \n Container unifiedmessagesmanagement-worker-1 Starting \n Container unifiedmessagesmanagement-worker-1 Started \n Container unifiedmessagesmanagement-nginx-1 Started \n Container unifiedmessagesmanagement-api-1 Waiting \n Container unifiedmessagesmanagement-worker-1 Waiting \n Container unifiedmessagesmanagement-mysql-1 Waiting \n Container unifiedmessagesmanagement-redis-1 Waiting \n Container unifiedmessagesmanagement-nginx-1 Waiting \n Container unifiedmessagesmanagement-web-1 Waiting \n Container unifiedmessagesmanagement-web-1 Healthy \n Container unifiedmessagesmanagement-worker-1 Healthy \n Container unifiedmessagesmanagement-mysql-1 Healthy \n Container unifiedmessagesmanagement-redis-1 Healthy \n Container unifiedmessagesmanagement-api-1 Healthy \n Container unifiedmessagesmanagement-nginx-1 Healthy "
+  },
+  "health": [
+    {
+      "service": "web",
+      "required": false,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "healthy",
+      "ok": true
+    },
+    {
+      "service": "api",
+      "required": true,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "healthy",
+      "ok": true
+    },
+    {
+      "service": "worker",
+      "required": false,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "none",
+      "ok": true
+    },
+    {
+      "service": "mysql",
+      "required": true,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "healthy",
+      "ok": true
+    },
+    {
+      "service": "redis",
+      "required": true,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "healthy",
+      "ok": true
+    },
+    {
+      "service": "nginx",
+      "required": true,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "healthy",
+      "ok": true
+    }
+  ],
+  "worker": {
+    "ok": true,
+    "note": "worker 日志中出现至少一轮「补偿完成」",
+    "tail": "worker-1  | 2026-12-09 05:22:53,522 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\nworker-1  | 2026-12-09 05:23:08,522 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0"
+  },
+  "image_tests": {
+    "command": "docker compose run --rm --no-deps --volume <仓库根目录>\\tests:/app/tests:ro --volume <仓库根目录>\\web\\src:/app/web/src:ro --volume <仓库根目录>\\contracts:/app/contracts:ro api python -m unittest discover -s tests -p test_*.py",
+    "exit_code": 0,
+    "seconds": 2.1,
+    "tail": " Container unifiedmessagesmanagement-api-run-6bb98349831f Creating \n Container unifiedmessagesmanagement-api-run-6bb98349831f Created \n...............................................................................................................................................出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-09 05:23:12,878 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-09 05:23:12,921 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 202 tests in 0.595s\nOK",
+    "tests": 202,
+    "ok": true,
+    "note": "在 api 镜像内（Linux / Python 3.12 / 镜像内依赖）运行 tests/ 产品单测；tests、web/src、contracts 为只读挂载"
+  },
+  "smoke": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 200,
+      "body": "{\"status\":\"ok\",\"checks\":{\"database\":\"ok\",\"adapters\":\"none\",\"websocket_clients\":\"0\"}}",
+      "set_cookie": "",
+      "ok": true,
+      "name": "边缘代理可达应用健康端点",
+      "expected_status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "body": "<html 省略>",
+      "set_cookie": "",
+      "name": "首页由前端静态站返回",
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "status": 401,
+      "body": "{\"code\": \"unauthorized\", \"message\": \"未认证或会话失效\", \"retryable\": false}",
+      "name": "未登录访问受保护接口返回 401",
+      "expected_status": 401,
+      "ok": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "name": "管理员登录",
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "name": "登录后拉取消息列表",
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "status": 200,
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "name": "登录后拉取待办聚合",
+      "method": "GET",
+      "path": "/api/v1/todos",
+      "status": 200,
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/ws/v1",
+      "note": "WebSocket 升级请求（未带会话 Cookie）",
+      "status_line": "HTTP/1.1 403 Forbidden",
+      "ok": true,
+      "name": "WebSocket 升级请求经代理到达应用"
+    }
+  ],
+  "images": "[{\"ID\":\"sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738\",\"ContainerName\":\"unifiedmessagesmanagement-redis-1\",\"Repository\":\"redis\",\"Tag\":\"7\",\"Platform\":\"linux/amd64\",\"Size\":43621892,\"Created\":\"2026-11-24T04:32:26.397458316Z\",\"LastTagTime\":\"2026-12-09T05:02:26.874746341Z\"},{\"ID\":\"sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378\",\"ContainerName\":\"unifiedmessagesmanagement-mysql-1\",\"Repository\":\"mysql\",\"Tag\":\"8\",\"Platform\":\"linux/amd64\",\"Size\":231004329,\"Created\":\"2026-12-07T23:11:39.905639033Z\",\"LastTagTime\":\"2026-12-09T05:02:59.319267997Z\"},{\"ID\":\"sha256:755983e0e0e568e4c86297cc91485d7a6f9fb73e42d8a19cdba3eac9e8b8cfc9\",\"ContainerName\":\"unifiedmessagesmanagement-nginx-1\",\"Repository\":\"nginx\",\"Tag\":\"stable\",\"Platform\":\"linux/amd64\",\"Size\":63632945,\"Created\":\"2026-11-24T04:17:59.209196136Z\",\"LastTagTime\":\"2026-12-09T05:02:15.801994249Z\"},{\"ID\":\"sha256:a636e25eeb97369567b4ee10feb4de4cc3902ec017b30cd78e75d9af519ba252\",\"ContainerName\":\"unifiedmessagesmanagement-worker-1\",\"Repository\":\"unifiedmessagesmanagement-worker\",\"Tag\":\"latest\",\"Platform\":\"linux/amd64\",\"Size\":74040015,\"Created\":\"2026-12-09T05:22:19.935127681Z\",\"LastTagTime\":\"2026-12-09T05:22:24.635990694Z\"},{\"ID\":\"sha256:7e852a53dc7d256a106ae8809a08f0e388e0192091b9c729a1d4e044de56cbfd\",\"ContainerName\":\"unifiedmessagesmanagement-api-1\",\"Repository\":\"unifiedmessagesmanagement-api\",\"Tag\":\"latest\",\"Platform\":\"linux/amd64\",\"Size\":74040870,\"Created\":\"2026-12-09T05:22:19.935127681Z\",\"LastTagTime\":\"2026-12-09T05:22:24.646590486Z\"},{\"ID\":\"sha256:1029961fe33e2bf3ce093b372f37cc84cf8fde00f5b21a7e380a18e169a09990\",\"ContainerName\":\"unifiedmessagesmanagement-web-1\",\"Repository\":\"unifiedmessagesmanagement-web\",\"Tag\":\"latest\",\"Platform\":\"linux/amd64\",\"Size\":28864077,\"Created\":\"2026-12-09T05:19:39.989703517Z\",\"LastTagTime\":\"2026-12-09T05:19:40.245488918Z\"}]",
+  "teardown": {
+    "command": "docker compose down -v --remove-orphans",
+    "exit_code": 0,
+    "seconds": 2.8,
+    "tail": " Container unifiedmessagesmanagement-worker-1 Stopping \n Container unifiedmessagesmanagement-nginx-1 Stopping \n Container unifiedmessagesmanagement-worker-1 Stopped \n Container unifiedmessagesmanagement-worker-1 Removing \n Container unifiedmessagesmanagement-worker-1 Removed \n Container unifiedmessagesmanagement-nginx-1 Stopped \n Container unifiedmessagesmanagement-nginx-1 Removing \n Container unifiedmessagesmanagement-nginx-1 Removed \n Container unifiedmessagesmanagement-web-1 Stopping \n Container unifiedmessagesmanagement-api-1 Stopping \n Container unifiedmessagesmanagement-web-1 Stopped \n Container unifiedmessagesmanagement-web-1 Removing \n Container unifiedmessagesmanagement-web-1 Removed \n Container unifiedmessagesmanagement-api-1 Stopped \n Container unifiedmessagesmanagement-api-1 Removing \n Container unifiedmessagesmanagement-api-1 Removed \n Container unifiedmessagesmanagement-redis-1 Stopping \n Container unifiedmessagesmanagement-mysql-1 Stopping \n Container unifiedmessagesmanagement-redis-1 Stopped \n Container unifiedmessagesmanagement-redis-1 Removing \n Container unifiedmessagesmanagement-redis-1 Removed \n Container unifiedmessagesmanagement-mysql-1 Stopped \n Container unifiedmessagesmanagement-mysql-1 Removing \n Container unifiedmessagesmanagement-mysql-1 Removed \n Volume unifiedmessagesmanagement_mysql-data Removing \n Volume unifiedmessagesmanagement_redis-data Removing \n Volume unifiedmessagesmanagement_api-data Removing \n Network unifiedmessagesmanagement_default Removing \n Volume unifiedmessagesmanagement_mysql-data Removed \n Volume unifiedmessagesmanagement_api-data Removed \n Volume unifiedmessagesmanagement_redis-data Removed \n Network unifiedmessagesmanagement_default Removed "
+  }
+}

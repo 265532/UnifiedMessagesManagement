@@ -4,6 +4,7 @@
 - ``confirm_ack``：平台回执到达后把 ``replied`` 推进到 ``confirmed``，并校验回执属于本次回复；
 - ``compensate_timeout``：回执超时补偿——``replying`` 超时转 ``send_failed``（可重试）；
   ``replied`` 超时先尝试主动查询，查不到则登记 ``receipt_timeout`` 保持可见，不伪造状态；
+  独立工作进程（``src/runtime/worker.py``）只扫描 ``replied``，不碰 API 进程内仍在发送的消息；
 - ``aggregate_todos``：跨平台待办按 ``status`` / ``message_type`` 聚合，对外状态枚举对齐
   ``contracts/openapi.json`` 的 ``/api/v1/todos``（``pending`` | ``processed``）；
 - ``list_failures`` / ``status_history``：失败可见与入口侧时间线。
@@ -128,12 +129,19 @@ class FeedbackTracker:
             "event": self._event(message_id, "replied", "confirmed", confirmed["version"]),
         }
 
-    def compensate_timeout(self, now=None) -> dict:
-        """回执超时补偿；返回 send_timeouts / receipt_timeouts / confirmed / events。"""
+    def compensate_timeout(self, now=None, statuses=("replying", "replied")) -> dict:
+        """回执超时补偿；返回 send_timeouts / receipt_timeouts / confirmed / events。
+
+        ``statuses`` 限定本轮扫描的状态子集。独立的工作进程只传 ``("replied",)``：
+        发送线程在 API 进程内运行，跨进程没有共享锁，工作进程此时若把仍在发送的
+        ``replying`` 改成 ``send_failed``，会与稍后返回的发送结果冲突。
+        """
         current = _as_datetime(now or self.now())
         report = {"send_timeouts": [], "receipt_timeouts": [], "confirmed": [], "events": []}
+        selected = tuple(statuses) or ("replying", "replied")
+        placeholders = ",".join("?" for _ in selected)
         rows = self.store.conn.execute(
-            "SELECT id FROM messages WHERE status IN ('replying', 'replied') ORDER BY id"
+            f"SELECT id FROM messages WHERE status IN ({placeholders}) ORDER BY id", selected
         ).fetchall()
         for row in rows:
             message_id = int(row["id"])

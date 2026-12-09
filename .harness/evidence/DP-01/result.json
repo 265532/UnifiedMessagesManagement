@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "task_id": "DP-01",
+  "verified_at": "2026-12-09T05:29:01.719920+00:00",
+  "git_head": "8bc403579e90e8432dc0bfded644bc30e5c320b8",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": ".harness/scripts/check_deploy.py",
+      "sha256": "e8e045007d5ce0bf872bcc211d51cfd1f6a5b3e5be0e14853be47bfc8bbafe1f"
+    },
+    {
+      "path": "docker-compose.yml",
+      "sha256": "870bf6b398f778f4f90a8b722592c7cdeddcdccd30b5b1e8257091f06cc6068b"
+    },
+    {
+      "path": ".env.example",
+      "sha256": "1e8cc478081bc4a01a61e32885d6bb828ecf0165cdfb75b47292e513ce2afcb0"
+    },
+    {
+      "path": "deploy/api.Dockerfile",
+      "sha256": "0be73d8afcca8e758ab96169123a1e7f8013da2068ad77285ddbbae5eca6d700"
+    },
+    {
+      "path": "deploy/worker.Dockerfile",
+      "sha256": "39ae6dfd4b78186e4f9b6b01a30ac81abe87087781910f7b5a51bea1cfd4220c"
+    },
+    {
+      "path": "web/Dockerfile",
+      "sha256": "6738789fd5c344bb27928850b63543139afd6bf053294988aacec4fec3a700cd"
+    },
+    {
+      "path": "deploy/nginx.conf",
+      "sha256": "e3b25516dec0519480b2b9669555d45482f884259e6c9d87e390ab4f8e70da2e"
+    },
+    {
+      "path": "docs/deployment/build-health-report.md",
+      "sha256": "1f36b55b1786f69eb35f277afe4be99b47aea4f75564297d33dafa143a8266fa"
+    },
+    {
+      "path": ".harness/evidence/DP-01/build-health.json",
+      "sha256": "112645b43ba8e1ed33e5bec13b03c1cff16c9607469d8737f324a263167f60b0"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_deploy.py --min-health-services 4",
+      "exit_code": 0,
+      "output_tail": "[PASS] 部署包文件 6/6\n[PASS] Compose 拓扑与引用 4/4\n[PASS] Dockerfile 完整 3/3\n[PASS] 配置外部化 3/3\n[PASS] 健康检查接线 4/4\n[PASS] 构建与健康证据 1/1\n[PASS] 构建报告与绑定 1/1\n[PASS] 部署包硬编码凭据 0 处\n       - 已扫描 compose、web/Dockerfile 与 deploy/ 全部文件\nDP-01 deploy check: PASS (8/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": " tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024F8144C310>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024F8144C5E0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024F8144C6D0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024F8144C9A0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024F8144C4F0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.............................\n----------------------------------------------------------------------\nRan 202 tests in 0.443s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.983s\n\nOK"
+    }
+  ],
+  "errors": []
+}
