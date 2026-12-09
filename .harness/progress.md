@@ -4,7 +4,17 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-09 QA-02 实现与验证）
+## 当前交接（2026-12-09 QA-03 规则补齐）
+
+- **2026-12-09 QA-03 验证规则补齐（单独规则变更，补规则≠通过）**：依 QA-03 DoD（完整走通一个闭环场景；记录每步输入、输出、状态与异常；初步视频或等效可复现记录归档）、QA-Agent 角色规则、`docs/design/state-machine.md` 与 `docs/design/websocket-events.md`，仅将 `verification.ready=false→true`，定义 10 项 `files` 与 5 条跨平台 `commands`；`passes=false`、DoD、依赖、负责人、日期、`last_verification=null` 均未改，未运行 `verify QA-03`，未创建走查成品或修改产品代码。
+- **新增受保护验证器** `.harness/scripts/check_qa_e2e.py`：8 项硬性判定——①交付物 3/3（`tests/test_qa_e2e.py`、`docs/testing/e2e-walkthrough.md`、`.harness/evidence/QA-03/e2e-walkthrough.json`）②闭环状态 7/7（received→stored→displayed→processed→replying→replied→confirmed，且不越出契约枚举）③每步记录 4/4（≥7 步，每步非空 step/input/output/status + 显式 exception 字段）④运行时装配复用 4/4（RuntimeRepo/Ingress/OutboxSender/confirm_ack，不得仅核心 service 或静态原型）⑤事件与回执 4/4（3 类契约事件、cursor 单调不减、confirmed 步有回执依据、meta 登记重跑命令与环境）⑥异常分支可见 2/2（≥1 条完整故障记录，覆盖 duplicate 或 send_failed）⑦实际执行 QA-03 套件 ≥6 项全绿无 skip/TODO ⑧报告与证据绑定 1/1（7 字段 + 阈值 + **报告登记的证据 SHA-256 与实际文件一致** + Mock 边界）。
+- **等效可复现记录口径**：DoD 允许「初步视频**或**等效可复现记录」，本规则取后者——证据 JSON 由 `python tests/test_qa_e2e.py --record` 显式生成归档，报告登记重跑命令与 SHA-256；常规 unittest 与验证器运行**不重写**证据文件，避免 CI 重跑哈希漂移（吸取 IM-06 经验）。
+- **补规则阶段实测**：`python .harness/scripts/check_qa_e2e.py --min-test-count 6 --min-steps 7 --min-faults 1` 退出码 1，**FAIL (0/8)**（三份交付物尚未建立）；判定力夹具自测（系统临时目录，未碰仓库）：完整夹具 **PASS (8/8)**、删证据 JSON **FAIL (2/8)**、删 confirmed 步且哈希未更新 **FAIL (4/8)**。`py_compile` / `validate` / `ci` / `scan-secrets` / `git diff --check` 均 0；产品单测 **197 项 OK**、Harness 单测 33 项 OK。QA-03 现为 `[ready]`，总状态仍 **21/32**、G4=2/4。
+- **边界（不得夸大）**：走查允许注入 Mock transport 与时钟；**Mock/离线走查不等于真实平台端到端现场验收**，后续 8/8 PASS 不得表述为飞书/钉钉真实闭环已走通。QA-04 依赖 QA-03，仍 blocked。
+
+**唯一推荐下一动作**：QA-03 已 `[ready]`，由 QA-Agent 按冻结的 8 项阈值交付走查测试（经运行时装配走通单一闭环 + 至少 1 个故障注入场景）、`--record` 生成证据 JSON、撰写报告并登记 SHA-256，再由 Super 独立 `verify QA-03`；QA-04 须待 QA-03 通过后解锁。若按 12-09 上一条交接的进度权衡改走 **DP-01 规则**（G5 截止 12-12 关键路径），须先由用户确认顺序，不得同时开工两个主任务。未经用户明确批准不 push。
+
+## 历史交接（2026-12-09 QA-02 实现与验证）
 
 - **2026-12-09 QA-02 实现与验证（状态 20/32 → 21/32，G4=2/4，本地提交 `54f97db`）**：按冻结的 8 项阈值交付 `tests/test_qa_platform_faults.py`（12 项）、`tests/test_qa_auth_boundaries.py`（13 项）与 `docs/testing/exception-boundary-report.md`；`verify QA-02` 退出码 0（`passed=true`、11 项文件 SHA-256、5 条命令退出码全 0、`git_head=582198e`）。质量门：**G0=3/3、G1=4/4、G2=6/6、G3=6/6、G4=2/4**、G5=0/5、G6=0/4。
 - **QA 先写测试与失败记录（如实）**：平台故障套件实现前首跑 `Ran 12 tests`，**failures=3、errors=9**——9 项 `TypeError`（Adapter 无退避等待、无 Token 失效刷新重发通道）、2 项 `old_token != new_token`（`TokenCache` 提前量 60 秒，剩余 299 秒不刷新）、1 项并发刷新未排队。认证套件首跑 `ModuleNotFoundError: No module named 'fastapi'`：Harness 验证解释器与 CI（`harness.yml` 用 Python 3.11 且不安装依赖）都没有 FastAPI，故改为直测 `create_app` 所装配的纯 ASGI 认证组件，并对 `create_app` 接线做源码级静态核对；**改写后的认证套件没有在实现前单独留存失败输出**，它与实现在同一轮完成（实现前状态：会话仅 8 小时绝对有效期、无空闲失效、口令仅明文比对）。
@@ -15,7 +25,7 @@
 - **遗留缺口与风险**：①页面重试接口不统计重试次数，运行时链路不会进入 `dead`（核心状态机支持，本套件在核心层验证），未在本任务修复；②NFR-01「最大重试 5 次」按「最多 5 次尝试」实现，等待 0.5/1/2/4 秒，8 秒档在 5 次上限内用不到；③平台专有 Token 失效码只收录飞书 `99991668`，其余以 HTTP / 业务码 401、403 判定；④未配置 `UM_ADMIN_PASSWORD_SHA256` 时口令仍以明文环境变量比对；⑤CI 使用 Python 3.11 而 `pyproject` 要求 >=3.12 且不安装依赖（既有问题，本轮未改）；⑥仓库根凭据文件仍未被 `.gitignore` 排除。
 - **Git**：本轮改动已本地提交 `54f97db` 与随后的交接补记，**未 push**（本地领先远端 `2ba07b7` 3 笔，推前先 `git ls-remote` 核对）；精确 `git add`，未带入用户未跟踪的 `PROJECT_CONTEXT.md` 与仓库根凭据文件。
 
-**唯一推荐下一动作**：剩余 11 个任务均为 `verification.ready=false`，须先单独提交验证规则。建议先补 **DP-01（Docker 独立部署包）** 的验证规则并单独提交——它是 G5 截止 2026-12-12 的关键路径（DP-02 人工演练、DP-03 与 CL-02 / CL-04 均依赖它）；规则提交后再开工实现。未经用户明确批准不 push。
+**唯一推荐下一动作（历史建议，已由顶部 QA-03 规则条目接续）**：剩余 11 个任务均为 `verification.ready=false`，须先单独提交验证规则。建议先补 **DP-01（Docker 独立部署包）** 的验证规则并单独提交——它是 G5 截止 2026-12-12 的关键路径（DP-02 人工演练、DP-03 与 CL-02 / CL-04 均依赖它）；规则提交后再开工实现。未经用户明确批准不 push。（2026-12-09 后续：用户指令「继续书写下一个验证规则」，本轮按已解锁顺序补齐 QA-03；DP-01 建议保留为 G5 进度权衡项，见顶部条目。）
 
 - **2026-12-09 QA-02 验证规则补齐（单独规则变更，补规则≠通过）**：依 QA-02 DoD、QA-Agent 角色规则与 `docs/需求分析文档.md` 的 NFR-01/02/03/06/13，仅将 `verification.ready=false→true`，定义 11 项 `files` 与 5 条跨平台 `commands`；`passes=false`、DoD、依赖、负责人、日期、`last_verification=null` 均未改，未运行 `verify QA-02`，未创建测试成品或修改产品代码。
 - **新增受保护验证器** `.harness/scripts/check_qa_boundaries.py`：8 项硬性判定——①测试与报告 3/3 ②429 故障注入 6/6（双平台、500ms 起步、2 倍指数、最多 5 次、持续失败转 `send_failed`）③Token 过期 7/7（<300s 主动刷新、401/403 即时刷新、在途排队、新 Token 重发）④重复 Webhook 5/5（同一事件重放 5 次、消息与回复唯一、双平台路径）⑤网络超时 5/5 ⑥认证与未授权访问 8/8（登录正反向、5 类受保护路由、空闲 30min、登出、WS 4401、验签拒绝）⑦实际执行指定 QA-02 套件，≥16 项全绿且无 skip/TODO ⑧异常报告字段、阈值、NFR 追溯与 Mock 边界完整。后续交付物固定为 `tests/test_qa_platform_faults.py`、`tests/test_qa_auth_boundaries.py`、`docs/testing/exception-boundary-report.md`。

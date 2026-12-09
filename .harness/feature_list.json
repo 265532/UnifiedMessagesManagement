@@ -2071,10 +2071,95 @@
         "初步视频或等效可复现记录归档"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_qa_e2e.py",
+            "contains": [
+              "QA-03",
+              "LOOP_STATUSES",
+              "MIN_STEPS"
+            ]
+          },
+          {
+            "path": "docs/design/state-machine.md",
+            "contains": [
+              "received",
+              "confirmed",
+              "message_status_history"
+            ]
+          },
+          {
+            "path": "docs/design/websocket-events.md",
+            "contains": [
+              "message.created",
+              "message.status_changed",
+              "cursor"
+            ]
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "contains": [
+              "UnifiedMessage",
+              "status"
+            ]
+          },
+          {
+            "path": "src/runtime/repo.py",
+            "contains": [
+              "RuntimeRepo",
+              "finish_send"
+            ]
+          },
+          {
+            "path": "src/runtime/ingress.py",
+            "contains": [
+              "Ingress",
+              "handle"
+            ]
+          },
+          {
+            "path": "src/runtime/outbox.py",
+            "contains": [
+              "OutboxSender",
+              "send"
+            ]
+          },
+          {
+            "path": "tests/test_qa_e2e.py",
+            "contains": [
+              "unittest",
+              "Ingress",
+              "OutboxSender",
+              "confirm_ack"
+            ]
+          },
+          {
+            "path": "docs/testing/e2e-walkthrough.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "证据路径",
+              "步骤数"
+            ]
+          },
+          {
+            "path": ".harness/evidence/QA-03/e2e-walkthrough.json",
+            "contains": [
+              "steps",
+              "events",
+              "faults"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_qa_e2e.py --min-test-count 6 --min-steps 7 --min-faults 1",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
