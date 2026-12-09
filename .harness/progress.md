@@ -4,7 +4,18 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-09 QA-03 实现与验证）
+## 当前交接（2026-12-09 QA-04 规则补齐）
+
+- **2026-12-09 QA-04 验证规则补齐（用户明确指令「写 QA-04 的验证规则」，单独规则变更，补规则≠通过）**：依 QA-04 DoD（设计文档、可行性、验证证据、可运行源码四项齐备；远程仓库链接与提交历史由人工复核）、`docs/index.md` G4 通过条件与 QA-Agent 角色规则，仅将 `verification.ready=false→true`，定义 11 项 `files` 与 5 条跨平台 `commands`；`human_required=true`、`manual=true`、`passes=false`、DoD、依赖、负责人、日期、`last_verification=null` 均未改，未运行 `verify QA-04`，未创建核查成品或修改产品代码。QA-04 依赖 QA-01/02/03 均已通过，任务已解锁。
+- **范围口径**：沿用 2026-11-26 用户裁决——DS-07 已删除，初赛文档以 DOCX 为准，本规则**不含任何 PDF / 页数判定**。四项交付物锚定 `docs/submissions/release/06_其他/设计文档精简版.docx`、`可行性分析.docx`、`05_初步验证.docx`、`代码仓库与运行说明.md`；验证证据链锚定 PREP-03 manifest + QA-03 走查证据与报告。
+- **新增受保护验证器** `.harness/scripts/check_submission.py`：8 项硬性判定——①四项交付物 4/4（DOCX 以 ZIP 魔数校验）②验证证据链 3/3（QA-03 证据 steps 非空）③源码可运行入口 4/4（runtime serve/双 Adapter/web/compose+README 一键启动）④提交清单与哈希绑定 1/1（`.harness/evidence/QA-04/submission-manifest.json` 覆盖 design/feasibility/validation/source 四类，每类 ≥1 文件且登记 SHA-256 与实际全部一致）⑤远程仓库人工复核 1/1（`manifest.remote`：GitHub/Gitee URL、branch、commit 须能在**本地 git 历史解析**、`reviewed_by`/`reviewed_at` 由真人签署，AI 不得代填）⑥核查报告与绑定 1/1（`docs/testing/submission-check-report.md` 6 字段 + manifest SHA-256 一致 + 「验证器不访问远程」边界）⑦提交包凭据扫描 0 处（release/ 文本文件与 manifest）⑧提交清单与说明 2/2（`00_提交清单.xlsx` 有效；运行说明含仓库链接与 `docker compose up` 且无过时实现声明）。
+- **人工边界（不得夸大）**：验证器**不访问远程仓库、不执行 push**；「源码已推 GitHub/Gitee 含提交历史」由真人复核后在 `manifest.remote` 签署，本地 git 解析只证明 commit 存在于本地历史、不证明远端已包含。`verify QA-04` 必须 `--human-approved-by "廖俊健"`，AI 不得代填；G4 门禁 `human_approval_required=true`。**push 本身仍须用户明确批准**，规则补齐不构成 push 授权。
+- **补规则阶段实测**：`python .harness/scripts/check_submission.py --min-items 4` 退出码 1，**FAIL (4/8)**（通过项为既有四项交付物、证据链、源码入口与凭据扫描）。**发现真实缺口**：`代码仓库与运行说明.md` 仍写「运行时产品实现列入后续实现验证计划 / 后续实现完成后」，与已实现现状不符，执行核查时须更新；QA-04 清单 manifest、人工复核记录与核查报告尚未建立。判定力夹具自测（系统临时目录 + 临时 git 仓库，未碰仓库）：完整夹具 **PASS (8/8)**、篡改文件哈希 **FAIL (6/8)**、缺人工复核签署 **FAIL (6/8)**、登记不存在的 commit **FAIL (6/8)**、运行说明注入凭据 **FAIL (6/8)**。
+- **校验**：`py_compile` / `validate` / `ci` / `scan-secrets` / `git diff --check` 均 0；产品单测 **215 项 OK**、Harness 单测 33 项 OK。QA-04 现为 `[ready]`（人工），总状态仍 **23/32**、G4=3/4。
+
+**唯一推荐下一动作**：QA-04 已 `[ready]`，由 QA-Agent 执行核查——更新 `代码仓库与运行说明.md` 至已实现现状（真实运行入口与命令），生成 `submission-manifest.json`（四类文件逐一登记 SHA-256）与核查报告；**远程仓库链接与提交历史须用户本人复核签署**（当前本地领先远端多笔未推送，是否 push 由用户决定，推前先 `git ls-remote` 核对），复核后由用户以 `--human-approved-by "廖俊健"` 运行 `verify QA-04`，再跑 `gate G4`。QA-03 发现的产品缺口（平台回执入口未接线、事件载荷与设计稿不一致等）仍待 Dev/RA 处理，不属 QA-04 范围。未经用户明确批准不 push。
+
+## 历史交接（2026-12-09 QA-03 实现与验证）
 
 - **2026-12-09 QA-03 实现与验证（状态 22/32 → 23/32，G4=3/4，本地提交 `397c6da`）**：按冻结的 8 项阈值交付 `tests/test_qa_e2e.py`（13 项：闭环断言 9、接口层接线核对 3、证据比对 1）、`docs/testing/e2e-walkthrough.md` 与 `.harness/evidence/QA-03/e2e-walkthrough.json`（SHA-256 `360c5d40ee12…`，由 `python tests/test_qa_e2e.py --record` 显式生成）。`verify QA-03` 退出码 0（`passed=true`、5 条命令退出码全 0、`git_head=abc14dc`、非人工任务）。
 - **走查内容**：经真实运行时装配 `Ingress.handle → RuntimeRepo.process → RuntimeRepo.accept_reply → OutboxSender.send → confirm_ack`，钉钉单聊与飞书群消息各走通 7 步闭环（`received → stored → displayed → processed → replying → replied → confirmed`），共 **14 步、8 条事件、4 条异常记录**（`duplicate`、`send_failed`、`parse_failed`、`receipt_timeout`，入口侧均可见；`send_failed` 重试后恢复 `replied`）。状态历史逐行核对首尾相接，事件游标单调不减，待办列表随闭环由 `pending` 变为 `processed`。
@@ -14,7 +25,7 @@
 - **边界（不得夸大）**：QA-03 `passes=true` 表示离线走查在真实运行时装配上按冻结阈值走通两个平台的闭环与 4 类异常。平台通道是 **Mock transport**，未连接飞书 / 钉钉，**Mock 走查不等于真实平台端到端现场验收**；接口层（FastAPI）未运行，`message.reply_accepted` 与处理接口的 `message.status_changed` 只做了源码核对并在证据中标注来源；WebSocket 实际推送与浏览器页面操作未验证；未录制视频，以证据 JSON 与报告作为可复现记录。
 - **Git**：本轮改动已本地提交 `397c6da` 与随后的交接补记，**未 push**（本地领先远端 `2ba07b7` 9 笔，推前先 `git ls-remote` 核对）；精确 `git add`，未带入用户未跟踪的 `PROJECT_CONTEXT.md` 与仓库根凭据文件。
 
-**唯一推荐下一动作**：G4 仅剩 **QA-04**（人工任务「初赛提交包完整性核查」），但它仍是 `verification.ready=false`，不得开工——须先单独提交一笔验证规则变更（补齐 `files` / `commands` 与受保护验证器，补规则≠通过），规则提交后再由 QA-Agent 执行核查、用户以 `--human-approved-by 廖俊健` 归档。其余待办同样卡在规则：IM-07、ENH-01、DP-02、CL-01 均为 `needs-verification`；DP-02 另需用户先确定纯净 Linux 演练环境（本机 Docker Desktop 不满足）。仍待用户决定：应用是否在决赛前接入 MySQL / Redis；8 笔本地提交是否 push。未经用户明确批准不 push。
+**唯一推荐下一动作（历史建议，已由顶部 QA-04 规则条目接续）**：G4 仅剩 **QA-04**（人工任务「初赛提交包完整性核查」），但它仍是 `verification.ready=false`，不得开工——须先单独提交一笔验证规则变更（补齐 `files` / `commands` 与受保护验证器，补规则≠通过），规则提交后再由 QA-Agent 执行核查、用户以 `--human-approved-by 廖俊健` 归档。其余待办同样卡在规则：IM-07、ENH-01、DP-02、CL-01 均为 `needs-verification`；DP-02 另需用户先确定纯净 Linux 演练环境（本机 Docker Desktop 不满足）。仍待用户决定：应用是否在决赛前接入 MySQL / Redis；8 笔本地提交是否 push。未经用户明确批准不 push。（2026-12-09 后续：用户指令「写 QA-04 的验证规则」，规则已补齐，见顶部条目。）
 
 ## 历史交接（2026-12-09 DP-01 实现与验证）
 

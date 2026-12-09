@@ -2252,10 +2252,82 @@
         "远程仓库链接与提交历史由人工复核"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": true,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_submission.py",
+            "contains": [
+              "QA-04",
+              "ITEM_FILES",
+              "MIN_ITEMS"
+            ]
+          },
+          {
+            "path": "docs/submissions/release/06_其他/设计文档精简版.docx",
+            "contains": []
+          },
+          {
+            "path": "docs/submissions/release/06_其他/可行性分析.docx",
+            "contains": []
+          },
+          {
+            "path": "docs/submissions/release/05_初步验证.docx",
+            "contains": []
+          },
+          {
+            "path": "docs/submissions/release/06_其他/代码仓库与运行说明.md",
+            "contains": [
+              "docker compose up"
+            ]
+          },
+          {
+            "path": "docs/submissions/release/00_提交清单.xlsx",
+            "contains": []
+          },
+          {
+            "path": ".harness/evidence/PREP-03/manifest.json",
+            "contains": []
+          },
+          {
+            "path": ".harness/evidence/QA-03/e2e-walkthrough.json",
+            "contains": [
+              "steps",
+              "events",
+              "faults"
+            ]
+          },
+          {
+            "path": "docs/testing/e2e-walkthrough.md",
+            "contains": [
+              "命令",
+              "退出码"
+            ]
+          },
+          {
+            "path": ".harness/evidence/QA-04/submission-manifest.json",
+            "contains": [
+              "items",
+              "remote",
+              "reviewed_by"
+            ]
+          },
+          {
+            "path": "docs/testing/submission-check-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "人工复核"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_submission.py --min-items 4",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
