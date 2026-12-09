@@ -2615,10 +2615,58 @@
         "失败记录不得删除"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": true,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_deploy_drill.py",
+            "contains": [
+              "DP-02",
+              "MIN_DRILLS"
+            ]
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/drill.json",
+            "contains": [
+              "environment",
+              "phases",
+              "health",
+              "failures"
+            ]
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/session.log",
+            "contains": []
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/drill.json",
+            "contains": [
+              "environment",
+              "phases",
+              "health",
+              "failures"
+            ]
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/session.log",
+            "contains": []
+          },
+          {
+            "path": "docs/testing/deploy-drill-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "人工"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_deploy_drill.py --min-drills 2",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
