@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "task_id": "QA-02",
+  "verified_at": "2026-12-09T02:27:42.402750+00:00",
+  "git_head": "582198e2156143c2940ef96e8e87142e8f2df86e",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": ".harness/scripts/check_qa_boundaries.py",
+      "sha256": "4eaf1485a6b14b1f79b13d3e6fc7069d0062473b9334ae583d4e56637d086c2a"
+    },
+    {
+      "path": "docs/需求分析文档.md",
+      "sha256": "84867b066583c4bffdf7f75dcb83771ed69c08f68680905ee366f4f142ee266a"
+    },
+    {
+      "path": "connectors/dingtalk_adapter.py",
+      "sha256": "0749e3737c9db6ad42bb408520559406dd994f204d155cdee7575ec48f8ca054"
+    },
+    {
+      "path": "connectors/feishu_adapter.py",
+      "sha256": "2c540a9aa3250210bc12ee9afc74ad87a14e7d4ca59ad7b2c8c9247e6a486b50"
+    },
+    {
+      "path": "src/core/store.py",
+      "sha256": "9fc52ffa2c6fe44b39baa5b50a12e7eff8618b14fc4ff19ca1b58d13c65c40a8"
+    },
+    {
+      "path": "src/runtime/app.py",
+      "sha256": "fdef0c504a38bedcd7477354da3c2237d456f11a901aea2ac12ff8af7485c41f"
+    },
+    {
+      "path": "src/runtime/ingress.py",
+      "sha256": "0651bb85f6e97889b3117807e1dd34e7ff1f9c9a5c0520fc4835a5661864ece5"
+    },
+    {
+      "path": "src/runtime/outbox.py",
+      "sha256": "490d7f76a60fddb3a2493f22d3b538ec03a2543f99aa8cbf7abe9f210f74f21f"
+    },
+    {
+      "path": "tests/test_qa_platform_faults.py",
+      "sha256": "b9c35eaed3e1d3ab10a9a06dd9e1de644a1fed0d0a6be300056c55b1884dc7cd"
+    },
+    {
+      "path": "tests/test_qa_auth_boundaries.py",
+      "sha256": "66540372cf83f96fc870b5eef42b504c3cf608de38013e1a4c01b9110d727163"
+    },
+    {
+      "path": "docs/testing/exception-boundary-report.md",
+      "sha256": "7844b530ec5e2050cdc4c4b9ea06d05d44f36223176e230a9e7f60c83e6e6078"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_qa_boundaries.py --min-test-count 16 --max-attempts 5 --initial-backoff-ms 500 --token-refresh-seconds 300 --webhook-replays 5 --session-idle-minutes 30",
+      "exit_code": 0,
+      "output_tail": "[PASS] QA 测试与报告文件 3/3\n[PASS] 429 故障注入 6/6\n[PASS] Token 过期 7/7\n[PASS] 重复 Webhook 5/5\n[PASS] 网络超时 5/5\n[PASS] 认证与未授权访问 8/8\n[PASS] QA-02 套件执行 25/16 项，全绿=True\n[PASS] 异常用例报告 1/1\nQA-02 boundary check: PASS (8/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": "................E:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000212E3321E40>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000212E3321F30>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000212E3322020>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000212E3322110>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n..................................................\n----------------------------------------------------------------------\nRan 197 tests in 0.382s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.591s\n\nOK"
+    }
+  ],
+  "errors": []
+}

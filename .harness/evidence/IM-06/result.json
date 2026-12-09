@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-06",
-  "verified_at": "2026-12-07T13:09:07.481684+00:00",
-  "git_head": "5654291abce6ad092bd1613108608a2c1b7572da",
+  "verified_at": "2026-12-09T02:23:58.201947+00:00",
+  "git_head": "582198e2156143c2940ef96e8e87142e8f2df86e",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -62,12 +62,12 @@
     {
       "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "arning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A094BD5210>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A094BD5300>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A094BD53F0>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\json\\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A094BD54E0>\n  end = _w(s, end).end()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...................................\n----------------------------------------------------------------------\nRan 172 tests in 0.126s\n\nOK"
+      "output_tail": "................E:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000137522F1E40>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000137522F1F30>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000137522F2020>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000137522F2110>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n..................................................\n----------------------------------------------------------------------\nRan 197 tests in 0.386s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.168s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.248s\n\nOK"
     }
   ],
   "errors": []

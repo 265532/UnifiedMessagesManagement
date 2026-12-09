@@ -1,0 +1,61 @@
+{
+  "task": "QA-02",
+  "kind": "real-framework-auth-smoke",
+  "command": "<project interpreter> scripts/api_auth_smoke.py",
+  "exit_code": 0,
+  "steps_total": 8,
+  "steps_failed": [],
+  "steps": [
+    {
+      "step": "错误口令登录被拒绝",
+      "ok": true,
+      "status": 401
+    },
+    {
+      "step": "正确口令登录成功并签发 HttpOnly Cookie",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "step": "无会话访问受保护路由返回 401",
+      "ok": true,
+      "status": 401
+    },
+    {
+      "step": "带会话访问受保护路由返回 200",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "step": "健康检查保持公开",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "step": "Webhook 验签失败返回 401 signature_invalid",
+      "ok": true,
+      "status": 401
+    },
+    {
+      "step": "无会话 WebSocket 以 4401 关闭",
+      "ok": true,
+      "code": 4401
+    },
+    {
+      "step": "登出后会话不可复用",
+      "ok": true,
+      "status": 401
+    }
+  ],
+  "environment": {
+    "python": "3.13.3",
+    "executable": "C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "fastapi": "0.136.1",
+    "starlette": "1.0.0",
+    "httpx": "0.28.1",
+    "storage": "sqlite3 :memory:",
+    "network": "none (Mock transport)"
+  },
+  "boundary": "真实框架装配的离线冒烟；不连接真实平台，不代表线上认证已被外部渗透验证"
+}

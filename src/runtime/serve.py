@@ -32,11 +32,16 @@ from src.runtime.transports import (  # noqa: E402
 
 def build_adapters(creds: dict) -> dict:
     """装配 connectors/ 下的 Adapter；缺凭证的平台直接缺席（失败关闭）。"""
-    from connectors.dingtalk_adapter import DingTalkAdapter
-    from connectors.feishu_adapter import FeishuAdapter
+    from connectors.dingtalk_adapter import DingTalkAdapter, TokenCache as DingTalkTokenCache
+    from connectors.feishu_adapter import FeishuAdapter, TokenCache as FeishuTokenCache
+
+    from src.runtime.transports import DingTalkToken, FeishuToken
 
     adapters: dict = {}
     if creds.get("dingtalk_app_key") and creds.get("dingtalk_app_secret"):
+        # Adapter 与 transport 共用同一 Token 缓存：平台判定失效后 Adapter 作废缓存，
+        # transport 的下一次调用即携带新 Token（NFR-02 的重发路径）。
+        tokens = DingTalkTokenCache(DingTalkToken(creds["dingtalk_app_key"], creds["dingtalk_app_secret"]))
         adapters["dingtalk"] = DingTalkAdapter(
             credentials={
                 "client_id": creds["dingtalk_app_key"],
@@ -44,16 +49,25 @@ def build_adapters(creds: dict) -> dict:
                 "signing_key": "",
             },
             transport=make_dingtalk_transport(
-                creds["dingtalk_app_key"], creds["dingtalk_app_secret"]
+                creds["dingtalk_app_key"], creds["dingtalk_app_secret"], token_cache=tokens
             ),
-            # 真实发送的重试由 outbox 与页面 retry 承担，避免平台侧重复消息。
-            max_attempts=1,
+            # NFR-01 / NFR-02：仅对平台明确拒绝的 429 限流与 401/403 鉴权失败自动重试
+            # （退避 / 换 Token，最多 5 次）；其余失败一次即转 send_failed，由页面 retry 处理，
+            # 避免结果未知的请求被自动重发造成重复消息。
+            max_attempts=5,
+            retry_rejected_only=True,
+            token_cache=tokens,
         )
     if creds.get("feishu_app_id") and creds.get("feishu_app_secret"):
+        tokens = FeishuTokenCache(FeishuToken(creds["feishu_app_id"], creds["feishu_app_secret"]))
         adapters["feishu"] = FeishuAdapter(
             credentials={"app_id": creds["feishu_app_id"], "webhook_sign_key": ""},
-            transport=make_feishu_transport(creds["feishu_app_id"], creds["feishu_app_secret"]),
-            max_attempts=1,
+            transport=make_feishu_transport(
+                creds["feishu_app_id"], creds["feishu_app_secret"], token_cache=tokens
+            ),
+            max_attempts=5,
+            retry_rejected_only=True,
+            token_cache=tokens,
         )
     return adapters
 

@@ -136,16 +136,20 @@ class _CachedToken:
     """把 provider 返回的 ``{"token", "expires_in"}`` 收敛成字符串并缓存。
 
     Token provider（``DingTalkToken`` / ``FeishuToken``）返回的是字典，直接塞进
-    HTTP 头会拼出非法值；这里统一取 ``token`` 字段，并提前 60 秒刷新。
+    HTTP 头会拼出非法值；这里统一取 ``token`` 字段，并提前 300 秒刷新（NFR-02）。
+    ``make_*_transport`` 也可接收外部 ``token_cache``（与 Adapter 共用同一实例）。
     """
 
-    def __init__(self, provider, skew_seconds: float = 60.0):
+    def __init__(self, provider, skew_seconds: float = 300.0):
         self._provider = provider
         self._skew = skew_seconds
         self._value = ""
         self._expires_at = 0.0
 
     def __call__(self) -> str:
+        return self.get()
+
+    def get(self) -> str:
         now = time.time()
         if self._value and now < self._expires_at - self._skew:
             return self._value
@@ -162,9 +166,9 @@ class _CachedToken:
         self._expires_at = 0.0
 
 
-def make_dingtalk_transport(app_key: str, app_secret: str, timeout: float = 20.0):
+def make_dingtalk_transport(app_key: str, app_secret: str, timeout: float = 20.0, token_cache=None):
     """返回 Adapter 可注入的 transport；每次调用现场取 token（本地缓存）。"""
-    token = _CachedToken(DingTalkToken(app_key, app_secret))
+    token = token_cache or _CachedToken(DingTalkToken(app_key, app_secret))
 
     def transport(payload: dict) -> dict:
         channel = payload.get("channel")
@@ -177,7 +181,7 @@ def make_dingtalk_transport(app_key: str, app_secret: str, timeout: float = 20.0
             status, body = post_json(
                 f"{DINGTALK_API}/v1.0/robot/oToMessages/batchSend",
                 payload["body"],
-                headers={"x-acs-dingtalk-access-token": token()},
+                headers={"x-acs-dingtalk-access-token": token.get()},
                 timeout=timeout,
             )
             return _normalize_batch_send(status, body)
@@ -195,25 +199,25 @@ def make_dingtalk_transport(app_key: str, app_secret: str, timeout: float = 20.0
     return transport
 
 
-def make_feishu_transport(app_id: str, app_secret: str, timeout: float = 20.0):
+def make_feishu_transport(app_id: str, app_secret: str, timeout: float = 20.0, token_cache=None):
     """返回 Adapter 可注入的 transport；Authorization 用租户 token。
 
     飞书刚签发的 token 偶发被回复接口判为 ``99991668``（token 未生效）；该错误
     表示请求未被受理，重取 token 后重试一次是安全的，不会产生重复消息。
     """
-    token = _CachedToken(FeishuToken(app_id, app_secret))
+    token = token_cache or _CachedToken(FeishuToken(app_id, app_secret))
 
     def transport(payload: dict) -> dict:
         channel = payload.get("channel")
         if channel in {"reply", "im_send"}:
             url = f"{FEISHU_API}/{payload['url']}"
             status, body = post_json(
-                url, payload["body"], headers={"Authorization": f"Bearer {token()}"}, timeout=timeout
+                url, payload["body"], headers={"Authorization": f"Bearer {token.get()}"}, timeout=timeout
             )
             if body.get("code") == 99991668:
                 token.invalidate()
                 status, body = post_json(
-                    url, payload["body"], headers={"Authorization": f"Bearer {token()}"}, timeout=timeout
+                    url, payload["body"], headers={"Authorization": f"Bearer {token.get()}"}, timeout=timeout
                 )
             body = dict(body)
             body.setdefault("http_status", status)

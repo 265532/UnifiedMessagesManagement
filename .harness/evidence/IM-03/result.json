@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-03",
-  "verified_at": "2026-12-07T12:05:24.448319+00:00",
-  "git_head": "d2a226e9cb25599faeb658f31beb0d06f0542fea",
+  "verified_at": "2026-12-09T02:23:23.250618+00:00",
+  "git_head": "582198e2156143c2940ef96e8e87142e8f2df86e",
   "passed": true,
   "human_approved_by": "廖俊健",
   "files": [
@@ -24,7 +24,7 @@
     },
     {
       "path": "connectors/feishu_adapter.py",
-      "sha256": "956afc444fd6c740054f7f89f1a50a846797a5e2e9f71817a0c0a3beb619f65e"
+      "sha256": "2c540a9aa3250210bc12ee9afc74ad87a14e7d4ca59ad7b2c8c9247e6a486b50"
     },
     {
       "path": "tests/test_feishu_adapter.py",
@@ -37,29 +37,29 @@
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
       "output_tail": "Harness 结构校验通过"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
       "output_tail": "密钥扫描通过"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" .harness/scripts/check_connector.py --platform feishu --min-evidence 1",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_connector.py --platform feishu --min-evidence 1",
       "exit_code": 0,
       "output_tail": "[PASS] Adapter 实现 1/1\n[PASS] 统一接口复用 4/4\n[PASS] 离线单测 1/1\n[PASS] 无硬编码凭据 1/1\n[PASS] M1/M2 manifest 5/5\n[PASS] 真实收发成对证据 2/2\n       - receive: 有效证据 2 个（阈值 1）\n       - send: 有效证据 2 个（阈值 1）\n[PASS] 平台返回与语义边界 3/3\n[PASS] Mock 与真实分离 1/1\nconnector check: PASS (8/8 项通过)"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "..............................................................................................出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n..................................................\n----------------------------------------------------------------------\nRan 148 tests in 0.100s\n\nOK"
+      "output_tail": "................E:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002492B9D1E40>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002492B9D1F30>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002492B9D2020>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\feedback.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002492B9D2110>\n  self.contract_statuses = tuple(SCHEMA_ENUMS[\"status\"])\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n..................................................\n----------------------------------------------------------------------\nRan 197 tests in 0.372s\n\nOK"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.932s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.544s\n\nOK"
     }
   ],
   "errors": []

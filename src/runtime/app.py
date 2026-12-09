@@ -4,18 +4,17 @@
 1. 列表/详情按 openapi 示例的扁平字段返回（``sender_name`` / ``content_text``），
    而不是 ``UnifiedMessageBase`` 的嵌套投影；契约示例本身即此形态。
 2. 列表项附带 ``cursor``（该消息最大状态历史 id），供前端断线轮询补拉去重。
+
+认证判定（会话时效、受保护范围、验签、口令校验）在纯 ASGI 的 ``auth.py`` 中实现并在
+这里装配：``create_app`` 返回被 ``SessionAuthMiddleware`` 包裹的 ASGI 应用。
 """
 
 from __future__ import annotations
 
-import hmac
 import json
-import os
-import secrets
 import threading
-import time
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
@@ -23,10 +22,17 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from ..core.store import DuplicateReply, VersionConflict
+from .auth import (
+    SESSION_COOKIE,
+    SESSION_TTL,
+    SessionAuthMiddleware,
+    SessionStore,
+    verify_admin_password,
+    verify_webhook,
+)
 from .repo import RuntimeRepo, flatten
 
-SESSION_COOKIE = "um_session"
-SESSION_TTL = timedelta(hours=8)
+__all__ = ["SESSION_COOKIE", "SessionStore", "create_app"]
 
 
 def _error(status: int, code: str, message: str, retryable: bool = False) -> JSONResponse:
@@ -40,42 +46,6 @@ def _iso_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-class SessionStore:
-    def __init__(self) -> None:
-        self._sessions: dict[str, dict] = {}
-        self._lock = threading.Lock()
-
-    def create(self, username: str, display_name: str) -> tuple[str, str]:
-        token = secrets.token_urlsafe(32)
-        expires = datetime.now(timezone.utc) + SESSION_TTL
-        with self._lock:
-            self._sessions[token] = {
-                "user_id": 1,
-                "username": username,
-                "display_name": display_name,
-                "session_expires_at": expires.isoformat(),
-                "_expires": time.time() + SESSION_TTL.total_seconds(),
-            }
-        return token, expires.isoformat()
-
-    def get(self, token: str | None) -> dict | None:
-        if not token:
-            return None
-        with self._lock:
-            record = self._sessions.get(token)
-            if not record:
-                return None
-            if record["_expires"] < time.time():
-                self._sessions.pop(token, None)
-                return None
-            return {k: v for k, v in record.items() if not k.startswith("_")}
-
-    def drop(self, token: str | None) -> None:
-        if token:
-            with self._lock:
-                self._sessions.pop(token, None)
-
-
 def create_app(
     repo: RuntimeRepo,
     hub,
@@ -83,10 +53,9 @@ def create_app(
     adapters: dict,
     static_dir: str | Path | None = None,
     ingress=None,
-) -> FastAPI:
-    sessions = SessionStore()
-    admin_user = os.environ.get("UM_ADMIN_USERNAME", "admin")
-    admin_password = os.environ.get("UM_ADMIN_PASSWORD", "admin123")
+    clock=None,
+):
+    sessions = SessionStore(clock=clock)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -121,7 +90,7 @@ def create_app(
         password = str(body.get("password") or "")
         if not (username and password):
             return _error(422, "validation_error", "用户名与密码必填")
-        if not (hmac.compare_digest(username, admin_user) and hmac.compare_digest(password, admin_password)):
+        if not verify_admin_password(username, password):
             return _error(401, "unauthorized", "用户名或密码错误")
         token, expires = sessions.create(username, username)
         response = JSONResponse({
@@ -251,12 +220,10 @@ def create_app(
     async def list_todos(request: Request, limit: int = 50, platform: str | None = None,
                          status: str | None = None):
         require(request)
-        data = repo.todos(limit=max(1, min(int(limit), 100)))
-        if platform:
-            data["items"] = [item for item in data["items"] if item["platform"] == platform]
-        if status:
-            data["items"] = [item for item in data["items"] if item["status"] == status]
-        return data
+        if status not in (None, "pending", "processed"):
+            return _error(422, "validation_error", "status 只能是 pending 或 processed")
+        # 过滤条件交给聚合层，保证 items 与 summary 的统计口径一致
+        return repo.todos(limit=max(1, min(int(limit), 100)), platform=platform, status=status)
 
     # --- System -------------------------------------------------------
     @app.get("/api/v1/health")
@@ -272,13 +239,10 @@ def create_app(
 
     @app.post("/webhooks/{platform}")
     async def webhook(platform: str, request: Request):
-        adapter = adapters.get(platform)
-        if adapter is None:
-            return _error(400, "bad_request", f"未知平台: {platform}")
         body = await request.body()
-        headers = {k.lower(): v for k, v in request.headers.items()}
-        if not adapter.verify_signature(headers, body):
-            return _error(401, "signature_invalid", "验签失败")
+        _adapter, failure = verify_webhook(adapters, platform, dict(request.headers), body)
+        if failure:
+            return _error(*failure)
         try:
             payload = json.loads(body or b"{}")
         except json.JSONDecodeError:
@@ -314,4 +278,4 @@ def create_app(
         if directory.is_dir():
             app.mount("/", StaticFiles(directory=str(directory), html=True), name="web")
 
-    return app
+    return SessionAuthMiddleware(app, sessions)

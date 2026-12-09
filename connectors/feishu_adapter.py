@@ -31,6 +31,7 @@ import hashlib
 import hmac
 import json
 import os
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Callable
@@ -45,9 +46,31 @@ ENV_KEYS = {
 }
 
 SIGNATURE_SKEW_SECONDS = 300
-TOKEN_REFRESH_SKEW_SECONDS = 60
+# NFR-02：Token 剩余有效期低于 300 秒即主动刷新（与 .env.example 的
+# TOKEN_REFRESH_SKEW_SECONDS 默认值一致）。
+TOKEN_REFRESH_SKEW_SECONDS = 300
+# NFR-01：平台限流（HTTP 429 或业务码 429）按 500ms 起步、2 倍指数退避后重试。
+INITIAL_BACKOFF_MS = 500
+BACKOFF_FACTOR = 2
+RATE_LIMIT_CODE = 429
+# NFR-02：鉴权失败立即刷新 Token 并用新 Token 重发。平台专有失效码只收录本仓库
+# 已实际遇到并处理过的 99991668（Token 未生效），其余以 HTTP / 业务码 401、403 判定。
+AUTH_FAILURE_CODES = (401, 403, 99991668)
 DIRECT = "direct"
 GROUP = "group"
+
+
+def backoff_seconds(retry_ordinal: int) -> float:
+    """第 ``retry_ordinal`` 次重试前的等待：0.5s / 1s / 2s / 4s / 8s ..."""
+    return INITIAL_BACKOFF_MS / 1000 * BACKOFF_FACTOR ** (max(1, int(retry_ordinal)) - 1)
+
+
+def is_rate_limited(response: dict) -> bool:
+    return any(response.get(key) == RATE_LIMIT_CODE for key in ("http_status", "code"))
+
+
+def is_auth_failure(response: dict) -> bool:
+    return any(response.get(key) in AUTH_FAILURE_CODES for key in ("http_status", "code"))
 
 
 class AdapterError(ValueError):
@@ -70,7 +93,11 @@ def sign_webhook(secret: str, timestamp_seconds: str) -> str:
 
 
 class TokenCache:
-    """Token 缓存：提前刷新；刷新失败不沿用旧值。"""
+    """Token 缓存：剩余有效期低于阈值即刷新；刷新失败不沿用旧值。
+
+    刷新期间在途请求在同一把锁上排队，新 Token 就绪后再继续，避免并发重复刷新；
+    平台判定 Token 失效后由 ``invalidate()`` 立即作废缓存。
+    """
 
     def __init__(
         self,
@@ -83,23 +110,31 @@ class TokenCache:
         self._skew = skew_seconds
         self._value = ""
         self._expires_at = 0.0
+        self._lock = threading.Lock()
 
     def get(self) -> str:
-        now = self._clock()
-        if self._value and now < self._expires_at - self._skew:
+        with self._lock:
+            now = self._clock()
+            if self._value and now < self._expires_at - self._skew:
+                return self._value
+            result = self._provider()
+            if not isinstance(result, dict) or not result.get("token"):
+                raise PlatformRejected("token 响应缺少 token 字段")
+            try:
+                ttl = float(result.get("expires_in", 7200))
+            except (TypeError, ValueError) as exc:
+                raise PlatformRejected("expires_in 非法") from exc
+            if ttl <= 0:
+                raise PlatformRejected("expires_in 必须为正数")
+            self._value = str(result["token"])
+            self._expires_at = now + ttl
             return self._value
-        result = self._provider()
-        if not isinstance(result, dict) or not result.get("token"):
-            raise PlatformRejected("token 响应缺少 token 字段")
-        try:
-            ttl = float(result.get("expires_in", 7200))
-        except (TypeError, ValueError) as exc:
-            raise PlatformRejected("expires_in 非法") from exc
-        if ttl <= 0:
-            raise PlatformRejected("expires_in 必须为正数")
-        self._value = str(result["token"])
-        self._expires_at = now + ttl
-        return self._value
+
+    def invalidate(self) -> None:
+        """平台判定 Token 失效：立即作废缓存，下次 ``get`` 重新向 provider 取值。"""
+        with self._lock:
+            self._value = ""
+            self._expires_at = 0.0
 
 
 class FeishuAdapter(PlatformAdapter):
@@ -114,12 +149,23 @@ class FeishuAdapter(PlatformAdapter):
         token_provider: Callable[[], dict] | None = None,
         clock: Callable[[], float] | None = None,
         max_attempts: int = 3,
+        token_cache: TokenCache | None = None,
+        sleeper: Callable[[float], None] | None = None,
+        retry_rejected_only: bool = False,
     ):
         self._credentials = dict(credentials) if credentials is not None else None
         self._transport = transport
         self._clock = clock or time.time
         self._max_attempts = max(1, int(max_attempts))
-        self._tokens = TokenCache(token_provider or self._default_token_provider, clock=clock)
+        # True：只对平台「明确拒绝」的响应（限流 / 鉴权失败）自动重试；其余失败一次即返回，
+        # 由调用方转 send_failed。真实发送默认采用该策略，避免结果未知时产生重复消息。
+        self._retry_rejected_only = bool(retry_rejected_only)
+        # ``token_cache`` 可与 transport 共用同一实例：Adapter 判定失效后作废，
+        # transport 的下一次调用即拿到新 Token（NFR-02 的重发路径）。
+        self._tokens = token_cache or TokenCache(
+            token_provider or self._default_token_provider, clock=clock
+        )
+        self._sleep = sleeper or time.sleep
 
     def _config(self, key: str, env_name: str) -> str:
         if self._credentials is not None:
@@ -303,6 +349,8 @@ class FeishuAdapter(PlatformAdapter):
         if self._transport is None:
             raise CredentialsMissing("未注入 transport；真实发送需人工批准与测试企业凭证")
         failures: list[dict] = []
+        backoff_ms: list[int] = []
+        token_refreshes = 0
         for attempt in range(1, self._max_attempts + 1):
             response = self._transport(payload)
             if not isinstance(response, dict):
@@ -314,16 +362,34 @@ class FeishuAdapter(PlatformAdapter):
                     "attempts": attempt,
                     "client_request_id": payload["client_request_id"],
                     "response": response,
+                    "backoff_ms": backoff_ms,
+                    "token_refreshes": token_refreshes,
                 }
             failures.append({
                 "attempt": attempt,
                 "code": response.get("code"),
                 "msg": response.get("msg"),
             })
+            auth_failed = is_auth_failure(response)
+            rate_limited = is_rate_limited(response)
+            if attempt >= self._max_attempts or (self._retry_rejected_only and not (auth_failed or rate_limited)):
+                break
+            if auth_failed:
+                # 平台已明确拒绝：立即刷新 Token 后重发，不做退避等待。
+                self._tokens.invalidate()
+                token_refreshes += 1
+                continue
+            if rate_limited:
+                # 限流属明确拒绝：按指数退避等待后重试，仍失败由调用方转 send_failed。
+                delay = backoff_seconds(attempt)
+                backoff_ms.append(int(round(delay * 1000)))
+                self._sleep(delay)
         return {
             "ok": False,
             "code": failures[-1]["code"] if failures else None,
             "attempts": self._max_attempts,
             "client_request_id": payload["client_request_id"],
             "failures": failures,
+            "backoff_ms": backoff_ms,
+            "token_refreshes": token_refreshes,
         }

@@ -96,6 +96,12 @@ class Ingress:
                 "cursor": self.repo.cursor(),
                 "data": {"message": flatten(message)},
             })
+        elif result.get("result") == "duplicate":
+            # NFR-03：同一平台事件重放时，核心层按 uk_inbound_event 判定为 duplicate。
+            # 入口不重复入库、不广播，只记录并原样返回，供 Webhook 层回 409。
+            logger.info("入站重复事件已去重 platform=%s", platform)
+            if self.evidence:
+                self.evidence.record("inbound_duplicate", {"platform": platform})
         else:
             logger.info("入站未入库 result=%s detail=%s", result.get("result"), result.get("status"))
         return result
