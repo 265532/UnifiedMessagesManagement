@@ -4,7 +4,19 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-09 QA-04 机器核查完成，待人工复核）
+## 当前交接（2026-12-09 QA-04 提交包文档改写并推送，待人工复核）
+
+- **用户裁决（2026-12-09）**：「1.需要推送 2.改写过时文档」——批准推送本地提交，并改写上一轮核查发现的过时文档（5 份提交包文档与根目录 `README.md`）。
+- **文档改写（本地提交 `9e3b383`）**：`README.md` 重写「应用启动」「文档与当前计划」两节（Harness 说明与外部信任锚段落未动，仍含 `docker compose up`、`.env.example`、`CODEOWNERS`、`main`）；`01_需求分析.docx` 的「实现范围」改为当前提交的实际范围；`05_初步验证.docx` 的 3.4 节由「后续实现验证计划」改为「运行时与平台验证」并新增「表 4」；`06_其他/可行性分析.docx` 改写四处「尚未实现」类表述与难点表相关行；`06_其他/设计文档精简版.docx` 第 6 节改为「实现与验证现状」；`00_提交清单.xlsx` 替换两条过时说明文字。DOCX 用脚本只替换目标段落与表格文字并保留原样式；XLSX 只改共享字符串部件，其余部件字节未变。纯净 Linux 部署演练、应用接入 MySQL / Redis、平台回执确认入口仍如实写为未完成，AI 摘要仍写为未实现；改写后全文导出复扫，提交包内已无「列入后续实现验证计划」类表述。这些文件不在 QA-Agent 可写路径内，以 **Super-Agent** 角色修改；未改产品代码、测试、契约与验证器。
+- **清单与报告**：清单重新生成（四类 15 个文件，SHA-256 `4186294a2d1d0866d17ef985173b8c54f52f733f3b467d7881a7f6ae8289fafe`，`remote` 三字段仍**留空**），`docs/testing/submission-check-report.md` 同步更新。`python .harness/scripts/check_submission.py --min-items 4` 退出码 1，**FAIL (7/8)**——唯一未通过项仍是「远程仓库人工复核」。**未运行 `verify QA-04` 与 `gate G4`**（须队长本人）。
+- **README 改写引发的级联与恢复（如实）**：`README.md` 的哈希绑定在 IM-01，改写后 `verify IM-01` 首次按设计失败并级联失效 9 个已通过任务（IM-02、IM-05、IM-03、IM-04、QA-01、IM-06、QA-02、QA-03、DP-01），状态一度 **13/32**；随后运行 `gate G3` 归档失败记录使 `validate` 恢复为 0，按依赖顺序重验 IM-01 → IM-02 → IM-05 → IM-03 → IM-04 → IM-06 → QA-01 → QA-02 → DP-01 → QA-03（退出码均为 0），`gate G3` 通过，状态恢复 **23/32、G3=6/6**（本地提交 `1615840`）。本次级联只由 README 文字改写引起，`connectors/`、`src/`、`tests/` 无改动；IM-03 / IM-04 沿用队长此前对「证据哈希刷新类级联」的口径以 `--human-approved-by "廖俊健"` 重验，**真机运行证据仍为 2026-12-07 的记录，本轮没有重新真机收发**。
+- **推送（用户已批准）**：推送前 `git ls-remote origin` 核对远端 `harness/bootstrap` 仍为 `2ba07b7`；`git push origin harness/bootstrap` 退出码 0（`2ba07b7..1615840`）。推送后远端 `harness/bootstrap`=`1615840`，远端 `main` 仍为 `dd616e3`（未改动、未推送）。精确 `git add`，`PROJECT_CONTEXT.md` 与仓库根凭据文件从未进入任何提交；本条交接所在的提交随后推送，最终远端以 `git ls-remote` 为准。
+- **校验**：`doctor` / `validate` / `scan-secrets` / `pre-commit` 退出码均为 0；产品单测 **215 项 OK**、Harness 单测 33 项 OK；质量门 G0=3/3、G1=4/4、G2=6/6、G3=6/6、G4=3/4、G5=1/5、G6=0/4。
+- **待队长留意**：①远端默认分支仍是 `main`，评审链接默认看不到 `harness/bootstrap`；②各 DOCX 的目录页码是生成时的缓存值，本轮只更新了目录项文字，如需页码一致请在 Word 中更新域并重新生成清单；③`00_提交清单.xlsx` 的 C10 含「当前口径不要求 PDF」的内部口径措辞，未改动。
+
+**唯一推荐下一动作**：由队长本人完成 QA-04 的人工复核——①在非作者环境确认仓库链接可访问，确认评审分支 `harness/bootstrap` 与评审提交；②决定是否让仓库默认分支或提交材料中的链接指向 `harness/bootstrap`；③在 `.harness/evidence/QA-04/submission-manifest.json` 的 `remote` 中填写 `commit`、`reviewed_by`、`reviewed_at`；④运行 `python .harness/scripts/harness.py verify QA-04 --human-approved-by "廖俊健"`，通过后运行 `gate G4`。其余任务（IM-07、ENH-01、DP-02、CL-01）仍需先补验证规则；DP-02 另需纯净 Linux 演练环境；QA-03 发现的平台回执确认入口未接线仍待 Dev / RA 处理。再次 push 仍须用户明确批准。
+
+## 历史交接（2026-12-09 QA-04 机器核查，已由顶部条目接续）
 
 - **2026-12-09 QA-04 机器可查部分完成（状态仍 23/32、G4=3/4，本地提交 `e9ba9c8`）**：改写 `docs/submissions/release/06_其他/代码仓库与运行说明.md`——删除「目标运行方式 / 后续实现验证计划」等过时表述，写明当前提交范围、已实际执行的验证（2026-12-07 真机收发、2026-12-09 本机容器构建与健康检查、215 项产品单测）、尚未完成的验证（纯净 Linux 演练未做、应用未接入 MySQL / Redis、容器内未配平台凭据、回执入口未接通）以及容器与本机两种运行方式。该文件不在 QA-Agent 可写路径内，本轮以 **Super-Agent** 角色修改（`docs/` 属其可写路径）。新增 `.harness/evidence/QA-04/submission-manifest.json`（四类共 15 个文件登记 SHA-256；`remote` 的 `commit`、`reviewed_by`、`reviewed_at` **留空**）与 `docs/testing/submission-check-report.md`。未修改任何 DOCX / XLSX、产品代码或受保护验证器。
 - **验证器实测**：`python .harness/scripts/check_submission.py --min-items 4` 退出码 1，**FAIL (7/8)**——唯一未通过项是「远程仓库人工复核」（复核人与复核时间尚未签署，属待办）。`validate` / `scan-secrets` / `pre-commit` 退出码均为 0。**未运行 `verify QA-04`**（`human_required=true`，须队长本人复核后以 `--human-approved-by "廖俊健"` 运行），未运行 `gate G4`。
@@ -12,7 +24,7 @@
 - **核查发现（需队长决定，AI 未处理）**：①远端 `harness/bootstrap` 仍指向 `2ba07b7`，清单生成时本地领先 10 笔，提交包对应的提交尚未推送；②仓库默认分支是 `main`（7 笔提交，README 为早期结构），评审人打开仓库链接默认看不到 `harness/bootstrap`——2026-12-09 一次未登录访问显示仓库为 Public，仅作数据点，不替代人工复核；③提交包内 `00_提交清单.xlsx`、`01_需求分析.docx`、`05_初步验证.docx`（3.4 节）、`06_其他/可行性分析.docx`、`06_其他/设计文档精简版.docx`（第 6 节）仍写「当前提交以设计工件与静态原型验证为主……列入后续实现验证计划」，与仓库已实现并留有真机证据的现状不一致，DOCX / XLSX 不在 QA 可写路径；④根目录 `README.md` 仍写 `src/main.py` 只提供健康检查、未执行 `docker compose up`，该文件不在任何角色可写路径；⑤验证器对 `.md` / `.txt` 的哈希绑定存在跨平台不稳定的限制。
 - **Git**：本轮改动已本地提交 `e9ba9c8` 与随后的交接补记，**未 push**（本地领先远端 `2ba07b7` 12 笔，推前先 `git ls-remote` 核对）；精确 `git add`，未带入用户未跟踪的 `PROJECT_CONTEXT.md` 与仓库根凭据文件。
 
-**唯一推荐下一动作**：由队长本人完成 QA-04 的人工复核——①决定是否推送本地提交；②在非作者环境确认仓库链接可访问，确认评审分支与评审提交（并决定是否让默认分支或提交材料指向 `harness/bootstrap`）；③在 `.harness/evidence/QA-04/submission-manifest.json` 的 `remote` 中填写 `commit`、`reviewed_by`、`reviewed_at`，同步更新核查报告中的清单 SHA-256 与人工复核状态；④运行 `python .harness/scripts/harness.py verify QA-04 --human-approved-by "廖俊健"`，通过后运行 `gate G4`。如改写提交包内的 DOCX / XLSX 或根目录 README，须重新生成清单。其余任务（IM-07、ENH-01、DP-02、CL-01）仍需先补验证规则；DP-02 另需纯净 Linux 演练环境。未经用户明确批准不 push。
+**唯一推荐下一动作**：由队长本人完成 QA-04 的人工复核——①决定是否推送本地提交；②在非作者环境确认仓库链接可访问，确认评审分支与评审提交（并决定是否让默认分支或提交材料指向 `harness/bootstrap`）；③在 `.harness/evidence/QA-04/submission-manifest.json` 的 `remote` 中填写 `commit`、`reviewed_by`、`reviewed_at`，同步更新核查报告中的清单 SHA-256 与人工复核状态；④运行 `python .harness/scripts/harness.py verify QA-04 --human-approved-by "廖俊健"`，通过后运行 `gate G4`。如改写提交包内的 DOCX / XLSX 或根目录 README，须重新生成清单。其余任务（IM-07、ENH-01、DP-02、CL-01）仍需先补验证规则；DP-02 另需纯净 Linux 演练环境。未经用户明确批准不 push。（2026-12-09 后续：用户裁决「1.需要推送 2.改写过时文档」，文档已改写、级联已恢复、提交已推送，见顶部条目。）
 
 ## 历史交接（2026-12-09 QA-04 规则补齐）
 
