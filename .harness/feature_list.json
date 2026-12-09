@@ -2235,10 +2235,85 @@
         "纯净环境可从零构建并通过健康检查"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_deploy.py",
+            "contains": [
+              "DP-01",
+              "DEPLOY_FILES",
+              "MIN_HEALTH_SERVICES"
+            ]
+          },
+          {
+            "path": "docker-compose.yml",
+            "contains": [
+              "services:",
+              "deploy/api.Dockerfile",
+              "deploy/worker.Dockerfile"
+            ]
+          },
+          {
+            "path": ".env.example",
+            "contains": [
+              "FEISHU_APP_ID=",
+              "MYSQL_DATABASE="
+            ]
+          },
+          {
+            "path": "deploy/api.Dockerfile",
+            "contains": [
+              "FROM",
+              "CMD"
+            ]
+          },
+          {
+            "path": "deploy/worker.Dockerfile",
+            "contains": [
+              "FROM",
+              "CMD"
+            ]
+          },
+          {
+            "path": "web/Dockerfile",
+            "contains": [
+              "FROM",
+              "COPY"
+            ]
+          },
+          {
+            "path": "deploy/nginx.conf",
+            "contains": [
+              "proxy_pass"
+            ]
+          },
+          {
+            "path": "docs/deployment/build-health-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "环境",
+              "证据路径",
+              "健康检查"
+            ]
+          },
+          {
+            "path": ".harness/evidence/DP-01/build-health.json",
+            "contains": [
+              "build",
+              "health",
+              "meta"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_deploy.py --min-health-services 4",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },

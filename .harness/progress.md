@@ -4,7 +4,17 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-09 QA-03 规则补齐）
+## 当前交接（2026-12-09 DP-01 规则补齐）
+
+- **2026-12-09 DP-01 验证规则补齐（用户明确指令「改走 DP-01」，单独规则变更，补规则≠通过）**：依 DP-01 DoD（前后端 Dockerfile 与 compose 完整；配置外部化；纯净环境可从零构建并通过健康检查）、DevOps-Agent 角色规则与 NFR-08，仅将 `verification.ready=false→true`，定义 9 项 `files` 与 5 条跨平台 `commands`；`passes=false`、DoD、依赖、负责人、日期、`last_verification=null` 均未改，未运行 `verify DP-01`，未创建部署成品或修改产品代码。QA-03 规则已于同日先行补齐（`4ccd0a3`），仍 `[ready]` 未实现。
+- **新增受保护验证器** `.harness/scripts/check_deploy.py`：8 项硬性判定——①部署包文件 6/6（`deploy/api.Dockerfile`、`deploy/worker.Dockerfile`、`web/Dockerfile`、`deploy/nginx.conf`、compose、`.env.example`）②Compose 拓扑与构建引用 4/4 ③Dockerfile 完整 3/3（FROM/COPY/RUN + CMD 或 ENTRYPOINT）④配置外部化 3/3（凭据走 `${VAR}`/env_file、`${VAR}` 全部登记于 `.env.example`、示例无非空敏感赋值）⑤健康检查接线 4/4（mysql/redis healthcheck、api 健康检查指向 `/api/v1/health` 或 `/healthz`、nginx `proxy_pass`）⑥构建与健康证据 1/1（`.harness/evidence/DP-01/build-health.json`：真实 docker 构建命令、`exit_code=0`、api/mysql/redis/nginx ≥4 服务健康 `ok=true`、meta 登记命令/环境/git_head）⑦构建报告与绑定 1/1（`docs/deployment/build-health-report.md` 5 字段 + 证据 SHA-256 一致 + 「本机构建不等于纯净 Linux 演练」边界）⑧部署包硬编码凭据 0 处（含 Dockerfile ENV/ARG 敏感赋值）。
+- **DoD 第 3 条口径**：「纯净环境可从零构建并通过健康检查」由**真实执行后归档的构建+健康证据**承担，AI 不得虚构命令输出或健康结果；验证器只校验证据结构与哈希绑定，不重跑 docker（沿用 IM-01 对 `docker compose config` 不可重跑的裁决，commands 不含 docker）。**DP-01 通过不等于「纯净 Linux 从零演练至少两次」**——后者由 DP-02（human_required）承担。
+- **补规则阶段实测**：`python .harness/scripts/check_deploy.py --min-health-services 4` 退出码 1，**FAIL (2/8)**（通过项为既有 compose 拓扑 4/4 与凭据扫描 0 处）。**发现真实缺口**：compose 引用的 `MYSQL_DATABASE/MYSQL_USER/MYSQL_PASSWORD/MYSQL_ROOT_PASSWORD` 未登记于 `.env.example`；`deploy/` 目录与 `web/Dockerfile` 尚不存在（compose 已引用）；api 无健康检查接线、nginx.conf 缺失。判定力夹具自测（系统临时目录，未碰仓库）：完整夹具 **PASS (8/8)**、构建失败证据 exit=1 **FAIL (6/8)**、Dockerfile 注入凭据 **FAIL (7/8)**、删 nginx.conf **FAIL (6/8)**。
+- **校验**：`py_compile` / `validate` / `ci` / `scan-secrets` / `git diff --check` 均 0；产品单测 **197 项 OK**、Harness 单测 33 项 OK。DP-01 现为 `[ready]`，总状态仍 **21/32**、G5=0/5。
+
+**唯一推荐下一动作**：DP-01 已 `[ready]`，由 DevOps-Agent 按冻结的 8 项阈值实现部署包——新建 `deploy/api.Dockerfile`、`deploy/worker.Dockerfile`（worker 启动入口如缺失属产品缺口，交 Dev-Core）、`web/Dockerfile`、`deploy/nginx.conf`，在 `.env.example` 补登 `MYSQL_*` 空值键，为 api 接健康检查；随后**真实执行** docker 构建与 compose 启动、采集 ≥4 服务健康结果归档 `build-health.json` 并撰写报告登记 SHA-256，再由 Super 独立 `verify DP-01`。本机 Docker 29.5.2 可用；构建/启动属实现阶段动作，涉及系统级安装或远程部署仍须人工批准。DP-02 两次纯净 Linux 演练、QA-03 走查实现顺延；未经用户明确批准不 push。
+
+## 历史交接（2026-12-09 QA-03 规则补齐）
 
 - **2026-12-09 QA-03 验证规则补齐（单独规则变更，补规则≠通过）**：依 QA-03 DoD（完整走通一个闭环场景；记录每步输入、输出、状态与异常；初步视频或等效可复现记录归档）、QA-Agent 角色规则、`docs/design/state-machine.md` 与 `docs/design/websocket-events.md`，仅将 `verification.ready=false→true`，定义 10 项 `files` 与 5 条跨平台 `commands`；`passes=false`、DoD、依赖、负责人、日期、`last_verification=null` 均未改，未运行 `verify QA-03`，未创建走查成品或修改产品代码。
 - **新增受保护验证器** `.harness/scripts/check_qa_e2e.py`：8 项硬性判定——①交付物 3/3（`tests/test_qa_e2e.py`、`docs/testing/e2e-walkthrough.md`、`.harness/evidence/QA-03/e2e-walkthrough.json`）②闭环状态 7/7（received→stored→displayed→processed→replying→replied→confirmed，且不越出契约枚举）③每步记录 4/4（≥7 步，每步非空 step/input/output/status + 显式 exception 字段）④运行时装配复用 4/4（RuntimeRepo/Ingress/OutboxSender/confirm_ack，不得仅核心 service 或静态原型）⑤事件与回执 4/4（3 类契约事件、cursor 单调不减、confirmed 步有回执依据、meta 登记重跑命令与环境）⑥异常分支可见 2/2（≥1 条完整故障记录，覆盖 duplicate 或 send_failed）⑦实际执行 QA-03 套件 ≥6 项全绿无 skip/TODO ⑧报告与证据绑定 1/1（7 字段 + 阈值 + **报告登记的证据 SHA-256 与实际文件一致** + Mock 边界）。
@@ -12,7 +22,7 @@
 - **补规则阶段实测**：`python .harness/scripts/check_qa_e2e.py --min-test-count 6 --min-steps 7 --min-faults 1` 退出码 1，**FAIL (0/8)**（三份交付物尚未建立）；判定力夹具自测（系统临时目录，未碰仓库）：完整夹具 **PASS (8/8)**、删证据 JSON **FAIL (2/8)**、删 confirmed 步且哈希未更新 **FAIL (4/8)**。`py_compile` / `validate` / `ci` / `scan-secrets` / `git diff --check` 均 0；产品单测 **197 项 OK**、Harness 单测 33 项 OK。QA-03 现为 `[ready]`，总状态仍 **21/32**、G4=2/4。
 - **边界（不得夸大）**：走查允许注入 Mock transport 与时钟；**Mock/离线走查不等于真实平台端到端现场验收**，后续 8/8 PASS 不得表述为飞书/钉钉真实闭环已走通。QA-04 依赖 QA-03，仍 blocked。
 
-**唯一推荐下一动作**：QA-03 已 `[ready]`，由 QA-Agent 按冻结的 8 项阈值交付走查测试（经运行时装配走通单一闭环 + 至少 1 个故障注入场景）、`--record` 生成证据 JSON、撰写报告并登记 SHA-256，再由 Super 独立 `verify QA-03`；QA-04 须待 QA-03 通过后解锁。若按 12-09 上一条交接的进度权衡改走 **DP-01 规则**（G5 截止 12-12 关键路径），须先由用户确认顺序，不得同时开工两个主任务。未经用户明确批准不 push。
+**唯一推荐下一动作（历史建议，已由顶部 DP-01 规则条目接续）**：QA-03 已 `[ready]`，由 QA-Agent 按冻结的 8 项阈值交付走查测试（经运行时装配走通单一闭环 + 至少 1 个故障注入场景）、`--record` 生成证据 JSON、撰写报告并登记 SHA-256，再由 Super 独立 `verify QA-03`；QA-04 须待 QA-03 通过后解锁。若按 12-09 上一条交接的进度权衡改走 **DP-01 规则**（G5 截止 12-12 关键路径），须先由用户确认顺序，不得同时开工两个主任务。未经用户明确批准不 push。（2026-12-09 后续：用户已确认「改走 DP-01」，规则已补齐，见顶部条目。）
 
 ## 历史交接（2026-12-09 QA-02 实现与验证）
 
