@@ -45,9 +45,11 @@ python -m unittest discover -s .harness/scripts -p "test_*.py"
 
 **外部信任锚**：GitHub 的 `main` 分支应启用强制 PR、CODEOWNERS Owner 审查和 `harness` 必需状态检查，配置见 `.github/CODEOWNERS`。CI 会运行 `history <BASE> HEAD`，把每个 `passes=false→true` 状态变化绑定到 Git 提交和独立证据；仓库内文件不能替代分支保护。
 
-## 应用脚手架与启动（IM-01）
+## 应用启动
 
-技术栈按 ADR-0001 的方案 A：Vue 3 + TypeScript + Vite + Element Plus；Python 3.12 + FastAPI + SQLAlchemy 2 + Alembic；MySQL 8、Redis 7；REST/OpenAPI 3.1 + WebSocket；Docker Compose + Nginx。
+技术栈按 ADR-0001 的方案 A：Vue 3 + TypeScript + Vite + Element Plus；Python 3.12 + FastAPI + SQLAlchemy 2 + Alembic；REST / OpenAPI 3.1 + WebSocket；Docker Compose + Nginx。MySQL 8 与 Redis 7 随部署包启动并通过健康检查，应用目前尚未接入它们，数据保存在 SQLite 文件中。
+
+### 容器方式
 
 ```bash
 cp .env.example .env      # 仅本地填写真实凭据，.env 不入库
@@ -55,17 +57,32 @@ docker compose up -d --build
 docker compose ps
 ```
 
+启动后打开 `http://127.0.0.1/`（nginx 的 80 端口），健康检查地址是 `http://127.0.0.1/api/v1/health`。管理员账号取自 `.env` 的 `UM_ADMIN_USERNAME` 与 `UM_ADMIN_PASSWORD`；都不填写时使用代码内置的演示口令，正式部署必须填写。
+
+### 本机直接运行
+
+需要 Python 3.12 及以上，运行依赖见 `deploy/requirements.txt`；前端页面需要先在 `web/` 目录执行 `npm run build`。
+
+```bash
+python -m src.runtime.serve                 # 默认监听 http://127.0.0.1:8000
+python -m src.runtime.serve --no-ingress    # 只启动接口，不连接平台
+python -m unittest discover -s tests -p "test_*.py"
+```
+
+### 当前状态
+
 - `.env.example` 只保留键名与两个非敏感默认值；Token、Secret、口令只来自本地 `.env` 或环境变量。
-- `src/main.py` 目前仅提供 `/healthz`；消息接收 → 展示 → 处理 → 回复 → 状态回流由 IM-02 起逐项实现。
-- **如实说明**：本轮只建立脚手架文件与 CI 接线，**未在本机执行 `docker compose up`、未实测服务启动，也未运行 `ruff` / `npm run lint`**。「纯净 checkout 可一键启动」与 lint 实际跑绿由后续 DP 部署演练及 CI 必需检查承担；`check_scaffold.py` 的 8/8 PASS 只表示静态接线齐全，不等于可运行或 lint 已通过。
+- 平台接入使用长连接：钉钉 Stream 与飞书长连接，不需要公网回调地址。某个平台的凭据留空时，该平台不接入，其余功能照常运行。
+- **已执行的验证**（证据在 `.harness/evidence/`）：2026-12-07 使用仓库内的连接器完成飞书群、钉钉群与钉钉单聊的真实收发，平台均返回成功；2026-12-09 在本机执行 `docker compose build --no-cache` 与 `docker compose up -d --wait`，退出码均为 0，6 个服务就绪，冒烟检查 7 项通过。
+- **尚未完成**：纯净 Linux 环境的从零部署演练；应用接入 MySQL 与 Redis；平台回执确认（消息从“已回复”到“已确认”）的入口接线。容器内未配置平台凭据，平台收发没有在容器内验证。
 - 分支保护：`main` 强制 PR + CODEOWNERS Owner 审查，见上文「外部信任锚」。
 
 ## 文档与当前计划
 
-- `docs/index.md`：原始 Super Agent 管理计划。
-- `docs/需求分析文档.md`：需求基线候选。
-- `docs/harness-design.md`：Harness 架构与不变量。
-- `.harness/execution-plan.json`：2026-11-13 重排后的当前执行计划。
+- `docs/submissions/release/`：初赛提交包（需求、原型、数据库、接口、验证、可行性与运行说明）。
 - `contracts/` 与 `docs/design/`：G2 可执行契约和设计交付物。
+- `docs/testing/` 与 `docs/deployment/`：测试记录和部署健康检查报告。
+- `.harness/execution-plan.json`：当前执行计划；`.harness/progress.md`：最近一次交接。
+- `docs/index.md`、`docs/harness-design.md`、`docs/需求分析文档.md`：早期计划、Harness 架构与需求基线候选。
 
-**当前不是产品完成态。** Harness 初次建立时任务为 0/33；G0 需要人工账号/连通证据，G1/G2 需按依赖逐步验证。实时状态以 `status` 命令为准。
+**当前不是产品完成态。** 任务状态以 `python .harness/scripts/harness.py status` 的实时输出为准，未完成项见上文「当前状态」。

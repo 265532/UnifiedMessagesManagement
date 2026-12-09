@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
   "task": "QA-04",
-  "generated_at": "2026-12-09T20:14:15+08:00",
+  "generated_at": "2026-12-09T20:51:53+08:00",
   "items": [
     {
       "category": "design",
       "files": [
         {
           "path": "docs/submissions/release/06_其他/设计文档精简版.docx",
-          "sha256": "54c920766bcfeab5f090925fa1fd26ec0f4f8427bf75f710fc555f5fc29f3319",
-          "bytes": 116149
+          "sha256": "952754670eb23e3e6a4332672b3636c0fd249d2cfaf35c247f0d6866ceeec739",
+          "bytes": 105745
         },
         {
           "path": "docs/submissions/release/01_需求分析.docx",
-          "sha256": "99ef0eff34d6120b791fae7405b263f69385b48067982319ea876ebdec76ebec",
-          "bytes": 131339
+          "sha256": "c6c725c874e9636539d7b7aae46d64cb6aedad0be5de2b70c818efbc4661ea18",
+          "bytes": 121241
         },
         {
           "path": "docs/submissions/release/02_原型设计.docx",
@@ -38,8 +38,8 @@
       "files": [
         {
           "path": "docs/submissions/release/06_其他/可行性分析.docx",
-          "sha256": "6e37dcb0538aed41272cdb472b23b6138db6b922b197bcbcd0fd402511c4052f",
-          "bytes": 10910
+          "sha256": "a93999e67509c0d3c5b3e11a86b6615a671af11155b40f708bf90a7d95524474",
+          "bytes": 10717
         }
       ]
     },
@@ -48,8 +48,8 @@
       "files": [
         {
           "path": "docs/submissions/release/05_初步验证.docx",
-          "sha256": "c5e24ccae0827be0d82a65cc1aaba6a44961e79763d6fc243466dbf8cd1ac0c5",
-          "bytes": 334903
+          "sha256": "9f226a23932f9ec8854d9b2f3fa6a2ffc72b2cc5638b5f2ca1456a22a649d184",
+          "bytes": 314658
         },
         {
           "path": ".harness/evidence/PREP-03/manifest.json",
@@ -109,9 +109,9 @@
     "note": "远程仓库链接与提交历史须由队长本人复核后填写 commit、reviewed_by、reviewed_at；AI 不代填。"
   },
   "local_state_at_generation": {
-    "local_head": "f7bf083a18fee2eda3b1932b16bcbb8e7adf18c3",
+    "local_head": "3c56933f4c887f44171a4c3922a6f369cc65a71a",
     "remote_tracking_head": "2ba07b78b3c1316ea94b6a7c0ad27fc553af9bbe",
-    "ahead": 10,
+    "ahead": 12,
     "note": "生成清单时本地领先远端跟踪分支的提交数；远端实际状态以队长复核为准。"
   },
   "not_hashed": [
