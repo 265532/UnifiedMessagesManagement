@@ -2246,7 +2246,7 @@
         "QA-02",
         "QA-03"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "设计文档、可行性、验证证据、可运行源码四项齐备",
         "远程仓库链接与提交历史由人工复核"
@@ -2329,7 +2329,80 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-09T13:52:46.810981+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/QA-04/result.json",
+        "record_sha256": "00a63aac2b6e525a895332fb5f6c684a1d9b8d46f287b9aed7524f2fed708555",
+        "files": [
+          {
+            "path": ".harness/scripts/check_submission.py",
+            "sha256": "543faf6964540977206f22984f619eccc7aef0916f01f39586e63a0235490f4b"
+          },
+          {
+            "path": "docs/submissions/release/06_其他/设计文档精简版.docx",
+            "sha256": "952754670eb23e3e6a4332672b3636c0fd249d2cfaf35c247f0d6866ceeec739"
+          },
+          {
+            "path": "docs/submissions/release/06_其他/可行性分析.docx",
+            "sha256": "a93999e67509c0d3c5b3e11a86b6615a671af11155b40f708bf90a7d95524474"
+          },
+          {
+            "path": "docs/submissions/release/05_初步验证.docx",
+            "sha256": "9f226a23932f9ec8854d9b2f3fa6a2ffc72b2cc5638b5f2ca1456a22a649d184"
+          },
+          {
+            "path": "docs/submissions/release/06_其他/代码仓库与运行说明.md",
+            "sha256": "93f357a4704968a51bde4e3762cbebbc728ee37f00f52788bacd073138f0804e"
+          },
+          {
+            "path": "docs/submissions/release/00_提交清单.xlsx",
+            "sha256": "9d6e8f2606ddc25eb32d0220466a9ed1b3f888916bc3594fe7cc1864adfcfb8c"
+          },
+          {
+            "path": ".harness/evidence/PREP-03/manifest.json",
+            "sha256": "2ddd9071b23f8793b20ff58ae39e7754dab8364987bfe580ee50d4a3f099dea6"
+          },
+          {
+            "path": ".harness/evidence/QA-03/e2e-walkthrough.json",
+            "sha256": "360c5d40ee12f77f7619a18583a6f22fcb6f4f3ed6659595dcd2aa81b8c4c0c2"
+          },
+          {
+            "path": "docs/testing/e2e-walkthrough.md",
+            "sha256": "aceae5e929323c7018cc62fa9820f96b553c7424708ac66e47818384114831e6"
+          },
+          {
+            "path": ".harness/evidence/QA-04/submission-manifest.json",
+            "sha256": "ee0b52e935e38b4c634824399e73502507451f892f340648cc0aeda4f8c61ce3"
+          },
+          {
+            "path": "docs/testing/submission-check-report.md",
+            "sha256": "d329f1296cdda18ba603d3dd34d5ea00db84ac8cc412e0ca9a8ebe015fdfc061"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_submission.py --min-items 4",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "ENH-01",

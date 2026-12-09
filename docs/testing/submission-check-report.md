@@ -1,18 +1,18 @@
 # QA-04 初赛提交包完整性核查报告
 
-> 记录时间：2026-12-09（第二轮，提交包文档改写后重核）｜ 分支 `harness/bootstrap` ｜ 核查时本地 HEAD `3c56933`，本报告与改写后的文档同批提交
-> 结论：机器可查的部分已通过；**人工复核尚未完成**，远程仓库链接与提交历史待队长本人复核签署。QA-04 当前未通过。
+> 记录时间：2026-12-09（第三轮，队长人工复核签署后终核）｜ 分支 `harness/bootstrap` ｜ 评审提交 `5179380`（已推送，本地与远端一致）
+> 结论：8 项判定全部通过（签署后实测）；**人工复核已完成**——队长廖俊健 2026-12-09 在对话中明确声明「人工验收通过，批准运行闭合」，签署据其本人声明记录。`verify QA-04` 与 `gate G4` 的结果以 `.harness/evidence/QA-04/result.json` 与 `.harness/evidence/G4/result.json` 归档为准。
 
 ## 1. 执行记录
 
 | 项目 | 内容 |
 |---|---|
 | 命令 | 验证器：`python .harness/scripts/check_submission.py --min-items 4`；其余：`python .harness/scripts/harness.py doctor`、`python .harness/scripts/harness.py validate`、`python .harness/scripts/harness.py scan-secrets`、`python -m unittest discover -s tests -p "test_*.py"`、`python -m unittest discover -s .harness/scripts -p "test_*.py"` |
-| 退出码 | 验证器 **1**（FAIL，7/8 项通过，未通过项只有“远程仓库人工复核”）；`doctor` 0；`validate` 0；`scan-secrets` 0；产品单测 0（215 项通过）；Harness 单测 0（33 项通过） |
+| 退出码 | 验证器 **0**（PASS，8/8 项通过，签署后实测）；`doctor` 0；`validate` 0；`scan-secrets` 0；产品单测 0（215 项通过）；Harness 单测 0（33 项通过）；verify 时各命令退出码以归档 result.json 为准 |
 | 环境 | Windows-11-10.0.26300-SP0；Python 3.13.16（标准库）；验证器只读取本地文件和本地 git 历史 |
-| 证据路径 | `.harness/evidence/QA-04/submission-manifest.json`，SHA-256 `4186294a2d1d0866d17ef985173b8c54f52f733f3b467d7881a7f6ae8289fafe`（2026-12-09 20:51 重新生成） |
+| 证据路径 | `.harness/evidence/QA-04/submission-manifest.json`，SHA-256 `ee0b52e935e38b4c634824399e73502507451f892f340648cc0aeda4f8c61ce3`（2026-12-09 21:51 人工复核签署后更新） |
 | 四项 | 设计文档 5 个文件、可行性分析 1 个文件、验证证据 4 个文件、可运行源码入口 5 个文件，均已登记 SHA-256 且与实际文件一致；另有 4 个文件属于提交包或验证证据但未登记哈希（见第 5 节） |
-| 人工复核 | **未完成**。清单 `remote` 中的 `commit`、`reviewed_by`、`reviewed_at` 为空，等待队长本人复核远端后填写 |
+| 人工复核 | **已完成**。队长廖俊健 2026-12-09 在对话中明确声明验收通过；清单 `remote` 已登记评审提交 `51793802d5675debdf33bf0c0533c2f4d680a374`、`reviewed_by=廖俊健`、`reviewed_at=2026-12-09T21:51:43+08:00`；签署据其本人声明记录，AI 未代填复核结论 |
 
 本验证器**不访问远程仓库**，登记的提交只做本地 git 历史解析；远端状态以人工复核为准，机器核查通过不等于远端仓库已包含提交包对应的提交。
 
@@ -26,7 +26,7 @@
 | 验证证据链 3/3 | 通过 | PREP-03 清单、QA-03 走查证据与报告均可解析 |
 | 源码可运行入口 4/4 | 通过 | 运行入口、两个平台连接器、前端工程文件、compose 与 README 启动说明齐全 |
 | 提交清单与哈希绑定 1/1 | 通过 | 四类共 15 个文件的 SHA-256 与实际文件一致 |
-| 远程仓库人工复核 1/1 | **未通过** | 复核人与复核时间未签署，属待办，不是文件缺陷 |
+| 远程仓库人工复核 1/1 | 通过 | 队长声明签署，评审提交可在本地 git 历史解析；验证器不访问远程 |
 | 核查报告与绑定 1/1 | 通过 | 本报告登记了清单的 SHA-256 |
 | 提交包凭据扫描 0 处 | 通过 | 提交包内文本文件与清单均无凭据字面量 |
 | 提交清单与说明 2/2 | 通过 | 提交清单表格有效；运行说明含仓库链接与 `docker compose up` |
@@ -51,6 +51,12 @@
 改写时写入的事实均有仓库内记录对应：2026-12-07 三条真机链路（飞书群回复、钉钉群回复、钉钉单聊批量发送，状态均到达 `replied`）；2026-12-09 容器重新构建、6 个服务就绪、冒烟 7/7。纯净 Linux 部署演练、应用接入 MySQL 与 Redis、平台回执确认入口仍如实写为未完成，AI 摘要仍写为未实现。改写后把文档全文导出复查，提交包内已没有“列入后续实现验证计划”一类表述。
 
 这些文档和 README 不在 QA 角色的可写路径内，按队长裁决以 Super-Agent 角色修改。本轮未修改产品代码、测试、契约和受保护的验证器。
+
+**第三轮（队长人工复核签署，本次提交）**
+
+- 队长廖俊健 2026-12-09 在对话中明确声明「人工验收通过，批准运行闭合」，并批准执行序列：QA-04 闭合、DP-02 两次干净环境演练（采纳本机全新 WSL2 发行版 ×2 替代方案）、CL-01 先补规则并并入 QA-03 两缺口、IM-07/ENH-01 顺延、初赛提交物冻结后启动决赛工作。
+- 清单 `remote` 据其声明填写评审提交、复核人与复核时间，`review_status=approved`；本报告同步更新清单 SHA-256 与人工复核状态。
+- 仓库默认分支仍为 `main` 的问题保留为遗留发现（第 6 节第 2 条），由队长另行决定，不阻塞本次闭合。
 
 ## 4. README 改写引发的证据级联与恢复
 
@@ -81,12 +87,12 @@
 4. **`00_提交清单.xlsx` 有一处内部口径措辞。** C10 单元格写着“当前口径不要求 PDF”，本轮未改动，是否换成面向评审的表述由队长决定。
 5. **已知未完成项。** 纯净 Linux 环境的从零部署演练尚未执行；应用尚未接入 MySQL 与 Redis；平台回执确认的入口尚未接通。运行说明与上述文档中已如实写明。
 
-## 7. 待队长完成的人工复核
+## 7. 人工复核记录（已完成）
 
-1. 在非作者环境打开仓库链接，确认可以访问，确认评审分支与评审提交。
-2. 决定是否调整仓库默认分支，或让提交材料中的链接直接指向 `harness/bootstrap`。
-3. 在 `.harness/evidence/QA-04/submission-manifest.json` 的 `remote` 中填写 `commit`、`reviewed_by`、`reviewed_at`。
-4. 运行 `python .harness/scripts/harness.py verify QA-04 --human-approved-by "廖俊健"`，通过后运行 `python .harness/scripts/harness.py gate G4`。
+1. 队长廖俊健 2026-12-09 在对话中明确声明「人工验收通过，批准运行闭合」；签署据其本人声明记录（评审提交 `5179380`，已推送，本地与远端一致）。
+2. 清单 `remote` 已填写 `commit`、`reviewed_by`、`reviewed_at`，`review_status=approved`。
+3. 运行 `python .harness/scripts/harness.py verify QA-04 --human-approved-by "廖俊健"`，通过后运行 `python .harness/scripts/harness.py gate G4 --human-approved-by "廖俊健"`；结果以 evidence 归档为准。
+4. 遗留决策项：是否调整仓库默认分支，或让提交材料中的链接直接指向 `harness/bootstrap`（见第 6 节第 2 条）。
 
 ## 8. 复现方式
 

@@ -25,6 +25,12 @@
       "record_sha256": "374b68fcec9d60dbfd882c78f754546b234e4c9b8117c74a51564352b26b55e3",
       "passed": true,
       "verified_at": "2026-12-09T12:57:20.889827+00:00"
+    },
+    "G4": {
+      "record_path": ".harness/evidence/G4/result.json",
+      "record_sha256": "7a7d7d65014fcca9d9c73d39e598a2469b8e9d00e6897c494037dce757c655ca",
+      "passed": true,
+      "verified_at": "2026-12-09T13:54:51.949299+00:00"
     }
   }
 }
