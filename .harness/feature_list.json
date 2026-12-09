@@ -1872,10 +1872,110 @@
         "认证与未授权访问测试通过"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_qa_boundaries.py",
+            "contains": [
+              "QA-02",
+              "QA_TEST_FILES",
+              "MIN_TEST_COUNT"
+            ]
+          },
+          {
+            "path": "docs/需求分析文档.md",
+            "contains": [
+              "NFR-01",
+              "NFR-02",
+              "NFR-03",
+              "NFR-06",
+              "NFR-13"
+            ]
+          },
+          {
+            "path": "connectors/dingtalk_adapter.py",
+            "contains": [
+              "DingTalkAdapter",
+              "TokenCache",
+              "PlatformRejected"
+            ]
+          },
+          {
+            "path": "connectors/feishu_adapter.py",
+            "contains": [
+              "FeishuAdapter",
+              "TokenCache",
+              "PlatformRejected"
+            ]
+          },
+          {
+            "path": "src/core/store.py",
+            "contains": [
+              "uk_inbound_event",
+              "uk_reply_request"
+            ]
+          },
+          {
+            "path": "src/runtime/app.py",
+            "contains": [
+              "create_app",
+              "SessionStore",
+              "require"
+            ]
+          },
+          {
+            "path": "src/runtime/ingress.py",
+            "contains": [
+              "Ingress",
+              "duplicate"
+            ]
+          },
+          {
+            "path": "src/runtime/outbox.py",
+            "contains": [
+              "OutboxSender",
+              "send_failed"
+            ]
+          },
+          {
+            "path": "tests/test_qa_platform_faults.py",
+            "contains": [
+              "unittest",
+              "429",
+              "TokenCache",
+              "duplicate",
+              "TimeoutError"
+            ]
+          },
+          {
+            "path": "tests/test_qa_auth_boundaries.py",
+            "contains": [
+              "unittest",
+              "create_app",
+              "401",
+              "unauthorized"
+            ]
+          },
+          {
+            "path": "docs/testing/exception-boundary-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "用例数",
+              "环境",
+              "证据路径",
+              "阈值"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_qa_boundaries.py --min-test-count 16 --max-attempts 5 --initial-backoff-ms 500 --token-refresh-seconds 300 --webhook-replays 5 --session-idle-minutes 30",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
