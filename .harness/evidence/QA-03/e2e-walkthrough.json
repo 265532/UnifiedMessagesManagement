@@ -1,0 +1,449 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "command": "python tests/test_qa_e2e.py --record",
+    "environment": "Windows-11-10.0.26300-SP0；Python 3.13.16；平台通道为 Mock transport，未连接真实平台",
+    "generated_at": "2026-12-09T14:45:49+08:00",
+    "git_head": "abc14dcf9cc1ab5f32751e8793b76d08b6e9c9ec"
+  },
+  "scope": {
+    "走查路径": "Ingress.handle → RuntimeRepo.process → RuntimeRepo.accept_reply → OutboxSender.send → confirm_ack",
+    "Mock 边界": "两个平台 Adapter 的 transport 为 Mock，未发出任何网络请求；Mock 走查通过不等于真实平台现场验收。",
+    "接口层事件来源": "message.reply_accepted 与处理接口的 message.status_changed 只在 app.py 的接口闭包内广播，走查未运行 FastAPI，这两类事件按源码核对结果记录并标注来源。",
+    "回执入口": "src/runtime 中没有调用 confirm_ack 的入口，回执确认步骤由走查直接调用仓储暴露的核心方法。"
+  },
+  "steps": [
+    {
+      "step": "平台事件到达",
+      "status": "received",
+      "input": {
+        "platform": "dingtalk",
+        "raw_event": {
+          "msgId": "msg-qa03-dt-1",
+          "senderId": "$:LWCP_v1:$qa03-sender",
+          "senderStaffId": "staff-qa03-1",
+          "senderNick": "走查同事",
+          "conversationType": "1",
+          "conversationId": "cid-qa03-dt-1",
+          "sessionWebhook": "https://oapi.dingtalk.com/robot/sendBySession?session=qa03",
+          "createAt": 1794000000000,
+          "text": {
+            "content": "走查：请确认今天的需求评审时间"
+          }
+        }
+      },
+      "output": {
+        "ingress_result": "accepted",
+        "status_history_first_row": {
+          "id": 1,
+          "from_status": null,
+          "to_status": "received",
+          "reason": "平台事件到达",
+          "actor": "ingest",
+          "occurred_at": "2026-12-09T06:45:49.707Z"
+        },
+        "message_count": 1
+      },
+      "exception": null
+    },
+    {
+      "step": "去重后入库",
+      "status": "stored",
+      "input": {
+        "message_id": 1,
+        "幂等键": "dingtalk:msg-qa03-dt-1"
+      },
+      "output": {
+        "status": "stored",
+        "version": 1,
+        "platform": "dingtalk",
+        "todo_status": "pending"
+      },
+      "exception": null
+    },
+    {
+      "step": "页面展示",
+      "status": "displayed",
+      "input": {
+        "message_id": 1,
+        "说明": "处理接口内部先补记前端展示"
+      },
+      "output": {
+        "status_history_row": {
+          "id": 3,
+          "from_status": "stored",
+          "to_status": "displayed",
+          "reason": "前端展示",
+          "actor": "web",
+          "occurred_at": "2026-12-09T06:45:49.708Z"
+        }
+      },
+      "exception": null
+    },
+    {
+      "step": "用户处理",
+      "status": "processed",
+      "input": {
+        "message_id": 1,
+        "version": 1,
+        "note": "QA-03 走查：用户处理"
+      },
+      "output": {
+        "status": "processed",
+        "version": 3,
+        "todo_status": "processed"
+      },
+      "exception": null
+    },
+    {
+      "step": "页面提交回复，服务端受理",
+      "status": "replying",
+      "input": {
+        "message_id": 1,
+        "text": "评审时间已确认：今天 15:00",
+        "client_request_id": "qa03-dt-0001"
+      },
+      "output": {
+        "status": "replying",
+        "version": 4,
+        "outbox_id": 1
+      },
+      "exception": null
+    },
+    {
+      "step": "后台线程发送到平台",
+      "status": "replied",
+      "input": {
+        "message_id": 1,
+        "发送通道": "robot_chat",
+        "client_request_id": "qa03-dt-0001"
+      },
+      "output": {
+        "ok": true,
+        "reason": "平台返回 errcode=0；http=200；invalidStaffIdList=[]；filteredStaffIdList=[]；flowControlledStaffIdList=[]；processQueryKey=pq-qa03",
+        "status": "replied",
+        "mock_platform_response": {
+          "errcode": 0,
+          "errmsg": "ok",
+          "http_status": 200,
+          "processQueryKey": "pq-qa03",
+          "invalidStaffIdList": [],
+          "filteredStaffIdList": [],
+          "flowControlledStaffIdList": []
+        }
+      },
+      "exception": null
+    },
+    {
+      "step": "平台回执确认",
+      "status": "confirmed",
+      "input": {
+        "message_id": 1,
+        "receipt": {
+          "ok": true,
+          "client_request_id": "qa03-dt-0001",
+          "platform_message_id": "om_receipt_qa03"
+        }
+      },
+      "output": {
+        "result": "confirmed",
+        "回执": {
+          "ok": true,
+          "client_request_id": "qa03-dt-0001",
+          "platform_message_id": "om_receipt_qa03"
+        },
+        "status": "confirmed",
+        "todo_status": "processed"
+      },
+      "exception": null
+    },
+    {
+      "step": "平台事件到达",
+      "status": "received",
+      "input": {
+        "platform": "feishu",
+        "raw_event": {
+          "message_id": "om_qa03_fs_1",
+          "chat_id": "oc_qa03_1",
+          "chat_type": "group",
+          "message_type": "text",
+          "content": "{\"text\":\"走查：请确认本周排班\"}",
+          "create_time": "1794000000000",
+          "sender": {
+            "sender_id": {
+              "open_id": "ou_qa03_1",
+              "user_id": "user_qa03_1"
+            }
+          },
+          "sender_name": "走查同事"
+        }
+      },
+      "output": {
+        "ingress_result": "accepted",
+        "status_history_first_row": {
+          "id": 8,
+          "from_status": null,
+          "to_status": "received",
+          "reason": "平台事件到达",
+          "actor": "ingest",
+          "occurred_at": "2026-12-09T06:45:49.709Z"
+        },
+        "message_count": 2
+      },
+      "exception": null
+    },
+    {
+      "step": "去重后入库",
+      "status": "stored",
+      "input": {
+        "message_id": 2,
+        "幂等键": "feishu:om_qa03_fs_1"
+      },
+      "output": {
+        "status": "stored",
+        "version": 1,
+        "platform": "feishu",
+        "todo_status": "pending"
+      },
+      "exception": null
+    },
+    {
+      "step": "页面展示",
+      "status": "displayed",
+      "input": {
+        "message_id": 2,
+        "说明": "处理接口内部先补记前端展示"
+      },
+      "output": {
+        "status_history_row": {
+          "id": 10,
+          "from_status": "stored",
+          "to_status": "displayed",
+          "reason": "前端展示",
+          "actor": "web",
+          "occurred_at": "2026-12-09T06:45:49.710Z"
+        }
+      },
+      "exception": null
+    },
+    {
+      "step": "用户处理",
+      "status": "processed",
+      "input": {
+        "message_id": 2,
+        "version": 1,
+        "note": "QA-03 走查：用户处理"
+      },
+      "output": {
+        "status": "processed",
+        "version": 3,
+        "todo_status": "processed"
+      },
+      "exception": null
+    },
+    {
+      "step": "页面提交回复，服务端受理",
+      "status": "replying",
+      "input": {
+        "message_id": 2,
+        "text": "排班已确认",
+        "client_request_id": "qa03-fs-0001"
+      },
+      "output": {
+        "status": "replying",
+        "version": 4,
+        "outbox_id": 2
+      },
+      "exception": null
+    },
+    {
+      "step": "后台线程发送到平台",
+      "status": "replied",
+      "input": {
+        "message_id": 2,
+        "发送通道": "reply",
+        "client_request_id": "qa03-fs-0001"
+      },
+      "output": {
+        "ok": true,
+        "reason": "平台返回 code=0；msg=success；http=200；message_id=om_reply_qa03",
+        "status": "replied",
+        "mock_platform_response": {
+          "code": 0,
+          "msg": "success",
+          "http_status": 200,
+          "data": {
+            "message_id": "om_reply_qa03"
+          }
+        }
+      },
+      "exception": null
+    },
+    {
+      "step": "平台回执确认",
+      "status": "confirmed",
+      "input": {
+        "message_id": 2,
+        "receipt": {
+          "ok": true,
+          "client_request_id": "qa03-fs-0001",
+          "platform_message_id": "om_receipt_qa03"
+        }
+      },
+      "output": {
+        "result": "confirmed",
+        "回执": {
+          "ok": true,
+          "client_request_id": "qa03-fs-0001",
+          "platform_message_id": "om_receipt_qa03"
+        },
+        "status": "confirmed",
+        "todo_status": "processed"
+      },
+      "exception": null
+    }
+  ],
+  "events": [
+    {
+      "type": "message.created",
+      "cursor": 2,
+      "emitter": "运行时代码调用 hub.broadcast 的实际广播",
+      "step": "平台事件到达"
+    },
+    {
+      "type": "message.status_changed",
+      "cursor": 4,
+      "emitter": "接口层广播（app.py 源码核对；走查未运行 FastAPI）",
+      "step": "用户处理"
+    },
+    {
+      "type": "message.reply_accepted",
+      "cursor": 5,
+      "emitter": "接口层广播（app.py 源码核对；走查未运行 FastAPI）",
+      "step": "页面提交回复，服务端受理"
+    },
+    {
+      "type": "message.status_changed",
+      "cursor": 6,
+      "emitter": "运行时代码调用 hub.broadcast 的实际广播",
+      "step": "后台线程发送到平台"
+    },
+    {
+      "type": "message.created",
+      "cursor": 9,
+      "emitter": "运行时代码调用 hub.broadcast 的实际广播",
+      "step": "平台事件到达"
+    },
+    {
+      "type": "message.status_changed",
+      "cursor": 11,
+      "emitter": "接口层广播（app.py 源码核对；走查未运行 FastAPI）",
+      "step": "用户处理"
+    },
+    {
+      "type": "message.reply_accepted",
+      "cursor": 12,
+      "emitter": "接口层广播（app.py 源码核对；走查未运行 FastAPI）",
+      "step": "页面提交回复，服务端受理"
+    },
+    {
+      "type": "message.status_changed",
+      "cursor": 13,
+      "emitter": "运行时代码调用 hub.broadcast 的实际广播",
+      "step": "后台线程发送到平台"
+    }
+  ],
+  "faults": [
+    {
+      "scenario": "duplicate",
+      "observed_status": "ignored",
+      "visible": true,
+      "detail": "同一事件重放：返回 duplicate / ignored，消息总数不变，未再广播 message.created。",
+      "observed": {
+        "result": "duplicate",
+        "message_count_before": 3,
+        "message_count_after": 3,
+        "broadcast_after_replay": []
+      }
+    },
+    {
+      "scenario": "parse_failed",
+      "observed_status": "parse_failed",
+      "visible": true,
+      "detail": "回调体缺少 msgId：返回 parse_failed，不入库、不广播事件；入口侧只能从接口响应与 evidence 表的 inbound_parse_failed 记录看到，消息列表中不可见。",
+      "observed": {
+        "result": "parse_failed",
+        "message_count_before": 3,
+        "message_count_after": 3
+      }
+    },
+    {
+      "scenario": "send_failed",
+      "observed_status": "send_failed",
+      "visible": true,
+      "detail": "平台返回 errcode=88（限流）：状态转 send_failed，失败列表与消息列表可见且可重试；页面重试后恢复为 replied。",
+      "observed": {
+        "send_result": {
+          "ok": false,
+          "reason": "钉钉发送失败 errcode=88 errmsg=flow controlled"
+        },
+        "status_history_last_row": {
+          "id": 22,
+          "from_status": "replying",
+          "to_status": "send_failed",
+          "reason": "钉钉发送失败 errcode=88 errmsg=flow controlled",
+          "actor": "worker",
+          "occurred_at": "2026-12-09T06:45:49.712Z"
+        },
+        "failure_list": [
+          {
+            "message_id": 4,
+            "platform": "dingtalk",
+            "status": "send_failed",
+            "kind": "send_failed",
+            "reason": "钉钉发送失败 errcode=88 errmsg=flow controlled",
+            "retryable": true
+          }
+        ],
+        "message_list_send_failed_ids": [
+          4
+        ],
+        "broadcast": [
+          "message.send_failed"
+        ],
+        "retry": {
+          "status_before_retry": "send_failed",
+          "status_after_retry": "replied",
+          "ok": true
+        }
+      }
+    },
+    {
+      "scenario": "receipt_timeout",
+      "observed_status": "replied",
+      "visible": true,
+      "detail": "已发送但回执未到：补偿器记录 receipt_timeout，在失败列表中可见，状态保持 replied。",
+      "observed": {
+        "compensation": {
+          "send_timeouts": [],
+          "receipt_timeouts": [
+            4,
+            5
+          ],
+          "confirmed": [],
+          "events": []
+        },
+        "failure_list": [
+          {
+            "message_id": 5,
+            "platform": "feishu",
+            "status": "replied",
+            "kind": "receipt_timeout",
+            "reason": "回执超时未确认，平台侧送达状态未知",
+            "retryable": false
+          }
+        ]
+      }
+    }
+  ]
+}

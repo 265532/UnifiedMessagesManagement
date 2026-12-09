@@ -2064,7 +2064,7 @@
       "depends_on": [
         "IM-06"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "完整走通一个闭环场景",
         "记录每步输入、输出、状态与异常",
@@ -2161,7 +2161,76 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-09T06:48:56.823359+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/QA-03/result.json",
+        "record_sha256": "1aee0bf6855a33ccd1001228f08254ba3dedc2a3ed0a6307cf0f3b1d1885751e",
+        "files": [
+          {
+            "path": ".harness/scripts/check_qa_e2e.py",
+            "sha256": "ae377799566a5eb17ed8654fd68c5580b6c0f6c650cf283d0d93e4e7ecba48e0"
+          },
+          {
+            "path": "docs/design/state-machine.md",
+            "sha256": "0de9744a93863f4a6d8c85d1d267b31c40ad1e12207766aef1f5d2f83fb1d7dc"
+          },
+          {
+            "path": "docs/design/websocket-events.md",
+            "sha256": "cea0fce0fc391f09eb11f0b889804f33dcd562901e4b1d3cb34962b96a61e053"
+          },
+          {
+            "path": "contracts/message.schema.json",
+            "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
+          },
+          {
+            "path": "src/runtime/repo.py",
+            "sha256": "ad9c22ab84f9493837c2f61e7f168f136180b1239a9f250c090ad57745e391f7"
+          },
+          {
+            "path": "src/runtime/ingress.py",
+            "sha256": "0651bb85f6e97889b3117807e1dd34e7ff1f9c9a5c0520fc4835a5661864ece5"
+          },
+          {
+            "path": "src/runtime/outbox.py",
+            "sha256": "490d7f76a60fddb3a2493f22d3b538ec03a2543f99aa8cbf7abe9f210f74f21f"
+          },
+          {
+            "path": "tests/test_qa_e2e.py",
+            "sha256": "feef33bc4cad0f97c40ab5e9a8dfa4089c5b576c3282d48a06ff4a92019dc273"
+          },
+          {
+            "path": "docs/testing/e2e-walkthrough.md",
+            "sha256": "aceae5e929323c7018cc62fa9820f96b553c7424708ac66e47818384114831e6"
+          },
+          {
+            "path": ".harness/evidence/QA-03/e2e-walkthrough.json",
+            "sha256": "360c5d40ee12f77f7619a18583a6f22fcb6f4f3ed6659595dcd2aa81b8c4c0c2"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_qa_e2e.py --min-test-count 6 --min-steps 7 --min-faults 1",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "QA-04",
