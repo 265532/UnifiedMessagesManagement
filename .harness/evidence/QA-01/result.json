@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "QA-01",
-  "verified_at": "2026-12-09T05:27:35.692869+00:00",
-  "git_head": "8bc403579e90e8432dc0bfded644bc30e5c320b8",
+  "verified_at": "2026-12-09T12:55:31.003582+00:00",
+  "git_head": "3c56933f4c887f44171a4c3922a6f369cc65a71a",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -65,17 +65,17 @@
     {
       "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_qa_core.py --min-line-coverage 80",
       "exit_code": 0,
-      "output_tail": "[PASS] QA 测试与报告文件 3/3\n[PASS] 核心模块被测引用 6/6\n[PASS] 场景覆盖 6/6\n[PASS] 故障注入 5/5\n[PASS] 异常分支断言 23/8\n[PASS] 行覆盖率 93.3% / 阈值 80%\n       - QA 用例数=79，全绿=True；统计范围 src/core/*.py 的可执行行\n[PASS] 测试报告完整性 1/1\n[PASS] 无跳过与假绿 1/1\n       - ast 解析通过 2/2\nQA-01 core-test check: PASS (8/8 项通过)"
+      "output_tail": "[PASS] QA 测试与报告文件 3/3\n[PASS] 核心模块被测引用 6/6\n[PASS] 场景覆盖 6/6\n[PASS] 故障注入 5/5\n[PASS] 异常分支断言 23/8\n[PASS] 行覆盖率 93.3% / 阈值 80%\n       - QA 用例数=92，全绿=True；统计范围 src/core/*.py 的可执行行\n[PASS] 测试报告完整性 1/1\n[PASS] 无跳过与假绿 1/1\n       - ast 解析通过 2/2\nQA-01 core-test check: PASS (8/8 项通过)\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键"
     },
     {
       "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": " tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024844EDC310>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024844EDC5E0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024844EDC6D0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024844EDC9A0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE:\\WorkBuddyChats\\JJBook\\UnifiedMessagesManagement\\src\\core\\store.py:137: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024844EDC4F0>\n  row = self.conn.execute(\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.............................\n----------------------------------------------------------------------\nRan 202 tests in 0.436s\n\nOK"
+      "output_tail": "ection object at 0x000002DAAD6DC400>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002DAAD6DC5E0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002DAAD6DC4F0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002DAAD6DC6D0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002DAAD6DC7C0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002DAAD6DC8B0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002DAAD6DC9A0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-09 20:55:43,054 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-09 20:55:43,084 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 215 tests in 0.647s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.996s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.084s\n\nOK"
     }
   ],
   "errors": []
