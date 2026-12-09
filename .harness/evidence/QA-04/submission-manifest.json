@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "task": "QA-04",
+  "generated_at": "2026-12-09T20:14:15+08:00",
+  "items": [
+    {
+      "category": "design",
+      "files": [
+        {
+          "path": "docs/submissions/release/06_其他/设计文档精简版.docx",
+          "sha256": "54c920766bcfeab5f090925fa1fd26ec0f4f8427bf75f710fc555f5fc29f3319",
+          "bytes": 116149
+        },
+        {
+          "path": "docs/submissions/release/01_需求分析.docx",
+          "sha256": "99ef0eff34d6120b791fae7405b263f69385b48067982319ea876ebdec76ebec",
+          "bytes": 131339
+        },
+        {
+          "path": "docs/submissions/release/02_原型设计.docx",
+          "sha256": "897f255cea5f74b8163d26f4a3507eb19a2be4447ba0f510980b1fb4e586e1ba",
+          "bytes": 1145402
+        },
+        {
+          "path": "docs/submissions/release/03_数据库设计.docx",
+          "sha256": "7b19e69778232757fb59444f3145fc21bed73242b7e1cfd7021490825964dc0a",
+          "bytes": 72459
+        },
+        {
+          "path": "docs/submissions/release/04_接口设计.docx",
+          "sha256": "8ac946bceba6553f81a31e73decacb517d1f8498012829d295c136c06ae660fb",
+          "bytes": 16186
+        }
+      ]
+    },
+    {
+      "category": "feasibility",
+      "files": [
+        {
+          "path": "docs/submissions/release/06_其他/可行性分析.docx",
+          "sha256": "6e37dcb0538aed41272cdb472b23b6138db6b922b197bcbcd0fd402511c4052f",
+          "bytes": 10910
+        }
+      ]
+    },
+    {
+      "category": "validation",
+      "files": [
+        {
+          "path": "docs/submissions/release/05_初步验证.docx",
+          "sha256": "c5e24ccae0827be0d82a65cc1aaba6a44961e79763d6fc243466dbf8cd1ac0c5",
+          "bytes": 334903
+        },
+        {
+          "path": ".harness/evidence/PREP-03/manifest.json",
+          "sha256": "2ddd9071b23f8793b20ff58ae39e7754dab8364987bfe580ee50d4a3f099dea6",
+          "bytes": 1353
+        },
+        {
+          "path": ".harness/evidence/QA-03/e2e-walkthrough.json",
+          "sha256": "360c5d40ee12f77f7619a18583a6f22fcb6f4f3ed6659595dcd2aa81b8c4c0c2",
+          "bytes": 13023
+        },
+        {
+          "path": ".harness/evidence/DP-01/build-health.json",
+          "sha256": "112645b43ba8e1ed33e5bec13b03c1cff16c9607469d8737f324a263167f60b0",
+          "bytes": 15190
+        }
+      ]
+    },
+    {
+      "category": "source",
+      "files": [
+        {
+          "path": "src/runtime/serve.py",
+          "sha256": "70ba309b54d1b89190e9766d32f817b7dbb72487e047f8ceb2d457351207b64d",
+          "bytes": 6363
+        },
+        {
+          "path": "connectors/dingtalk_adapter.py",
+          "sha256": "0749e3737c9db6ad42bb408520559406dd994f204d155cdee7575ec48f8ca054",
+          "bytes": 15879
+        },
+        {
+          "path": "connectors/feishu_adapter.py",
+          "sha256": "2c540a9aa3250210bc12ee9afc74ad87a14e7d4ca59ad7b2c8c9247e6a486b50",
+          "bytes": 17729
+        },
+        {
+          "path": "docker-compose.yml",
+          "sha256": "870bf6b398f778f4f90a8b722592c7cdeddcdccd30b5b1e8257091f06cc6068b",
+          "bytes": 3287
+        },
+        {
+          "path": "web/package.json",
+          "sha256": "fcbb2bcecc941fda997e582e5fb2e13e7a3e15adc15636b3337ce129598d29b2",
+          "bytes": 453
+        }
+      ]
+    }
+  ],
+  "remote": {
+    "url": "https://github.com/265532/UnifiedMessagesManagement.git",
+    "branch": "harness/bootstrap",
+    "commit": "",
+    "reviewed_by": "",
+    "reviewed_at": "",
+    "review_status": "pending",
+    "note": "远程仓库链接与提交历史须由队长本人复核后填写 commit、reviewed_by、reviewed_at；AI 不代填。"
+  },
+  "local_state_at_generation": {
+    "local_head": "f7bf083a18fee2eda3b1932b16bcbb8e7adf18c3",
+    "remote_tracking_head": "2ba07b78b3c1316ea94b6a7c0ad27fc553af9bbe",
+    "ahead": 10,
+    "note": "生成清单时本地领先远端跟踪分支的提交数；远端实际状态以队长复核为准。"
+  },
+  "not_hashed": [
+    {
+      "path": ".harness/evidence/IM-03/adapter-live-run-2026-12-07.json",
+      "reason": "工作副本含 CRLF 或换行符未固定，重新检出后原始字节会变化，故不登记哈希"
+    },
+    {
+      "path": ".harness/evidence/IM-04/adapter-live-run-2026-12-07.json",
+      "reason": "工作副本含 CRLF 或换行符未固定，重新检出后原始字节会变化，故不登记哈希"
+    },
+    {
+      "path": "docs/submissions/release/06_其他/代码仓库与运行说明.md",
+      "reason": "Markdown 文件的换行符随检出平台变化，故不登记哈希"
+    },
+    {
+      "path": "docs/testing/e2e-walkthrough.md",
+      "reason": "Markdown 文件的换行符随检出平台变化，故不登记哈希"
+    }
+  ],
+  "notes": [
+    "四类文件按原始字节登记 SHA-256，与 check_submission.py 的计算方式一致。",
+    "not_hashed 列出的文件属于提交包或验证证据，但未登记哈希：验证器按原始字节计算，而这些文本文件的换行符会随检出平台变化。",
+    "未登记哈希的文件包括运行说明、QA-03 走查报告，以及 IM-03 / IM-04 的真机运行证据；它们仍受 Harness 自身的证据哈希约束。",
+    "本清单只说明仓库内文件的存在与字节一致性，不证明远端仓库已包含这些文件。"
+  ]
+}
