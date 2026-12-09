@@ -4,7 +4,17 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-09 QA-04 规则补齐）
+## 当前交接（2026-12-09 QA-04 机器核查完成，待人工复核）
+
+- **2026-12-09 QA-04 机器可查部分完成（状态仍 23/32、G4=3/4，本地提交 `e9ba9c8`）**：改写 `docs/submissions/release/06_其他/代码仓库与运行说明.md`——删除「目标运行方式 / 后续实现验证计划」等过时表述，写明当前提交范围、已实际执行的验证（2026-12-07 真机收发、2026-12-09 本机容器构建与健康检查、215 项产品单测）、尚未完成的验证（纯净 Linux 演练未做、应用未接入 MySQL / Redis、容器内未配平台凭据、回执入口未接通）以及容器与本机两种运行方式。该文件不在 QA-Agent 可写路径内，本轮以 **Super-Agent** 角色修改（`docs/` 属其可写路径）。新增 `.harness/evidence/QA-04/submission-manifest.json`（四类共 15 个文件登记 SHA-256；`remote` 的 `commit`、`reviewed_by`、`reviewed_at` **留空**）与 `docs/testing/submission-check-report.md`。未修改任何 DOCX / XLSX、产品代码或受保护验证器。
+- **验证器实测**：`python .harness/scripts/check_submission.py --min-items 4` 退出码 1，**FAIL (7/8)**——唯一未通过项是「远程仓库人工复核」（复核人与复核时间尚未签署，属待办）。`validate` / `scan-secrets` / `pre-commit` 退出码均为 0。**未运行 `verify QA-04`**（`human_required=true`，须队长本人复核后以 `--human-approved-by "廖俊健"` 运行），未运行 `gate G4`。
+- **清单哈希口径（如实）**：`check_submission.py` 按原始字节计算 SHA-256，而 `.md` / `.txt` 的换行符会随检出平台变化（`.gitattributes` 只固定了 `.py` / `.json` / `.yml`）；IM-03 / IM-04 两份真机证据 JSON 的当前工作副本还含 CRLF。因此清单只登记 15 个跨平台字节稳定的文件，运行说明、QA-03 走查报告与两份真机证据**未登记哈希**，原因写在清单的 `not_hashed` 与报告第 4 节；这些文件仍受 Harness 自身的证据哈希约束。
+- **核查发现（需队长决定，AI 未处理）**：①远端 `harness/bootstrap` 仍指向 `2ba07b7`，清单生成时本地领先 10 笔，提交包对应的提交尚未推送；②仓库默认分支是 `main`（7 笔提交，README 为早期结构），评审人打开仓库链接默认看不到 `harness/bootstrap`——2026-12-09 一次未登录访问显示仓库为 Public，仅作数据点，不替代人工复核；③提交包内 `00_提交清单.xlsx`、`01_需求分析.docx`、`05_初步验证.docx`（3.4 节）、`06_其他/可行性分析.docx`、`06_其他/设计文档精简版.docx`（第 6 节）仍写「当前提交以设计工件与静态原型验证为主……列入后续实现验证计划」，与仓库已实现并留有真机证据的现状不一致，DOCX / XLSX 不在 QA 可写路径；④根目录 `README.md` 仍写 `src/main.py` 只提供健康检查、未执行 `docker compose up`，该文件不在任何角色可写路径；⑤验证器对 `.md` / `.txt` 的哈希绑定存在跨平台不稳定的限制。
+- **Git**：本轮改动已本地提交 `e9ba9c8` 与随后的交接补记，**未 push**（本地领先远端 `2ba07b7` 12 笔，推前先 `git ls-remote` 核对）；精确 `git add`，未带入用户未跟踪的 `PROJECT_CONTEXT.md` 与仓库根凭据文件。
+
+**唯一推荐下一动作**：由队长本人完成 QA-04 的人工复核——①决定是否推送本地提交；②在非作者环境确认仓库链接可访问，确认评审分支与评审提交（并决定是否让默认分支或提交材料指向 `harness/bootstrap`）；③在 `.harness/evidence/QA-04/submission-manifest.json` 的 `remote` 中填写 `commit`、`reviewed_by`、`reviewed_at`，同步更新核查报告中的清单 SHA-256 与人工复核状态；④运行 `python .harness/scripts/harness.py verify QA-04 --human-approved-by "廖俊健"`，通过后运行 `gate G4`。如改写提交包内的 DOCX / XLSX 或根目录 README，须重新生成清单。其余任务（IM-07、ENH-01、DP-02、CL-01）仍需先补验证规则；DP-02 另需纯净 Linux 演练环境。未经用户明确批准不 push。
+
+## 历史交接（2026-12-09 QA-04 规则补齐）
 
 - **2026-12-09 QA-04 验证规则补齐（用户明确指令「写 QA-04 的验证规则」，单独规则变更，补规则≠通过）**：依 QA-04 DoD（设计文档、可行性、验证证据、可运行源码四项齐备；远程仓库链接与提交历史由人工复核）、`docs/index.md` G4 通过条件与 QA-Agent 角色规则，仅将 `verification.ready=false→true`，定义 11 项 `files` 与 5 条跨平台 `commands`；`human_required=true`、`manual=true`、`passes=false`、DoD、依赖、负责人、日期、`last_verification=null` 均未改，未运行 `verify QA-04`，未创建核查成品或修改产品代码。QA-04 依赖 QA-01/02/03 均已通过，任务已解锁。
 - **范围口径**：沿用 2026-11-26 用户裁决——DS-07 已删除，初赛文档以 DOCX 为准，本规则**不含任何 PDF / 页数判定**。四项交付物锚定 `docs/submissions/release/06_其他/设计文档精简版.docx`、`可行性分析.docx`、`05_初步验证.docx`、`代码仓库与运行说明.md`；验证证据链锚定 PREP-03 manifest + QA-03 走查证据与报告。
@@ -13,7 +23,7 @@
 - **补规则阶段实测**：`python .harness/scripts/check_submission.py --min-items 4` 退出码 1，**FAIL (4/8)**（通过项为既有四项交付物、证据链、源码入口与凭据扫描）。**发现真实缺口**：`代码仓库与运行说明.md` 仍写「运行时产品实现列入后续实现验证计划 / 后续实现完成后」，与已实现现状不符，执行核查时须更新；QA-04 清单 manifest、人工复核记录与核查报告尚未建立。判定力夹具自测（系统临时目录 + 临时 git 仓库，未碰仓库）：完整夹具 **PASS (8/8)**、篡改文件哈希 **FAIL (6/8)**、缺人工复核签署 **FAIL (6/8)**、登记不存在的 commit **FAIL (6/8)**、运行说明注入凭据 **FAIL (6/8)**。
 - **校验**：`py_compile` / `validate` / `ci` / `scan-secrets` / `git diff --check` 均 0；产品单测 **215 项 OK**、Harness 单测 33 项 OK。QA-04 现为 `[ready]`（人工），总状态仍 **23/32**、G4=3/4。
 
-**唯一推荐下一动作**：QA-04 已 `[ready]`，由 QA-Agent 执行核查——更新 `代码仓库与运行说明.md` 至已实现现状（真实运行入口与命令），生成 `submission-manifest.json`（四类文件逐一登记 SHA-256）与核查报告；**远程仓库链接与提交历史须用户本人复核签署**（当前本地领先远端多笔未推送，是否 push 由用户决定，推前先 `git ls-remote` 核对），复核后由用户以 `--human-approved-by "廖俊健"` 运行 `verify QA-04`，再跑 `gate G4`。QA-03 发现的产品缺口（平台回执入口未接线、事件载荷与设计稿不一致等）仍待 Dev/RA 处理，不属 QA-04 范围。未经用户明确批准不 push。
+**唯一推荐下一动作（历史建议，已由顶部 QA-04 核查条目接续）**：QA-04 已 `[ready]`，由 QA-Agent 执行核查——更新 `代码仓库与运行说明.md` 至已实现现状（真实运行入口与命令），生成 `submission-manifest.json`（四类文件逐一登记 SHA-256）与核查报告；**远程仓库链接与提交历史须用户本人复核签署**（当前本地领先远端多笔未推送，是否 push 由用户决定，推前先 `git ls-remote` 核对），复核后由用户以 `--human-approved-by "廖俊健"` 运行 `verify QA-04`，再跑 `gate G4`。QA-03 发现的产品缺口（平台回执入口未接线、事件载荷与设计稿不一致等）仍待 Dev/RA 处理，不属 QA-04 范围。未经用户明确批准不 push。（2026-12-09 后续：机器可查部分已完成并提交，验证器 7/8，等待人工复核，见顶部条目。）
 
 ## 历史交接（2026-12-09 QA-03 实现与验证）
 
