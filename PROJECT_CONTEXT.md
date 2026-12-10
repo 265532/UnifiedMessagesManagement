@@ -1,0 +1,109 @@
+# PROJECT_CONTEXT · 项目背景与 AI 协作口径
+
+> **用途**：在新会话开始时提供给 AI（豆包 / WorkBuddy 等），使其无需重新摸索即可准确理解项目背景、治理规则与当前状态。
+> **维护约定**：第 7 节「当前快照」会过期，每次会话结束后应更新；任务状态永远以 `.harness/feature_list.json` 与 `harness.py status` 实时输出为准，本文件只是导航。
+> **安全约定**：本文件可能被 Git 跟踪，**严禁写入任何真实平台凭据值**（AppSecret、Token、Webhook 地址等），只允许登记字段名与文件位置。
+
+---
+
+## 1. 项目定位与赛题背景
+
+- **项目**：UnifiedMessagesManagement（统一消息管理），智能应用创新开发大赛 **赛题 A「多平台连接器与统一消息管理」**。
+- **核心目标**：统一 Web 入口完成 **消息接收 → 展示 → 处理 → 回复 → 状态回流** 的完整业务闭环；对接至少两个平台（飞书、钉钉）；统一消息格式双向转换；可在纯净 Linux 环境独立部署。
+- **明确禁止**：只做单向接收或简单转发；虚构平台连通/测试/部署证据；对人员进行追踪或信息收集。
+- **赛程**：初赛截止 2026-11-20（已过），决赛截止 **2026-12-20**；部署验收 G5 截止 2026-12-12。
+- **评分要点**：边界情况处理（429/Token 过期/重复 Webhook/超时）占分；高可用设计有附加分；AI 摘要为可选加分项，**不进入初赛主闭环**。
+- **报名信息**：序号 47；队长 **廖俊健**（项目 Owner、唯一真人批准人），队员姚峰。
+
+## 2. 技术栈（方案 A，用户已确认）
+
+- 前端：Vue 3 + TypeScript + Vite + Element Plus
+- 后端：Python 3.12 + FastAPI + SQLAlchemy 2 + Alembic
+- 存储：MySQL 8 + Redis 7（契约目标；当前核心/验证用标准库 sqlite3 承载可重跑单测，MySQL 实际部署由 DP 任务承担）
+- 接口：REST / OpenAPI 3.1 + WebSocket；部署：Docker Compose + Nginx（6 服务：web/api/worker/mysql/redis/nginx）
+- 平台接入：钉钉 Stream 长连接（免公网）+ 群机器人 Webhook 加签 / 单聊 batchSend；飞书官方 lark-oapi 长连接 + reply 原路回复。
+
+## 3. 仓库结构与事实源
+
+仓库根：`E:\WorkBuddyChats\JJBook\UnifiedMessagesManagement`，工作分支 `harness/bootstrap`。
+
+| 路径 | 内容 |
+|---|---|
+| `AGENTS.md` | 项目宪法：红线、事实源顺序、启动仪式、完成定义、角色权限、Git 纪律 |
+| `.harness/` | feature_list.json（唯一任务状态）、gates.json、roles.json、execution-plan.json、progress.md（交接导航）、scripts/（验证器）、evidence/（SHA-256 证据） |
+| `contracts/` | message.schema.json、openapi.json、schema.sql（G2 已冻结，变更须 ADR+审批） |
+| `src/core/` | 平台无关核心：schema/state_machine/store/mapping/router/service |
+| `src/runtime/` | 真实运行时装配：credentials/transports/repo/hub/ingress/outbox/app/serve/feishu_ws 等 |
+| `connectors/` | dingtalk_adapter.py、feishu_adapter.py（IM-03/04 验收对象）；live_dingtalk_evidence.py 为用户证据脚本 |
+| `web/` | Vue 3 前端（消息工作台/回复/待办/状态/异常/登录六组件） |
+| `docs/` | 需求分析 v1.1、design/adr/、testing/、平台联调记录、提交资料 |
+| `.workbuddy/memory/` | WorkBuddy 会话记忆（MEMORY.md 长期口径 + 每日日志；**已被 Git 跟踪**） |
+| `demo/` | 仅存在于 main 分支（42 文件），当前分支无；引用须用户授权 |
+
+**事实源顺序**（冲突时不得自选最有利的一份）：赛题原文与需求基线 > feature_list.json > gates.json > roles.json > contracts/design/源码/测试/evidence > progress.md > docs/index.md。日期以 execution-plan.json 为准；任务报告和聊天记录不是事实源。
+
+## 4. 治理模型（Harness）
+
+- `passes` **只能**由 `python .harness/scripts/harness.py verify <TASK_ID>` 改写，禁止手工编辑；`status=completed` ≠ 任务通过。
+- `verification.ready=false` 的任务不得开工实现：先由 Arch/Super 补齐文件证据、命令与量化阈值并**单独提交**；补规则 ≠ 通过。
+- 每个任务有受保护验证器（check_scaffold / check_core / check_web / check_qa_core / check_connector / check_feedback），各 8 项量化阈值；Dev 无权修改验证器。
+- 证据文件 SHA-256 锚定：改动已通过任务的 `verification.files` 会触发级联失效，须按依赖顺序重新 verify。
+- 质量门 G0~G6 由 `gate` 命令判定；外部信任锚 = CODEOWNERS + main 分支保护；`human_required=true` 任务须 `--human-approved-by "廖俊健"`，AI 不得代填。
+- 角色 = persona + 可写路径（roles.json）：Dev-Core 只写 src/tests/scripts；Dev-Connector 写 connectors/；QA 只写 tests/docs/testing，不得改产品代码让测试假绿。
+- **一次只选一个已解锁主任务**；同任务无新证据连续 2 次失败即停止交接。
+
+**每次会话启动仪式**：
+```
+python .harness/scripts/harness.py doctor
+python .harness/scripts/harness.py validate
+python .harness/scripts/harness.py status
+git log --oneline -8
+```
+然后读 `.harness/progress.md`「当前交接」与本任务 DoD。
+
+## 5. 关键历史裁决（继续有效的口径）
+
+1. **DS-07 已删除**（2026-11-26 用户裁决）：不要求 PDF 成品与 ≤10 页实测，任务总数 33→32，G4 必需 5→4；初赛文档以 DOCX 为准。不得重新引入 PDF/页数门禁。
+2. **飞书口径撤销**（2026-11-30）：11-28「飞书留给用户补齐」已作废，飞书 Adapter 由本项目实现（IM-03）。
+3. **ADR-0002 等价裁决**（2026-12-07 10:12，Owner 廖俊健）：独立脚本客户端截图曾等价归档 M1/M2 使 IM-03/04 通过。**同日 20:09 已用仓库 Adapter 真机复跑三条链路并重新 verify**（飞书群 @ `code=0/msg=success`；钉钉群 @ `errcode=0`；钉钉单聊 `errcode=0` 且三个接收者列表全空），「非本仓库 Adapter」的语义局限对 IM-03/04 **不再成立**；ADR 保留为历史归档。证据：`.harness/evidence/IM-03|IM-04/adapter-live-run-2026-12-07.json`。
+4. **ENV_MAP 误报修复**（2026-12-07 用户裁决）：`src/runtime/credentials.py` 改为由键名派生环境变量名，消除凭据扫描误报；曾引发 19/32→13/32 级联，已按 IM-01→02→05→QA-01→03→04 顺序恢复。
+5. **PREP-03 证据局限**（永久保留）：其通过仅表示「证据归档+人工批准」，接收侧是 Web 界面截图而非平台侧回调，不得对外表述为完整平台闭环验证。
+6. **静态判定边界**：check_scaffold 8/8 ≠ 脚手架可运行；lint 接线 ≠ lint 已跑绿；check_web 8/8 ≠ 已联调/登录实测；check_feedback 8/8 ≠ M3 现场验收（由 gate G3 承担）。
+
+## 6. 红线清单（AI 必须遵守）
+
+- 未经用户**明确批准**不 push、不发布、不真实发消息、不系统级安装、不删除/重置数据环境。
+- 不虚构任何连通/测试/部署/页数证据；不把静态原型、Mock、契约解析、Harness 自检冒充产品闭环验证。
+- 不删任务、不改写任务描述、不降阈值、不删失败用例、不手工改 passes、不修改历史伪造进度。
+- 真人批准人固定「廖俊健」，AI 不得代填或自拟。
+- **凭据红线**：真实密钥值只存在于本地凭据文件，绝不写入 Git/记忆/报告/截图/日志（`.workbuddy/memory/*` 已被跟踪，写进记忆等于推上 GitHub）。提交一律精确 `git add`，禁止 `git add .`。
+- 遇到计划不完整、要求冲突或不明确事项，先向用户确认，不得猜测或把候选方案写成既定事实。
+- 密钥只从环境变量或本地 `.env` 读取；不打印、不入库。
+
+## 7. 当前快照（截至 2026-12-10，会过期，以实时 status 为准）
+
+- **24/32 任务通过**；G0=3/3、G1=4/4、G2=6/6、**G3=6/6（已闭合）**、**G4=4/4（已闭合）**、G5=1/5、G6=0/4。
+- 已通过：PREP-01~03、RA-01~04、DS-01~06、IM-01~06、QA-01/02/03/04、DP-01。
+- 测试基线：产品单测 **215** 项 OK、Harness 单测 33 项 OK；doctor/validate/scan-secrets/pre-commit 最近复核均 0。
+- Git：`harness/bootstrap` 本地领先远端（QA-04 闭合 `f8ed9eb`、DP-02 规则 `c358d2b`、演练脚本/证据快照），经队长批准推送同步中；根目录凭据文件仍未跟踪（严禁 `git add .`）。
+- **QA-04 已闭合（人工）**：队长廖俊健复核签署 `submission-manifest.json` 的 `remote`（commit `5179380`、reviewed_by 廖俊健、approved），check_submission **8/8**，`verify QA-04` 与 `gate G4` 均通过（`f8ed9eb`）。
+- **DP-02 规则已补**（`c358d2b`，check_deploy_drill.py 8 阈值）；演练用本机两个全新 WSL2 发行版（UMDrill-1/2）替代云主机（实测非特权容器不可行）。drill-1 多次尝试修复极简 rootfs/镜像源/npm registry 问题后，第六次因宿主离线中断，**待重跑**；DP-02 尚未通过。CL-01 仍须先单独补规则（并入 QA-03 两缺口）；IM-07/ENH-01 按升级条款顺延。
+- 12-09 已完成：DP-01 Docker 部署包、QA-03 离线端到端走查、QA-04 规则+机器核查+文档改写、**QA-04 人工闭合+G4**、**DP-02 验证规则**。README 改写曾引发 9 任务级联失效，已按依赖顺序恢复并重过 G3；IM-03/04 重验沿用 12-07 真机证据。
+- QA-03 发现的产品缺口：平台回执确认入口未接线、事件载荷与设计稿不一致，待 Dev/RA 处理。
+- 本地运行时：`src/runtime` 装配 FastAPI + 钉钉 Stream + 飞书 WS，服务 `http://127.0.0.1:8000`（演示账号 admin/admin123，可用 `UM_ADMIN_USERNAME`/`UM_ADMIN_PASSWORD` 环境变量覆盖）；日志 `.runtime/server.log`（已 gitignore）。
+
+## 8. 已知风险与待办
+
+- **凭据文件裸露（高）**：仓库根 `多平台连接器-信息.txt` 未被 `.gitignore` 命中（第 20 行只排除 `docs/` 同名副本），`git add .` 会带入提交。待办：根路径加入忽略或移除副本；密钥明文存放多日，**建议轮换**。字段构成（仅字段名）：钉钉 CorpId/API Token；连接器 AgentId/AppKey/AppSecret；飞书 App ID/App Secret。
+- **评审可见性（待队长决定）**：远端默认分支仍是 `main`（早期 README），评审人打开仓库链接默认看不到 `harness/bootstrap`；需改默认分支或在提交材料中使用分支链接。
+- **进度风险**：G5 截止 12-12，DP-02 需纯净 Linux 两次从零部署演练（人工）；G6 决赛 12-20。IM-07/ENH-01 为加分项，按升级条款停 Could 保 Must，不得改历史日期制造按期假象。
+- **产品缺口**：QA-03 走查发现平台回执确认入口未接线、事件载荷与设计稿不一致，待 Dev/RA 处理（可并入 CL-01 打磨）。
+- **唯一推荐下一动作**：重跑 **DP-02 两次纯净 WSL2 演练**（UMDrill-1/2，脚本已含 tuna apt 源/手动 dockerd/daocloud 镜像源/npm registry 适配）→ 写 `docs/testing/deploy-drill-report.md` → `check_deploy_drill --min-drills 2` 8/8 → 队长批准后 `verify DP-02 --human-approved-by "廖俊健"` → DP-03 部署指南 → `gate G5`。
+
+## 9. 对 AI 回复的要求
+
+- 中文回复，精炼、无废话；结论先行，证据（文件路径、命令、退出码）随附。
+- 严格区分「真实已具备 / 设计内容 / 用户陈述 / 可复核证据 / 已创建文件」，不夸大任何通过状态的技术含义。
+- 不重建整个项目、不一次性实现所有 Phase、不反复重写同一文件；第二次失败应改变诊断方法而非原样重试。
+- 长文档按需读取；子 Agent 只传角色文件 + 当前任务 JSON + 必要契约 + 上次交接，不塞全部历史。
+- 结束会话前更新 `progress.md`「当前交接」，写清唯一推荐下一动作；提交前跑 `pre-commit`。
