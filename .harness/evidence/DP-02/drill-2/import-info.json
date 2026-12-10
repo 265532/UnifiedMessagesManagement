@@ -1,0 +1,11 @@
+{
+  "env_id": "UMDrill-2",
+  "imported_at": "2026-12-09T22:22:38+08:00",
+  "rootfs": "ubuntu:22.04 via docker.m.daocloud.io/library/ubuntu:22.04",
+  "rootfs_digest": "sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
+  "rootfs_tar_sha256": "bea94e6fa357ddb1be7e5a1c3cd7942dd88cf0dfa78213d140493416b7f1d915",
+  "wsl_version": "2.7.3.0",
+  "wsl_kernel": "6.6.114.1-1",
+  "storage": "E:\\WSLDrills\\UMDrill-2",
+  "note": "全新导入的独立发行版；与 UMDrill-1 互不共享文件系统；不触碰用户现有 Ubuntu；已启用 systemd"
+}

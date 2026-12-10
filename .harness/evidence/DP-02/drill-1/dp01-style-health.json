@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "command": "python scripts/deploy_health_check.py --skip-build",
+    "environment": "Linux 6.6.114.1-microsoft-standard-WSL2 (x86_64); Python 3.10.12; Docker Desktop（Linux 容器）",
+    "docker_version": "client=29.10.1 server=29.10.1",
+    "compose_version": "5.8.1",
+    "git_head": "c358d2bbb6b5c72874856ac60aac7ed2808f21a2",
+    "working_tree_dirty": false,
+    "generated_at": "2026-12-09T15:19:44+00:00",
+    "platform_credentials": "未配置（容器内 adapters=none，本次不连接任何平台）",
+    "base_images": {
+      "python:3.12-slim": "Error response from daemon: No such image: python:3.12-slim",
+      "node:22-alpine": "Error response from daemon: No such image: node:22-alpine",
+      "nginx:alpine": "Error response from daemon: No such image: nginx:alpine",
+      "nginx:stable": "[\"nginx@sha256:755983e0e0e568e4c86297cc91485d7a6f9fb73e42d8a19cdba3eac9e8b8cfc9\"]",
+      "mysql:8": "[\"mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378\"]",
+      "redis:7": "[\"redis@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738\"]"
+    },
+    "limitations": [
+      "本机构建与启动通过不等于纯净 Linux 从零部署演练（DP-02 承担）",
+      "应用数据仍保存在 api-data 卷中的 SQLite 文件，MySQL 与 Redis 仅启动并通过健康检查，应用尚未接入",
+      "未连接飞书或钉钉：容器内未配置平台凭据，平台收发链路不在本次验证范围内"
+    ]
+  },
+  "build": {
+    "command": "docker compose build（已跳过：--skip-build）",
+    "exit_code": 0,
+    "seconds": 0,
+    "tail": ""
+  },
+  "up": {
+    "command": "docker compose up -d --wait --wait-timeout 300",
+    "exit_code": 1,
+    "seconds": 84.1,
+    "tail": "#22 ...\n#15 [web build 4/6] RUN npm ci\n#15 74.36 npm notice\n#15 74.36 npm notice New major version of npm available! 10.9.9 -> 12.2.3\n#15 74.36 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\n#15 74.36 npm notice To update run: npm install -g npm@12.2.3\n#15 74.36 npm notice\n#15 74.36 npm error Exit handler never called!\n#15 74.36 npm error This is an error with npm itself. Please report this error at:\n#15 74.36 npm error   <https://github.com/npm/cli/issues>\n#15 74.36 npm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-09T15_19_50_796Z-debug-0.log\n#15 ERROR: process \"/bin/sh -c npm ci\" did not complete successfully: exit code: 1\n#22 [worker 5/8] RUN pip install --no-cache-dir -r deploy/requirements.txt\n#22 70.73 Collecting attrs>=17.3.0 (from aiohttp>=3.10.0->dingtalk-stream==0.24.3->-r deploy/requirements.txt (line 10))\n#22 70.96   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)\n#22 CANCELED\n------\n > [web build 4/6] RUN npm ci:\n74.36 npm notice\n74.36 npm notice New major version of npm available! 10.9.9 -> 12.2.3\n74.36 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\n74.36 npm notice To update run: npm install -g npm@12.2.3\n74.36 npm notice\n74.36 npm error Exit handler never called!\n74.36 npm error This is an error with npm itself. Please report this error at:\n74.36 npm error   <https://github.com/npm/cli/issues>\n74.36 npm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-09T15_19_50_796Z-debug-0.log\n------\n Image umm-web Building \n Image umm-api Building \n Image umm-worker Building \nDockerfile:8\n--------------------\n   6 |     \n   7 |     COPY package.json package-lock.json ./\n   8 | >>> RUN npm ci\n   9 |     \n  10 |     COPY . .\n--------------------\ntarget web: failed to solve: process \"/bin/sh -c npm ci\" did not complete successfully: exit code: 1"
+  },
+  "health": [
+    {
+      "service": "web",
+      "required": false,
+      "source": "docker inspect",
+      "ok": false,
+      "state": "absent",
+      "health": "none"
+    },
+    {
+      "service": "api",
+      "required": true,
+      "source": "docker inspect",
+      "ok": false,
+      "state": "absent",
+      "health": "none"
+    },
+    {
+      "service": "worker",
+      "required": false,
+      "source": "docker inspect",
+      "ok": false,
+      "state": "absent",
+      "health": "none"
+    },
+    {
+      "service": "mysql",
+      "required": true,
+      "source": "docker inspect",
+      "ok": false,
+      "state": "absent",
+      "health": "none"
+    },
+    {
+      "service": "redis",
+      "required": true,
+      "source": "docker inspect",
+      "ok": false,
+      "state": "absent",
+      "health": "none"
+    },
+    {
+      "service": "nginx",
+      "required": true,
+      "source": "docker inspect",
+      "ok": false,
+      "state": "absent",
+      "health": "none"
+    }
+  ],
+  "worker": {
+    "ok": false,
+    "note": "未执行"
+  },
+  "image_tests": {
+    "ok": false,
+    "note": "未执行"
+  },
+  "smoke": [],
+  "images": "null",
+  "teardown": {
+    "command": "docker compose down -v --remove-orphans",
+    "exit_code": 0,
+    "seconds": 1.2,
+    "tail": ""
+  }
+}

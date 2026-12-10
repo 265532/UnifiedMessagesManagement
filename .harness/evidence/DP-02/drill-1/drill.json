@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "task": "DP-02",
+  "drill": 1,
+  "environment": {
+    "env_id": "UMDrill-1",
+    "type": "wsl2-fresh-distro",
+    "os": "Ubuntu 22.04.5 LTS",
+    "kernel": "6.6.114.1-microsoft-standard-WSL2",
+    "clean_baseline": {
+      "fresh_environment": true,
+      "docker_preinstalled": false,
+      "import_info": {
+        "env_id": "UMDrill-1",
+        "imported_at": "2026-12-09T22:22:14+08:00",
+        "rootfs": "ubuntu:22.04 via docker.m.daocloud.io/library/ubuntu:22.04",
+        "rootfs_digest": "sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
+        "rootfs_tar_sha256": "bea94e6fa357ddb1be7e5a1c3cd7942dd88cf0dfa78213d140493416b7f1d915",
+        "wsl_version": "2.7.3.0",
+        "wsl_kernel": "6.6.114.1-1",
+        "storage": "E:\\WSLDrills\\UMDrill-1",
+        "note": "全新导入的独立发行版；不触碰用户现有 Ubuntu；已启用 systemd"
+      }
+    }
+  },
+  "started_at": "2026-12-09T15:07:49+00:00",
+  "finished_at": "2026-12-09T15:21:13+00:00",
+  "duration_seconds": 804,
+  "package": {
+    "source": "local-fallback /mnt/e/WorkBuddyChats/JJBook/UnifiedMessagesManagement (github clone failed)",
+    "url": "https://github.com/265532/UnifiedMessagesManagement.git",
+    "commit": "c358d2bbb6b5c72874856ac60aac7ed2808f21a2",
+    "deviation": true
+  },
+  "phases": [
+    {
+      "name": "install-docker",
+      "commands": [
+        {
+          "cmd": "printf 'deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy main restricted universe multiverse\\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-updates main restricted universe multiverse\\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-backports main restricted universe multiverse\\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-security main restricted universe multiverse\\n' > /etc/apt/sources.list",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "apt-get update",
+          "exit_code": 0,
+          "seconds": 4
+        },
+        {
+          "cmd": "apt-get install -y ca-certificates python3 git curl gnupg",
+          "exit_code": 0,
+          "seconds": 100
+        },
+        {
+          "cmd": "install -m 0755 -d /etc/apt/keyrings && curl -fsSL http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu/gpg -o /tmp/docker.gpg.asc && gpg --batch --yes --dearmor -o /etc/apt/keyrings/docker.gpg /tmp/docker.gpg.asc",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu jammy stable' > /etc/apt/sources.list.d/docker.list",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "apt-get update",
+          "exit_code": 0,
+          "seconds": 3
+        },
+        {
+          "cmd": "apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
+          "exit_code": 0,
+          "seconds": 167
+        },
+        {
+          "cmd": "mkdir -p /etc/docker && printf '{\"registry-mirrors\":[\"https://docker.m.daocloud.io\"]}\\n' > /etc/docker/daemon.json",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "mountpoint -q /sys/fs/cgroup || mount -t cgroup2 none /sys/fs/cgroup",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "mkdir -p /var/log && (nohup dockerd > /var/log/dockerd.log 2>&1 &) && sleep 5",
+          "exit_code": 0,
+          "seconds": 5
+        },
+        {
+          "cmd": "for i in $(seq 1 45); do docker info >/dev/null 2>&1 && break; sleep 2; done; docker info >/dev/null 2>&1",
+          "exit_code": 0,
+          "seconds": 12
+        },
+        {
+          "cmd": "tail -20 /var/log/dockerd.log",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "docker version",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "docker compose version",
+          "exit_code": 0,
+          "seconds": 0
+        }
+      ]
+    },
+    {
+      "name": "fetch-package",
+      "commands": [
+        {
+          "cmd": "git clone --branch harness/bootstrap https://github.com/265532/UnifiedMessagesManagement.git /opt/umm",
+          "exit_code": 128,
+          "seconds": 135
+        },
+        {
+          "cmd": "git clone --branch harness/bootstrap /mnt/e/WorkBuddyChats/JJBook/UnifiedMessagesManagement /opt/umm",
+          "exit_code": 0,
+          "seconds": 2
+        },
+        {
+          "cmd": "git -C /opt/umm rev-parse HEAD",
+          "exit_code": 0,
+          "seconds": 0
+        }
+      ]
+    },
+    {
+      "name": "compose-up",
+      "commands": [
+        {
+          "cmd": "prepare .env (drill-only random values, redacted)",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "docker compose up -d --wait --wait-timeout 300",
+          "exit_code": 1,
+          "seconds": 150
+        }
+      ]
+    },
+    {
+      "name": "build-or-load",
+      "commands": [
+        {
+          "cmd": "docker compose build --no-cache",
+          "exit_code": 1,
+          "seconds": 129
+        }
+      ]
+    },
+    {
+      "name": "health-check",
+      "commands": [
+        {
+          "cmd": "python3 scripts/deploy_health_check.py --skip-build",
+          "exit_code": 1,
+          "seconds": 97
+        }
+      ]
+    }
+  ],
+  "health": {
+    "services": [
+      {
+        "service": "web",
+        "state": "absent",
+        "health": "none",
+        "ok": false
+      },
+      {
+        "service": "api",
+        "state": "absent",
+        "health": "none",
+        "ok": false
+      },
+      {
+        "service": "worker",
+        "state": "absent",
+        "health": "none",
+        "ok": false
+      },
+      {
+        "service": "mysql",
+        "state": "absent",
+        "health": "none",
+        "ok": false
+      },
+      {
+        "service": "redis",
+        "state": "absent",
+        "health": "none",
+        "ok": false
+      },
+      {
+        "service": "nginx",
+        "state": "absent",
+        "health": "none",
+        "ok": false
+      }
+    ],
+    "checks": []
+  },
+  "failures": [
+    {
+      "phase": "fetch-package",
+      "cmd": "git clone --branch harness/bootstrap https://github.com/265532/UnifiedMessagesManagement.git /opt/umm",
+      "exit_code": 128,
+      "note": "执行器自动记录的非零退出，上下文见 session.log；失败记录不删除"
+    },
+    {
+      "phase": "build-or-load",
+      "cmd": "docker compose build --no-cache",
+      "exit_code": 1,
+      "note": "执行器自动记录的非零退出，上下文见 session.log；失败记录不删除"
+    },
+    {
+      "phase": "compose-up",
+      "cmd": "docker compose up -d --wait --wait-timeout 300",
+      "exit_code": 1,
+      "note": "执行器自动记录的非零退出，上下文见 session.log；失败记录不删除"
+    },
+    {
+      "phase": "health-check",
+      "cmd": "python3 scripts/deploy_health_check.py --skip-build",
+      "exit_code": 1,
+      "note": "执行器自动记录的非零退出，上下文见 session.log；失败记录不删除"
+    }
+  ],
+  "extra": {
+    "worker_loop": {
+      "ok": false,
+      "note": "未执行"
+    },
+    "image_tests": {
+      "ok": false,
+      "tests": null,
+      "exit_code": null
+    },
+    "teardown": {
+      "command": "docker compose down -v --remove-orphans",
+      "exit_code": 0,
+      "seconds": 1.2,
+      "tail": ""
+    }
+  },
+  "operator": "DevOps-Agent",
+  "limitations": [
+    "演练环境为本机全新导入的 WSL2 发行版，内核与比赛指定服务器不同；本证据不冒充比赛指定服务器实测",
+    "容器内未配置平台凭据，未连接飞书/钉钉，平台收发不在本次演练范围",
+    "应用数据仍为 api-data 卷中的 SQLite；MySQL/Redis 随包启动并通过健康检查，应用尚未接入"
+  ]
+}

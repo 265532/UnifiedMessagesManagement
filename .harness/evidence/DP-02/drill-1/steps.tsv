@@ -1,0 +1,19 @@
+install-docker	0	0	printf 'deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy main restricted universe multiverse\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-updates main restricted universe multiverse\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-backports main restricted universe multiverse\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-security main restricted universe multiverse\n' > /etc/apt/sources.list
+install-docker	0	4	apt-get update
+install-docker	0	100	apt-get install -y ca-certificates python3 git curl gnupg
+install-docker	0	0	install -m 0755 -d /etc/apt/keyrings && curl -fsSL http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu/gpg -o /tmp/docker.gpg.asc && gpg --batch --yes --dearmor -o /etc/apt/keyrings/docker.gpg /tmp/docker.gpg.asc
+install-docker	0	0	echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu jammy stable' > /etc/apt/sources.list.d/docker.list
+install-docker	0	2	apt-get update
+install-docker	0	155	apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+install-docker	0	0	mkdir -p /etc/docker && printf '{"registry-mirrors":["https://docker.m.daocloud.io"]}\n' > /etc/docker/daemon.json
+install-docker	0	0	mountpoint -q /sys/fs/cgroup || mount -t cgroup2 none /sys/fs/cgroup
+install-docker	0	5	mkdir -p /var/log && (nohup dockerd > /var/log/dockerd.log 2>&1 &) && sleep 5
+install-docker	0	10	for i in $(seq 1 45); do docker info >/dev/null 2>&1 && break; sleep 2; done; docker info >/dev/null 2>&1
+install-docker	0	0	tail -20 /var/log/dockerd.log
+install-docker	0	0	docker version
+install-docker	0	0	docker compose version
+fetch-package	128	33	git clone --branch harness/bootstrap https://github.com/265532/UnifiedMessagesManagement.git /opt/umm
+fetch-package	0	2	git clone --branch harness/bootstrap /mnt/e/WorkBuddyChats/JJBook/UnifiedMessagesManagement /opt/umm
+fetch-package	0	0	git -C /opt/umm rev-parse HEAD
+compose-up	0	0	prepare .env (drill-only random values, redacted)
+build-or-load	0	0	sed -i 's|https://registry.npmmirror.com|https://registry.npmjs.org|g' '/opt/umm/web/package-lock.json'
