@@ -4,7 +4,16 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-14 推送解除，本地=远端 546799d，27/32；CL-02 待录制，CL-03 待格式裁决）
+## 当前交接（2026-12-14 晚 PROD 首批创建 + Owner 裁决，27/38，G7=0/6；CL-03 格式已裁决待补规则）
+
+- **PROD 首批任务已创建（Super，Owner 批准范围 P1 五项 + AI 模块共 6 项）**：`feature_list.json` 新增 PROD-01~06（相位 7 / 门禁 G7 / Must / `verification.ready=false` / `passes=false` / `depends_on=[CL-04]` 编码「决赛后开工」/ due 2027-01-05~17）；`gates.json` 新增 G7（required=PROD-01~06，human_approval_required=true）；`execution-plan.json` 新增相位 7（2026-12-21~2027-01-17）与 G7 里程碑。**`validate` 退出码 0**；状态 **27/38**，G0~G6 计数不变、G7=0/6。任务清单：PROD-01 平台回执主动查询（Dev-Connector，human）/ PROD-02 文件发送（Dev-Connector，human）/ PROD-03 桌面通知（Dev-FE）/ PROD-04 已读语义核实（RA）/ PROD-05 历史归档视图（Dev-FE）/ PROD-06 AI 供应商管理模块含模型快捷切换（Dev-Core）。**建任务 ≠ 开工 ≠ 补规则**：各任务规则须另笔单独提交冻结后方可实现；决赛期执行优先级仍 CL-03 → CL-02 → CL-04。
+- **Owner 本轮裁决（据对话声明记录，详见方案 §10 与「Owner 本轮裁决记录」）**：①CL-02 录屏 Owner 外出**暂时跳过**，due 12-17 不变、返回后录，不改历史日期；②初赛冻结包裁决**延后**——PROD-01/02 涉及 connectors/compose，以该裁决为开工前置；③AI 供应商设为**专门功能模块**（使用人员可快捷切换模型），已落入 P2-1 / PROD-06，模块本体可离线实现，**真实供应商账号申请与选型评测仍须另行授权**；④CL-03 格式裁决 **Markdown 源 + 渲染 PDF 双交付、实测 PDF 页数 ≤15**（赛题允许格式、真实测量；与 DS-07 初赛语境裁决不冲突）——**CL-03 规则冻结前置已满足**。
+- **方案文档同步**：`docs/design/productization-optimization-plan.md` P2-1 升级为 AI 供应商管理模块、§10 决策状态更新、新增本轮裁决记录。
+- **Git**：远端 `harness/bootstrap`=`546799d`；本地领先 2 笔（`d83d436` 推送记录 + 本次 PROD 创建提交），fast-forward 无分叉；再次 push 须 Owner 明确批准。
+
+**唯一推荐下一动作**：CL-03 补规则（格式已裁决：Markdown+PDF 双交付、实测页数 ≤15；DoD 含 AI 集成说明，采用已批准的 AI 模块设计）→ 单独提交冻结 → 撰写决赛文档。CL-02 待 Owner 返回确认内容模式（推荐 demo）后录制。PROD-01~06 补规则与实现均在决赛后；PROD-01/02 另需冻结包裁决前置。
+
+## 历史交接（2026-12-14 推送解除，本地=远端 546799d，27/32；已由顶部 PROD 首批条目接续）
 
 - **push 已完成（Owner 明确指令「git同步push一下」）**：推送前 `git ls-remote` 核对远端 `harness/bootstrap`=`699c84b`，为本地 HEAD 的直系祖先，`git rev-list --left-right --count` 为 `13 0`（领先 13、落后 0），无分叉。推送前 `pre-commit` 与 `validate` 退出码均为 0。首次 push 因 `Recv failure: Connection was reset` 失败（exit 128、远端无变更），重试一次成功：`699c84b..546799d harness/bootstrap -> harness/bootstrap`（exit 0）。推送后 `ls-remote` 确认远端 `harness/bootstrap`=`546799d`（与本地一致）、远端 `main` 仍 `dd616e3`（未改动）。上一轮记录的「代理 10090 未监听导致 push 受阻」截至本轮已解除。
 - **本轮无产品代码改动**：仅本交接记录一提交；`connectors/`、`src/`、`tests/`、契约与验证器均未修改，不触发任何已通过任务的证据级联。

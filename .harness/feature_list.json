@@ -3184,6 +3184,162 @@
         "commands": []
       },
       "last_verification": null
+    },
+    {
+      "id": "PROD-01",
+      "title": "平台回执主动查询",
+      "phase": 7,
+      "gate": "G7",
+      "owner": "Dev-Connector",
+      "priority": "Must",
+      "due": "2027-01-10",
+      "human_required": true,
+      "depends_on": [
+        "CL-04"
+      ],
+      "passes": false,
+      "dod": [
+        "候选官方查询 API 可用性实测报告归档（不可用如实登记，不预断存在）",
+        "worker 查询通道以平台证据驱动 replied→confirmed，confirmed 附平台证据字段",
+        "查询成功/失败/无权限三分支单测，失败降级不阻断主闭环"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": true,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-02",
+      "title": "文件发送（双 Adapter）",
+      "phase": 7,
+      "gate": "G7",
+      "owner": "Dev-Connector",
+      "priority": "Must",
+      "due": "2027-01-08",
+      "human_required": true,
+      "depends_on": [
+        "CL-04"
+      ],
+      "passes": false,
+      "dod": [
+        "双 Adapter 支持 file/image 发送（msgKey/msg_type 以官方文档实测为准）",
+        "测试企业真机发文件成功证据归档（最小权限，向真实用户发送须另行批准）",
+        "失败走既有 send_failed/retry 语义并有单测"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": true,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-03",
+      "title": "桌面通知",
+      "phase": 7,
+      "gate": "G7",
+      "owner": "Dev-FE",
+      "priority": "Must",
+      "due": "2027-01-05",
+      "human_required": false,
+      "depends_on": [
+        "CL-04"
+      ],
+      "passes": false,
+      "dod": [
+        "新消息/失败/待回执三类可配置提醒（Notification + 标题角标）",
+        "权限拒绝优雅降级，由 WS 事件触发",
+        "离线单测覆盖触发与降级分支"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": false,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-04",
+      "title": "已读/会话同步语义核实",
+      "phase": 7,
+      "gate": "G7",
+      "owner": "RA-Agent",
+      "priority": "Must",
+      "due": "2027-01-05",
+      "human_required": false,
+      "depends_on": [
+        "CL-04"
+      ],
+      "passes": false,
+      "dod": [
+        "统一入口回复后平台侧会话状态行为核实并文档化",
+        "平台支持标记已读则评估接入并归档结论；不支持则如实登记边界",
+        "结论写入设计文档变更记录（RA 起草、Owner 批准）"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": false,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-05",
+      "title": "历史归档视图",
+      "phase": 7,
+      "gate": "G7",
+      "owner": "Dev-FE",
+      "priority": "Must",
+      "due": "2027-01-08",
+      "human_required": false,
+      "depends_on": [
+        "CL-04"
+      ],
+      "passes": false,
+      "dod": [
+        "confirmed/dead 消息归档列表 + 时间范围筛选（复用现有搜索）",
+        "主工作台默认只显示活跃消息，归档可查",
+        "离线单测覆盖筛选与归档边界"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": false,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-06",
+      "title": "AI 供应商管理模块（含模型快捷切换）",
+      "phase": 7,
+      "gate": "G7",
+      "owner": "Dev-Core",
+      "priority": "Must",
+      "due": "2027-01-17",
+      "human_required": false,
+      "depends_on": [
+        "CL-04"
+      ],
+      "passes": false,
+      "dod": [
+        "供应商/模型注册 + 使用人员界面快捷切换模型（运行时生效，无需重部署）",
+        "AI 异常自动降级为规则式，主闭环不阻断；摘要可回溯 message_id",
+        "成功率/响应时间/降级率可测量入库；密钥仅环境变量/.env，预算护栏超限降级"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": false,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
     }
   ]
 }
