@@ -2608,7 +2608,7 @@
       "depends_on": [
         "DP-01"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "两次使用独立干净环境",
         "命令、日志、健康检查和时间记录完整",
@@ -2668,7 +2668,60 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-14T08:56:01.316714+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/DP-02/result.json",
+        "record_sha256": "9bca4c21828be483d49a67618501e219a9921f3464d50f70c25d2a2c2536677c",
+        "files": [
+          {
+            "path": ".harness/scripts/check_deploy_drill.py",
+            "sha256": "adf2f0dc61d3483c059224aca0cee18916cbc4af16d9f9d70cf28cc695440d14"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/drill.json",
+            "sha256": "579a5b5d83574450da7fd6209c2018dbf56511adbbcefbf8974d5130355e132d"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/session.log",
+            "sha256": "fe74c08d26a1674d9c17de0509e99585e1b7f8b0b570064b58da132fa6bada28"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/drill.json",
+            "sha256": "f11ae3d7491ba376a2c1159b1238c6f07995135aaa322f093d1484d078a4a08c"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/session.log",
+            "sha256": "eb458d99ffae7229a7fd6d8cdc19cc608b980a215741c1afbe90d65bf6fd185e"
+          },
+          {
+            "path": "docs/testing/deploy-drill-report.md",
+            "sha256": "8c399eba443274231d3b590c6626ac879d98b5b6177ef84b81811310489400f0"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_deploy_drill.py --min-drills 2",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "DP-03",
