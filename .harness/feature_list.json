@@ -3144,7 +3144,7 @@
       "depends_on": [
         "DP-03"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "不超过 15 页",
         "含闭环、架构交互、接口、表结构、部署指南与 AI 集成说明",
@@ -3206,7 +3206,52 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-14T12:11:09.729780+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/CL-03/result.json",
+        "record_sha256": "7a8aeeb85a37132559761cbbaf04c6b3f31f2103852b45546c73f0dde65ec82a",
+        "files": [
+          {
+            "path": ".harness/scripts/check_final_doc.py",
+            "sha256": "844f7889c548c3be7f842af1c06ef980dd958dc2502b37b36dd38ba1ff95d521"
+          },
+          {
+            "path": "docs/final/决赛完整文档.md",
+            "sha256": "baeeaad9ef0bcc7ad9f3ec6a2895b2a9da0684c2ea9d278030f2b2f1635189f5"
+          },
+          {
+            "path": ".harness/evidence/CL-03/final-doc.json",
+            "sha256": "b1f79f3acca8b55986263b5193218d3245d4db15ec98f9790c93785908f65370"
+          },
+          {
+            "path": "docs/testing/cl03-final-doc-report.md",
+            "sha256": "6c67171122e53a46f672c43918c0d103ee3365ec239e3e41bda17c7aa6bcaa4d"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_final_doc.py --max-pages 15 --min-chars 6000",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "CL-04",

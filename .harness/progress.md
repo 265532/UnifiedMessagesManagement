@@ -4,7 +4,17 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-14 晚 CL-03 规则已冻结，27/38；决赛文档可开工撰写，CL-02 待录制）
+## 当前交接（2026-12-14 晚 CL-03 已通过，28/38，G6=2/4；剩 CL-02 录屏与 CL-04 答辩）
+
+- **CL-03 决赛完整文档已交付并 verify 通过**（退出码 0，证据 `.harness/evidence/CL-03/result.json`）：`docs/final/决赛完整文档.md`（6543 字符，7 章节）+ `决赛完整文档.pdf`（**实测 4 页 ≤15**，Pages /Count 与可见页对象交叉核验一致，396204 字节）；证据 `.harness/evidence/CL-03/final-doc.json`（md/pdf SHA-256 按落盘字节实算）；报告 `docs/testing/cl03-final-doc-report.md`（六字段 + 证据哈希 + 实测/代理口径）。`check_final_doc --max-pages 15 --min-chars 6000` **PASS 8/8**。
+- **渲染可复现**：新增 `scripts/render_final_doc.py`（纯标准库 MD→HTML + Chrome headless --print-to-pdf，A4）；命令与工具链登记于证据 JSON 与报告。JJBOOK 无 pandoc/wkhtmltopdf，Chrome/Edge 均可用。
+- **事实核对留痕**：撰写中逐项对照源文件，修正两处初稿不精确表述——WS 事件类型实为 message.created / message.status_changed / message.send_failed / message.reply_accepted / connection.ready（ingress/outbox/app.py）；环境变量以 .env.example 与 auth.py 为准（SESSION_IDLE_MINUTES 缺省 30、SESSION_TTL=8h 常量、MYSQL_* 非 UM_ 前缀、无 UM_DB_PATH）。13 路由/11 态/7 表/演练与真机证据均按仓库实时复核。
+- **本轮实跑**：validate 0、scan-secrets 0、产品单测 226 OK、Harness 单测 33 OK、check_final_doc 8/8、verify CL-03 0。状态 **28/38**，G6=2/4（缺 CL-02/CL-04）。
+- **Git**：本笔提交含文档/PDF/证据/报告/渲染脚本/feature_list（verify 写入）/本交接；**push 须 Owner 新一轮明确批准**（上一轮批准已用于 a544d25 推送）。
+
+**唯一推荐下一动作**：CL-02 录屏——待 Owner 返回确认内容模式（推荐 demo 模式，8001 独立演示库）后录制 5~8 分钟单一闭环视频（due 12-17，verify 须 --human-approved-by "廖俊健"）；随后 CL-04 模拟答辩（due 12-20，依赖 CL-02+CL-03）。PROD-01~06 补规则与实现均在决赛后；PROD-01/02 另需冻结包裁决前置。
+
+## 历史交接（2026-12-14 晚 CL-03 规则已冻结，27/38；已由顶部 CL-03 通过条目接续）
 
 - **CL-03 验证规则已冻结（Super，补规则≠通过）**：仅 `verification.ready=false→true`，4 项 files + 5 条跨平台 commands；passes/DoD/依赖/负责人/due/last_verification 全未动（脚本断言核验）。新增受保护验证器 `.harness/scripts/check_final_doc.py`，8 项阈值：①双交付物 2/2（md ≥6000 字符标注 CL-03 + PDF 魔数/%%EOF）②实测页数 1/1（纯标准库 Pages /Count 与可见 /Type /Page 页对象交叉核验，1~15 页；两信号不一致判 FAIL 不猜测；压缩对象流不可见时如实标注方法）③必备章节 6/6（闭环/架构交互/接口/表结构/部署指南/AI 集成，各节正文 ≥200 字符防空标题）④无冗余堆叠 2/2（**量化代理口径如实标注**：总字符 ≤30000、重复段落占比 ≤10%）⑤证据绑定 3/3（md/pdf SHA-256 与实际字节一致 + pages/method/sections 与实测一致）⑥如实边界 2/2（SQLite 未切换 MySQL + 已回复不等于平台已确认）⑦AI 集成说明 3/3（切换/降级/如实状态未实现·规划·PROD-06，不得冒充已实现）⑧报告与红线 4/4（六字段 + 证据 SHA-256 + 凭据 0 + 实测/代理口径声明）。格式口径按 Owner 裁决：Markdown 源 + 渲染 PDF 双交付、实测页数。
 - **首跑如实 FAIL (1/8)**（退出码 1，唯一通过项为凭据扫描；交付物均未建立，规则有区分度）。**夹具自测 9/9 符合预期**（系统临时目录，未碰仓库）：完整夹具 PASS 8/8；16 页 FAIL 7/8、缺 PDF FAIL 5/8、哈希不符 FAIL 7/8、缺 AI 章节 FAIL 6/8、缺边界 FAIL 7/8、注入凭据 FAIL 7/8、/Count 与页对象数不一致 FAIL 6/8；1 页边界 PASS 8/8。

@@ -1,0 +1,30 @@
+{
+  "task": "CL-03",
+  "generated_at": "2026-12-14T20:40:00+08:00",
+  "format_ruling": "Owner 2026-12-14：Markdown 源 + 渲染 PDF 双交付，实测 PDF 页数 <= 15",
+  "sha256": {
+    "md": "baeeaad9ef0bcc7ad9f3ec6a2895b2a9da0684c2ea9d278030f2b2f1635189f5",
+    "pdf": "a2ab09dd415998703e5a66b342f082e1c20d7b4a191bc4732d77e373e5f62e4a"
+  },
+  "pages": 4,
+  "method": "Pages /Count 与 /Type /Page 页对象数交叉核验一致",
+  "sections": [
+    "闭环",
+    "架构交互",
+    "接口",
+    "表结构",
+    "部署指南",
+    "AI 集成",
+    "质量与治理证据"
+  ],
+  "md_chars": 6639,
+  "renderer": "python scripts/render_final_doc.py --md docs/final/决赛完整文档.md --pdf docs/final/决赛完整文档.pdf",
+  "renderer_toolchain": "Chrome headless --print-to-pdf（本机 Chrome，A4，@page margin 16mm/15mm，10.5pt）；MD→HTML 为纯标准库转换",
+  "page_measurement": "check_final_doc.measure_pdf_pages：Pages /Count 与可见 /Type /Page 页对象数交叉核验",
+  "boundary_notes": [
+    "存储为 SQLite WAL，MySQL/Redis 容器随包运行但应用未切换接入",
+    "已回复不等于平台已确认，回执主动查询未实现（PROD-01 规划）",
+    "AI 摘要/分类未实现（PROD-06 已批准设计）",
+    "部署演练为 WSL2，不等于比赛指定服务器实测"
+  ]
+}
