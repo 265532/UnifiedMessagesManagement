@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "gate": "G3",
-  "verified_at": "2026-12-14T13:30:25.472776+00:00",
-  "passed": false,
+  "verified_at": "2026-12-14T16:38:02.334076+00:00",
+  "passed": true,
   "human_approved_by": null,
   "required_features": [
     "IM-01",
@@ -13,21 +13,5 @@
     "IM-06"
   ],
   "commands": [],
-  "errors": [
-    "仓库结构校验失败: 门禁归档 .harness/evidence/G3/result.json: IM-03 当前未通过，归档不能作为通过凭据",
-    "仓库结构校验失败: 门禁归档 .harness/evidence/G3/result.json: IM-04 当前未通过，归档不能作为通过凭据",
-    "仓库结构校验失败: 门禁归档 .harness/evidence/G3/result.json: IM-06 当前未通过，归档不能作为通过凭据",
-    "仓库结构校验失败: 门禁归档 .harness/evidence/G4/result.json: QA-02 当前未通过，归档不能作为通过凭据",
-    "仓库结构校验失败: 门禁归档 .harness/evidence/G4/result.json: QA-03 当前未通过，归档不能作为通过凭据",
-    "仓库结构校验失败: 门禁归档 .harness/evidence/G4/result.json: QA-04 当前未通过，归档不能作为通过凭据",
-    "仓库结构校验失败: 门禁归档 .harness/evidence/G5/result.json: DP-01 当前未通过，归档不能作为通过凭据",
-    "仓库结构校验失败: 门禁归档 .harness/evidence/G5/result.json: DP-02 当前未通过，归档不能作为通过凭据",
-    "仓库结构校验失败: 门禁归档 .harness/evidence/G5/result.json: DP-03 当前未通过，归档不能作为通过凭据",
-    "IM-01: 验证命令失败 (1): python .harness/scripts/harness.py validate; 门禁归档 .harness/evidence/G3/result.json: IM-03 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G3/result.json: IM-04 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G3/result.json: IM-06 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-02 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-03 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-04 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-01 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-02 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-03 当前未通过，归档不能作为通过凭据",
-    "IM-02: 验证命令失败 (1): python .harness/scripts/harness.py validate; 门禁归档 .harness/evidence/G3/result.json: IM-03 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G3/result.json: IM-04 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G3/result.json: IM-06 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-02 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-03 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-04 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-01 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-02 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-03 当前未通过，归档不能作为通过凭据",
-    "IM-03 尚未通过",
-    "IM-04 尚未通过",
-    "IM-05: 验证命令失败 (1): python .harness/scripts/harness.py validate; 门禁归档 .harness/evidence/G3/result.json: IM-03 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G3/result.json: IM-04 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G3/result.json: IM-06 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-02 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-03 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-04 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-01 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-02 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-03 当前未通过，归档不能作为通过凭据",
-    "IM-06 尚未通过"
-  ]
+  "errors": []
 }

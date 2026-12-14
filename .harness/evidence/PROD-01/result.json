@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-01",
+  "verified_at": "2026-12-14T16:36:48.513101+00:00",
+  "git_head": "60f870e6998a9b1f04615a23f7bcd31a20df4f90",
+  "passed": true,
+  "human_approved_by": "廖俊健",
+  "files": [
+    {
+      "path": ".harness/scripts/check_prod_receipt_query.py",
+      "sha256": "69f5912cb0fde98e1d2b6d3725451090ed9c4badf33955e99fc0f9bc3dffaca3"
+    },
+    {
+      "path": "docs/design/receipt-query-availability.md",
+      "sha256": "e573bc58144934937290a00375c02ce2440a3907f45dc2bf7691692653fa6978"
+    },
+    {
+      "path": "src/runtime/receipt_query.py",
+      "sha256": "711b60a4631e3f883b2a6aea674e1f858ff3f1dd059e352a25eb66a6d67a1eef"
+    },
+    {
+      "path": "tests/test_receipt_query.py",
+      "sha256": "76db67fbdd6c8f608152852da168bd374ab5b39dd2798736415d0519b2775009"
+    },
+    {
+      "path": ".harness/evidence/PROD-01/receipt-query.json",
+      "sha256": "3e1823ea9a04ec33fc02ff986f474486c21f759ff42443d890cec1c7cc4bb8d1"
+    },
+    {
+      "path": "docs/testing/prod01-receipt-query-report.md",
+      "sha256": "ee27959f8ab03c3f1e46864f3cac53f06e3881b82e8f9a1c0617cf1a9dcd6733"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_prod_receipt_query.py",
+      "exit_code": 0,
+      "output_tail": "[PASS] 交付物 2/2\n[PASS] 双平台实测 2/2\n[PASS] 查询通道 2/2\n[PASS] 结构化留存 2/2\n[PASS] 三分支单测 2/2\n[PASS] 降级不阻断 1/1\n[PASS] 证据绑定 2/2\n[PASS] 报告与红线 4/4\nprod01 receipt query check: PASS (8/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": " []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000285A16B8F40>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000285A16B9030>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000285A16B9120>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...2026-12-15 00:36:51,510 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:36:51,511 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 00:36:51,552 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:36:51,552 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 235 tests in 0.921s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.028s\n\nOK"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-01",
+  "method": "repository_adapter_live_probe：飞书原路回复 Owner 本人入站消息 1 条 + read_users 只读查询；钉钉以 12-07 过期回执键只读探测 readStatus（降级路径，Owner 未在线触发入站）",
+  "evidence_type": "real",
+  "source_type": "repository_adapter",
+  "approved_by": "廖俊健",
+  "captured_at": "2026-12-14T16:30:51.261105+00:00",
+  "platforms": {
+    "dingtalk": {
+      "availability": "unavailable",
+      "reason": "readStatus 实测返回非成功（12-07 回执键超 24h 窗口）；查询通道可达性与鉴权以本次真实返回为准",
+      "probe_mode": "read_only_legacy_key_24h_expired",
+      "send": null,
+      "live_probe": {
+        "probed_at": "2026-12-14T16:30:49.388874+00:00",
+        "approved_by": "廖俊健",
+        "http_status": 400,
+        "code": "invalid.processQueryKey",
+        "read_count": 0
+      }
+    },
+    "feishu": {
+      "availability": "available",
+      "reason": null,
+      "probe_mode": "reply_then_read_users",
+      "send": {
+        "ok": true,
+        "http_status": 200,
+        "code": 0,
+        "msg": "success"
+      },
+      "live_probe": {
+        "probed_at": "2026-12-14T16:30:49.814889+00:00",
+        "approved_by": "廖俊健",
+        "http_status": 200,
+        "code": 0,
+        "read_count": 0
+      }
+    }
+  },
+  "probe_evidence": {
+    "path": ".harness/evidence/PROD-01/live-probe-2026-12-15.json",
+    "sha256": "e023f6370b92cdcd6fae3c10d4aef9cb1543ec3d8fc1536a5a5ba58fa713a309"
+  },
+  "attempt1_evidence": {
+    "path": ".harness/evidence/PROD-01/live-probe-2026-12-15-attempt1.json",
+    "sha256": "519b2f5839c92e43e534e79624cecfa119e91f3bc6273104d9d73bb597f95be1"
+  },
+  "sha256": {
+    "availability_report": "e573bc58144934937290a00375c02ce2440a3907f45dc2bf7691692653fa6978",
+    "tests": "76db67fbdd6c8f608152852da168bd374ab5b39dd2798736415d0519b2775009"
+  }
+}

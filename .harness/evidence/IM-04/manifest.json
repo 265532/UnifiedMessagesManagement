@@ -69,7 +69,8 @@
     "截图含真人昵称、姓名引用与头像，会话标题与左上角返回字样可见，未完全脱敏；截图不含密钥、token 或 Webhook 地址。",
     "本裁决是证据来源口径的等价认定，不等于本仓库 Adapter 已完成真实平台调用，也不等于产品闭环、部署或平台侧完整回调链路已验证。",
     "IM-04 的 passes=true 仅表示按冻结的 8 项阈值与 ADR-0002 证据口径通过 verify，不得对外表述为平台侧完整闭环已验证。",
-    "2026-12-07 追加：本条 receives/send 为仓库 connectors/dingtalk_adapter.py 的真实运行记录（单聊 + 群 @ 两条通道），与 2026-11-30 截图等价证据并存；前者可归因到本仓库代码，后者仅为来源口径。"
+    "2026-12-07 追加：本条 receives/send 为仓库 connectors/dingtalk_adapter.py 的真实运行记录（单聊 + 群 @ 两条通道），与 2026-11-30 截图等价证据并存；前者可归因到本仓库代码，后者仅为来源口径。",
+    "2026-12-15 级联重验：connectors 与 outbox 相对 a9d67b9 的 diff 为纯 additive（新增 query_receipt 与 receipt_key 留存，normalize/build_send_payload/send/verify_signature 路径字节未变），12-07 真机入站与回复证据对未变路径继续有效；12-15 探针以当前代码真机复跑飞书 reply 发送+read_users 查询（code=0）与钉钉 readStatus 只读查询（12-07 键超 24h，http=400 invalid.processQueryKey，如实 unavailable）。钉钉入站+batchSend 全链路待 Owner 在线触发入站后补跑，登记为边界。"
   ],
   "review": {
     "approved_by": "廖俊健",
@@ -77,12 +78,23 @@
     "note": "用户在本对话明确指令「走等价裁决，按 ADR 留痕归档」；姓名依据用户 2026-11-30 自述，AI 未自拟。"
   },
   "latest_adapter_run": {
-    "run_at": "2026-12-07T12:01:09.882365+00:00",
+    "run_at": "2026-12-14T16:30:49.388874+00:00",
     "producer": "connectors/dingtalk_adapter.py",
-    "evidence_path": ".harness/evidence/IM-04/adapter-live-run-2026-12-07.json",
-    "evidence_sha256": "a2ed9220a34886ccdf7dd70df8dd8f876245dae17c354658c0082d25e26e5bd4",
-    "platform_response": "errcode=0；http=200；invalidStaffIdList=[]；filteredStaffIdList=[]；flowControlledStaffIdList=[]；processQueryKey=TnbpPoOSj3y5qayL1XkZCFkbsaqaXDQdPpzHofXx9dM=",
-    "scenario": "钉钉单聊 + 群 @机器人",
-    "result": "本仓库 Adapter 真实调用平台并收到成功回执；三个接收者列表为空证明送达对象均有效、未被过滤或限流。"
-  }
+    "evidence_path": ".harness/evidence/PROD-01/live-probe-2026-12-15.json",
+    "evidence_sha256": "e023f6370b92cdcd6fae3c10d4aef9cb1543ec3d8fc1536a5a5ba58fa713a309",
+    "platform_response": "{\"ok\": false, \"http_status\": 400, \"code\": \"invalid.processQueryKey\", \"send_status\": null, \"read_count\": 0, \"unread_count\": 0}",
+    "conversation_type": "single_chat_query_only",
+    "scenario": "PROD-01 回执查询真机探针（飞书原路回复+read_users；钉钉过期键只读 readStatus）",
+    "result": "飞书发送与查询双 code=0；钉钉查询通道可达/鉴权通过但回执键超窗，如实 unavailable；入站路径未变（additive diff）"
+  },
+  "receipt_query_probe": [
+    {
+      "path": ".harness/evidence/PROD-01/live-probe-2026-12-15.json",
+      "sha256": "e023f6370b92cdcd6fae3c10d4aef9cb1543ec3d8fc1536a5a5ba58fa713a309",
+      "occurred_at": "2026-12-14T16:30:49.388874+00:00",
+      "platform": "dingtalk",
+      "availability": "unavailable",
+      "result": "{\"ok\": false, \"http_status\": 400, \"code\": \"invalid.processQueryKey\", \"send_status\": null, \"read_count\": 0, \"unread_count\": 0}"
+    }
+  ]
 }

@@ -22,9 +22,9 @@
     },
     "G3": {
       "record_path": ".harness/evidence/G3/result.json",
-      "record_sha256": "cc70aa2285cd7a18afaa77705e3cf32eee16c5b8bfe6f1cae365d7cdd484f657",
-      "passed": false,
-      "verified_at": "2026-12-14T13:30:25.472776+00:00"
+      "record_sha256": "a9be6f3efebb8ca09722c6512f27f05ef2c59db8b7f8c89ed511e88260424327",
+      "passed": true,
+      "verified_at": "2026-12-14T16:38:02.334076+00:00"
     },
     "G4": {
       "record_path": ".harness/evidence/G4/result.json",

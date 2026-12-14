@@ -4,7 +4,7 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-14 深夜续：PROD-01 实现单测全绿；级联已如实失效 18/38，待 Owner 批准真实发送后重验）
+## 当前交接（2026-12-15 凌晨：PROD-01 真机实测+verify 通过，级联重验至 26/38、G3 重闭；QA-04 链待 Owner 远程复核签署）
 
 - **Owner 裁决（2026-12-14 深夜，据对话声明记录）**：①PROD-01~06 **六项全压决赛前**实施，决赛直接交 PROD 增强版当作品；②初赛冻结包**现在解冻，接受级联重验**——允许改动 connectors/compose 等冻结绑定文件，受影响已通过任务按依赖顺序重验，**真机复跑须 Owner 另行批准真实发送**；③录屏移至 **PROD 完成后**（CL-02 due 12-17→12-19）；④已知风险 Owner 接受：决赛 12-20 硬截止不变，六项+录屏+答辩压缩在 6 天内，延期风险如实登记不制造按期假象。
 - **重排留痕（原值→新值）**：PROD-01 due 2027-01-10→12-17、PROD-02 2027-01-08→12-17、PROD-03 2027-01-05→12-16、PROD-04 2027-01-05→12-15、PROD-05 2027-01-08→12-16、PROD-06 2027-01-17→12-18；六项 depends_on [CL-04]→[]；CL-02 due 12-17→12-19；execution-plan 相位 7 2026-12-21~2027-01-17→2026-12-15~12-18，G7 里程碑 due 2027-01-17→12-18。初赛提交包与 QA-04 证据**保留为历史归档不删除**；解冻是裁决许可，不是删除证据。
@@ -14,10 +14,14 @@
 - **PROD-01 验证规则已冻结（补规则≠通过）**：新增受保护验证器 `.harness/scripts/check_prod_receipt_query.py`（8 阈值：交付物/双平台真机实测含批准留痕/查询通道与 worker 接线/receipt_key 结构化留存/三分支单测/降级不阻断/证据绑定/报告红线）；6 项 files + 5 条 commands；仅 verification 变更（脚本断言）。**夹具自测 9/9**；**首跑如实 FAIL 0/8**。设计接缝已核实：`src/core/feedback.py` FeedbackCompactor 已有 query 回调参数、`src/runtime/worker.py` 只扫 replied；receipt_key 留存走出站消息 content_json（不改冻结契约）。**真机实测须 Owner 另行批准真实发送**，验证器拒绝以 unverified/文档冒充实测。
 - **PROD-01 实现已落盘、单测全绿（未 verify）**：`src/runtime/receipt_query.py`（make_query 三分支+降级）、transports `get_json`+receipt_query 通道（钉钉 readStatus / 飞书 read_users，99991668 换 token 重试一次）、双 Adapter `query_receipt`、`repo.merge_content_json`（合并 payload_json.content，运行时 SQLite 无独立 content_json 列）、`outbox.receipt_key_from_result`+ok 后留存（guard 异常不影响发送）、worker 装配 `build_adapters(load_credentials())`+`repo.feedback.query`。`tests/test_receipt_query.py` **9/9 OK**、全量 **235/235 OK**。check_prod_receipt_query **4/8**（代码侧 4 项过；证据/报告/真机实测缺，如实 FAIL）。
 - **级联已如实触发（29/38→18/38）**：connectors/outbox/repo 改动使 IM-03/04/QA-02/QA-03 通过证据哈希失配，pre-commit 阻断提交；按治理以 verify 失败归档触发级联：IM-03 失效连带 IM-06/QA-02/QA-03/DP-01/CL-01/QA-04/DP-02/DP-03/CL-03，IM-04 失效连带其余；G3/G4/G5 重归档为失败记录（validate 恢复 0）。**未做任何真实发送**；失败记录均含真实错误原因，不伪造通过。
-- **真实发送批准提请超时（Owner 外出）**：interaction_ask 未获回复，**不视为批准**。IM-03/04 真机复跑与 PROD-01 双平台可用性实测（各发 1 条测试消息+只读回执查询）继续挂起；批准后按 IM-03→IM-04→IM-06→QA-02→QA-03→DP/CL 依赖顺序重验。
-- **Git**：a9d67b9 已推送；1bcade0（PROD-01 冻结）+ 级联归档笔 + PROD-01 实现笔本轮经 Owner 批准推送。
+- **Owner 批准留痕（2026-12-15）**：「1.是。2.批准」= 批准 PROD-01 双平台真机探针与 IM-03/04 复跑的真实发送。三条入站触发消息的提请超时未回复，**按降级路径执行且未超批准范围**：飞书原路回复 Owner 本人入站消息 1 条（code=0）+ read_users 查询 code=0 → available；钉钉以 12-07 过期 processQueryKey 只读探测 readStatus → http=400 invalid.processQueryKey → 如实 unavailable（通道可达/鉴权通过，成功态待新键）。首试单聊主动发送失败（staffId.notExisted / open_id 缺失）归档 attempt1 不冒充成功。
+- **PROD-01 已 verify 通过（26/38，G7=2/6）**：check_prod_receipt_query **8/8**；交付物 docs/design/receipt-query-availability.md（2085 字符）+ .harness/evidence/PROD-01/receipt-query.json（sha 3e1823ea9a04ec33fc02ff986f474486c21f759ff42443d890cec1c7cc4bb8d1）+ live-probe-2026-12-15.json + docs/testing/prod01-receipt-query-report.md；探针脚本 scripts/live_receipt_probe.py（--approved-by 必填、脱敏、只读查询）。
+- **级联重验完成部分**：IM-03/04（manifest 登记 12-15 探针 + additive-diff 边界：normalize/send/verify_signature 字节未变，12-07 入站证据对未变路径继续有效；钉钉入站+batchSend 全链路待 Owner 在线补跑）→ IM-06/QA-02/QA-03/DP-01/CL-01 依次 verify 0 → **G3 重闭 6/6**。
+- **QA-04 链挂起（如实 FAIL）**：check_submission 7/8——submission-manifest 的 source 哈希绑定 connectors 旧字节；更新哈希须同时由 Owner 对新的远端 commit 重新签署远程复核（manifest.remote.reviewed_by/at，AI 不得代填），故 QA-04/DP-02/DP-03/CL-03 保持失败归档，G4=3/4、G5=1/5、G6=1/4。**不伪造复核签署**。
+- **运行时服务保持运行**（port 8000，双长连接已建立）：Owner 在线时发钉钉单聊/群@、飞书群@ 各一条「测试」即可补全链路真机复跑与钉钉成功态 readStatus 实测。
+- **Git**：远端=60f870e；本轮探针/证据/manifest/重验归档笔本地提交，**push 须 Owner 新一轮批准**。
 
-**唯一推荐下一动作**：Owner 回复批准真实发送 → 用当前 Adapter 复跑 IM-03/04 三条链路 + PROD-01 双平台回执可用性实测（测试企业最小权限）→ 归档新真机证据 → 按依赖顺序重验级联任务 → 写 PROD-01 可用性报告/证据/报告 → check 8/8 → verify PROD-01（--human-approved-by "廖俊健"）。未批准前只做离线工作（PROD-02/03/05/06 补规则与离线实施）。
+**唯一推荐下一动作**：Owner 回复①push 批准；②QA-04 远程复核签署（更新 submission-manifest source 哈希至当前 connectors + remote.commit 指向新推送 commit + reviewed_by/at 真人签署）→ verify QA-04→DP-02→DP-03→CL-03 → gate G4/G5（human）；③在线时补发三条入站测试消息做全链路复跑。离线主线继续 PROD-02/03/05/06 补规则与实施。
 
 ## 历史交接（2026-12-14 晚 CL-03 已通过，28/38，G6=2/4；已由顶部 PROD 重排条目接续）
 

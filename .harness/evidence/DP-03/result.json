@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "task_id": "DP-03",
-  "verified_at": "2026-12-14T13:29:29.552139+00:00",
-  "git_head": "1bcade03f35f954d062cb7c93fc82937e2bee467",
+  "verified_at": "2026-12-14T16:35:50.348095+00:00",
+  "git_head": "60f870e6998a9b1f04615a23f7bcd31a20df4f90",
   "passed": false,
   "human_approved_by": null,
   "files": [],
   "commands": [],
   "errors": [
-    "上游依赖 DP-02 失效，需重新验证"
+    "依赖尚未通过: DP-02"
   ]
 }

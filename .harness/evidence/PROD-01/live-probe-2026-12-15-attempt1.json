@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-01",
+  "evidence_type": "real",
+  "source_type": "repository_adapter",
+  "producer": "本仓库 connectors/<platform>_adapter.py + src/runtime/transports.py（真实测试企业）",
+  "method": "repository_adapter_live_probe：每平台 1 条无业务含义单聊测试文本 + 只读已读回执查询",
+  "approved_by": "廖俊健",
+  "captured_at": "2026-12-14T16:10:28.820035+00:00",
+  "platforms": {
+    "dingtalk": {
+      "platform": "dingtalk",
+      "probed_at": "2026-12-14T16:10:27.551488+00:00",
+      "approved_by": "廖俊健",
+      "recipient_sha256": "49857af0e9513a3ebcba92c5c41b4d4a",
+      "send": {
+        "ok": false,
+        "http_status": null,
+        "code": null,
+        "msg": null
+      },
+      "receipt_key_sha256": null,
+      "availability": "unavailable",
+      "reason": "发送失败或缺回执查询键，查询通道不可实测"
+    },
+    "feishu": {
+      "platform": "feishu",
+      "probed_at": "2026-12-14T16:10:27.982833+00:00",
+      "approved_by": "廖俊健",
+      "recipient_sha256": "3004ff31d28adb048c865a29390382f4",
+      "send": {
+        "ok": false,
+        "http_status": null,
+        "code": null,
+        "msg": null
+      },
+      "receipt_key_sha256": null,
+      "availability": "unavailable",
+      "reason": "发送失败或缺回执查询键，查询通道不可实测"
+    }
+  },
+  "sanitization": "收件人/回执键仅存 SHA-256 前 32 位；已读列表仅存计数；token 与密钥不落盘。"
+}

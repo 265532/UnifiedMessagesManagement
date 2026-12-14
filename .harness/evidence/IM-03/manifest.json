@@ -47,6 +47,13 @@
       "result": "页面发送回复经 feishu_adapter.build_send_payload/send 调用 im/v1/messages/{id}/reply，平台返回 code=0 / msg=success / http=200",
       "path": ".harness/evidence/IM-03/adapter-live-run-2026-12-07.json",
       "sha256": "5c7aa44d3021c66b6d04293eafa0b6a633e3c13d95de4a2e2df36762d86f5cfd"
+    },
+    {
+      "path": ".harness/evidence/PROD-01/live-probe-2026-12-15.json",
+      "sha256": "e023f6370b92cdcd6fae3c10d4aef9cb1543ec3d8fc1536a5a5ba58fa713a309",
+      "occurred_at": "2026-12-14T16:30:49.814889+00:00",
+      "observation": "repository_adapter_reply_and_read_users_2026_12_15",
+      "result": "当前代码真机：reply 发送 code=0/msg=success/http=200；read_users 查询 code=0/http=200（read_count=0，Owner 尚未读）"
     }
   ],
   "limitations": [
@@ -55,7 +62,8 @@
     "截图含真人昵称、姓名引用与头像，会话标题可见，未完全脱敏；截图不含密钥、token 或 Webhook 地址。",
     "本裁决是证据来源口径的等价认定，不等于本仓库 Adapter 已完成真实平台调用，也不等于产品闭环、部署或平台侧完整回调链路已验证。",
     "IM-03 的 passes=true 仅表示按冻结的 8 项阈值与 ADR-0002 证据口径通过 verify，不得对外表述为平台侧完整闭环已验证。",
-    "2026-12-07 追加：本条 receives/send 为仓库 connectors/feishu_adapter.py 的真实运行记录（群 @ 场景），与 2026-11-30 截图等价证据并存；前者可归因到本仓库代码，后者仅为来源口径。"
+    "2026-12-07 追加：本条 receives/send 为仓库 connectors/feishu_adapter.py 的真实运行记录（群 @ 场景），与 2026-11-30 截图等价证据并存；前者可归因到本仓库代码，后者仅为来源口径。",
+    "2026-12-15 级联重验：connectors 与 outbox 相对 a9d67b9 的 diff 为纯 additive（新增 query_receipt 与 receipt_key 留存，normalize/build_send_payload/send/verify_signature 路径字节未变），12-07 真机入站与回复证据对未变路径继续有效；12-15 探针以当前代码真机复跑飞书 reply 发送+read_users 查询（code=0）与钉钉 readStatus 只读查询（12-07 键超 24h，http=400 invalid.processQueryKey，如实 unavailable）。钉钉入站+batchSend 全链路待 Owner 在线触发入站后补跑，登记为边界。"
   ],
   "review": {
     "approved_by": "廖俊健",
@@ -63,13 +71,23 @@
     "note": "用户在本对话明确指令「走等价裁决，按 ADR 留痕归档」；姓名依据用户 2026-11-30 自述，AI 未自拟。"
   },
   "latest_adapter_run": {
-    "run_at": "2026-12-07T11:54:31.728221+00:00",
+    "run_at": "2026-12-14T16:30:49.814889+00:00",
     "producer": "connectors/feishu_adapter.py",
-    "evidence_path": ".harness/evidence/IM-03/adapter-live-run-2026-12-07.json",
-    "evidence_sha256": "5c7aa44d3021c66b6d04293eafa0b6a633e3c13d95de4a2e2df36762d86f5cfd",
-    "platform_response": "code=0；msg=success；http=200；message_id=om_x100b7e5da96d44a8de14149c8222790",
-    "conversation_type": "group",
-    "scenario": "飞书群内 @机器人",
-    "result": "本仓库 Adapter 真实调用平台并收到成功回执；此前 ADR-0002 的独立脚本等价口径对本次结论不再必需。"
-  }
+    "evidence_path": ".harness/evidence/PROD-01/live-probe-2026-12-15.json",
+    "evidence_sha256": "e023f6370b92cdcd6fae3c10d4aef9cb1543ec3d8fc1536a5a5ba58fa713a309",
+    "platform_response": "{\"ok\": true, \"http_status\": 200, \"code\": 0, \"msg\": \"success\", \"read_count\": 0}",
+    "conversation_type": "direct",
+    "scenario": "PROD-01 回执查询真机探针（飞书原路回复+read_users；钉钉过期键只读 readStatus）",
+    "result": "飞书发送与查询双 code=0；钉钉查询通道可达/鉴权通过但回执键超窗，如实 unavailable；入站路径未变（additive diff）"
+  },
+  "receipt_query_probe": [
+    {
+      "path": ".harness/evidence/PROD-01/live-probe-2026-12-15.json",
+      "sha256": "e023f6370b92cdcd6fae3c10d4aef9cb1543ec3d8fc1536a5a5ba58fa713a309",
+      "occurred_at": "2026-12-14T16:30:49.814889+00:00",
+      "platform": "feishu",
+      "availability": "available",
+      "result": "{\"ok\": true, \"http_status\": 200, \"code\": 0, \"msg\": \"success\", \"read_count\": 0}"
+    }
+  ]
 }
