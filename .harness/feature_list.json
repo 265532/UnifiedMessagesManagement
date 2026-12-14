@@ -3369,10 +3369,65 @@
         "结论写入设计文档变更记录（RA 起草、Owner 批准）"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_prod_read_semantics.py",
+            "contains": [
+              "PROD-04",
+              "PROD04_SPEC",
+              "read_mark_supported"
+            ]
+          },
+          {
+            "path": "docs/design/read-semantics-findings.md",
+            "contains": [
+              "PROD-04",
+              "钉钉",
+              "飞书",
+              "已读",
+              "未真机"
+            ]
+          },
+          {
+            "path": "docs/design/read-semantics-change-record.md",
+            "contains": [
+              "PROD-04",
+              "RA",
+              "批准"
+            ]
+          },
+          {
+            "path": ".harness/evidence/PROD-04/read-semantics.json",
+            "contains": [
+              "sha256",
+              "platforms",
+              "method",
+              "read_mark_supported"
+            ]
+          },
+          {
+            "path": "docs/testing/prod04-read-semantics-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "用例数",
+              "环境",
+              "证据路径",
+              "阈值",
+              "文档核实",
+              "真机"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_prod_read_semantics.py",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
