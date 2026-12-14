@@ -4,7 +4,16 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-14 DP-03 验证通过，27/32，G5 必需任务全过，gate G5 待 Owner 批准）
+## 当前交接（2026-12-14 gate G5 经 Owner 批准通过，G0~G5 全闭，27/32；下一任务 CL-03 规则待格式裁决）
+
+- **gate G5 通过**：Owner 本轮「批准，继续推进」即针对上一轮呈报的 gate G5 批准请求；`gate G5 --human-approved-by "廖俊健"` EXIT=0，证据 `.harness/evidence/G5/result.json`，gate_state 已登记。**G0~G5 全部闭合**；状态 27/32（G5 相位计数 3/5 含 Could 项 IM-07/ENH-01，不挡门）。
+- **剩余任务**：CL-02（12-17，演示视频，human，依赖已满足）、CL-03（12-18，决赛文档，依赖 DP-03 已满足）、CL-04（12-20，依赖 CL-02/03）、IM-07/ENH-01（Could/增强，停 Could 保 Must）。三者 verification.ready=false，均须先补规则单独提交。
+- **CL-03 格式口径待 Owner 裁决**：赛题原文 §4.2 允许「Markdown 或 PDF，不超过 15 页」；但 2026-11-26 DS-07 裁决有「不得重新引入 PDF / 页数门禁」口径（其语境为初赛 DS-07/G4）。CL-03 属决赛 G6，页数要求来自赛题原文与任务 DoD，两者关系须 Owner 明确：推荐 Markdown 源 + 渲染 PDF 双交付并实测 PDF 页数（赛题允许格式，真实测量非代理阈值）；备选纯 Markdown + 字符数代理口径（如实标注非实测页数）。未经裁决不冻结规则。
+- **push 仍受阻**：Owner 已批准；代理 10090 本轮探测仍未监听。本地领先远端 10 笔（含本次 G5 提交），远端 HEAD 699c84b 为直系祖先，fast-forward 无分叉；恢复后先 ls-remote 核对再推。
+
+**唯一推荐下一动作**：Owner 裁决 CL-03 格式与页数口径后，RA/Super 补齐 CL-03 验证规则（单独提交）→ 撰写决赛文档（部署指南并入 DP-03 成果）→ verify CL-03；CL-02 演示视频随后推进（12-17 截止，需录屏与人工复核）。
+
+## 历史交接（2026-12-14 DP-03 验证通过，27/32，已由顶部 G5 条目接续）
 
 - **DP-03 已验证通过**：规则先行单独提交 `7529e6e`（Super 新建受保护验证器 `check_deploy_guide.py` 8 项量化阈值 + feature_list 规则冻结，首跑如实 FAIL 0/8）；DevOps 基于 DP-02 两次演练真实命令撰写 `docs/deployment/deploy-guide.md`（59 条 bash 命令、8 章节、8 条故障排查全部来自真实失败历史、回滚含 -v 数据警示与备份、drill-1/2 drill.json SHA-256 绑定）。`check_deploy_guide --min-chars 6000 --min-commands 30 --min-troubleshoot 5` **PASS 8/8**；validate/scan-secrets/产品 226/Harness 33 均 0；`verify DP-03` EXIT=0（human_required=false），证据 `.harness/evidence/DP-03/result.json`。状态 **27/32**。
 - **G5 必需任务（DP-01/02/03）全部通过**；gate G5 human_approval_required=true，**待 Owner 批准后运行 `gate G5 --human-approved-by "廖俊健"`**。IM-07/ENH-01 为 Could/增强项，不挡 gate G5。
