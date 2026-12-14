@@ -46,6 +46,25 @@ class TransportError(RuntimeError):
     """网络或平台响应异常，调用方必须失败关闭。"""
 
 
+def get_json(url: str, headers: dict | None = None, timeout: float = 20.0):
+    """GET JSON，返回 (HTTP 状态码, 解析后的响应体)；4xx/5xx 也返回响应体（PROD-01 回执查询）。"""
+    request = urllib.request.Request(url, method="GET", headers=headers or {})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read().decode("utf-8", "replace")
+            status = response.status
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", "replace")
+        status = exc.code
+    except urllib.error.URLError as exc:
+        raise TransportError(f"网络不可达: {exc.reason}") from exc
+    try:
+        parsed = json.loads(raw) if raw.strip() else {}
+    except json.JSONDecodeError:
+        parsed = {"raw": raw}
+    return status, parsed
+
+
 def post_json(url: str, body: dict, headers: dict | None = None, timeout: float = 20.0):
     """POST JSON，返回 (HTTP 状态码, 解析后的响应体)；HTTP 4xx/5xx 也返回响应体。"""
     data = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -194,6 +213,16 @@ def make_dingtalk_transport(app_key: str, app_secret: str, timeout: float = 20.0
             body = dict(body)
             body.setdefault("http_status", status)
             return body
+        if channel == "receipt_query":
+            url = f"{DINGTALK_API}/v1.0/robot/oToMessages/readStatus?" + urlencode(
+                {"robotCode": payload["robot_code"], "processQueryKey": payload["receipt_key"]}
+            )
+            status, body = get_json(
+                url, headers={"x-acs-dingtalk-access-token": token.get()}, timeout=timeout
+            )
+            body = dict(body)
+            body.setdefault("http_status", status)
+            return {"ok": status == 200 and not body.get("code"), "response": body}
         raise TransportError(f"钉钉不支持的发送通道: {channel}")
 
     return transport
@@ -227,6 +256,19 @@ def make_feishu_transport(app_id: str, app_secret: str, timeout: float = 20.0, t
             body = dict(body)
             body.setdefault("http_status", status)
             return body
+        if channel == "receipt_query":
+            url = f"{FEISHU_API}/im/v1/messages/{payload['receipt_key']}/read_users?user_id_type=open_id"
+            status, body = get_json(
+                url, headers={"Authorization": f"Bearer {token.get()}"}, timeout=timeout
+            )
+            if body.get("code") == 99991668:
+                token.invalidate()
+                status, body = get_json(
+                    url, headers={"Authorization": f"Bearer {token.get()}"}, timeout=timeout
+                )
+            body = dict(body)
+            body.setdefault("http_status", status)
+            return {"ok": status == 200 and body.get("code") == 0, "response": body}
         raise TransportError(f"飞书不支持的发送通道: {channel}")
 
     return transport

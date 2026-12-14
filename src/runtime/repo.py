@@ -239,6 +239,25 @@ class RuntimeRepo:
             )
             return flatten(message)
 
+    def merge_content_json(self, message_id: int, patch: dict) -> dict:
+        """合并写入消息 payload_json.content（PROD-01 receipt_key 结构化留存）。
+
+        运行时 SQLite 以 payload_json 承载统一消息体（无独立 content_json 列），
+        本方法只合并 content 子对象，不改冻结契约表结构、不动状态与版本。
+        """
+        with self.lock:
+            current = self.store.get_message(message_id)
+            content = current.get("content") or {}
+            content.update(patch)
+            current["content"] = content
+            current.pop("message_id", None)
+            self.store.conn.execute(
+                "UPDATE messages SET payload_json=? WHERE id=?",
+                (json.dumps(current, ensure_ascii=False), message_id),
+            )
+            self.store.conn.commit()
+            return flatten(self.store.get_message(message_id))
+
     def todos(self, limit: int = 50, platform: str | None = None, status: str | None = None) -> dict:
         """跨平台待办聚合由核心 feedback 模块承担；items 对齐 /api/v1/todos 枚举。"""
         with self.lock:

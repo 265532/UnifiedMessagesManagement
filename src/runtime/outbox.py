@@ -17,6 +17,18 @@ from .repo import RuntimeRepo, flatten
 logger = logging.getLogger("runtime.outbox")
 
 
+def receipt_key_from_result(platform: str, result: dict) -> str | None:
+    """PROD-01：从发送响应提取回执查询键（钉钉 processQueryKey / 飞书出站 message_id）。"""
+    if not result.get("ok"):
+        return None
+    response = result.get("response") or {}
+    if platform == "dingtalk":
+        return response.get("processQueryKey") or None
+    if platform == "feishu":
+        return (response.get("data") or {}).get("message_id") or None
+    return None
+
+
 def describe_dingtalk(result: dict) -> str:
     response = result.get("response") or {}
     if result.get("ok"):
@@ -131,6 +143,13 @@ class OutboxSender:
             return self._fail(message_id, f"{type(exc).__name__}: {exc}")
 
         ok = bool(result.get("ok"))
+        if ok:
+            try:
+                receipt_key = receipt_key_from_result(message["platform"], result)
+                if receipt_key:
+                    self.repo.merge_content_json(message_id, {"receipt_key": receipt_key})
+            except Exception:  # noqa: BLE001 - 留存失败不影响发送结果，查询通道降级
+                logger.exception("receipt_key 留存失败 message_id=%s", message_id)
         if outbox_id:
             self.repo.mark_outbox(outbox_id, "sent" if ok else "failed")
         reason = (

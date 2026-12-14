@@ -1,16 +1,17 @@
 """后台工作进程（compose 的 worker 服务）：周期执行回执超时补偿。
 
 职责有意收窄，原因如下：
-- 只扫描 ``replied``：超过回执时限仍未确认的消息登记 ``receipt_timeout``，在失败列表中
-  保持可见（IM-06 的超时补偿由此有了周期执行者）。本进程没有平台查询通道，
-  因此不伪造回执，只登记超时。
+- 只扫描 ``replied``：超过回执时限仍未确认的消息先经 PROD-01 只读回执查询通道
+  尝试平台证据驱动 confirmed；查询不可用/失败/无权限时降级登记 ``receipt_timeout``，
+  在失败列表中保持可见，不伪造回执。
 - 不碰 ``replying``：发送线程运行在 API 进程内，两个进程之间没有共享锁。工作进程若在
   发送进行期间把 ``replying`` 改成 ``send_failed``，会与稍后返回的发送结果冲突。
   进程崩溃遗留的 ``replying`` 由 API 启动时的 ``recover_interrupted`` 处理。
 - 与 API 共用同一个 SQLite 文件（compose 中两个服务挂同一个 api-data 卷，WAL 模式）。
   API 进程内的事件推送不会包含本进程写入的记录，前端按 cursor 轮询时补拉。
 
-边界：本模块不连接任何平台、不读取平台凭据。
+边界：本模块只做只读回执查询（PROD-01），不做任何平台发送；凭据仅用于查询鉴权，
+缺凭据的平台查询通道缺席并降级为超时登记。
 """
 
 from __future__ import annotations
@@ -23,7 +24,10 @@ import threading
 import time
 from pathlib import Path
 
+from .credentials import load_credentials
+from .receipt_query import make_query
 from .repo import RuntimeRepo
+from .serve import build_adapters
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB = str(ROOT / ".runtime" / "unified.sqlite3")
@@ -52,6 +56,9 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
     repo = RuntimeRepo(args.db)
+    adapters = build_adapters(load_credentials())
+    repo.feedback.query = make_query(repo, adapters)
+    logger.info("回执查询通道装配: platforms=%s", ",".join(sorted(adapters)) or "none（降级为超时登记）")
 
     stopping = threading.Event()
 

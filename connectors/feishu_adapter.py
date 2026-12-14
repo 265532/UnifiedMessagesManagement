@@ -340,6 +340,14 @@ class FeishuAdapter(PlatformAdapter):
         ).hexdigest()
         return hmac.compare_digest(expected, incoming_sign)
 
+    def query_receipt(self, receipt_key: str) -> dict:
+        """PROD-01 只读回执查询（read_users，7d 窗口）；不做重试编排，失败由调用方降级。"""
+        if self._transport is None:
+            raise CredentialsMissing("未注入 transport；真机查询需人工批准与测试企业凭证")
+        if not receipt_key:
+            raise AdapterError("缺少 receipt_key（出站 message_id），拒绝查询")
+        return self._transport({"channel": "receipt_query", "receipt_key": receipt_key})
+
     def send(self, payload: dict) -> dict:
         """执行发送编排；真实网络调用必须由注入的 transport 完成。"""
         if not isinstance(payload, dict) or not isinstance(payload.get("body"), dict):
