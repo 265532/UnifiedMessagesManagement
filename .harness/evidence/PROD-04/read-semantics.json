@@ -1,0 +1,32 @@
+{
+  "task": "PROD-04",
+  "generated_at": "2026-12-14T20:50:00+08:00",
+  "method": "官方文档核实（钉钉/飞书开放平台，2026-12-14）+ 代码路径核实（connectors/、src/runtime/outbox.py）；未真机实测，真机核实须另行批准真实发送",
+  "sha256": {
+    "findings": "17a7ef08ee418c9b9a7ba2e18f794b3baddd12b14b29e788304d1f28ac0204fb",
+    "change_record": "0456b00230dface842c8798ca6dd75e43b8e94c9711f7c6f2d812cbae2c8996e"
+  },
+  "platforms": {
+    "钉钉": {
+      "read_mark_supported": "unsupported",
+      "basis": "官方文档无代用户标记已读写接口；未读消除取决于用户客户端行为",
+      "read_receipt_query": "supported_with_limits",
+      "receipt_api": "GET /v1.0/robot/oToMessages/readStatus（robotCode+processQueryKey，24h 窗口，企业内机器人发送消息权限）；群聊已读状态查询另有接口"
+    },
+    "飞书": {
+      "read_mark_supported": "unsupported",
+      "basis": "官方文档无代用户标记已读写接口；read_users 为发送者查询已读用户而非代 mark",
+      "read_receipt_query": "supported_with_limits",
+      "receipt_api": "GET /open-apis/im/v1/messages/:message_id/read_users（本机器人自发送、7d 窗口、须在会话内、不批量）；事件 im.message.message_read_v1 须订阅，WS 可达性须真机核实"
+    }
+  },
+  "implementation_gaps": [
+    "processQueryKey/出站 message_id 仅存在于 outbox 状态描述文本，未结构化留存",
+    "飞书 message_read 事件未订阅"
+  ],
+  "owner_approval": {
+    "approved_by": "廖俊健",
+    "recorded_at": "2026-12-14T20:48:00+08:00",
+    "basis": "Owner 当轮对话确认「批准写入」"
+  }
+}

@@ -3362,7 +3362,7 @@
       "due": "2026-12-15",
       "human_required": false,
       "depends_on": [],
-      "passes": false,
+      "passes": true,
       "dod": [
         "统一入口回复后平台侧会话状态行为核实并文档化",
         "平台支持标记已读则评估接入并归档结论；不支持则如实登记边界",
@@ -3429,7 +3429,56 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-14T12:38:05.552071+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/PROD-04/result.json",
+        "record_sha256": "5df95a24f3a84b3a4254ad16d4400df074616b7f29490c1ee4362ab46e086c64",
+        "files": [
+          {
+            "path": ".harness/scripts/check_prod_read_semantics.py",
+            "sha256": "3aedb47dd33d6773fd7d5ac53d58b496a7267b747714f341f337f891b7f67f4f"
+          },
+          {
+            "path": "docs/design/read-semantics-findings.md",
+            "sha256": "17a7ef08ee418c9b9a7ba2e18f794b3baddd12b14b29e788304d1f28ac0204fb"
+          },
+          {
+            "path": "docs/design/read-semantics-change-record.md",
+            "sha256": "0456b00230dface842c8798ca6dd75e43b8e94c9711f7c6f2d812cbae2c8996e"
+          },
+          {
+            "path": ".harness/evidence/PROD-04/read-semantics.json",
+            "sha256": "1b3f0f5c98e5c971f09518ea442692c96f5d228b7554680bca2b2001eb99bea0"
+          },
+          {
+            "path": "docs/testing/prod04-read-semantics-report.md",
+            "sha256": "13544e587e7b06c33ecf94cee19f39c888e0ef75c0065bd21c9754115c2bf8a8"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_prod_read_semantics.py",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "PROD-05",
