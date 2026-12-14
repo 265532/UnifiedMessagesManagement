@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "task": "DP-02",
+  "drill": 2,
+  "environment": {
+    "env_id": "UMDrill-2B",
+    "type": "wsl2-fresh-distro",
+    "os": "Ubuntu 22.04.5 LTS",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "clean_baseline": {
+      "fresh_environment": true,
+      "docker_preinstalled": false,
+      "import_info": {
+        "rootfs_tar_sha256": "fb7b9525403858c9190392fe55ccaa8c2c54ded9ab452eeb8c26ce839a531b3c",
+        "wsl_version": "3.0.5.0",
+        "note": "drill-2 重跑用全新发行版（UMDrill-2 首跑因 PyPI 读超时 build 失败，记录保留）；local-direct 取当前本地包；已启用 systemd 并禁用 Windows PATH 互操作",
+        "wsl_kernel": "6.18.58.1-1",
+        "storage": "C:\\WSLDrills\\UMDrill-2B",
+        "env_id": "UMDrill-2B",
+        "imported_at": "2026-12-14T16:03:36+08:00",
+        "rootfs": "ubuntu:22.04 via docker.m.daocloud.io/library/ubuntu:22.04",
+        "rootfs_digest": "sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb"
+      }
+    }
+  },
+  "started_at": "2026-12-14T08:03:44+00:00",
+  "finished_at": "2026-12-14T08:08:15+00:00",
+  "duration_seconds": 271,
+  "package": {
+    "source": "local-direct /mnt/c/doc/project/UnifiedMessagesManagement (drill of current local package)",
+    "url": "/mnt/c/doc/project/UnifiedMessagesManagement",
+    "commit": "d2f6dd662c8847702fdfb257cbaf155fd1d95cf6",
+    "deviation": true
+  },
+  "phases": [
+    {
+      "name": "install-docker",
+      "commands": [
+        {
+          "cmd": "printf 'deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy main restricted universe multiverse\\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-updates main restricted universe multiverse\\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-backports main restricted universe multiverse\\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-security main restricted universe multiverse\\n' > /etc/apt/sources.list",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "apt-get update",
+          "exit_code": 0,
+          "seconds": 11
+        },
+        {
+          "cmd": "apt-get install -y ca-certificates python3 git curl gnupg",
+          "exit_code": 0,
+          "seconds": 26
+        },
+        {
+          "cmd": "install -m 0755 -d /etc/apt/keyrings && curl -fsSL http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu/gpg -o /tmp/docker.gpg.asc && gpg --batch --yes --dearmor -o /etc/apt/keyrings/docker.gpg /tmp/docker.gpg.asc",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu jammy stable' > /etc/apt/sources.list.d/docker.list",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "apt-get update",
+          "exit_code": 0,
+          "seconds": 4
+        },
+        {
+          "cmd": "apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
+          "exit_code": 0,
+          "seconds": 34
+        },
+        {
+          "cmd": "mkdir -p /etc/docker && printf '{\"registry-mirrors\":[\"https://docker.m.daocloud.io\"]}\\n' > /etc/docker/daemon.json",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "mountpoint -q /sys/fs/cgroup || mount -t cgroup2 none /sys/fs/cgroup",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "mkdir -p /var/log && (nohup dockerd > /var/log/dockerd.log 2>&1 &) && sleep 5",
+          "exit_code": 0,
+          "seconds": 5
+        },
+        {
+          "cmd": "for i in $(seq 1 45); do docker info >/dev/null 2>&1 && break; sleep 2; done; docker info >/dev/null 2>&1",
+          "exit_code": 0,
+          "seconds": 1
+        },
+        {
+          "cmd": "tail -20 /var/log/dockerd.log",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "docker version",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "docker compose version",
+          "exit_code": 0,
+          "seconds": 0
+        }
+      ]
+    },
+    {
+      "name": "fetch-package",
+      "commands": [
+        {
+          "cmd": "git clone --branch harness/bootstrap /mnt/c/doc/project/UnifiedMessagesManagement /opt/umm",
+          "exit_code": 0,
+          "seconds": 1
+        },
+        {
+          "cmd": "git -C /opt/umm rev-parse HEAD",
+          "exit_code": 0,
+          "seconds": 0
+        }
+      ]
+    },
+    {
+      "name": "compose-up",
+      "commands": [
+        {
+          "cmd": "prepare .env (drill-only random values, redacted)",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "docker compose up -d --wait --wait-timeout 300",
+          "exit_code": 0,
+          "seconds": 91
+        }
+      ]
+    },
+    {
+      "name": "build-or-load",
+      "commands": [
+        {
+          "cmd": "curl -s -o /dev/null -m 20 -w '%{http_code}' https://registry.npmmirror.com/vue > /tmp/npm-mirror-code.txt; echo npmmirror=$(cat /tmp/npm-mirror-code.txt)",
+          "exit_code": 0,
+          "seconds": 1
+        },
+        {
+          "cmd": "curl -s -o /dev/null -m 20 -w '%{http_code}' https://registry.npmjs.org/vue > /tmp/npmjs-code.txt; echo npmjs=$(cat /tmp/npmjs-code.txt)",
+          "exit_code": 0,
+          "seconds": 3
+        },
+        {
+          "cmd": "if [ \"$(cat /tmp/npm-mirror-code.txt)\" != '200' ] && [ \"$(cat /tmp/npmjs-code.txt)\" = '200' ]; then sed -i 's|https://registry.npmmirror.com|https://registry.npmjs.org|g' '/opt/umm/web/package-lock.json'; echo 'lockfile registry rewritten to npmjs (npmmirror unreachable)'; else echo 'keep original lockfile registry'; fi",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "docker compose build --no-cache",
+          "exit_code": 0,
+          "seconds": 80
+        }
+      ]
+    },
+    {
+      "name": "health-check",
+      "commands": [
+        {
+          "cmd": "printf 'services:\\n  api:\\n    volumes:\\n      - ./.harness/evidence:/app/.harness/evidence:ro\\n' > '/opt/umm/docker-compose.override.yml'",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
+          "cmd": "python3 scripts/deploy_health_check.py --skip-build",
+          "exit_code": 0,
+          "seconds": 14
+        }
+      ]
+    }
+  ],
+  "health": {
+    "services": [
+      {
+        "service": "web",
+        "state": "running",
+        "health": "healthy",
+        "ok": true
+      },
+      {
+        "service": "api",
+        "state": "running",
+        "health": "healthy",
+        "ok": true
+      },
+      {
+        "service": "worker",
+        "state": "running",
+        "health": "none",
+        "ok": true
+      },
+      {
+        "service": "mysql",
+        "state": "running",
+        "health": "healthy",
+        "ok": true
+      },
+      {
+        "service": "redis",
+        "state": "running",
+        "health": "healthy",
+        "ok": true
+      },
+      {
+        "service": "nginx",
+        "state": "running",
+        "health": "healthy",
+        "ok": true
+      }
+    ],
+    "checks": [
+      {
+        "name": "边缘代理可达应用健康端点",
+        "http_code": 200,
+        "ok": true
+      },
+      {
+        "name": "首页由前端静态站返回",
+        "http_code": 200,
+        "ok": true
+      },
+      {
+        "name": "未登录访问受保护接口返回 401",
+        "http_code": 401,
+        "ok": true
+      },
+      {
+        "name": "管理员登录",
+        "http_code": 200,
+        "ok": true
+      },
+      {
+        "name": "登录后拉取消息列表",
+        "http_code": 200,
+        "ok": true
+      },
+      {
+        "name": "登录后拉取待办聚合",
+        "http_code": 200,
+        "ok": true
+      },
+      {
+        "name": "WebSocket 升级请求经代理到达应用",
+        "http_code": null,
+        "ok": true
+      }
+    ]
+  },
+  "failures": [],
+  "extra": {
+    "worker_loop": {
+      "ok": true,
+      "note": "worker 日志中出现至少一轮「补偿完成」",
+      "tail": "worker-1  | 2026-12-14 08:07:45,985 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\nworker-1  | 2026-12-14 08:08:00,986 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0"
+    },
+    "image_tests": {
+      "ok": true,
+      "tests": 226,
+      "exit_code": 0
+    },
+    "teardown": {
+      "command": "docker compose down -v --remove-orphans",
+      "exit_code": 0,
+      "seconds": 3.0,
+      "tail": " Container umm-worker-1 Stopping \n Container umm-nginx-1 Stopping \n Container umm-worker-1 Stopped \n Container umm-worker-1 Removing \n Container umm-worker-1 Removed \n Container umm-nginx-1 Stopped \n Container umm-nginx-1 Removing \n Container umm-nginx-1 Removed \n Container umm-web-1 Stopping \n Container umm-api-1 Stopping \n Container umm-web-1 Stopped \n Container umm-web-1 Removing \n Container umm-web-1 Removed \n Container umm-api-1 Stopped \n Container umm-api-1 Removing \n Container umm-api-1 Removed \n Container umm-redis-1 Stopping \n Container umm-mysql-1 Stopping \n Container umm-redis-1 Stopped \n Container umm-redis-1 Removing \n Container umm-redis-1 Removed \n Container umm-mysql-1 Stopped \n Container umm-mysql-1 Removing \n Container umm-mysql-1 Removed \n Volume umm_mysql-data Removing \n Volume umm_redis-data Removing \n Volume umm_api-data Removing \n Network umm_default Removing \n Volume umm_mysql-data Removed \n Volume umm_redis-data Removed \n Volume umm_api-data Removed \n Network umm_default Removed "
+    }
+  },
+  "operator": "DevOps-Agent",
+  "limitations": [
+    "演练环境为本机全新导入的 WSL2 发行版，内核与比赛指定服务器不同；本证据不冒充比赛指定服务器实测",
+    "容器内未配置平台凭据，未连接飞书/钉钉，平台收发不在本次演练范围",
+    "应用数据仍为 api-data 卷中的 SQLite；MySQL/Redis 随包启动并通过健康检查，应用尚未接入"
+  ]
+}

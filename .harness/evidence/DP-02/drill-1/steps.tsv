@@ -1,19 +1,24 @@
 install-docker	0	0	printf 'deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy main restricted universe multiverse\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-updates main restricted universe multiverse\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-backports main restricted universe multiverse\ndeb http://mirrors.tuna.tsinghua.edu.cn/ubuntu jammy-security main restricted universe multiverse\n' > /etc/apt/sources.list
-install-docker	0	4	apt-get update
-install-docker	0	100	apt-get install -y ca-certificates python3 git curl gnupg
-install-docker	0	0	install -m 0755 -d /etc/apt/keyrings && curl -fsSL http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu/gpg -o /tmp/docker.gpg.asc && gpg --batch --yes --dearmor -o /etc/apt/keyrings/docker.gpg /tmp/docker.gpg.asc
+install-docker	0	9	apt-get update
+install-docker	0	18	apt-get install -y ca-certificates python3 git curl gnupg
+install-docker	0	1	install -m 0755 -d /etc/apt/keyrings && curl -fsSL http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu/gpg -o /tmp/docker.gpg.asc && gpg --batch --yes --dearmor -o /etc/apt/keyrings/docker.gpg /tmp/docker.gpg.asc
 install-docker	0	0	echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu jammy stable' > /etc/apt/sources.list.d/docker.list
-install-docker	0	2	apt-get update
-install-docker	0	155	apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+install-docker	0	3	apt-get update
+install-docker	0	34	apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 install-docker	0	0	mkdir -p /etc/docker && printf '{"registry-mirrors":["https://docker.m.daocloud.io"]}\n' > /etc/docker/daemon.json
 install-docker	0	0	mountpoint -q /sys/fs/cgroup || mount -t cgroup2 none /sys/fs/cgroup
 install-docker	0	5	mkdir -p /var/log && (nohup dockerd > /var/log/dockerd.log 2>&1 &) && sleep 5
-install-docker	0	10	for i in $(seq 1 45); do docker info >/dev/null 2>&1 && break; sleep 2; done; docker info >/dev/null 2>&1
+install-docker	0	0	for i in $(seq 1 45); do docker info >/dev/null 2>&1 && break; sleep 2; done; docker info >/dev/null 2>&1
 install-docker	0	0	tail -20 /var/log/dockerd.log
 install-docker	0	0	docker version
 install-docker	0	0	docker compose version
-fetch-package	128	33	git clone --branch harness/bootstrap https://github.com/265532/UnifiedMessagesManagement.git /opt/umm
-fetch-package	0	2	git clone --branch harness/bootstrap /mnt/e/WorkBuddyChats/JJBook/UnifiedMessagesManagement /opt/umm
+fetch-package	0	1	git clone --branch harness/bootstrap /mnt/c/doc/project/UnifiedMessagesManagement /opt/umm
 fetch-package	0	0	git -C /opt/umm rev-parse HEAD
 compose-up	0	0	prepare .env (drill-only random values, redacted)
-build-or-load	0	0	sed -i 's|https://registry.npmmirror.com|https://registry.npmjs.org|g' '/opt/umm/web/package-lock.json'
+build-or-load	0	1	curl -s -o /dev/null -m 20 -w '%{http_code}' https://registry.npmmirror.com/vue > /tmp/npm-mirror-code.txt; echo npmmirror=$(cat /tmp/npm-mirror-code.txt)
+build-or-load	0	4	curl -s -o /dev/null -m 20 -w '%{http_code}' https://registry.npmjs.org/vue > /tmp/npmjs-code.txt; echo npmjs=$(cat /tmp/npmjs-code.txt)
+build-or-load	0	0	if [ "$(cat /tmp/npm-mirror-code.txt)" != '200' ] && [ "$(cat /tmp/npmjs-code.txt)" = '200' ]; then sed -i 's|https://registry.npmmirror.com|https://registry.npmjs.org|g' '/opt/umm/web/package-lock.json'; echo 'lockfile registry rewritten to npmjs (npmmirror unreachable)'; else echo 'keep original lockfile registry'; fi
+build-or-load	0	158	docker compose build --no-cache
+compose-up	0	139	docker compose up -d --wait --wait-timeout 300
+health-check	0	0	printf 'services:\n  api:\n    volumes:\n      - ./.harness/evidence:/app/.harness/evidence:ro\n' > '/opt/umm/docker-compose.override.yml'
+health-check	0	17	python3 scripts/deploy_health_check.py --skip-build

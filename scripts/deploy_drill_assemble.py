@@ -107,7 +107,7 @@ def main() -> int:
             "source": source,
             "url": args.repo_url,
             "commit": read(out / "package-commit.txt"),
-            "deviation": source.startswith("local-fallback"),
+            "deviation": source.startswith("local-fallback") or source.startswith("local-direct"),
         },
         "phases": list(phases.values()),
         "health": {"services": services, "checks": checks},

@@ -1,0 +1,11 @@
+{
+  "rootfs_tar_sha256": "fb7b9525403858c9190392fe55ccaa8c2c54ded9ab452eeb8c26ce839a531b3c",
+  "note": "drill-1 重跑用全新发行版（UMDrill-1 首跑因健康检查器未挂载 QA-03 证据而 image_tests 失败，记录保留；未删除任何已有发行版）；已启用 systemd 并禁用 Windows PATH 互操作",
+  "imported_at": "2026-12-14T15:36:10+08:00",
+  "rootfs": "ubuntu:22.04 via docker.m.daocloud.io/library/ubuntu:22.04",
+  "wsl_kernel": "6.18.58.1-1",
+  "rootfs_digest": "sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
+  "storage": "C:\\WSLDrills\\UMDrill-1B",
+  "wsl_version": "3.0.5.0",
+  "env_id": "UMDrill-1B"
+}

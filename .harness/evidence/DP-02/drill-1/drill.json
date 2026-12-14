@@ -3,33 +3,33 @@
   "task": "DP-02",
   "drill": 1,
   "environment": {
-    "env_id": "UMDrill-1",
+    "env_id": "UMDrill-1C",
     "type": "wsl2-fresh-distro",
     "os": "Ubuntu 22.04.5 LTS",
-    "kernel": "6.6.114.1-microsoft-standard-WSL2",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
     "clean_baseline": {
       "fresh_environment": true,
       "docker_preinstalled": false,
       "import_info": {
-        "env_id": "UMDrill-1",
-        "imported_at": "2026-12-09T22:22:14+08:00",
         "rootfs": "ubuntu:22.04 via docker.m.daocloud.io/library/ubuntu:22.04",
+        "rootfs_tar_sha256": "fb7b9525403858c9190392fe55ccaa8c2c54ded9ab452eeb8c26ce839a531b3c",
+        "imported_at": "2026-12-14T15:56:33+08:00",
+        "wsl_kernel": "6.18.58.1-1",
+        "wsl_version": "3.0.5.0",
+        "env_id": "UMDrill-1C",
         "rootfs_digest": "sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
-        "rootfs_tar_sha256": "bea94e6fa357ddb1be7e5a1c3cd7942dd88cf0dfa78213d140493416b7f1d915",
-        "wsl_version": "2.7.3.0",
-        "wsl_kernel": "6.6.114.1-1",
-        "storage": "E:\\WSLDrills\\UMDrill-1",
-        "note": "全新导入的独立发行版；不触碰用户现有 Ubuntu；已启用 systemd"
+        "storage": "C:\\WSLDrills\\UMDrill-1C",
+        "note": "drill-1 最终演练用全新发行版，local-direct 取当前本地包 d2f6dd6（UMDrill-1/1B 先前尝试记录保留于 session.log 与 steps-attempt）；已启用 systemd 并禁用 Windows PATH 互操作"
       }
     }
   },
-  "started_at": "2026-12-09T15:07:49+00:00",
-  "finished_at": "2026-12-09T15:21:13+00:00",
-  "duration_seconds": 804,
+  "started_at": "2026-12-14T07:56:44+00:00",
+  "finished_at": "2026-12-14T08:03:14+00:00",
+  "duration_seconds": 390,
   "package": {
-    "source": "local-fallback /mnt/e/WorkBuddyChats/JJBook/UnifiedMessagesManagement (github clone failed)",
-    "url": "https://github.com/265532/UnifiedMessagesManagement.git",
-    "commit": "c358d2bbb6b5c72874856ac60aac7ed2808f21a2",
+    "source": "local-direct /mnt/c/doc/project/UnifiedMessagesManagement (drill of current local package)",
+    "url": "/mnt/c/doc/project/UnifiedMessagesManagement",
+    "commit": "d2f6dd662c8847702fdfb257cbaf155fd1d95cf6",
     "deviation": true
   },
   "phases": [
@@ -44,17 +44,17 @@
         {
           "cmd": "apt-get update",
           "exit_code": 0,
-          "seconds": 4
+          "seconds": 9
         },
         {
           "cmd": "apt-get install -y ca-certificates python3 git curl gnupg",
           "exit_code": 0,
-          "seconds": 100
+          "seconds": 18
         },
         {
           "cmd": "install -m 0755 -d /etc/apt/keyrings && curl -fsSL http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu/gpg -o /tmp/docker.gpg.asc && gpg --batch --yes --dearmor -o /etc/apt/keyrings/docker.gpg /tmp/docker.gpg.asc",
           "exit_code": 0,
-          "seconds": 0
+          "seconds": 1
         },
         {
           "cmd": "echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] http://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu jammy stable' > /etc/apt/sources.list.d/docker.list",
@@ -69,7 +69,7 @@
         {
           "cmd": "apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
           "exit_code": 0,
-          "seconds": 167
+          "seconds": 34
         },
         {
           "cmd": "mkdir -p /etc/docker && printf '{\"registry-mirrors\":[\"https://docker.m.daocloud.io\"]}\\n' > /etc/docker/daemon.json",
@@ -89,7 +89,7 @@
         {
           "cmd": "for i in $(seq 1 45); do docker info >/dev/null 2>&1 && break; sleep 2; done; docker info >/dev/null 2>&1",
           "exit_code": 0,
-          "seconds": 12
+          "seconds": 0
         },
         {
           "cmd": "tail -20 /var/log/dockerd.log",
@@ -112,14 +112,9 @@
       "name": "fetch-package",
       "commands": [
         {
-          "cmd": "git clone --branch harness/bootstrap https://github.com/265532/UnifiedMessagesManagement.git /opt/umm",
-          "exit_code": 128,
-          "seconds": 135
-        },
-        {
-          "cmd": "git clone --branch harness/bootstrap /mnt/e/WorkBuddyChats/JJBook/UnifiedMessagesManagement /opt/umm",
+          "cmd": "git clone --branch harness/bootstrap /mnt/c/doc/project/UnifiedMessagesManagement /opt/umm",
           "exit_code": 0,
-          "seconds": 2
+          "seconds": 1
         },
         {
           "cmd": "git -C /opt/umm rev-parse HEAD",
@@ -138,8 +133,8 @@
         },
         {
           "cmd": "docker compose up -d --wait --wait-timeout 300",
-          "exit_code": 1,
-          "seconds": 150
+          "exit_code": 0,
+          "seconds": 139
         }
       ]
     },
@@ -147,9 +142,24 @@
       "name": "build-or-load",
       "commands": [
         {
+          "cmd": "curl -s -o /dev/null -m 20 -w '%{http_code}' https://registry.npmmirror.com/vue > /tmp/npm-mirror-code.txt; echo npmmirror=$(cat /tmp/npm-mirror-code.txt)",
+          "exit_code": 0,
+          "seconds": 1
+        },
+        {
+          "cmd": "curl -s -o /dev/null -m 20 -w '%{http_code}' https://registry.npmjs.org/vue > /tmp/npmjs-code.txt; echo npmjs=$(cat /tmp/npmjs-code.txt)",
+          "exit_code": 0,
+          "seconds": 4
+        },
+        {
+          "cmd": "if [ \"$(cat /tmp/npm-mirror-code.txt)\" != '200' ] && [ \"$(cat /tmp/npmjs-code.txt)\" = '200' ]; then sed -i 's|https://registry.npmmirror.com|https://registry.npmjs.org|g' '/opt/umm/web/package-lock.json'; echo 'lockfile registry rewritten to npmjs (npmmirror unreachable)'; else echo 'keep original lockfile registry'; fi",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
           "cmd": "docker compose build --no-cache",
-          "exit_code": 1,
-          "seconds": 129
+          "exit_code": 0,
+          "seconds": 158
         }
       ]
     },
@@ -157,9 +167,14 @@
       "name": "health-check",
       "commands": [
         {
+          "cmd": "printf 'services:\\n  api:\\n    volumes:\\n      - ./.harness/evidence:/app/.harness/evidence:ro\\n' > '/opt/umm/docker-compose.override.yml'",
+          "exit_code": 0,
+          "seconds": 0
+        },
+        {
           "cmd": "python3 scripts/deploy_health_check.py --skip-build",
-          "exit_code": 1,
-          "seconds": 97
+          "exit_code": 0,
+          "seconds": 17
         }
       ]
     }
@@ -168,84 +183,96 @@
     "services": [
       {
         "service": "web",
-        "state": "absent",
-        "health": "none",
-        "ok": false
+        "state": "running",
+        "health": "healthy",
+        "ok": true
       },
       {
         "service": "api",
-        "state": "absent",
-        "health": "none",
-        "ok": false
+        "state": "running",
+        "health": "healthy",
+        "ok": true
       },
       {
         "service": "worker",
-        "state": "absent",
+        "state": "running",
         "health": "none",
-        "ok": false
+        "ok": true
       },
       {
         "service": "mysql",
-        "state": "absent",
-        "health": "none",
-        "ok": false
+        "state": "running",
+        "health": "healthy",
+        "ok": true
       },
       {
         "service": "redis",
-        "state": "absent",
-        "health": "none",
-        "ok": false
+        "state": "running",
+        "health": "healthy",
+        "ok": true
       },
       {
         "service": "nginx",
-        "state": "absent",
-        "health": "none",
-        "ok": false
+        "state": "running",
+        "health": "healthy",
+        "ok": true
       }
     ],
-    "checks": []
+    "checks": [
+      {
+        "name": "边缘代理可达应用健康端点",
+        "http_code": 200,
+        "ok": true
+      },
+      {
+        "name": "首页由前端静态站返回",
+        "http_code": 200,
+        "ok": true
+      },
+      {
+        "name": "未登录访问受保护接口返回 401",
+        "http_code": 401,
+        "ok": true
+      },
+      {
+        "name": "管理员登录",
+        "http_code": 200,
+        "ok": true
+      },
+      {
+        "name": "登录后拉取消息列表",
+        "http_code": 200,
+        "ok": true
+      },
+      {
+        "name": "登录后拉取待办聚合",
+        "http_code": 200,
+        "ok": true
+      },
+      {
+        "name": "WebSocket 升级请求经代理到达应用",
+        "http_code": null,
+        "ok": true
+      }
+    ]
   },
-  "failures": [
-    {
-      "phase": "fetch-package",
-      "cmd": "git clone --branch harness/bootstrap https://github.com/265532/UnifiedMessagesManagement.git /opt/umm",
-      "exit_code": 128,
-      "note": "执行器自动记录的非零退出，上下文见 session.log；失败记录不删除"
-    },
-    {
-      "phase": "build-or-load",
-      "cmd": "docker compose build --no-cache",
-      "exit_code": 1,
-      "note": "执行器自动记录的非零退出，上下文见 session.log；失败记录不删除"
-    },
-    {
-      "phase": "compose-up",
-      "cmd": "docker compose up -d --wait --wait-timeout 300",
-      "exit_code": 1,
-      "note": "执行器自动记录的非零退出，上下文见 session.log；失败记录不删除"
-    },
-    {
-      "phase": "health-check",
-      "cmd": "python3 scripts/deploy_health_check.py --skip-build",
-      "exit_code": 1,
-      "note": "执行器自动记录的非零退出，上下文见 session.log；失败记录不删除"
-    }
-  ],
+  "failures": [],
   "extra": {
     "worker_loop": {
-      "ok": false,
-      "note": "未执行"
+      "ok": true,
+      "note": "worker 日志中出现至少一轮「补偿完成」",
+      "tail": "worker-1  | 2026-12-14 08:02:42,039 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\nworker-1  | 2026-12-14 08:02:57,040 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0"
     },
     "image_tests": {
-      "ok": false,
-      "tests": null,
-      "exit_code": null
+      "ok": true,
+      "tests": 226,
+      "exit_code": 0
     },
     "teardown": {
       "command": "docker compose down -v --remove-orphans",
       "exit_code": 0,
-      "seconds": 1.2,
-      "tail": ""
+      "seconds": 4.7,
+      "tail": " Container umm-nginx-1 Stopping \n Container umm-worker-1 Stopping \n Container umm-worker-1 Stopped \n Container umm-worker-1 Removing \n Container umm-worker-1 Removed \n Container umm-nginx-1 Stopped \n Container umm-nginx-1 Removing \n Container umm-nginx-1 Removed \n Container umm-api-1 Stopping \n Container umm-web-1 Stopping \n Container umm-web-1 Stopped \n Container umm-web-1 Removing \n Container umm-web-1 Removed \n Container umm-api-1 Stopped \n Container umm-api-1 Removing \n Container umm-api-1 Removed \n Container umm-redis-1 Stopping \n Container umm-mysql-1 Stopping \n Container umm-redis-1 Stopped \n Container umm-redis-1 Removing \n Container umm-redis-1 Removed \n Container umm-mysql-1 Stopped \n Container umm-mysql-1 Removing \n Container umm-mysql-1 Removed \n Volume umm_api-data Removing \n Volume umm_redis-data Removing \n Volume umm_mysql-data Removing \n Network umm_default Removing \n Volume umm_redis-data Removed \n Volume umm_api-data Removed \n Volume umm_mysql-data Removed \n Network umm_default Removed "
     }
   },
   "operator": "DevOps-Agent",

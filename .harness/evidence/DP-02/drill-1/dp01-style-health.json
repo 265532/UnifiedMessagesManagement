@@ -1,18 +1,18 @@
 {
   "meta": {
     "command": "python scripts/deploy_health_check.py --skip-build",
-    "environment": "Linux 6.6.114.1-microsoft-standard-WSL2 (x86_64); Python 3.10.12; Docker Desktop（Linux 容器）",
-    "docker_version": "client=29.10.1 server=29.10.1",
+    "environment": "Linux 6.18.58.1-microsoft-standard-WSL2 (x86_64); Python 3.10.12; Docker Desktop（Linux 容器）",
+    "docker_version": "client=29.10.2 server=29.10.2",
     "compose_version": "5.8.1",
-    "git_head": "c358d2bbb6b5c72874856ac60aac7ed2808f21a2",
-    "working_tree_dirty": false,
-    "generated_at": "2026-12-09T15:19:44+00:00",
+    "git_head": "d2f6dd662c8847702fdfb257cbaf155fd1d95cf6",
+    "working_tree_dirty": true,
+    "generated_at": "2026-12-14T08:02:58+00:00",
     "platform_credentials": "未配置（容器内 adapters=none，本次不连接任何平台）",
     "base_images": {
       "python:3.12-slim": "Error response from daemon: No such image: python:3.12-slim",
       "node:22-alpine": "Error response from daemon: No such image: node:22-alpine",
       "nginx:alpine": "Error response from daemon: No such image: nginx:alpine",
-      "nginx:stable": "[\"nginx@sha256:755983e0e0e568e4c86297cc91485d7a6f9fb73e42d8a19cdba3eac9e8b8cfc9\"]",
+      "nginx:stable": "[\"nginx@sha256:088bc2f2861b61e57216d337d36b6efc308f17946fb3fcbe547e0e809e562e03\"]",
       "mysql:8": "[\"mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378\"]",
       "redis:7": "[\"redis@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738\"]"
     },
@@ -30,74 +30,142 @@
   },
   "up": {
     "command": "docker compose up -d --wait --wait-timeout 300",
-    "exit_code": 1,
-    "seconds": 84.1,
-    "tail": "#22 ...\n#15 [web build 4/6] RUN npm ci\n#15 74.36 npm notice\n#15 74.36 npm notice New major version of npm available! 10.9.9 -> 12.2.3\n#15 74.36 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\n#15 74.36 npm notice To update run: npm install -g npm@12.2.3\n#15 74.36 npm notice\n#15 74.36 npm error Exit handler never called!\n#15 74.36 npm error This is an error with npm itself. Please report this error at:\n#15 74.36 npm error   <https://github.com/npm/cli/issues>\n#15 74.36 npm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-09T15_19_50_796Z-debug-0.log\n#15 ERROR: process \"/bin/sh -c npm ci\" did not complete successfully: exit code: 1\n#22 [worker 5/8] RUN pip install --no-cache-dir -r deploy/requirements.txt\n#22 70.73 Collecting attrs>=17.3.0 (from aiohttp>=3.10.0->dingtalk-stream==0.24.3->-r deploy/requirements.txt (line 10))\n#22 70.96   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)\n#22 CANCELED\n------\n > [web build 4/6] RUN npm ci:\n74.36 npm notice\n74.36 npm notice New major version of npm available! 10.9.9 -> 12.2.3\n74.36 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\n74.36 npm notice To update run: npm install -g npm@12.2.3\n74.36 npm notice\n74.36 npm error Exit handler never called!\n74.36 npm error This is an error with npm itself. Please report this error at:\n74.36 npm error   <https://github.com/npm/cli/issues>\n74.36 npm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-09T15_19_50_796Z-debug-0.log\n------\n Image umm-web Building \n Image umm-api Building \n Image umm-worker Building \nDockerfile:8\n--------------------\n   6 |     \n   7 |     COPY package.json package-lock.json ./\n   8 | >>> RUN npm ci\n   9 |     \n  10 |     COPY . .\n--------------------\ntarget web: failed to solve: process \"/bin/sh -c npm ci\" did not complete successfully: exit code: 1"
+    "exit_code": 0,
+    "seconds": 7.4,
+    "tail": " Container umm-worker-1 Running \n Container umm-mysql-1 Running \n Container umm-redis-1 Running \n Container umm-nginx-1 Running \n Container umm-web-1 Running \n Container umm-api-1 Recreate \n Container umm-api-1 Recreated \n Container umm-web-1 Waiting \n Container umm-redis-1 Waiting \n Container umm-mysql-1 Waiting \n Container umm-redis-1 Healthy \n Container umm-web-1 Healthy \n Container umm-mysql-1 Healthy \n Container umm-api-1 Starting \n Container umm-api-1 Started \n Container umm-api-1 Waiting \n Container umm-api-1 Healthy \n Container umm-web-1 Waiting \n Container umm-api-1 Waiting \n Container umm-worker-1 Waiting \n Container umm-mysql-1 Waiting \n Container umm-redis-1 Waiting \n Container umm-nginx-1 Waiting \n Container umm-api-1 Healthy \n Container umm-worker-1 Healthy \n Container umm-mysql-1 Healthy \n Container umm-web-1 Healthy \n Container umm-nginx-1 Healthy \n Container umm-redis-1 Healthy "
   },
   "health": [
     {
       "service": "web",
       "required": false,
       "source": "docker inspect",
-      "ok": false,
-      "state": "absent",
-      "health": "none"
+      "state": "running",
+      "health": "healthy",
+      "ok": true
     },
     {
       "service": "api",
       "required": true,
       "source": "docker inspect",
-      "ok": false,
-      "state": "absent",
-      "health": "none"
+      "state": "running",
+      "health": "healthy",
+      "ok": true
     },
     {
       "service": "worker",
       "required": false,
       "source": "docker inspect",
-      "ok": false,
-      "state": "absent",
-      "health": "none"
+      "state": "running",
+      "health": "none",
+      "ok": true
     },
     {
       "service": "mysql",
       "required": true,
       "source": "docker inspect",
-      "ok": false,
-      "state": "absent",
-      "health": "none"
+      "state": "running",
+      "health": "healthy",
+      "ok": true
     },
     {
       "service": "redis",
       "required": true,
       "source": "docker inspect",
-      "ok": false,
-      "state": "absent",
-      "health": "none"
+      "state": "running",
+      "health": "healthy",
+      "ok": true
     },
     {
       "service": "nginx",
       "required": true,
       "source": "docker inspect",
-      "ok": false,
-      "state": "absent",
-      "health": "none"
+      "state": "running",
+      "health": "healthy",
+      "ok": true
     }
   ],
   "worker": {
-    "ok": false,
-    "note": "未执行"
+    "ok": true,
+    "note": "worker 日志中出现至少一轮「补偿完成」",
+    "tail": "worker-1  | 2026-12-14 08:02:42,039 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\nworker-1  | 2026-12-14 08:02:57,040 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0"
   },
   "image_tests": {
-    "ok": false,
-    "note": "未执行"
+    "command": "docker compose run --rm --no-deps --volume <仓库根目录>/tests:/app/tests:ro --volume <仓库根目录>/web/src:/app/web/src:ro --volume <仓库根目录>/contracts:/app/contracts:ro api python -m unittest discover -s tests -p test_*.py",
+    "exit_code": 0,
+    "seconds": 2.5,
+    "tail": ".入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.............................出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-14 08:03:09,350 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-14 08:03:09,410 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 226 tests in 0.869s\nOK",
+    "tests": 226,
+    "ok": true,
+    "note": "在 api 镜像内（Linux / Python 3.12 / 镜像内依赖）运行 tests/ 产品单测；tests、web/src、contracts 为只读挂载"
   },
-  "smoke": [],
-  "images": "null",
+  "smoke": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 200,
+      "body": "{\"status\":\"ok\",\"checks\":{\"database\":\"ok\",\"adapters\":\"none\",\"websocket_clients\":\"0\"}}",
+      "set_cookie": "",
+      "ok": true,
+      "name": "边缘代理可达应用健康端点",
+      "expected_status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "body": "<html 省略>",
+      "set_cookie": "",
+      "name": "首页由前端静态站返回",
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "status": 401,
+      "body": "{\"code\": \"unauthorized\", \"message\": \"未认证或会话失效\", \"retryable\": false}",
+      "name": "未登录访问受保护接口返回 401",
+      "expected_status": 401,
+      "ok": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "name": "管理员登录",
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "name": "登录后拉取消息列表",
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "status": 200,
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "name": "登录后拉取待办聚合",
+      "method": "GET",
+      "path": "/api/v1/todos",
+      "status": 200,
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/ws/v1",
+      "note": "WebSocket 升级请求（未带会话 Cookie）",
+      "status_line": "HTTP/1.1 403 Forbidden",
+      "ok": true,
+      "name": "WebSocket 升级请求经代理到达应用"
+    }
+  ],
+  "images": "[{\"ID\":\"sha256:eaa75af344b1dd0c33b7074ac8fb04d5cf4a553e76e1f76bd395badfc793cb80\",\"ContainerName\":\"umm-worker-1\",\"Repository\":\"umm-worker\",\"Tag\":\"latest\",\"Platform\":\"linux/amd64\",\"Size\":396536263,\"Created\":\"2026-12-14T08:00:17.87053673Z\",\"LastTagTime\":\"2026-12-14T08:00:25.363385672Z\"},{\"ID\":\"sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378\",\"ContainerName\":\"umm-mysql-1\",\"Repository\":\"mysql\",\"Tag\":\"8\",\"Platform\":\"linux/amd64\",\"Size\":1087995512,\"Created\":\"2026-12-07T23:11:39.905639033Z\",\"LastTagTime\":\"2026-12-14T08:01:36.626788589Z\"},{\"ID\":\"sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738\",\"ContainerName\":\"umm-redis-1\",\"Repository\":\"redis\",\"Tag\":\"7\",\"Platform\":\"linux/amd64\",\"Size\":167298282,\"Created\":\"2026-11-24T04:32:26.397458316Z\",\"LastTagTime\":\"2026-12-14T08:00:48.599555216Z\"},{\"ID\":\"sha256:088bc2f2861b61e57216d337d36b6efc308f17946fb3fcbe547e0e809e562e03\",\"ContainerName\":\"umm-nginx-1\",\"Repository\":\"nginx\",\"Tag\":\"stable\",\"Platform\":\"linux/amd64\",\"Size\":250692359,\"Created\":\"2026-12-09T21:15:24.567917284Z\",\"LastTagTime\":\"2026-12-14T08:01:00.30525569Z\"},{\"ID\":\"sha256:fbde65f719d40ed03f5fa053569668c6a7dcaf7e4efc3801b4c3a8aba7ccb21c\",\"ContainerName\":\"umm-web-1\",\"Repository\":\"umm-web\",\"Tag\":\"latest\",\"Platform\":\"linux/amd64\",\"Size\":102347084,\"Created\":\"2026-12-14T07:58:32.807802932Z\",\"LastTagTime\":\"2026-12-14T07:58:33.503941278Z\"},{\"ID\":\"sha256:81762435040f7ae35c37897024d58a79e718e4e7e557da9bd79ed00f693d71f1\",\"ContainerName\":\"umm-api-1\",\"Repository\":\"umm-api\",\"Tag\":\"latest\",\"Platform\":\"linux/amd64\",\"Size\":396537114,\"Created\":\"2026-12-14T08:00:17.87053673Z\",\"LastTagTime\":\"2026-12-14T08:00:25.366229716Z\"}]",
   "teardown": {
     "command": "docker compose down -v --remove-orphans",
     "exit_code": 0,
-    "seconds": 1.2,
-    "tail": ""
+    "seconds": 4.7,
+    "tail": " Container umm-nginx-1 Stopping \n Container umm-worker-1 Stopping \n Container umm-worker-1 Stopped \n Container umm-worker-1 Removing \n Container umm-worker-1 Removed \n Container umm-nginx-1 Stopped \n Container umm-nginx-1 Removing \n Container umm-nginx-1 Removed \n Container umm-api-1 Stopping \n Container umm-web-1 Stopping \n Container umm-web-1 Stopped \n Container umm-web-1 Removing \n Container umm-web-1 Removed \n Container umm-api-1 Stopped \n Container umm-api-1 Removing \n Container umm-api-1 Removed \n Container umm-redis-1 Stopping \n Container umm-mysql-1 Stopping \n Container umm-redis-1 Stopped \n Container umm-redis-1 Removing \n Container umm-redis-1 Removed \n Container umm-mysql-1 Stopped \n Container umm-mysql-1 Removing \n Container umm-mysql-1 Removed \n Volume umm_api-data Removing \n Volume umm_redis-data Removing \n Volume umm_mysql-data Removing \n Network umm_default Removing \n Volume umm_redis-data Removed \n Volume umm_api-data Removed \n Volume umm_mysql-data Removed \n Network umm_default Removed "
   }
 }

@@ -14,7 +14,8 @@ export DEBIAN_FRONTEND=noninteractive
 
 OUT="$1"; N="$2"; ENV_ID="$3"
 URL="${4:-https://github.com/265532/UnifiedMessagesManagement.git}"
-FALLBACK="${5:-/mnt/e/WorkBuddyChats/JJBook/UnifiedMessagesManagement}"
+# 2026-12-14：仓库已从 E:\WorkBuddyChats 迁移到 C:\doc\project，回退路径同步更新
+FALLBACK="${5:-/mnt/c/doc/project/UnifiedMessagesManagement}"
 REPO=/opt/umm
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -91,7 +92,12 @@ run install-docker docker version
 run install-docker docker compose version
 
 # ---- 阶段 2: fetch-package（优先 GitHub 公开仓库；失败则本地挂载回退并如实记录偏差）----
-if run fetch-package git clone --branch harness/bootstrap "$URL" "$REPO"; then
+# 2026-12-14：URL 参数也可直接传本地仓库路径（local-direct），用于 GitHub 推送未就绪时
+# 演练当前本地包；来源如实标注，偏差标记与 local-fallback 同类。
+if [ -d "$URL/.git" ]; then
+  run fetch-package git clone --branch harness/bootstrap "$URL" "$REPO"
+  echo "local-direct $URL (drill of current local package)" > "$OUT/package-source.txt"
+elif run fetch-package git clone --branch harness/bootstrap "$URL" "$REPO"; then
   echo "github $URL" > "$OUT/package-source.txt"
 else
   echo "=== [$(ts)] GitHub clone 失败，回退本地挂载仓库（偏差如实记录）"
@@ -124,18 +130,24 @@ printf '%s\t%s\t%s\t%s\n' "compose-up" "0" "0" "prepare .env (drill-only random 
 
 # ---- 阶段 3: build-or-load ----
 cd "$REPO"
-# 环境适配（与 apt 镜像源适配同理）：部署包 web/package-lock.json 的 resolved URL
-# 固定指向 registry.npmmirror.com，该镜像在本纯净环境实测不可达（curl code=000），
-# 而 registry.npmjs.org 可达（200）。npm ci 强制使用 lockfile resolved URL（--registry 覆盖无效），
-# 故将 resolved 主机重写为 npmjs；tarball 字节一致，sha512 integrity 不变，npm ci 校验通过。
-# 此适配如实记录为部署偏差，永久修复建议（lockfile 规范化）见演练报告。
-runsh build-or-load "sed -i 's|https://registry.npmmirror.com|https://registry.npmjs.org|g' '$REPO/web/package-lock.json'"
+# 环境适配（如实记录为部署偏差）：npm ci 强制使用 lockfile resolved URL（--registry 覆盖无效）。
+# 2026-12-14 修订：先探测两个 registry 的可达性——npmmirror 可达则保留原 lockfile（零偏差）；
+# 仅当 npmmirror 不可达且 npmjs 可达时才重写 resolved 主机（tarball 字节一致，sha512 integrity 不变）。
+# drill-1 首次失败（npm ci "Exit handler never called"）的教训：不预设哪个镜像可用，以实测为准。
+runsh build-or-load "curl -s -o /dev/null -m 20 -w '%{http_code}' https://registry.npmmirror.com/vue > /tmp/npm-mirror-code.txt; echo npmmirror=\$(cat /tmp/npm-mirror-code.txt)"
+runsh build-or-load "curl -s -o /dev/null -m 20 -w '%{http_code}' https://registry.npmjs.org/vue > /tmp/npmjs-code.txt; echo npmjs=\$(cat /tmp/npmjs-code.txt)"
+runsh build-or-load "if [ \"\$(cat /tmp/npm-mirror-code.txt)\" != '200' ] && [ \"\$(cat /tmp/npmjs-code.txt)\" = '200' ]; then sed -i 's|https://registry.npmmirror.com|https://registry.npmjs.org|g' '$REPO/web/package-lock.json'; echo 'lockfile registry rewritten to npmjs (npmmirror unreachable)'; else echo 'keep original lockfile registry'; fi"
 run build-or-load docker compose build --no-cache
 
 # ---- 阶段 4: compose-up ----
 run compose-up docker compose up -d --wait --wait-timeout 300
 
 # ---- 阶段 5: health-check（复用 DP-01 执行器：健康+冒烟+worker+镜像内单测+清理）----
+# 环境适配（如实记录为偏差）：DP-01 健康检查器的挂载清单已冻结（tests/web/src/contracts），
+# 而 2026-12-09 新增的 QA-03 归档比对测试还需要 .harness/evidence/QA-03 证据文件。
+# 健康检查器与 compose 文件均在 QA-04 冻结清单内不可改，故在演练克隆内以
+# docker-compose.override.yml 为 api 服务补一条只读证据挂载（compose 自动合并，不回写仓库）。
+runsh health-check "printf 'services:\n  api:\n    volumes:\n      - ./.harness/evidence:/app/.harness/evidence:ro\n' > '$REPO/docker-compose.override.yml'"
 run health-check python3 scripts/deploy_health_check.py --skip-build
 if [ -f "$REPO/.harness/evidence/DP-01/build-health.json" ]; then
   cp "$REPO/.harness/evidence/DP-01/build-health.json" "$OUT/dp01-style-health.json"

@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "command": "python scripts/deploy_health_check.py --skip-build",
+    "environment": "Linux 6.18.58.1-microsoft-standard-WSL2 (x86_64); Python 3.10.12; Docker Desktop（Linux 容器）",
+    "docker_version": "client=29.10.2 server=29.10.2",
+    "compose_version": "5.8.1",
+    "git_head": "d2f6dd662c8847702fdfb257cbaf155fd1d95cf6",
+    "working_tree_dirty": true,
+    "generated_at": "2026-12-14T08:08:02+00:00",
+    "platform_credentials": "未配置（容器内 adapters=none，本次不连接任何平台）",
+    "base_images": {
+      "python:3.12-slim": "Error response from daemon: No such image: python:3.12-slim",
+      "node:22-alpine": "Error response from daemon: No such image: node:22-alpine",
+      "nginx:alpine": "Error response from daemon: No such image: nginx:alpine",
+      "nginx:stable": "[\"nginx@sha256:088bc2f2861b61e57216d337d36b6efc308f17946fb3fcbe547e0e809e562e03\"]",
+      "mysql:8": "[\"mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378\"]",
+      "redis:7": "[\"redis@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738\"]"
+    },
+    "limitations": [
+      "本机构建与启动通过不等于纯净 Linux 从零部署演练（DP-02 承担）",
+      "应用数据仍保存在 api-data 卷中的 SQLite 文件，MySQL 与 Redis 仅启动并通过健康检查，应用尚未接入",
+      "未连接飞书或钉钉：容器内未配置平台凭据，平台收发链路不在本次验证范围内"
+    ]
+  },
+  "build": {
+    "command": "docker compose build（已跳过：--skip-build）",
+    "exit_code": 0,
+    "seconds": 0,
+    "tail": ""
+  },
+  "up": {
+    "command": "docker compose up -d --wait --wait-timeout 300",
+    "exit_code": 0,
+    "seconds": 7.2,
+    "tail": " Container umm-worker-1 Running \n Container umm-mysql-1 Running \n Container umm-redis-1 Running \n Container umm-nginx-1 Running \n Container umm-web-1 Running \n Container umm-api-1 Recreate \n Container umm-api-1 Recreated \n Container umm-web-1 Waiting \n Container umm-mysql-1 Waiting \n Container umm-redis-1 Waiting \n Container umm-web-1 Healthy \n Container umm-mysql-1 Healthy \n Container umm-redis-1 Healthy \n Container umm-api-1 Starting \n Container umm-api-1 Started \n Container umm-api-1 Waiting \n Container umm-api-1 Healthy \n Container umm-web-1 Waiting \n Container umm-api-1 Waiting \n Container umm-worker-1 Waiting \n Container umm-mysql-1 Waiting \n Container umm-redis-1 Waiting \n Container umm-nginx-1 Waiting \n Container umm-web-1 Healthy \n Container umm-mysql-1 Healthy \n Container umm-worker-1 Healthy \n Container umm-nginx-1 Healthy \n Container umm-redis-1 Healthy \n Container umm-api-1 Healthy "
+  },
+  "health": [
+    {
+      "service": "web",
+      "required": false,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "healthy",
+      "ok": true
+    },
+    {
+      "service": "api",
+      "required": true,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "healthy",
+      "ok": true
+    },
+    {
+      "service": "worker",
+      "required": false,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "none",
+      "ok": true
+    },
+    {
+      "service": "mysql",
+      "required": true,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "healthy",
+      "ok": true
+    },
+    {
+      "service": "redis",
+      "required": true,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "healthy",
+      "ok": true
+    },
+    {
+      "service": "nginx",
+      "required": true,
+      "source": "docker inspect",
+      "state": "running",
+      "health": "healthy",
+      "ok": true
+    }
+  ],
+  "worker": {
+    "ok": true,
+    "note": "worker 日志中出现至少一轮「补偿完成」",
+    "tail": "worker-1  | 2026-12-14 08:07:45,985 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\nworker-1  | 2026-12-14 08:08:00,986 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0"
+  },
+  "image_tests": {
+    "command": "docker compose run --rm --no-deps --volume <仓库根目录>/tests:/app/tests:ro --volume <仓库根目录>/web/src:/app/web/src:ro --volume <仓库根目录>/contracts:/app/contracts:ro api python -m unittest discover -s tests -p test_*.py",
+    "exit_code": 0,
+    "seconds": 2.1,
+    "tail": ".入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.............................出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-14 08:08:12,023 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-14 08:08:12,108 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 226 tests in 0.795s\nOK",
+    "tests": 226,
+    "ok": true,
+    "note": "在 api 镜像内（Linux / Python 3.12 / 镜像内依赖）运行 tests/ 产品单测；tests、web/src、contracts 为只读挂载"
+  },
+  "smoke": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 200,
+      "body": "{\"status\":\"ok\",\"checks\":{\"database\":\"ok\",\"adapters\":\"none\",\"websocket_clients\":\"0\"}}",
+      "set_cookie": "",
+      "ok": true,
+      "name": "边缘代理可达应用健康端点",
+      "expected_status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "body": "<html 省略>",
+      "set_cookie": "",
+      "name": "首页由前端静态站返回",
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "status": 401,
+      "body": "{\"code\": \"unauthorized\", \"message\": \"未认证或会话失效\", \"retryable\": false}",
+      "name": "未登录访问受保护接口返回 401",
+      "expected_status": 401,
+      "ok": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "name": "管理员登录",
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "name": "登录后拉取消息列表",
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "status": 200,
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "name": "登录后拉取待办聚合",
+      "method": "GET",
+      "path": "/api/v1/todos",
+      "status": 200,
+      "expected_status": 200,
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/ws/v1",
+      "note": "WebSocket 升级请求（未带会话 Cookie）",
+      "status_line": "HTTP/1.1 403 Forbidden",
+      "ok": true,
+      "name": "WebSocket 升级请求经代理到达应用"
+    }
+  ],
+  "images": "[{\"ID\":\"sha256:088bc2f2861b61e57216d337d36b6efc308f17946fb3fcbe547e0e809e562e03\",\"ContainerName\":\"umm-nginx-1\",\"Repository\":\"nginx\",\"Tag\":\"stable\",\"Platform\":\"linux/amd64\",\"Size\":250700551,\"Created\":\"2026-12-09T21:15:24.567917284Z\",\"LastTagTime\":\"2026-12-14T08:06:47.875636562Z\"},{\"ID\":\"sha256:133e0652e0d4c0734b8b646c8725293c1552bda07ef4a4b51658d115ae92f70e\",\"ContainerName\":\"umm-web-1\",\"Repository\":\"umm-web\",\"Tag\":\"latest\",\"Platform\":\"linux/amd64\",\"Size\":102342992,\"Created\":\"2026-12-14T08:05:41.397962796Z\",\"LastTagTime\":\"2026-12-14T08:05:41.797589801Z\"},{\"ID\":\"sha256:8f45a1af894e7c1fc81c06b4080ac96f61c0951d8cce06a02d15fe9d7496f1df\",\"ContainerName\":\"umm-api-1\",\"Repository\":\"umm-api\",\"Tag\":\"latest\",\"Platform\":\"linux/amd64\",\"Size\":396545367,\"Created\":\"2026-12-14T08:06:19.952778298Z\",\"LastTagTime\":\"2026-12-14T08:06:25.007097174Z\"},{\"ID\":\"sha256:146b7276c4ff3ecd659c684e48cb4c11ba17a47972b1f97296e496a93e1b7a57\",\"ContainerName\":\"umm-worker-1\",\"Repository\":\"umm-worker\",\"Tag\":\"latest\",\"Platform\":\"linux/amd64\",\"Size\":396544514,\"Created\":\"2026-12-14T08:06:19.952778298Z\",\"LastTagTime\":\"2026-12-14T08:06:25.004457696Z\"},{\"ID\":\"sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378\",\"ContainerName\":\"umm-mysql-1\",\"Repository\":\"mysql\",\"Tag\":\"8\",\"Platform\":\"linux/amd64\",\"Size\":1087999608,\"Created\":\"2026-12-07T23:11:39.905639033Z\",\"LastTagTime\":\"2026-12-14T08:07:08.517388315Z\"},{\"ID\":\"sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738\",\"ContainerName\":\"umm-redis-1\",\"Repository\":\"redis\",\"Tag\":\"7\",\"Platform\":\"linux/amd64\",\"Size\":167302378,\"Created\":\"2026-11-24T04:32:26.397458316Z\",\"LastTagTime\":\"2026-12-14T08:07:03.349257888Z\"}]",
+  "teardown": {
+    "command": "docker compose down -v --remove-orphans",
+    "exit_code": 0,
+    "seconds": 3.0,
+    "tail": " Container umm-worker-1 Stopping \n Container umm-nginx-1 Stopping \n Container umm-worker-1 Stopped \n Container umm-worker-1 Removing \n Container umm-worker-1 Removed \n Container umm-nginx-1 Stopped \n Container umm-nginx-1 Removing \n Container umm-nginx-1 Removed \n Container umm-web-1 Stopping \n Container umm-api-1 Stopping \n Container umm-web-1 Stopped \n Container umm-web-1 Removing \n Container umm-web-1 Removed \n Container umm-api-1 Stopped \n Container umm-api-1 Removing \n Container umm-api-1 Removed \n Container umm-redis-1 Stopping \n Container umm-mysql-1 Stopping \n Container umm-redis-1 Stopped \n Container umm-redis-1 Removing \n Container umm-redis-1 Removed \n Container umm-mysql-1 Stopped \n Container umm-mysql-1 Removing \n Container umm-mysql-1 Removed \n Volume umm_mysql-data Removing \n Volume umm_redis-data Removing \n Volume umm_api-data Removing \n Network umm_default Removing \n Volume umm_mysql-data Removed \n Volume umm_redis-data Removed \n Volume umm_api-data Removed \n Network umm_default Removed "
+  }
+}

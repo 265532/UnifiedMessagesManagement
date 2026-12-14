@@ -1,1 +1,1 @@
-local-fallback /mnt/e/WorkBuddyChats/JJBook/UnifiedMessagesManagement (github clone failed)
+local-direct /mnt/c/doc/project/UnifiedMessagesManagement (drill of current local package)
