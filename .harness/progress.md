@@ -11,9 +11,10 @@
 - **实施顺序（计划）**：PROD-04（语义核实，给 01 输入）→ PROD-01 → PROD-02（连接器改动集中一批，随后级联重验 IM-03/04 等，真机复跑另行批准）→ PROD-06（AI 模块差异化）→ PROD-03 → PROD-05 → CL-02 录屏 → CL-04 答辩。**每任务先补规则单独提交冻结，再实现**；补规则≠通过。compose 尽量不动以避免 DP 级联；若必须动则 DP-01/02/03 一并重验。
 - **PROD-04 验证规则已冻结（补规则≠通过）**：新增受保护验证器 `.harness/scripts/check_prod_read_semantics.py`（8 阈值：交付物/平台覆盖/核实方法如实/已读结论三态/边界登记/变更记录含 Owner 批准/证据绑定/报告红线）；5 项 files + 5 条 commands；仅 verification 变更（脚本断言其余字段未动）。**夹具自测 9/9**（完整 PASS 8/8；缺飞书章节/缺未真机声明/无边界登记/缺 Owner 批准/哈希不符/注入凭据/缺证据/报告过短各 FAIL）；**真实仓库首跑如实 FAIL 0/8**。交付路径：`docs/design/read-semantics-findings.md` + `read-semantics-change-record.md`（RA 起草、Owner 批准后留痕）+ 证据 `.harness/evidence/PROD-04/read-semantics.json` + 报告 `docs/testing/prod04-read-semantics-report.md`。
 - **PROD-04 已实施并 verify 通过（29/38，G7=1/6）**：核实报告 `docs/design/read-semantics-findings.md`（2744 字符，官方文档+代码路径核实，明确未真机）；结论：双平台不支持代 mark 已读；已读回执可查（钉钉 readStatus 24h/processQueryKey；飞书 read_users 7d + message_read 事件）；实现缺口登记（processQueryKey/出站 message_id 未结构化留存、飞书已读事件未订阅）归 PROD-01。变更记录 `read-semantics-change-record.md` 经 Owner 对话批准（「批准写入」）留痕。证据 `.harness/evidence/PROD-04/read-semantics.json` + result.json；报告 `docs/testing/prod04-read-semantics-report.md`；check_prod_read_semantics **PASS 8/8**，verify 退出码 0。
-- **Git**：b048504、d151542 均已推送（Owner 批准；首推遇连接重置 exit 128，重试成功 b048504..d151542，ls-remote 复核一致）；本 PROD-04 实施笔本地提交，**push 须 Owner 新一轮批准**。
+- **PROD-01 验证规则已冻结（补规则≠通过）**：新增受保护验证器 `.harness/scripts/check_prod_receipt_query.py`（8 阈值：交付物/双平台真机实测含批准留痕/查询通道与 worker 接线/receipt_key 结构化留存/三分支单测/降级不阻断/证据绑定/报告红线）；6 项 files + 5 条 commands；仅 verification 变更（脚本断言）。**夹具自测 9/9**；**首跑如实 FAIL 0/8**。设计接缝已核实：`src/core/feedback.py` FeedbackCompactor 已有 query 回调参数、`src/runtime/worker.py` 只扫 replied；receipt_key 留存走出站消息 content_json（不改冻结契约）。**真机实测须 Owner 另行批准真实发送**，验证器拒绝以 unverified/文档冒充实测。
+- **Git**：a9d67b9 已推送（Owner 批准，ls-remote 复核一致）；本 PROD-01 补规则笔本地提交，**push 须 Owner 新一轮批准**。
 
-**唯一推荐下一动作**：PROD-01 补规则（受保护验证器 + 8 阈值 + 夹具自测 + 首跑如实 FAIL）→ 单独提交冻结 → 实施回执主动查询（含 processQueryKey/出站 message_id 结构化留存、查询成功/失败/无权限三分支单测、失败降级不阻断主闭环；真机实测须 Owner 另行批准真实发送）。
+**唯一推荐下一动作**：实施 PROD-01（receipt_query 通道 + worker 接线 + receipt_key 结构化留存 + 三分支单测先写会失败的测试）→ 提请 Owner 批准真机实测（测试企业最小权限真实发送）→ 可用性实测报告 + 证据 + 报告 → check_prod_receipt_query 8/8 → verify PROD-01（human，须 --human-approved-by "廖俊健"）。
 
 ## 历史交接（2026-12-14 晚 CL-03 已通过，28/38，G6=2/4；已由顶部 PROD 重排条目接续）
 

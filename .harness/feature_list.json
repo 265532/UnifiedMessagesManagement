@@ -3297,10 +3297,69 @@
         "查询成功/失败/无权限三分支单测，失败降级不阻断主闭环"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": true,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_prod_receipt_query.py",
+            "contains": [
+              "PROD-01",
+              "PROD01_SPEC",
+              "receipt_key"
+            ]
+          },
+          {
+            "path": "docs/design/receipt-query-availability.md",
+            "contains": [
+              "PROD-01",
+              "readStatus",
+              "read_users",
+              "实测"
+            ]
+          },
+          {
+            "path": "src/runtime/receipt_query.py",
+            "contains": [
+              "confirmed",
+              "receipt_key",
+              "replied"
+            ]
+          },
+          {
+            "path": "tests/test_receipt_query.py",
+            "contains": [
+              "success",
+              "fail",
+              "permission"
+            ]
+          },
+          {
+            "path": ".harness/evidence/PROD-01/receipt-query.json",
+            "contains": [
+              "sha256",
+              "platforms",
+              "live_probe"
+            ]
+          },
+          {
+            "path": "docs/testing/prod01-receipt-query-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "用例数",
+              "环境",
+              "证据路径",
+              "阈值"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_prod_receipt_query.py",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
