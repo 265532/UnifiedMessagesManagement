@@ -264,7 +264,8 @@ class FeishuAdapter(PlatformAdapter):
         if not isinstance(outbound, dict):
             raise AdapterError("出站载荷必须是对象")
         text = outbound.get("text")
-        if not isinstance(text, str) or not text.strip():
+        media = outbound.get("media")
+        if media is None and (not isinstance(text, str) or not text.strip()):
             raise AdapterError("出站文本不能为空")
         request_id = outbound.get("client_request_id")
         if not request_id:
@@ -272,6 +273,50 @@ class FeishuAdapter(PlatformAdapter):
         channel = outbound.get("channel") or (
             "reply" if outbound.get("reply_to") or outbound.get("message_id") else "webhook"
         )
+        if media is not None:
+            # PROD-02：msg_type=file/image，content 仅含 file_key/image_key（官方结构）。
+            if not isinstance(media, dict) or media.get("kind") not in {"file", "image"}:
+                raise AdapterError("media 必须含 kind=file|image，失败关闭")
+            kind = media["kind"]
+            key_field = "file_key" if kind == "file" else "image_key"
+            key_value = media.get(key_field)
+            if not key_value:
+                raise AdapterError(f"缺少 {key_field}，拒绝发送（失败关闭）")
+            if channel == "webhook" and kind == "file":
+                raise AdapterError("飞书自定义机器人 webhook 不支持文件消息，失败关闭")
+            msg_type = "file" if kind == "file" else "image"
+            content = json.dumps({key_field: key_value}, ensure_ascii=False)
+            payload: dict[str, Any] = {
+                "channel": channel,
+                "client_request_id": str(request_id),
+                "body": {"msg_type": msg_type, "content": content},
+            }
+            if channel == "reply":
+                reply_to = outbound.get("reply_to") or outbound.get("message_id")
+                if not reply_to:
+                    raise AdapterError("reply 通道缺少 message_id")
+                payload["message_id"] = str(reply_to)
+                payload["url"] = f"im/v1/messages/{reply_to}/reply"
+            elif channel == "im_send":
+                recipient = outbound.get("recipient")
+                if not recipient:
+                    raise AdapterError("im_send 通道缺少 open_id 收件人")
+                payload["receive_id"] = str(recipient)
+                payload["url"] = "im/v1/messages?receive_id_type=open_id"
+            elif channel == "webhook":
+                signing_key = self._config("webhook_sign_key", ENV_KEYS["webhook_sign_key"])
+                if not signing_key:
+                    raise CredentialsMissing("webhook 通道缺少加签密钥，失败关闭")
+                timestamp = str(int(self._clock()))
+                payload["timestamp"] = timestamp
+                payload["sign"] = sign_webhook(signing_key, timestamp)
+                payload["body"] = {
+                    "timestamp": timestamp, "sign": payload["sign"],
+                    "msg_type": msg_type, "content": content,
+                }
+            else:
+                raise AdapterError(f"未知发送通道: {channel}")
+            return payload
         payload: dict[str, Any] = {
             "channel": channel,
             "client_request_id": str(request_id),
@@ -347,6 +392,27 @@ class FeishuAdapter(PlatformAdapter):
         if not receipt_key:
             raise AdapterError("缺少 receipt_key（出站 message_id），拒绝查询")
         return self._transport({"channel": "receipt_query", "receipt_key": receipt_key})
+
+    def upload_media(self, content: bytes, kind: str, file_name: str) -> dict:
+        """PROD-02：im/v1/files 或 im/v1/images 上传取 file_key/image_key；失败抛错。"""
+        if kind not in {"file", "image"}:
+            raise AdapterError("media kind 必须为 file|image，失败关闭")
+        if not content:
+            raise AdapterError("空文件拒绝上传（失败关闭）")
+        if not file_name:
+            raise AdapterError("缺少文件名，失败关闭")
+        if self._transport is None:
+            raise AdapterError("未装配 transport，失败关闭")
+        result = self._transport({
+            "channel": "media_upload", "kind": kind,
+            "file_name": file_name, "content_bytes": content,
+        })
+        data = result.get("data") if isinstance(result.get("data"), dict) else {}
+        key_field = "file_key" if kind == "file" else "image_key"
+        key_value = result.get(key_field) or data.get(key_field)
+        if not key_value:
+            raise AdapterError(f"媒体上传失败: code={result.get('code')} msg={result.get('msg')}")
+        return {key_field: key_value}
 
     def send(self, payload: dict) -> dict:
         """执行发送编排；真实网络调用必须由注入的 transport 完成。"""

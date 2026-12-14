@@ -179,7 +179,7 @@ def create_app(
         if len(request_id) < 8:
             return _error(422, "validation_error", "client_request_id 长度至少 8")
         try:
-            accepted = repo.accept_reply(message_id, text, request_id)
+            accepted = repo.accept_reply(message_id, text, request_id, media=body.get("media"))
         except KeyError:
             return _error(404, "not_found", "消息不存在")
         except VersionConflict as exc:

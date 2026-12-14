@@ -121,6 +121,9 @@ class OutboxSender:
         outbox_id = outbox.get("outbox_id")
         try:
             outbound = self._outbound(message, context, text, client_request_id)
+            media = outbox.get("media")
+            if media is not None:
+                outbound["media"] = media
             payload = adapter.build_send_payload(outbound)
         except Exception as exc:  # noqa: BLE001 - 载荷不合法必须失败可见
             logger.warning("出站载荷构造失败 message_id=%s: %s", message_id, exc)

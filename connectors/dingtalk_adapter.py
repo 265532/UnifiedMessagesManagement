@@ -237,7 +237,8 @@ class DingTalkAdapter(PlatformAdapter):
         if not isinstance(outbound, dict):
             raise AdapterError("出站载荷必须是对象")
         text = outbound.get("text")
-        if not isinstance(text, str) or not text.strip():
+        media = outbound.get("media")
+        if media is None and (not isinstance(text, str) or not text.strip()):
             raise AdapterError("出站文本不能为空")
         request_id = outbound.get("client_request_id")
         if not request_id:
@@ -245,6 +246,39 @@ class DingTalkAdapter(PlatformAdapter):
         channel = outbound.get("channel") or (
             "session_webhook" if outbound.get("session_webhook") else "webhook"
         )
+        if media is not None:
+            # PROD-02：文件/图片仅 robot_chat 通道（sampleFile / sampleImageMsg，官方 msgKey）。
+            if not isinstance(media, dict) or media.get("kind") not in {"file", "image"}:
+                raise AdapterError("media 必须含 kind=file|image，失败关闭")
+            if channel != "robot_chat":
+                raise AdapterError("钉钉文件/图片仅支持 robot_chat 通道，失败关闭")
+            media_id = media.get("media_id")
+            if not media_id:
+                raise AdapterError("缺少 media_id，拒绝发送（失败关闭）")
+            recipient = outbound.get("recipient")
+            if not recipient:
+                raise AdapterError("robot_chat 通道缺少真实 userId 收件人")
+            robot_code = self._config("client_id", ENV_CLIENT_ID)
+            if not robot_code:
+                raise CredentialsMissing("robot_chat 通道缺少 robotCode 配置，失败关闭")
+            if media["kind"] == "file":
+                file_name = str(media.get("file_name") or "file")
+                file_type = str(media.get("file_type") or file_name.rsplit(".", 1)[-1].lower())
+                msg_key = "sampleFile"
+                msg_param = {"mediaId": media_id, "fileName": file_name, "fileType": file_type}
+            else:
+                msg_key = "sampleImageMsg"
+                msg_param = {"photoURL": media_id}
+            return {
+                "channel": channel,
+                "client_request_id": str(request_id),
+                "body": {
+                    "robotCode": robot_code,
+                    "userIds": [str(recipient)],
+                    "msgKey": msg_key,
+                    "msgParam": json.dumps(msg_param, ensure_ascii=False),
+                },
+            }
         payload: dict[str, Any] = {
             "channel": channel,
             "client_request_id": str(request_id),
@@ -309,6 +343,27 @@ class DingTalkAdapter(PlatformAdapter):
             "robot_code": self._config("client_id", ENV_CLIENT_ID),
             "receipt_key": receipt_key,
         })
+
+    def upload_media(self, content: bytes, kind: str, file_name: str) -> dict:
+        """PROD-02：上传媒体取 media_id（oapi media/upload）；失败抛错走 send_failed。"""
+        if kind not in {"file", "image"}:
+            raise AdapterError("media kind 必须为 file|image，失败关闭")
+        if not content:
+            raise AdapterError("空文件拒绝上传（失败关闭）")
+        if not file_name:
+            raise AdapterError("缺少文件名，失败关闭")
+        if self._transport is None:
+            raise AdapterError("未装配 transport，失败关闭")
+        result = self._transport({
+            "channel": "media_upload", "kind": kind,
+            "file_name": file_name, "content_bytes": content,
+        })
+        media_id = result.get("media_id")
+        if not media_id:
+            raise AdapterError(
+                f"媒体上传失败: errcode={result.get('errcode')} errmsg={result.get('errmsg')}"
+            )
+        return {"media_id": media_id}
 
     def send(self, payload: dict) -> dict:
         """执行发送编排；真实网络调用必须由注入的 transport 完成。"""

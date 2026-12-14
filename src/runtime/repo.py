@@ -183,12 +183,26 @@ class RuntimeRepo:
             )
             return flatten(message)
 
-    def accept_reply(self, message_id: int, text: str, client_request_id: str) -> dict:
+    def accept_reply(self, message_id: int, text: str, client_request_id: str,
+                     media: dict | None = None) -> dict:
         with self.lock:
             message = self._advance_to_processed(message_id, "回复前标记已处理")
             accepted = self.service.reply(
                 message_id, message["version"], text, client_request_id
             )
+            if media is not None:
+                # PROD-02：媒体引用随 outbox 载荷持久化，发送线程据此构造文件/图片消息。
+                row = self.store.conn.execute(
+                    "SELECT payload_json FROM outbox_events WHERE id = ?",
+                    (accepted["outbox_id"],),
+                ).fetchone()
+                payload = json.loads(row["payload_json"]) if row else {}
+                payload["media"] = media
+                self.store.conn.execute(
+                    "UPDATE outbox_events SET payload_json = ? WHERE id = ?",
+                    (json.dumps(payload, ensure_ascii=False), accepted["outbox_id"]),
+                )
+                self.store.conn.commit()
             return {
                 "message_id": message_id,
                 "status": "replying",

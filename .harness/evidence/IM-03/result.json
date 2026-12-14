@@ -1,66 +1,13 @@
 {
   "schema_version": 1,
   "task_id": "IM-03",
-  "verified_at": "2026-12-14T16:51:08.352676+00:00",
-  "git_head": "c7bcb2ae823555354c5337dbc108e19992962612",
-  "passed": true,
-  "human_approved_by": "廖俊健",
-  "files": [
-    {
-      "path": ".harness/scripts/check_connector.py",
-      "sha256": "c3e69274fb94df4124f42737e9b45a4d914982bc7865b700a74bd35317a64227"
-    },
-    {
-      "path": "src/adapters/base.py",
-      "sha256": "4a4a988e71e4fc669998170ee6cc9bc0f84f43e8f41049d933980868bb217018"
-    },
-    {
-      "path": "contracts/message.schema.json",
-      "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
-    },
-    {
-      "path": "contracts/openapi.json",
-      "sha256": "d806db771922672943fefb8c8e01262ce827470da9f1acbbbd07080138cceca5"
-    },
-    {
-      "path": "connectors/feishu_adapter.py",
-      "sha256": "31930057e3af7462a039d6ba46196892c33d1aa9df842905b8f75d5fcfc1cb77"
-    },
-    {
-      "path": "tests/test_feishu_adapter.py",
-      "sha256": "bb8f98026d4fd07141355d323723938a60b5115e981dcb081d3e27aae6c0ac45"
-    },
-    {
-      "path": ".harness/evidence/IM-03/manifest.json",
-      "sha256": "a4378668a3d58f9a99f64d1a6eceac0e33efc8cc5743e07da03e0013589de8a8"
-    }
-  ],
-  "commands": [
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
-      "exit_code": 0,
-      "output_tail": "Harness 结构校验通过"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
-      "exit_code": 0,
-      "output_tail": "密钥扫描通过"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_connector.py --platform feishu --min-evidence 1",
-      "exit_code": 0,
-      "output_tail": "[PASS] Adapter 实现 1/1\n[PASS] 统一接口复用 4/4\n[PASS] 离线单测 1/1\n[PASS] 无硬编码凭据 1/1\n[PASS] M1/M2 manifest 5/5\n[PASS] 真实收发成对证据 2/2\n       - receive: 有效证据 3 个（阈值 1）\n       - send: 有效证据 4 个（阈值 1）\n[PASS] 平台返回与语义边界 3/3\n[PASS] Mock 与真实分离 1/1\nconnector check: PASS (8/8 项通过)"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
-      "exit_code": 0,
-      "output_tail": " []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000196ECDB8F40>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000196ECDB9030>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000196ECDB9120>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...2026-12-15 00:51:19,884 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:51:19,884 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 00:51:19,926 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:51:19,927 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 235 tests in 0.872s\n\nOK"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
-      "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.023s\n\nOK"
-    }
-  ],
-  "errors": []
+  "verified_at": "2026-12-14T17:15:03.382109+00:00",
+  "git_head": "cf159de6deb357d3ee4b9e9f3da12a672518e812",
+  "passed": false,
+  "human_approved_by": null,
+  "files": [],
+  "commands": [],
+  "errors": [
+    "依赖证据失效: IM-02: 验证命令失败 (1): python .harness/scripts/harness.py validate; IM-03: 文件哈希已变化，需重新 verify: connectors/feishu_adapter.py\nIM-04: 文件哈希已变化，需重新 verify: connectors/dingtalk_adapter.py\nQA-02: 文件哈希已变化，需重新 verify: connectors/dingtalk_adapter.py\nQA-02: 文件哈希已变化，需重新 verify: connectors/feishu_adapter.py\nQA-02: 文件哈希已变化，需重新 verify: src/runtime/app.py\nQA-02: 文件哈希已变化，需重新 verify: src/runtime/outbox.py\nQA-03: 文件哈希已变化，需重新 verify: src/runtime/repo.py\nQA-03: 文件哈希已变化，需重新 verify: src/runtime/outbox.py\nCL-01: 文件哈希已变化，需重新 verify: src/runtime/app.py"
+  ]
 }

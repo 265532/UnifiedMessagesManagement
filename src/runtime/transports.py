@@ -92,6 +92,44 @@ def post_json(url: str, body: dict, headers: dict | None = None, timeout: float 
     return status, parsed
 
 
+def post_multipart(url: str, fields: dict, file_field: str, filename: str,
+                   content: bytes, headers: dict | None = None, timeout: float = 60.0):
+    """POST multipart/form-data（PROD-02 媒体上传），返回 (HTTP 状态码, 响应体 dict)。"""
+    boundary = "----UnifiedMessagesBoundary7MA4YWxkTrZu0gW"
+    parts: list[bytes] = []
+    for key, value in fields.items():
+        parts.append(
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"{key}\"\r\n\r\n{value}\r\n".encode("utf-8")
+        )
+    parts.append(
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"{file_field}\"; filename=\"{filename}\"\r\n"
+        f"Content-Type: application/octet-stream\r\n\r\n".encode("utf-8")
+    )
+    parts.append(content)
+    parts.append(f"\r\n--{boundary}--\r\n".encode("utf-8"))
+    data = b"".join(parts)
+    request = urllib.request.Request(
+        url, data=data, method="POST",
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}", **(headers or {})},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read().decode("utf-8", "replace")
+            status = response.status
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", "replace")
+        status = exc.code
+    except urllib.error.URLError as exc:
+        raise TransportError(f"网络不可达: {exc.reason}") from exc
+    try:
+        parsed = json.loads(raw) if raw.strip() else {}
+    except json.JSONDecodeError:
+        parsed = {"non_json_body": raw[:500]}
+    if not isinstance(parsed, dict):
+        parsed = {"non_object_body": parsed}
+    return status, parsed
+
+
 class DingTalkToken:
     """钉钉企业内部应用 accessToken；供 Adapter 的 TokenCache 调用。"""
 
@@ -223,6 +261,32 @@ def make_dingtalk_transport(app_key: str, app_secret: str, timeout: float = 20.0
             body = dict(body)
             body.setdefault("http_status", status)
             return {"ok": status == 200 and not body.get("code"), "response": body}
+        if channel == "media_upload":
+            # PROD-02：oapi 媒体上传（type=image|file），multipart 字段名 media。
+            kind = payload.get("kind") or "file"
+            url = "https://oapi.dingtalk.com/media/upload?" + urlencode(
+                {"access_token": token.get(), "type": kind}
+            )
+            status, body = post_multipart(
+                url, {}, "media", payload["file_name"], payload["content_bytes"], timeout=timeout
+            )
+            if body.get("errcode") in (40014, 40001, 42001):
+                # 新版 accessToken 与 oapi 不兼容时回退旧版 gettoken（如实记录于 findings）。
+                _, legacy = get_json(
+                    "https://oapi.dingtalk.com/gettoken?" + urlencode(
+                        {"appkey": app_key, "appsecret": app_secret}
+                    ), timeout=timeout
+                )
+                if legacy.get("access_token"):
+                    url = "https://oapi.dingtalk.com/media/upload?" + urlencode(
+                        {"access_token": legacy["access_token"], "type": kind}
+                    )
+                    status, body = post_multipart(
+                        url, {}, "media", payload["file_name"], payload["content_bytes"], timeout=timeout
+                    )
+            body = dict(body)
+            body.setdefault("http_status", status)
+            return body
         raise TransportError(f"钉钉不支持的发送通道: {channel}")
 
     return transport
@@ -269,6 +333,32 @@ def make_feishu_transport(app_id: str, app_secret: str, timeout: float = 20.0, t
             body = dict(body)
             body.setdefault("http_status", status)
             return {"ok": status == 200 and body.get("code") == 0, "response": body}
+        if channel == "media_upload":
+            # PROD-02：图片走 im/v1/images，文件走 im/v1/files（官方 multipart 字段）。
+            kind = payload.get("kind") or "file"
+            if kind == "image":
+                url = f"{FEISHU_API}/im/v1/images"
+                fields = {"image_type": "message"}
+                file_field = "image"
+            else:
+                url = f"{FEISHU_API}/im/v1/files"
+                ext = (payload.get("file_name") or "").rsplit(".", 1)[-1].lower()
+                file_type = ext if ext in {"opus", "mp4", "pdf", "doc", "xls", "ppt"} else "stream"
+                fields = {"file_type": file_type, "file_name": payload["file_name"]}
+                file_field = "file"
+            status, body = post_multipart(
+                url, fields, file_field, payload["file_name"], payload["content_bytes"],
+                headers={"Authorization": f"Bearer {token.get()}"}, timeout=timeout,
+            )
+            if body.get("code") == 99991668:
+                token.invalidate()
+                status, body = post_multipart(
+                    url, fields, file_field, payload["file_name"], payload["content_bytes"],
+                    headers={"Authorization": f"Bearer {token.get()}"}, timeout=timeout,
+                )
+            body = dict(body)
+            body.setdefault("http_status", status)
+            return body
         raise TransportError(f"飞书不支持的发送通道: {channel}")
 
     return transport
