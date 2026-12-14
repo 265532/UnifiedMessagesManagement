@@ -2742,10 +2742,49 @@
         "包含故障排查与回滚"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_deploy_guide.py",
+            "contains": [
+              "DP-03",
+              "MIN_COMMANDS",
+              "DRILL_EVIDENCE"
+            ]
+          },
+          {
+            "path": "docs/deployment/deploy-guide.md",
+            "contains": [
+              "前置条件",
+              "故障排查",
+              "回滚",
+              "docker compose up -d",
+              "DP-02"
+            ]
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/drill.json",
+            "contains": [
+              "failures",
+              "phases"
+            ]
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/drill.json",
+            "contains": [
+              "failures",
+              "phases"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_deploy_guide.py --min-chars 6000 --min-commands 30 --min-troubleshoot 5",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
