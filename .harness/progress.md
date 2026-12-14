@@ -4,7 +4,7 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-14 深夜 Owner 裁决：PROD 六项全压决赛前 + 解冻接受级联；重排已提交，逐任务补规则中）
+## 当前交接（2026-12-14 深夜续：PROD-01 实现单测全绿；级联已如实失效 18/38，待 Owner 批准真实发送后重验）
 
 - **Owner 裁决（2026-12-14 深夜，据对话声明记录）**：①PROD-01~06 **六项全压决赛前**实施，决赛直接交 PROD 增强版当作品；②初赛冻结包**现在解冻，接受级联重验**——允许改动 connectors/compose 等冻结绑定文件，受影响已通过任务按依赖顺序重验，**真机复跑须 Owner 另行批准真实发送**；③录屏移至 **PROD 完成后**（CL-02 due 12-17→12-19）；④已知风险 Owner 接受：决赛 12-20 硬截止不变，六项+录屏+答辩压缩在 6 天内，延期风险如实登记不制造按期假象。
 - **重排留痕（原值→新值）**：PROD-01 due 2027-01-10→12-17、PROD-02 2027-01-08→12-17、PROD-03 2027-01-05→12-16、PROD-04 2027-01-05→12-15、PROD-05 2027-01-08→12-16、PROD-06 2027-01-17→12-18；六项 depends_on [CL-04]→[]；CL-02 due 12-17→12-19；execution-plan 相位 7 2026-12-21~2027-01-17→2026-12-15~12-18，G7 里程碑 due 2027-01-17→12-18。初赛提交包与 QA-04 证据**保留为历史归档不删除**；解冻是裁决许可，不是删除证据。
@@ -12,9 +12,12 @@
 - **PROD-04 验证规则已冻结（补规则≠通过）**：新增受保护验证器 `.harness/scripts/check_prod_read_semantics.py`（8 阈值：交付物/平台覆盖/核实方法如实/已读结论三态/边界登记/变更记录含 Owner 批准/证据绑定/报告红线）；5 项 files + 5 条 commands；仅 verification 变更（脚本断言其余字段未动）。**夹具自测 9/9**（完整 PASS 8/8；缺飞书章节/缺未真机声明/无边界登记/缺 Owner 批准/哈希不符/注入凭据/缺证据/报告过短各 FAIL）；**真实仓库首跑如实 FAIL 0/8**。交付路径：`docs/design/read-semantics-findings.md` + `read-semantics-change-record.md`（RA 起草、Owner 批准后留痕）+ 证据 `.harness/evidence/PROD-04/read-semantics.json` + 报告 `docs/testing/prod04-read-semantics-report.md`。
 - **PROD-04 已实施并 verify 通过（29/38，G7=1/6）**：核实报告 `docs/design/read-semantics-findings.md`（2744 字符，官方文档+代码路径核实，明确未真机）；结论：双平台不支持代 mark 已读；已读回执可查（钉钉 readStatus 24h/processQueryKey；飞书 read_users 7d + message_read 事件）；实现缺口登记（processQueryKey/出站 message_id 未结构化留存、飞书已读事件未订阅）归 PROD-01。变更记录 `read-semantics-change-record.md` 经 Owner 对话批准（「批准写入」）留痕。证据 `.harness/evidence/PROD-04/read-semantics.json` + result.json；报告 `docs/testing/prod04-read-semantics-report.md`；check_prod_read_semantics **PASS 8/8**，verify 退出码 0。
 - **PROD-01 验证规则已冻结（补规则≠通过）**：新增受保护验证器 `.harness/scripts/check_prod_receipt_query.py`（8 阈值：交付物/双平台真机实测含批准留痕/查询通道与 worker 接线/receipt_key 结构化留存/三分支单测/降级不阻断/证据绑定/报告红线）；6 项 files + 5 条 commands；仅 verification 变更（脚本断言）。**夹具自测 9/9**；**首跑如实 FAIL 0/8**。设计接缝已核实：`src/core/feedback.py` FeedbackCompactor 已有 query 回调参数、`src/runtime/worker.py` 只扫 replied；receipt_key 留存走出站消息 content_json（不改冻结契约）。**真机实测须 Owner 另行批准真实发送**，验证器拒绝以 unverified/文档冒充实测。
-- **Git**：a9d67b9 已推送（Owner 批准，ls-remote 复核一致）；本 PROD-01 补规则笔本地提交，**push 须 Owner 新一轮批准**。
+- **PROD-01 实现已落盘、单测全绿（未 verify）**：`src/runtime/receipt_query.py`（make_query 三分支+降级）、transports `get_json`+receipt_query 通道（钉钉 readStatus / 飞书 read_users，99991668 换 token 重试一次）、双 Adapter `query_receipt`、`repo.merge_content_json`（合并 payload_json.content，运行时 SQLite 无独立 content_json 列）、`outbox.receipt_key_from_result`+ok 后留存（guard 异常不影响发送）、worker 装配 `build_adapters(load_credentials())`+`repo.feedback.query`。`tests/test_receipt_query.py` **9/9 OK**、全量 **235/235 OK**。check_prod_receipt_query **4/8**（代码侧 4 项过；证据/报告/真机实测缺，如实 FAIL）。
+- **级联已如实触发（29/38→18/38）**：connectors/outbox/repo 改动使 IM-03/04/QA-02/QA-03 通过证据哈希失配，pre-commit 阻断提交；按治理以 verify 失败归档触发级联：IM-03 失效连带 IM-06/QA-02/QA-03/DP-01/CL-01/QA-04/DP-02/DP-03/CL-03，IM-04 失效连带其余；G3/G4/G5 重归档为失败记录（validate 恢复 0）。**未做任何真实发送**；失败记录均含真实错误原因，不伪造通过。
+- **真实发送批准提请超时（Owner 外出）**：interaction_ask 未获回复，**不视为批准**。IM-03/04 真机复跑与 PROD-01 双平台可用性实测（各发 1 条测试消息+只读回执查询）继续挂起；批准后按 IM-03→IM-04→IM-06→QA-02→QA-03→DP/CL 依赖顺序重验。
+- **Git**：a9d67b9 已推送；1bcade0（PROD-01 冻结）+ 级联归档笔 + PROD-01 实现笔本轮经 Owner 批准推送。
 
-**唯一推荐下一动作**：实施 PROD-01（receipt_query 通道 + worker 接线 + receipt_key 结构化留存 + 三分支单测先写会失败的测试）→ 提请 Owner 批准真机实测（测试企业最小权限真实发送）→ 可用性实测报告 + 证据 + 报告 → check_prod_receipt_query 8/8 → verify PROD-01（human，须 --human-approved-by "廖俊健"）。
+**唯一推荐下一动作**：Owner 回复批准真实发送 → 用当前 Adapter 复跑 IM-03/04 三条链路 + PROD-01 双平台回执可用性实测（测试企业最小权限）→ 归档新真机证据 → 按依赖顺序重验级联任务 → 写 PROD-01 可用性报告/证据/报告 → check 8/8 → verify PROD-01（--human-approved-by "廖俊健"）。未批准前只做离线工作（PROD-02/03/05/06 补规则与离线实施）。
 
 ## 历史交接（2026-12-14 晚 CL-03 已通过，28/38，G6=2/4；已由顶部 PROD 重排条目接续）
 
