@@ -4,11 +4,11 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-14 CL-01 方案 v2 修订 + 验证规则补齐，ADR-0003 待 Owner 批准）
+## 当前交接（2026-12-14 CL-01 方案 v2 + 验证规则补齐 + ADR-0003 Owner 批准，P1 待开工）
 
 - **Owner 指令（2026-12-14）**：按评审结论修订 CL-01 演示增强方案使其真实可行，并补齐 CL-01 验证规则准备开工。本轮完成：方案 v2、ADR-0003 草案、check_cl01.py 受保护验证器、CL-01 验证规则（单独提交）。**未开工实现、未改契约、未 push。**
 - **方案 v2（docs/design/cl-01-demo-enhancement-plan.md）**：核心修订——①新增级联预算：openapi.json（DS-05/IM-03/04/05/06）+ websocket-events.md（QA-03）+ app.py（QA-02）+ 前端接线（IM-05/06）预期级联失效 10 任务，恢复顺序 DS-05→DS-06→IM-03(人工)→IM-04(人工)→IM-05→IM-06→QA-02→QA-03→QA-04(人工)→DP-01→gate G3→gate G4(人工)→verify CL-01；②演示隔离改为独立入口 demo_serve.py + 独立演示库 demo.sqlite3 + MockTransport，**serve.py/store.py/message.schema.json/state_machine.py/web/package.json 零改动**（后五者及 connectors/compose 被 QA-04 提交清单或预算外任务绑定，动不得）；③confirm/stats 产品端点进契约须 ADR-0003 Owner 批准，demo 端点不进契约；④载荷对齐默认"设计稿向代码对齐"（RA 执行，仅 QA-03 级联）；⑤范围按 DoD 分级（统计面板是 DoD 必需，不得排在聊天视图/动画之后）；⑥排期如实：verify 目标 12-16，较 due 12-15 延约 1 天，不改历史日期。事实修正：状态机 11 态非九态；DP-02 是"首跑失败待修复"非"没规则"；演示 UI 无企微徽标。
-- **ADR-0003（docs/design/adr/0003-cl01-incremental-endpoints.md）**：状态 **pending**。批准字段（status/approved_by/approved_at）留空待 Owner 本人签署，AI 未代填。**签署前不得改动 contracts/openapi.json。**
+- **ADR-0003（docs/design/adr/0003-cl01-incremental-endpoints.md）**：状态 **approved**。Owner 2026-12-14 10:33（GMT+8）在对话中明确指令「批准 ADR-0003」，签署据其本人声明记录（沿用 QA-04 remote 签署先例），AI 未代拟批准。批准范围：confirm/stats 两条增量路由 + demo 端点不进契约 + 级联预算知悉。**契约改动的硬前置已满足**，实施仍须按方案 v2 §3.3 执行。
 - **CL-01 验证规则补齐（单独提交，补规则≠通过）**：仅 `verification.ready=false→true`，15 项 files + 5 条跨平台 commands；passes/DoD/依赖/负责人/日期/last_verification 全未动。新增受保护验证器 `.harness/scripts/check_cl01.py`，8 项阈值：①交付物 7/7 ②演示隔离 4/4（独立演示库/MockTransport/不启动平台长连接/reset 只清演示库）③真实管线复用 3/3（ingress.handle/platform_event_id/RuntimeRepo+Ingress+OutboxSender）④回执接线 4/4（confirm_ack/前端按钮/状态机实跑/载荷对齐标注）⑤统计与分类 3/3（维度+契约 /stats+suggestions 带 message_id）⑥演示路径证据 5/5（≥7 步七主态/duplicate/cursor 单调/meta 可重跑/真实库未触碰）⑦离线测试与脚本 3/3（≥8 项单测无 skip/脚本 --check 实跑/新模块顶层无 FastAPI）⑧契约/ADR/报告 4/4（增量+11 条既有路由保留/Owner 批准/报告 6 字段+SHA-256+边界/凭据 0）。
 - **补规则阶段实测**：`check_cl01.py --min-steps 7 --min-test-count 8` 退出码 1，**FAIL (0/8)**（交付物均未建立，证明规则有区分度）。夹具自测（系统临时目录，未碰仓库）：完整夹具 **PASS 8/8**；删证据 **FAIL 5/8**、报告哈希不符 / ADR 未批准 / 删既有路由 / 顶层 FastAPI / 脚本实跑失败各 **FAIL 7/8**。夹具自测脚本首跑曾 7/8，原因是夹具自身在 Windows 上按 LF 字符串算 SHA-256 而 write_text 落盘为 CRLF，改为按实际文件字节计算后通过——属夹具作者错误，非验证器缺陷。
 - **环境修复（如实，非证据改写）**：仓库迁移到本机后 15 个哈希绑定文件工作副本为 CRLF（.env.example、.gitignore、PREP-03/manifest.json、README.md、deploy 三件、build-health-report、运行说明、docs/testing 五份报告、web/Dockerfile），导致 check_submission 按原始字节算哈希失败（ci 一度 FAIL）。逐一核验 **LF 规范化后与锚定哈希完全一致、内容零差异**，按锚定字节恢复为 LF；feature_list.json 回写同样规范为 LF。未改任何内容与哈希锚。已知局限仍在：`.gitattributes` 对 .md 等 text=auto 文件未固定 eol，未来 checkout 可能再漂移（历史已登记，本轮未改 .gitattributes）。
@@ -16,7 +16,7 @@
 - **Git**：本轮两笔本地提交（①方案 v2 + ADR 草案；②CL-01 规则 + 验证器 + 本交接），**未 push**；精确 git add，未带入仓库根凭据文件。15 个 LF 恢复文件规范化后与 HEAD 无内容差异，不产生提交。
 - **级联与人工批准预告**：实现期改契约/载荷文档/app.py/前端接线后，按方案 v2 §3.3 顺序恢复；IM-03、IM-04、QA-04 重验与 gate G4 共 4 处须 `--human-approved-by "廖俊健"`。QA-04 重验前核对提交清单绑定文件全部未动，不重生成清单、不动 remote 签署。IM-03/04 沿用 2026-12-07 真机证据，不冒充重新真机收发。
 
-**唯一推荐下一动作**：Owner 批准 ADR-0003（在对话中明确批准后签署 status/approved_by/approved_at）→ Dev-Core 按方案 v2 开工 P1：先写会失败的 `tests/test_cl01_demo.py`（≥8 项），再实现 `src/runtime/demo.py` / `demo_serve.py` / `stats.py` 与 app.py confirm/stats 接线（新模块顶层纯标准库、FastAPI 惰性导入），`scripts/cl01_demo_path.py --record` 归档证据。**DP-02 演练修复仍是 G5 关键路径**（drill-1 六服务全 absent、4 条失败记录待诊断；CL-02 同时依赖 CL-01 与 DP-02），建议 DevOps 会话紧随其后。未经用户明确批准不 push。
+**唯一推荐下一动作**：Dev-Core 按方案 v2 开工 P1（ADR-0003 已批准，契约改动前置已满足）：先写会失败的 `tests/test_cl01_demo.py`（≥8 项），再实现 `src/runtime/demo.py` / `demo_serve.py` / `stats.py` 与 app.py confirm/stats 接线（新模块顶层纯标准库、FastAPI 惰性导入），契约增量仅限 ADR 批准的两条路由，`scripts/cl01_demo_path.py --record` 归档证据。**DP-02 演练修复仍是 G5 关键路径**（drill-1 六服务全 absent、4 条失败记录待诊断；CL-02 同时依赖 CL-01 与 DP-02），建议 DevOps 会话紧随其后。未经用户明确批准不 push。
 
 ## 历史交接（2026-12-09 21:55 QA-04 签署闭合，G4 通过，已由顶部 CL-01 规则条目接续）
 
