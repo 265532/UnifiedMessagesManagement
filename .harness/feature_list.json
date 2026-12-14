@@ -3151,10 +3151,60 @@
         "无冗余堆叠"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_final_doc.py",
+            "contains": [
+              "CL-03",
+              "CL03_SPEC",
+              "MAX_PAGES"
+            ]
+          },
+          {
+            "path": "docs/final/决赛完整文档.md",
+            "contains": [
+              "CL-03",
+              "闭环",
+              "架构交互",
+              "接口",
+              "表结构",
+              "部署指南",
+              "AI 集成",
+              "SQLite"
+            ]
+          },
+          {
+            "path": ".harness/evidence/CL-03/final-doc.json",
+            "contains": [
+              "pages",
+              "sha256",
+              "method",
+              "sections"
+            ]
+          },
+          {
+            "path": "docs/testing/cl03-final-doc-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "用例数",
+              "环境",
+              "证据路径",
+              "阈值",
+              "实测",
+              "代理"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_final_doc.py --max-pages 15 --min-chars 6000",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
