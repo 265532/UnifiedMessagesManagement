@@ -4,7 +4,16 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-14 G0~G5 全闭，27/32；CL-02 规则已冻结待录制，CL-03 待格式裁决）
+## 当前交接（2026-12-14 推送解除，本地=远端 546799d，27/32；CL-02 待录制，CL-03 待格式裁决）
+
+- **push 已完成（Owner 明确指令「git同步push一下」）**：推送前 `git ls-remote` 核对远端 `harness/bootstrap`=`699c84b`，为本地 HEAD 的直系祖先，`git rev-list --left-right --count` 为 `13 0`（领先 13、落后 0），无分叉。推送前 `pre-commit` 与 `validate` 退出码均为 0。首次 push 因 `Recv failure: Connection was reset` 失败（exit 128、远端无变更），重试一次成功：`699c84b..546799d harness/bootstrap -> harness/bootstrap`（exit 0）。推送后 `ls-remote` 确认远端 `harness/bootstrap`=`546799d`（与本地一致）、远端 `main` 仍 `dd616e3`（未改动）。上一轮记录的「代理 10090 未监听导致 push 受阻」截至本轮已解除。
+- **本轮无产品代码改动**：仅本交接记录一提交；`connectors/`、`src/`、`tests/`、契约与验证器均未修改，不触发任何已通过任务的证据级联。
+- **测试基线复核（本次实跑）**：产品单测 `python -m unittest discover -s tests` **226 项 OK**（exit 0，较 12-09 的 215 项增加 11 项，来自 CL-01 相关用例）；Harness 单测 `.harness/scripts` **33 项 OK**（exit 0）。`doctor`/`validate`/`pre-commit` 本轮退出码均为 0。
+- **实时状态**：27/32 通过；G0=3/3、G1=4/4、G2=6/6、G3=6/6、G4=4/4、G5 门禁已通过（`gate_state.json` 归档 2026-12-14T10:21:45Z，G5 相位计数 3/5 含 Could 项 IM-07/ENH-01，不挡门）、G6=1/4。
+
+**唯一推荐下一动作**：Owner 确认 CL-02 内容模式（推荐 demo 模式，不触真实平台、须标注 mode=demo），随后录 5~8 分钟单一闭环 → 归档分镜证据与报告 → `check_demo_video` 8/8 → Owner 复核 → `verify CL-02 --human-approved-by "廖俊健"`。并行待决：CL-03 格式与页数口径裁决（推荐 Markdown + PDF 双交付并实测页数）→ 补规则 → 撰写决赛文档。再次 push 仍须用户明确批准。
+
+## 历史交接（2026-12-14 G0~G5 全闭，27/32；CL-02 规则已冻结，已由顶部推送条目接续）
 
 - **CL-02 验证规则已冻结（`ba09f62`，Super）**：新建受保护验证器 `check_demo_video.py`（8 项阈值：MP4 ftyp/mvhd 纯标准库实测时长 300~480s、≤50MB、五阶段分镜覆盖、single_loop+thread_message_id、feedback 状态一致声明、视频 SHA-256 经证据 JSON 传递锚定、报告六字段、凭据红线）；CL-02 verification ready=true（manual=true 保留，verify 须 Owner 批准）。首跑如实 FAIL 1/8。视频路径约定 `docs/testing/cl02-demo.mp4`，证据 `.harness/evidence/CL-02/demo-video.json`（QA 可写 docs/testing/，证据目录由 Super 代归档），报告 `docs/testing/cl02-demo-video-report.md`。
 - **录制前提已核实**：JJBOOK 有 ffmpeg/ffprobe 9.0.2（WinGet）与 OBS；CL-01 演示运行时（demo_serve 8001，MockTransport）与接口冒烟 13/13 就绪。**内容模式待 Owner 确认**：demo 模式（安全默认，不触真实平台，须如实标注 mode=demo）或真机模式（须另行批准真实发送）。时长与内容 DoD 要求人工复核，录制后 verify 须 `--human-approved-by "廖俊健"`。
