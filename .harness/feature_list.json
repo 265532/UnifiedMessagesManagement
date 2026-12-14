@@ -2735,7 +2735,7 @@
       "depends_on": [
         "DP-02"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "精确到每条命令",
         "新环境仅按文档即可复现",
@@ -2786,7 +2786,52 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-14T09:52:43.076945+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/DP-03/result.json",
+        "record_sha256": "58cbfb7269f1e36376efed2da8aa7fc3ff8728c260c1722e03aa025d67c944f7",
+        "files": [
+          {
+            "path": ".harness/scripts/check_deploy_guide.py",
+            "sha256": "0abf42ac93bdd7aa8f34bffe397a608ffe2039599083c274c39e2e2d4b57268d"
+          },
+          {
+            "path": "docs/deployment/deploy-guide.md",
+            "sha256": "0d709f131165f8099b1b27c7cd950e28e9d4f852185021a5ff94c7140cf8aa93"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/drill.json",
+            "sha256": "579a5b5d83574450da7fd6209c2018dbf56511adbbcefbf8974d5130355e132d"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/drill.json",
+            "sha256": "f11ae3d7491ba376a2c1159b1238c6f07995135aaa322f093d1484d078a4a08c"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_deploy_guide.py --min-chars 6000 --min-commands 30 --min-troubleshoot 5",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "CL-01",

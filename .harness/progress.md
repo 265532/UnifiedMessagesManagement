@@ -4,7 +4,17 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-14 DP-02 经 Owner 批准 verify 通过，26/32，G5 必需仅缺 DP-03）
+## 当前交接（2026-12-14 DP-03 验证通过，27/32，G5 必需任务全过，gate G5 待 Owner 批准）
+
+- **DP-03 已验证通过**：规则先行单独提交 `7529e6e`（Super 新建受保护验证器 `check_deploy_guide.py` 8 项量化阈值 + feature_list 规则冻结，首跑如实 FAIL 0/8）；DevOps 基于 DP-02 两次演练真实命令撰写 `docs/deployment/deploy-guide.md`（59 条 bash 命令、8 章节、8 条故障排查全部来自真实失败历史、回滚含 -v 数据警示与备份、drill-1/2 drill.json SHA-256 绑定）。`check_deploy_guide --min-chars 6000 --min-commands 30 --min-troubleshoot 5` **PASS 8/8**；validate/scan-secrets/产品 226/Harness 33 均 0；`verify DP-03` EXIT=0（human_required=false），证据 `.harness/evidence/DP-03/result.json`。状态 **27/32**。
+- **G5 必需任务（DP-01/02/03）全部通过**；gate G5 human_approval_required=true，**待 Owner 批准后运行 `gate G5 --human-approved-by "廖俊健"`**。IM-07/ENH-01 为 Could/增强项，不挡 gate G5。
+- **如实边界**：未做「仅按文档」的第三次独立演练，指南复现性由两次演练证据哈希绑定支撑；指南明确 WSL2 演练不等于比赛指定服务器实测、平台收发不在范围、SQLite 未冒充切换 MySQL。
+- **剩余任务**：CL-02（12-17，演示视频，依赖已满足）、CL-03（12-18，依赖 DP-03 已解锁）、CL-04（12-20，依赖 CL-02/03）、IM-07/ENH-01（Could/增强，计划日期已过，按升级条款停 Could 保 Must）。
+- **push 仍受阻**：Owner 已批准；代理 10090 未运行。本地领先远端 9 笔（含本次提交），远端 HEAD 699c84b 为直系祖先，fast-forward 无分叉；恢复后先 ls-remote 核对再推。
+
+**唯一推荐下一动作**：Owner 批准 gate G5（必需任务已全过）；随后开工 CL-03（部署指南已就绪，验收材料撰写）并与 CL-02 演示视频（12-17 截止）并行推进。
+
+## 历史交接（2026-12-14 DP-02 经 Owner 批准 verify 通过，26/32，已由顶部 DP-03 条目接续）
 
 - **DP-02 已验证通过**：Owner 于 2026-12-14 本轮明确回复「批准」（针对上一轮呈报的演练结果与 verify 请求），执行 `verify DP-02 --human-approved-by "廖俊健"` EXIT=0，证据 `.harness/evidence/DP-02/result.json`。状态 **26/32**；G0~G4 全闭，G5 必需任务（DP-01/02/03）已过 2/3，G6=1/4。
 
