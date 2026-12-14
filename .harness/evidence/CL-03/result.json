@@ -1,13 +1,54 @@
 {
   "schema_version": 1,
   "task_id": "CL-03",
-  "verified_at": "2026-12-14T16:35:50.561320+00:00",
-  "git_head": "60f870e6998a9b1f04615a23f7bcd31a20df4f90",
-  "passed": false,
-  "human_approved_by": null,
-  "files": [],
-  "commands": [],
-  "errors": [
-    "依赖尚未通过: DP-03"
-  ]
+  "verified_at": "2026-12-14T16:55:46.212827+00:00",
+  "git_head": "c7bcb2ae823555354c5337dbc108e19992962612",
+  "passed": true,
+  "human_approved_by": "廖俊健",
+  "files": [
+    {
+      "path": ".harness/scripts/check_final_doc.py",
+      "sha256": "844f7889c548c3be7f842af1c06ef980dd958dc2502b37b36dd38ba1ff95d521"
+    },
+    {
+      "path": "docs/final/决赛完整文档.md",
+      "sha256": "baeeaad9ef0bcc7ad9f3ec6a2895b2a9da0684c2ea9d278030f2b2f1635189f5"
+    },
+    {
+      "path": ".harness/evidence/CL-03/final-doc.json",
+      "sha256": "b1f79f3acca8b55986263b5193218d3245d4db15ec98f9790c93785908f65370"
+    },
+    {
+      "path": "docs/testing/cl03-final-doc-report.md",
+      "sha256": "6c67171122e53a46f672c43918c0d103ee3365ec239e3e41bda17c7aa6bcaa4d"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_final_doc.py --max-pages 15 --min-chars 6000",
+      "exit_code": 0,
+      "output_tail": "[PASS] 双交付物 2/2\n[PASS] 实测页数 4/15\n[PASS] 必备章节 6/6\n[PASS] 无冗余堆叠 2/2\n[PASS] 证据绑定 3/3\n[PASS] 如实边界 2/2\n[PASS] AI 集成说明 3/3\n[PASS] 报告与红线 4/4\ncl03 final doc check: PASS (8/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": " []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001A48CA28F40>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001A48CA29030>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001A48CA29120>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...2026-12-15 00:55:57,476 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:55:57,477 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 00:55:57,518 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:55:57,518 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 235 tests in 0.880s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.155s\n\nOK"
+    }
+  ],
+  "errors": []
 }

@@ -4,7 +4,7 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-15 凌晨：PROD-01 真机实测+verify 通过，级联重验至 26/38、G3 重闭；QA-04 链待 Owner 远程复核签署）
+## 当前交接（2026-12-15 凌晨：全链路真机复跑完成，PROD-01 双 available；级联全恢复 30/38，G0–G4 闭、G5 过门）
 
 - **Owner 裁决（2026-12-14 深夜，据对话声明记录）**：①PROD-01~06 **六项全压决赛前**实施，决赛直接交 PROD 增强版当作品；②初赛冻结包**现在解冻，接受级联重验**——允许改动 connectors/compose 等冻结绑定文件，受影响已通过任务按依赖顺序重验，**真机复跑须 Owner 另行批准真实发送**；③录屏移至 **PROD 完成后**（CL-02 due 12-17→12-19）；④已知风险 Owner 接受：决赛 12-20 硬截止不变，六项+录屏+答辩压缩在 6 天内，延期风险如实登记不制造按期假象。
 - **重排留痕（原值→新值）**：PROD-01 due 2027-01-10→12-17、PROD-02 2027-01-08→12-17、PROD-03 2027-01-05→12-16、PROD-04 2027-01-05→12-15、PROD-05 2027-01-08→12-16、PROD-06 2027-01-17→12-18；六项 depends_on [CL-04]→[]；CL-02 due 12-17→12-19；execution-plan 相位 7 2026-12-21~2027-01-17→2026-12-15~12-18，G7 里程碑 due 2027-01-17→12-18。初赛提交包与 QA-04 证据**保留为历史归档不删除**；解冻是裁决许可，不是删除证据。
@@ -14,14 +14,13 @@
 - **PROD-01 验证规则已冻结（补规则≠通过）**：新增受保护验证器 `.harness/scripts/check_prod_receipt_query.py`（8 阈值：交付物/双平台真机实测含批准留痕/查询通道与 worker 接线/receipt_key 结构化留存/三分支单测/降级不阻断/证据绑定/报告红线）；6 项 files + 5 条 commands；仅 verification 变更（脚本断言）。**夹具自测 9/9**；**首跑如实 FAIL 0/8**。设计接缝已核实：`src/core/feedback.py` FeedbackCompactor 已有 query 回调参数、`src/runtime/worker.py` 只扫 replied；receipt_key 留存走出站消息 content_json（不改冻结契约）。**真机实测须 Owner 另行批准真实发送**，验证器拒绝以 unverified/文档冒充实测。
 - **PROD-01 实现已落盘、单测全绿（未 verify）**：`src/runtime/receipt_query.py`（make_query 三分支+降级）、transports `get_json`+receipt_query 通道（钉钉 readStatus / 飞书 read_users，99991668 换 token 重试一次）、双 Adapter `query_receipt`、`repo.merge_content_json`（合并 payload_json.content，运行时 SQLite 无独立 content_json 列）、`outbox.receipt_key_from_result`+ok 后留存（guard 异常不影响发送）、worker 装配 `build_adapters(load_credentials())`+`repo.feedback.query`。`tests/test_receipt_query.py` **9/9 OK**、全量 **235/235 OK**。check_prod_receipt_query **4/8**（代码侧 4 项过；证据/报告/真机实测缺，如实 FAIL）。
 - **级联已如实触发（29/38→18/38）**：connectors/outbox/repo 改动使 IM-03/04/QA-02/QA-03 通过证据哈希失配，pre-commit 阻断提交；按治理以 verify 失败归档触发级联：IM-03 失效连带 IM-06/QA-02/QA-03/DP-01/CL-01/QA-04/DP-02/DP-03/CL-03，IM-04 失效连带其余；G3/G4/G5 重归档为失败记录（validate 恢复 0）。**未做任何真实发送**；失败记录均含真实错误原因，不伪造通过。
-- **Owner 批准留痕（2026-12-15）**：「1.是。2.批准」= 批准 PROD-01 双平台真机探针与 IM-03/04 复跑的真实发送。三条入站触发消息的提请超时未回复，**按降级路径执行且未超批准范围**：飞书原路回复 Owner 本人入站消息 1 条（code=0）+ read_users 查询 code=0 → available；钉钉以 12-07 过期 processQueryKey 只读探测 readStatus → http=400 invalid.processQueryKey → 如实 unavailable（通道可达/鉴权通过，成功态待新键）。首试单聊主动发送失败（staffId.notExisted / open_id 缺失）归档 attempt1 不冒充成功。
-- **PROD-01 已 verify 通过（26/38，G7=2/6）**：check_prod_receipt_query **8/8**；交付物 docs/design/receipt-query-availability.md（2085 字符）+ .harness/evidence/PROD-01/receipt-query.json（sha 3e1823ea9a04ec33fc02ff986f474486c21f759ff42443d890cec1c7cc4bb8d1）+ live-probe-2026-12-15.json + docs/testing/prod01-receipt-query-report.md；探针脚本 scripts/live_receipt_probe.py（--approved-by 必填、脱敏、只读查询）。
-- **级联重验完成部分**：IM-03/04（manifest 登记 12-15 探针 + additive-diff 边界：normalize/send/verify_signature 字节未变，12-07 入站证据对未变路径继续有效；钉钉入站+batchSend 全链路待 Owner 在线补跑）→ IM-06/QA-02/QA-03/DP-01/CL-01 依次 verify 0 → **G3 重闭 6/6**。
-- **QA-04 链挂起（如实 FAIL）**：check_submission 7/8——submission-manifest 的 source 哈希绑定 connectors 旧字节；更新哈希须同时由 Owner 对新的远端 commit 重新签署远程复核（manifest.remote.reviewed_by/at，AI 不得代填），故 QA-04/DP-02/DP-03/CL-03 保持失败归档，G4=3/4、G5=1/5、G6=1/4。**不伪造复核签署**。
-- **运行时服务保持运行**（port 8000，双长连接已建立）：Owner 在线时发钉钉单聊/群@、飞书群@ 各一条「测试」即可补全链路真机复跑与钉钉成功态 readStatus 实测。
-- **Git**：远端=60f870e；本轮探针/证据/manifest/重验归档笔本地提交，**push 须 Owner 新一轮批准**。
+- **Owner 本轮批准（2026-12-15）**：「批准push，确认签署，测试消息已发」= push c7bcb2a（已推，ls-remote 一致）+ QA-04 远程复核重新签署（remote.commit=c7bcb2a、reviewed_by/at 据其声明）+ 手机入站触发三条测试消息（飞书群@ id8、钉钉群@ id5、钉钉单聊 id6；另飞书单聊 id7 未回复，不在批准三链路内）。
+- **全链路真机复跑（scripts/live_full_rerun.py，退出码 0）**：三链路入站经本仓库 ingress/normalize 入库 → 统一入口 API 真实回复（乐观锁 version + client_request_id 幂等）→ 平台 errcode=0/code=0、状态链至 replied；钉钉单聊新 processQueryKey → readStatus http=200/sendStatus=SUCCESS/unread=1；飞书群 reply → read_users code=0。**PROD-01 最终二态双 available**；证据 IM-03/IM-04 adapter-live-run-2026-12-15-full.json + PROD-01 live-probe-2026-12-15-success.json；reason 中 processQueryKey 明文已脱敏为 sha32。
+- **QA-04 闭合**：submission-manifest source 两条 connectors 哈希按当前字节刷新 + remote 重新签署（sha c56c9ed182b77bbad237bb61183ef2ce54c411c0f290be93486292e546fe868c）；submission-check-report 第四轮留痕；check_submission 8/8；verify QA-04 0。
+- **级联全恢复（30/38）**：manifest/PROD-01 交付物更新再次触发漂移，按治理以失败归档解除循环锁（PROD-01→IM-03→IM-04 各一次如实 FAIL）后按依赖顺序重验 IM-03/04（human）→IM-06/QA-02/QA-03/DP-01/CL-01→QA-04（human）→DP-02/DP-03（human，据 Owner 解冻接受级联裁决+本轮批准）→CL-03→PROD-01（human）全 0；gate G3/G4/G5 重闭（G4/G5 human 廖俊健）。**G0–G4 全闭、G5=3/5 过门（缺 IM-07/ENH-01 为 Could）、G6=2/4（缺 CL-02 录屏/CL-04 答辩）、G7=2/6（缺 PROD-02/03/05/06）**。
+- **Git**：远端=c7bcb2a；本轮全链路证据+清单签署+重验归档笔待 push（本轮批准覆盖）。
 
-**唯一推荐下一动作**：Owner 回复①push 批准；②QA-04 远程复核签署（更新 submission-manifest source 哈希至当前 connectors + remote.commit 指向新推送 commit + reviewed_by/at 真人签署）→ verify QA-04→DP-02→DP-03→CL-03 → gate G4/G5（human）；③在线时补发三条入站测试消息做全链路复跑。离线主线继续 PROD-02/03/05/06 补规则与实施。
+**唯一推荐下一动作**：离线主线 PROD-02（文件发送双 Adapter）补规则冻结→实施（真机发文件须另行批准）；并行 PROD-03/05（FE 离线单测可用 node --test，无 vitest 基建）与 PROD-06（AI 供应商模块）补规则。CL-02 录屏（due 12-19）待 Owner 确认模式（推荐 demo 8001）。
 
 ## 历史交接（2026-12-14 晚 CL-03 已通过，28/38，G6=2/4；已由顶部 PROD 重排条目接续）
 

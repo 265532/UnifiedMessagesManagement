@@ -10,7 +10,7 @@
 | 命令 | 验证器：`python .harness/scripts/check_submission.py --min-items 4`；其余：`python .harness/scripts/harness.py doctor`、`python .harness/scripts/harness.py validate`、`python .harness/scripts/harness.py scan-secrets`、`python -m unittest discover -s tests -p "test_*.py"`、`python -m unittest discover -s .harness/scripts -p "test_*.py"` |
 | 退出码 | 验证器 **0**（PASS，8/8 项通过，签署后实测）；`doctor` 0；`validate` 0；`scan-secrets` 0；产品单测 0（215 项通过）；Harness 单测 0（33 项通过）；verify 时各命令退出码以归档 result.json 为准 |
 | 环境 | Windows-11-10.0.26300-SP0；Python 3.13.16（标准库）；验证器只读取本地文件和本地 git 历史 |
-| 证据路径 | `.harness/evidence/QA-04/submission-manifest.json`，SHA-256 `ee0b52e935e38b4c634824399e73502507451f892f340648cc0aeda4f8c61ce3`（2026-12-09 21:51 人工复核签署后更新） |
+| 证据路径 | `.harness/evidence/QA-04/submission-manifest.json`，SHA-256 `c56c9ed182b77bbad237bb61183ef2ce54c411c0f290be93486292e546fe868c`（2026-12-15 Owner 重新签署后更新；历史签署版本见 git 历史） |
 | 四项 | 设计文档 5 个文件、可行性分析 1 个文件、验证证据 4 个文件、可运行源码入口 5 个文件，均已登记 SHA-256 且与实际文件一致；另有 4 个文件属于提交包或验证证据但未登记哈希（见第 5 节） |
 | 人工复核 | **已完成**。队长廖俊健 2026-12-09 在对话中明确声明验收通过；清单 `remote` 已登记评审提交 `51793802d5675debdf33bf0c0533c2f4d680a374`、`reviewed_by=廖俊健`、`reviewed_at=2026-12-09T21:51:43+08:00`；签署据其本人声明记录，AI 未代填复核结论 |
 
@@ -58,6 +58,12 @@
 - 清单 `remote` 据其声明填写评审提交、复核人与复核时间，`review_status=approved`；本报告同步更新清单 SHA-256 与人工复核状态。
 - 仓库默认分支仍为 `main` 的问题保留为遗留发现（第 6 节第 2 条），由队长另行决定，不阻塞本次闭合。
 
+**第四轮（2026-12-15 解冻级联重验 + Owner 重新签署，本次提交）**
+
+- 依 Owner 2026-12-14 深夜解冻裁决与 2026-12-15「批准push，确认签署」：connectors 因 PROD-01 新增只读回执查询通道（additive）哈希变化，清单 source 类两条 connectors 哈希按当前字节刷新；`remote.commit` 更新为已推送的 `c7bcb2ae823555354c5337dbc108e19992962612`（ls-remote 复核一致），`reviewed_by=廖俊健`、`reviewed_at=2026-12-15`，签署据其本人本轮声明记录，AI 未代填复核结论。
+- 2026-12-15 全链路真机复跑完成（Owner 手机入站触发 + 批准真实回复）：飞书群@、钉钉群@、钉钉单聊三链路状态均达 replied，平台 errcode=0/code=0；PROD-01 回执查询双平台 available（钉钉 readStatus sendStatus=SUCCESS、飞书 read_users code=0）。第 6 节第 5 条「平台回执确认入口尚未接通」已由 PROD-01 实现并 verify 通过取代；纯净 Linux 部署演练与 MySQL/Redis 接入状态不变（DP 任务承担）。
+- 本轮未修改提交包 DOCX/XLSX 字节；仅清单哈希与 remote 签署字段、本报告同步更新。
+
 ## 4. README 改写引发的证据级联与恢复
 
 `README.md` 的哈希绑定在 IM-01 的通过记录里。改写后 `validate` 报“IM-01: 文件哈希已变化”，`verify IM-01` 首次按设计失败，并级联失效 9 个已通过的下游任务（IM-02、IM-05、IM-03、IM-04、QA-01、IM-06、QA-02、QA-03、DP-01），通过数一度为 13/32。
@@ -93,6 +99,7 @@
 2. 清单 `remote` 已填写 `commit`、`reviewed_by`、`reviewed_at`，`review_status=approved`。
 3. 运行 `python .harness/scripts/harness.py verify QA-04 --human-approved-by "廖俊健"`，通过后运行 `python .harness/scripts/harness.py gate G4 --human-approved-by "廖俊健"`；结果以 evidence 归档为准。
 4. 遗留决策项：是否调整仓库默认分支，或让提交材料中的链接直接指向 `harness/bootstrap`（见第 6 节第 2 条）。
+5. 2026-12-15 Owner 廖俊健对话明确「批准push，确认签署」，对已推送 `c7bcb2a` 重新签署远程复核；清单与本报告 SHA-256 同步更新，verify QA-04 与 gate G4 以本轮 evidence 归档为准。
 
 ## 8. 复现方式
 

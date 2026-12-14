@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-01",
+  "evidence_type": "real",
+  "source_type": "repository_adapter",
+  "approved_by": "廖俊健",
+  "captured_at": "2026-12-14T16:46:36.230273+00:00",
+  "method": "全链路复跑后以新回执键只读查询：钉钉 readStatus（<=24h 新键）/ 飞书 read_users（新出站 message_id）",
+  "platforms": {
+    "dingtalk": {
+      "availability": "available",
+      "live_probe": {
+        "ok": true,
+        "http_status": 200,
+        "code": null,
+        "send_status": "SUCCESS",
+        "read_count": 0,
+        "unread_count": 1,
+        "probed_at": "2026-12-14T16:46:34.671278+00:00",
+        "approved_by": "廖俊健"
+      }
+    },
+    "feishu": {
+      "availability": "available",
+      "live_probe": {
+        "ok": true,
+        "http_status": 200,
+        "code": 0,
+        "msg": "success",
+        "read_count": 0,
+        "probed_at": "2026-12-14T16:46:36.227738+00:00",
+        "approved_by": "廖俊健"
+      }
+    }
+  },
+  "full_run_evidence": [
+    ".harness/evidence/IM-04/adapter-live-run-2026-12-15-full.json",
+    ".harness/evidence/IM-03/adapter-live-run-2026-12-15-full.json"
+  ]
+}

@@ -1,54 +1,56 @@
 {
   "schema_version": 1,
   "task_id": "PROD-01",
-  "method": "repository_adapter_live_probe：飞书原路回复 Owner 本人入站消息 1 条 + read_users 只读查询；钉钉以 12-07 过期回执键只读探测 readStatus（降级路径，Owner 未在线触发入站）",
+  "method": "全链路复跑后以新回执键只读查询：钉钉 readStatus（<=24h 新键）/ 飞书 read_users（新出站 message_id）",
   "evidence_type": "real",
   "source_type": "repository_adapter",
   "approved_by": "廖俊健",
-  "captured_at": "2026-12-14T16:30:51.261105+00:00",
+  "captured_at": "2026-12-14T16:46:36.230273+00:00",
   "platforms": {
     "dingtalk": {
-      "availability": "unavailable",
-      "reason": "readStatus 实测返回非成功（12-07 回执键超 24h 窗口）；查询通道可达性与鉴权以本次真实返回为准",
-      "probe_mode": "read_only_legacy_key_24h_expired",
-      "send": null,
+      "availability": "available",
       "live_probe": {
-        "probed_at": "2026-12-14T16:30:49.388874+00:00",
-        "approved_by": "廖俊健",
-        "http_status": 400,
-        "code": "invalid.processQueryKey",
-        "read_count": 0
+        "ok": true,
+        "http_status": 200,
+        "code": null,
+        "send_status": "SUCCESS",
+        "read_count": 0,
+        "unread_count": 1,
+        "probed_at": "2026-12-14T16:46:34.671278+00:00",
+        "approved_by": "廖俊健"
       }
     },
     "feishu": {
       "availability": "available",
-      "reason": null,
-      "probe_mode": "reply_then_read_users",
-      "send": {
+      "live_probe": {
         "ok": true,
         "http_status": 200,
         "code": 0,
-        "msg": "success"
-      },
-      "live_probe": {
-        "probed_at": "2026-12-14T16:30:49.814889+00:00",
-        "approved_by": "廖俊健",
-        "http_status": 200,
-        "code": 0,
-        "read_count": 0
+        "msg": "success",
+        "read_count": 0,
+        "probed_at": "2026-12-14T16:46:36.227738+00:00",
+        "approved_by": "廖俊健"
       }
     }
   },
   "probe_evidence": {
-    "path": ".harness/evidence/PROD-01/live-probe-2026-12-15.json",
-    "sha256": "e023f6370b92cdcd6fae3c10d4aef9cb1543ec3d8fc1536a5a5ba58fa713a309"
+    "path": ".harness/evidence/PROD-01/live-probe-2026-12-15-success.json",
+    "sha256": "db37924f75aae9fd096032492485db992474eb6e661d4fea81fe595a3d109393"
   },
-  "attempt1_evidence": {
-    "path": ".harness/evidence/PROD-01/live-probe-2026-12-15-attempt1.json",
-    "sha256": "519b2f5839c92e43e534e79624cecfa119e91f3bc6273104d9d73bb597f95be1"
-  },
+  "prior_probes": [
+    {
+      "path": ".harness/evidence/PROD-01/live-probe-2026-12-15.json",
+      "sha256": "e023f6370b92cdcd6fae3c10d4aef9cb1543ec3d8fc1536a5a5ba58fa713a309",
+      "note": "降级路径：飞书 available；钉钉过期键 400 如实 unavailable（历史）"
+    },
+    {
+      "path": ".harness/evidence/PROD-01/live-probe-2026-12-15-attempt1.json",
+      "sha256": "519b2f5839c92e43e534e79624cecfa119e91f3bc6273104d9d73bb597f95be1",
+      "note": "首试主动发送失败归档，不冒充成功"
+    }
+  ],
   "sha256": {
-    "availability_report": "e573bc58144934937290a00375c02ce2440a3907f45dc2bf7691692653fa6978",
+    "availability_report": "51d1317ffd8bb4658c93449679c92d6e850616b1b3c0bc2fb4c7b6d6ee84a6f5",
     "tests": "76db67fbdd6c8f608152852da168bd374ab5b39dd2798736415d0519b2775009"
   }
 }

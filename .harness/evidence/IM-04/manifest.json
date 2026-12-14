@@ -37,6 +37,20 @@
       "result": "钉钉 1:1 单聊消息经 dingtalk_adapter.normalize 解析后入库，携带 senderStaffId",
       "path": ".harness/evidence/IM-04/adapter-live-run-2026-12-07.json",
       "sha256": "a2ed9220a34886ccdf7dd70df8dd8f876245dae17c354658c0082d25e26e5bd4"
+    },
+    {
+      "path": ".harness/evidence/IM-04/adapter-live-run-2026-12-15-full.json",
+      "sha256": "dcd042bd869fdbaadf80af27093fc80afef90dbb00f5edceeb7e19963c47db80",
+      "occurred_at": "2026-12-14T16:46:33.254103+00:00",
+      "observation": "full_rerun_2026_12_15_group_inbound",
+      "result": "Owner 手机入站测试消息经本仓库 normalize 入库，conversation_type=group"
+    },
+    {
+      "path": ".harness/evidence/IM-04/adapter-live-run-2026-12-15-full.json",
+      "sha256": "dcd042bd869fdbaadf80af27093fc80afef90dbb00f5edceeb7e19963c47db80",
+      "occurred_at": "2026-12-14T16:46:34.671278+00:00",
+      "observation": "full_rerun_2026_12_15_direct_inbound",
+      "result": "Owner 手机入站测试消息经本仓库 normalize 入库，conversation_type=direct"
     }
   ],
   "send": [
@@ -61,6 +75,20 @@
       "result": "单聊回复走 robot/oToMessages/batchSend，平台返回 errcode=0 / errmsg=ok / http=200，三个接收者列表均为空数组",
       "path": ".harness/evidence/IM-04/adapter-live-run-2026-12-07.json",
       "sha256": "a2ed9220a34886ccdf7dd70df8dd8f876245dae17c354658c0082d25e26e5bd4"
+    },
+    {
+      "path": ".harness/evidence/IM-04/adapter-live-run-2026-12-15-full.json",
+      "sha256": "dcd042bd869fdbaadf80af27093fc80afef90dbb00f5edceeb7e19963c47db80",
+      "occurred_at": "2026-12-14T16:46:33.254103+00:00",
+      "observation": "full_rerun_2026_12_15_group_reply",
+      "result": "平台返回 errcode=0；http=200；status_chain=received→stored→displayed→processed→replying→replied"
+    },
+    {
+      "path": ".harness/evidence/IM-04/adapter-live-run-2026-12-15-full.json",
+      "sha256": "dcd042bd869fdbaadf80af27093fc80afef90dbb00f5edceeb7e19963c47db80",
+      "occurred_at": "2026-12-14T16:46:34.671278+00:00",
+      "observation": "full_rerun_2026_12_15_direct_reply",
+      "result": "平台返回 errcode=0；http=200；invalidStaffIdList=[]；filteredStaffIdList=[]；flowControlledStaffIdList=[]；processQueryKey_sha256=056493589857e2c5493f4c4e6d476e94；status_chain=received→stored→displayed→processed→replying→replied"
     }
   ],
   "limitations": [
@@ -70,7 +98,8 @@
     "本裁决是证据来源口径的等价认定，不等于本仓库 Adapter 已完成真实平台调用，也不等于产品闭环、部署或平台侧完整回调链路已验证。",
     "IM-04 的 passes=true 仅表示按冻结的 8 项阈值与 ADR-0002 证据口径通过 verify，不得对外表述为平台侧完整闭环已验证。",
     "2026-12-07 追加：本条 receives/send 为仓库 connectors/dingtalk_adapter.py 的真实运行记录（单聊 + 群 @ 两条通道），与 2026-11-30 截图等价证据并存；前者可归因到本仓库代码，后者仅为来源口径。",
-    "2026-12-15 级联重验：connectors 与 outbox 相对 a9d67b9 的 diff 为纯 additive（新增 query_receipt 与 receipt_key 留存，normalize/build_send_payload/send/verify_signature 路径字节未变），12-07 真机入站与回复证据对未变路径继续有效；12-15 探针以当前代码真机复跑飞书 reply 发送+read_users 查询（code=0）与钉钉 readStatus 只读查询（12-07 键超 24h，http=400 invalid.processQueryKey，如实 unavailable）。钉钉入站+batchSend 全链路待 Owner 在线触发入站后补跑，登记为边界。"
+    "2026-12-15 级联重验：connectors 与 outbox 相对 a9d67b9 的 diff 为纯 additive（新增 query_receipt 与 receipt_key 留存，normalize/build_send_payload/send/verify_signature 路径字节未变），12-07 真机入站与回复证据对未变路径继续有效；12-15 探针以当前代码真机复跑飞书 reply 发送+read_users 查询（code=0）与钉钉 readStatus 只读查询（12-07 键超 24h，http=400 invalid.processQueryKey，如实 unavailable）。钉钉入站+batchSend 全链路待 Owner 在线触发入站后补跑，登记为边界。",
+    "2026-12-15 全链路真机复跑完成（Owner 手机入站触发 + 批准真实回复）：群@/单聊入站经本仓库 ingress/normalize 入库，统一入口 API 真实回复平台返回 errcode=0/code=0，状态链 received→…→replied 完整；PROD-01 新键只读查询双平台 available。12-07 证据保留为历史；本笔为当前代码的全链路归因证据。"
   ],
   "review": {
     "approved_by": "廖俊健",
@@ -78,14 +107,14 @@
     "note": "用户在本对话明确指令「走等价裁决，按 ADR 留痕归档」；姓名依据用户 2026-11-30 自述，AI 未自拟。"
   },
   "latest_adapter_run": {
-    "run_at": "2026-12-14T16:30:49.388874+00:00",
+    "run_at": "2026-12-14T16:46:36.228073+00:00",
     "producer": "connectors/dingtalk_adapter.py",
-    "evidence_path": ".harness/evidence/PROD-01/live-probe-2026-12-15.json",
-    "evidence_sha256": "e023f6370b92cdcd6fae3c10d4aef9cb1543ec3d8fc1536a5a5ba58fa713a309",
-    "platform_response": "{\"ok\": false, \"http_status\": 400, \"code\": \"invalid.processQueryKey\", \"send_status\": null, \"read_count\": 0, \"unread_count\": 0}",
-    "conversation_type": "single_chat_query_only",
-    "scenario": "PROD-01 回执查询真机探针（飞书原路回复+read_users；钉钉过期键只读 readStatus）",
-    "result": "飞书发送与查询双 code=0；钉钉查询通道可达/鉴权通过但回执键超窗，如实 unavailable；入站路径未变（additive diff）"
+    "evidence_path": ".harness/evidence/IM-04/adapter-live-run-2026-12-15-full.json",
+    "evidence_sha256": "dcd042bd869fdbaadf80af27093fc80afef90dbb00f5edceeb7e19963c47db80",
+    "platform_response": "平台返回 errcode=0；http=200；平台返回 errcode=0；http=200；invalidStaffIdList=[]；filteredStaffIdList=[]；flowControlledStaffIdList=[]；processQueryKey_sha256=056493589857e2c5493f4c4e6d476e94",
+    "conversation_type": "group/direct",
+    "scenario": "12-15 全链路真机复跑（入站→统一入口回复→平台回执→只读回执查询）",
+    "result": "双平台发送成功且回执查询 available；全链路归因当前代码"
   },
   "receipt_query_probe": [
     {

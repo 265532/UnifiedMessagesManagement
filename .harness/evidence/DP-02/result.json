@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "task_id": "DP-02",
-  "verified_at": "2026-12-14T16:35:33.673274+00:00",
-  "git_head": "60f870e6998a9b1f04615a23f7bcd31a20df4f90",
-  "passed": false,
-  "human_approved_by": null,
+  "verified_at": "2026-12-14T16:55:12.038621+00:00",
+  "git_head": "c7bcb2ae823555354c5337dbc108e19992962612",
+  "passed": true,
+  "human_approved_by": "廖俊健",
   "files": [
     {
       "path": ".harness/scripts/check_deploy_drill.py",
@@ -50,15 +50,13 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": " []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001CC2C708F40>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001CC2C709030>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001CC2C709120>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...2026-12-15 00:35:44,767 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:35:44,767 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 00:35:44,809 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:35:44,809 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 235 tests in 0.876s\n\nOK"
+      "output_tail": " []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001CC70DB8F40>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001CC70DB9030>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001CC70DB9120>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...2026-12-15 00:55:23,439 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:55:23,440 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 00:55:23,484 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:55:23,485 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 235 tests in 0.893s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.042s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.096s\n\nOK"
     }
   ],
-  "errors": [
-    "DP-02: 需要真实人工批准，使用 --human-approved-by"
-  ]
+  "errors": []
 }

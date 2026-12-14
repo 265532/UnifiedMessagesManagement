@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "task_id": "IM-04",
+  "evidence_type": "real",
+  "source_type": "repository_adapter",
+  "producer": "本仓库 connectors/<platform>_adapter.py + src/runtime（ingress/outbox/transports），真实测试企业",
+  "approved_by": "廖俊健",
+  "captured_at": "2026-12-14T16:46:36.228073+00:00",
+  "scenario": "Owner 手机入站测试消息 → 统一入口 API 真实回复 → 平台成功回执 → PROD-01 只读回执查询",
+  "links": [
+    {
+      "message_id": 5,
+      "platform": "dingtalk",
+      "conversation_type": "group",
+      "inbound": {
+        "platform_event_id_sha256": "9ea022d665d334292c6f5986376abf6f",
+        "platform_message_id_sha256": "9ea022d665d334292c6f5986376abf6f",
+        "sender_sha256": "49857af0e9513a3ebcba92c5c41b4d4a",
+        "conversation_sha256": "b9cbc81e7223202be7ed0fd291cb7981",
+        "text": " 测试"
+      },
+      "reply_api": {
+        "message_id": 5,
+        "status": "replying",
+        "accepted_at": "2026-12-14T16:46:32.229789+00:00"
+      },
+      "client_request_id": "rerun-5-1797266792",
+      "status_chain": [
+        "received",
+        "stored",
+        "displayed",
+        "processed",
+        "replying",
+        "replied"
+      ],
+      "status_reasons": [
+        {
+          "to": "received",
+          "reason": "平台事件到达"
+        },
+        {
+          "to": "stored",
+          "reason": "去重后入库"
+        },
+        {
+          "to": "displayed",
+          "reason": "前端展示"
+        },
+        {
+          "to": "processed",
+          "reason": "用户处理"
+        },
+        {
+          "to": "replying",
+          "reason": "回复受理"
+        },
+        {
+          "to": "replied",
+          "reason": "平台返回 errcode=0；http=200"
+        }
+      ],
+      "final_status": "replied",
+      "receipt_key_sha256": null,
+      "receipt_query": null,
+      "captured_at": "2026-12-14T16:46:33.254103+00:00"
+    },
+    {
+      "message_id": 6,
+      "platform": "dingtalk",
+      "conversation_type": "direct",
+      "inbound": {
+        "platform_event_id_sha256": "270441944b7f628f412de87595e3de73",
+        "platform_message_id_sha256": "270441944b7f628f412de87595e3de73",
+        "sender_sha256": "49857af0e9513a3ebcba92c5c41b4d4a",
+        "conversation_sha256": "1ba480c3714800c9b4d5e4372acc3c48",
+        "text": "测试"
+      },
+      "reply_api": {
+        "message_id": 6,
+        "status": "replying",
+        "accepted_at": "2026-12-14T16:46:33.299775+00:00"
+      },
+      "client_request_id": "rerun-6-1797266793",
+      "status_chain": [
+        "received",
+        "stored",
+        "displayed",
+        "processed",
+        "replying",
+        "replied"
+      ],
+      "status_reasons": [
+        {
+          "to": "received",
+          "reason": "平台事件到达"
+        },
+        {
+          "to": "stored",
+          "reason": "去重后入库"
+        },
+        {
+          "to": "displayed",
+          "reason": "前端展示"
+        },
+        {
+          "to": "processed",
+          "reason": "用户处理"
+        },
+        {
+          "to": "replying",
+          "reason": "回复受理"
+        },
+        {
+          "to": "replied",
+          "reason": "平台返回 errcode=0；http=200；invalidStaffIdList=[]；filteredStaffIdList=[]；flowControlledStaffIdList=[]；processQueryKey_sha256=056493589857e2c5493f4c4e6d476e94"
+        }
+      ],
+      "final_status": "replied",
+      "receipt_key_sha256": "056493589857e2c5493f4c4e6d476e94",
+      "receipt_query": {
+        "ok": true,
+        "http_status": 200,
+        "code": null,
+        "send_status": "SUCCESS",
+        "read_count": 0,
+        "unread_count": 1
+      },
+      "captured_at": "2026-12-14T16:46:34.671278+00:00"
+    }
+  ],
+  "sanitization": "sessionWebhook 不落盘；senderId/conversationId/回执键仅 SHA-256 前 32 位；已读列表仅计数。"
+}

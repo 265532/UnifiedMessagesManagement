@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "CL-01",
-  "verified_at": "2026-12-14T16:34:39.628718+00:00",
-  "git_head": "60f870e6998a9b1f04615a23f7bcd31a20df4f90",
+  "verified_at": "2026-12-14T16:53:17.610819+00:00",
+  "git_head": "c7bcb2ae823555354c5337dbc108e19992962612",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -86,12 +86,12 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": " []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A0832D8F40>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A0832D9030>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002A0832D9120>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...2026-12-15 00:34:51,116 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:34:51,116 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 00:34:51,160 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:34:51,160 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 235 tests in 0.878s\n\nOK"
+      "output_tail": " []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024C80828F40>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024C80829030>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000024C80829120>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...2026-12-15 00:53:29,655 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:53:29,655 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 00:53:29,706 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:53:29,707 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 235 tests in 0.908s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.938s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.216s\n\nOK"
     }
   ],
   "errors": []

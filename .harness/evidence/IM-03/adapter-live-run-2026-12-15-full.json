@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "task_id": "IM-03",
+  "evidence_type": "real",
+  "source_type": "repository_adapter",
+  "producer": "本仓库 connectors/<platform>_adapter.py + src/runtime（ingress/outbox/transports），真实测试企业",
+  "approved_by": "廖俊健",
+  "captured_at": "2026-12-14T16:46:36.229451+00:00",
+  "scenario": "Owner 手机入站测试消息 → 统一入口 API 真实回复 → 平台成功回执 → PROD-01 只读回执查询",
+  "links": [
+    {
+      "message_id": 8,
+      "platform": "feishu",
+      "conversation_type": "group",
+      "inbound": {
+        "platform_event_id_sha256": "ba3a407e54a0bc80936c89b5d50a8867",
+        "platform_message_id_sha256": "ba3a407e54a0bc80936c89b5d50a8867",
+        "sender_sha256": "3004ff31d28adb048c865a29390382f4",
+        "conversation_sha256": "c28328bf333bf0427c4807e79022558d",
+        "text": "测试"
+      },
+      "reply_api": {
+        "message_id": 8,
+        "status": "replying",
+        "accepted_at": "2026-12-14T16:46:34.733757+00:00"
+      },
+      "client_request_id": "rerun-8-1797266794",
+      "status_chain": [
+        "received",
+        "stored",
+        "displayed",
+        "processed",
+        "replying",
+        "replied"
+      ],
+      "status_reasons": [
+        {
+          "to": "received",
+          "reason": "平台事件到达"
+        },
+        {
+          "to": "stored",
+          "reason": "去重后入库"
+        },
+        {
+          "to": "displayed",
+          "reason": "前端展示"
+        },
+        {
+          "to": "processed",
+          "reason": "用户处理"
+        },
+        {
+          "to": "replying",
+          "reason": "回复受理"
+        },
+        {
+          "to": "replied",
+          "reason": "平台返回 code=0；msg=success；http=200；message_id=om_x100b7d3598768ca8de802faa92d1da7"
+        }
+      ],
+      "final_status": "replied",
+      "receipt_key_sha256": "d81229c44793ad0f0ce9bda569821c8d",
+      "receipt_query": {
+        "ok": true,
+        "http_status": 200,
+        "code": 0,
+        "msg": "success",
+        "read_count": 0
+      },
+      "captured_at": "2026-12-14T16:46:36.227738+00:00"
+    }
+  ],
+  "sanitization": "sessionWebhook 不落盘；senderId/conversationId/回执键仅 SHA-256 前 32 位；已读列表仅计数。"
+}

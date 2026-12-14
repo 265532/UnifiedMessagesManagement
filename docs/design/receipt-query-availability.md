@@ -14,17 +14,20 @@
 
 ## 3. 真机实测结果（2026-12-15，真实测试企业，本仓库 Adapter）
 
+**全链路复跑（Owner 手机入站触发 + 批准真实回复）**：飞书群@、钉钉群@、钉钉单聊三条测试消息经 ingress/normalize 入库 → 统一入口 API 真实回复 → 平台回执 → 只读回执查询。
+
 | 平台 | 路径 | 发送 | 查询 | availability |
 | --- | --- | --- | --- | --- |
-| 飞书 | 原路回复 Owner 本人入站消息 1 条（reply 通道）→ read_users | code=0 / msg=success / http=200 | code=0 / http=200 / read_count=0（Owner 尚未读，符合预期） | available |
-| 钉钉 | 只读探测 readStatus（12-07 真机 processQueryKey，超 24h 窗口） | 未发送（降级路径） | http=400 / code=invalid.processQueryKey | unavailable |
+| 钉钉 | 单聊入站 → batchSend 回复（errcode=0、三接收者列表全空、新 processQueryKey）→ readStatus | errcode=0 / http=200 | http=200 / sendStatus=SUCCESS / unread=1（Owner 尚未读，符合预期） | available |
+| 钉钉 | 群@入站 → sessionWebhook 原路回复 | errcode=0 / http=200 | 群 webhook 无 processQueryKey，不在单聊 readStatus 范围 | 发送成功（查询不适用） |
+| 飞书 | 群@入站 → reply 原路回复 → read_users | code=0 / msg=success / http=200 | code=0 / http=200 / read_count=0 | available |
 
-钉钉说明：400 + `invalid.processQueryKey` 为**业务错误而非鉴权/网络错误**，证明查询通道可达、token 鉴权通过、参数编排正确；但成功读取已读状态需 ≤24h 的新回执键，而新键产生于真实单聊回复（batchSend 需实时入站 senderStaffId，该标识不落库）。Owner 超时未在线触发入站，故按降级路径如实记 unavailable，**不以文档或推测冒充实测成功**。待 Owner 在线发送单聊测试消息后可补一次成功态实测（服务已保持运行）。
-
-飞书说明：im_send 主动发送需 open_id，运行时库留存的是 user_id，故改走 reply 原路通道（与 12-07 真机链路同通道），实测成功；read_users 对新建出站 message_id 查询成功。
+**降级路径历史（同日早先，Owner 未在线时）**：飞书原路回复 Owner 旧单聊消息 + read_users code=0 → available；钉钉以 12-07 过期 processQueryKey 只读探测 readStatus → http=400 / invalid.processQueryKey → 当时如实 unavailable（业务错误而非鉴权错误）。全链路复跑已取得 ≤24h 新键并实测成功，**最终二态：双平台 available**。首试单聊主动发送失败（staffId.notExisted / open_id 缺失）归档 attempt1，不冒充成功。
 
 ## 4. 边界与后续
 
-- 钉钉成功态 readStatus 实测、飞书 message_read 事件订阅实测：登记为待 Owner 在线触发的补充实测，不阻塞本任务阈值（二态如实记录）。
+- 飞书 message_read 事件订阅实测：登记为后续可选（WS 可达性未真机核实），不阻塞本任务。
+- 群聊已读查询（钉钉另有接口）不在本任务范围；群 webhook 回复无 processQueryKey 属平台语义，如实登记。
 - 已读语义仅用于回执确认与失败可见，不做任何代读/写操作。
 - 凭据仅经本地 .env 读取；证据脱敏：收件人与回执键仅存 SHA-256 前 32 位，已读列表仅存计数，token 不落盘。
+- 全链路复跑脚本 scripts/live_full_rerun.py（幂等跳过已处理态、乐观锁 version、client_request_id 幂等）；探针 scripts/live_receipt_probe.py。

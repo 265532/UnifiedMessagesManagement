@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "task_id": "QA-04",
-  "verified_at": "2026-12-14T16:34:56.617100+00:00",
-  "git_head": "60f870e6998a9b1f04615a23f7bcd31a20df4f90",
-  "passed": false,
-  "human_approved_by": null,
+  "verified_at": "2026-12-14T16:53:35.469089+00:00",
+  "git_head": "c7bcb2ae823555354c5337dbc108e19992962612",
+  "passed": true,
+  "human_approved_by": "廖俊健",
   "files": [
     {
       "path": ".harness/scripts/check_submission.py",
@@ -44,11 +44,11 @@
     },
     {
       "path": ".harness/evidence/QA-04/submission-manifest.json",
-      "sha256": "ee0b52e935e38b4c634824399e73502507451f892f340648cc0aeda4f8c61ce3"
+      "sha256": "c56c9ed182b77bbad237bb61183ef2ce54c411c0f290be93486292e546fe868c"
     },
     {
       "path": "docs/testing/submission-check-report.md",
-      "sha256": "d329f1296cdda18ba603d3dd34d5ea00db84ac8cc412e0ca9a8ebe015fdfc061"
+      "sha256": "de298375a9216322e1b2f8f00c77f7209ad540cca140d8ce200be56421312d8d"
     }
   ],
   "commands": [
@@ -64,22 +64,19 @@
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_submission.py --min-items 4",
-      "exit_code": 1,
-      "output_tail": "[PASS] 四项交付物 4/4\n[PASS] 验证证据链 3/3\n[PASS] 源码可运行入口 4/4\n[FAIL] 提交清单与哈希绑定 0/1\n       - source: SHA-256 不一致 connectors/dingtalk_adapter.py\n       - source: SHA-256 不一致 connectors/feishu_adapter.py\n[PASS] 远程仓库人工复核 1/1\n[PASS] 核查报告与绑定 1/1\n[PASS] 提交包凭据扫描 0 处\n       - 已扫描 release/ 文本文件与 submission-manifest.json\n[PASS] 提交清单与说明 2/2\nQA-04 submission check: FAIL (7/8 项通过)"
+      "exit_code": 0,
+      "output_tail": "[PASS] 四项交付物 4/4\n[PASS] 验证证据链 3/3\n[PASS] 源码可运行入口 4/4\n[PASS] 提交清单与哈希绑定 1/1\n[PASS] 远程仓库人工复核 1/1\n[PASS] 核查报告与绑定 1/1\n[PASS] 提交包凭据扫描 0 处\n       - 已扫描 release/ 文本文件与 submission-manifest.json\n[PASS] 提交清单与说明 2/2\nQA-04 submission check: PASS (8/8 项通过)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": " []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001C1A8468F40>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001C1A8469030>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001C1A8469120>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...2026-12-15 00:35:28,045 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:35:28,045 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 00:35:28,088 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:35:28,089 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 235 tests in 0.890s\n\nOK"
+      "output_tail": " []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000214000D8F40>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000214000D9030>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000214000D9120>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...2026-12-15 00:54:07,789 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:54:07,789 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 00:54:07,907 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:54:07,907 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 235 tests in 1.102s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.068s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.146s\n\nOK"
     }
   ],
-  "errors": [
-    "QA-04: 需要真实人工批准，使用 --human-approved-by",
-    "验证命令失败 (1): python .harness/scripts/check_submission.py --min-items 4; [PASS] 四项交付物 4/4\n[PASS] 验证证据链 3/3\n[PASS] 源码可运行入口 4/4\n[FAIL] 提交清单与哈希绑定 0/1\n       - source: SHA-256 不一致 connectors/dingtalk_adapter.py\n       - source: SHA-256 不一致 connectors/feishu_adapter.py\n[PASS] 远程仓库人工复核 1/1\n[PASS] 核查报告与绑定 1/1\n[PASS] 提交包凭据扫描 0 处\n       - 已扫描 release/ 文本文件与 submission-manifest.json\n[PASS] 提交清单与说明 2/2\nQA-04 submission check: FAIL (7/8 项通过)"
-  ]
+  "errors": []
 }

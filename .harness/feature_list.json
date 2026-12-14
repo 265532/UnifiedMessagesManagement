@@ -1085,10 +1085,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-14T16:32:22.781627+00:00",
+        "verified_at": "2026-12-14T16:51:08.352676+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/IM-03/result.json",
-        "record_sha256": "0ebcdc945f9ad420613610eeb7e3d0d9ca9a78fdc2fb3c4457212a02bf27c676",
+        "record_sha256": "b3e6048879f3bf9aaa60ff07ac2c126bd63b741b6381805b1123cc6dbf9a8e67",
         "files": [
           {
             "path": ".harness/scripts/check_connector.py",
@@ -1116,7 +1116,7 @@
           },
           {
             "path": ".harness/evidence/IM-03/manifest.json",
-            "sha256": "4c408afb960544405cc01cd7f581777c03e648b271d35bf38c5a81b529159c1e"
+            "sha256": "a4378668a3d58f9a99f64d1a6eceac0e33efc8cc5743e07da03e0013589de8a8"
           }
         ],
         "commands": [
@@ -1229,10 +1229,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-14T16:32:40.549262+00:00",
+        "verified_at": "2026-12-14T16:51:25.480288+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/IM-04/result.json",
-        "record_sha256": "b8b652d7b2282e914774bdbddef6311b1c37834cdcf2d09be57e925461082a54",
+        "record_sha256": "d4b39edd5459f2d36e9bc39d46a8e87d78b68bd109c947e98b3ca307ca5edd69",
         "files": [
           {
             "path": ".harness/scripts/check_connector.py",
@@ -1260,7 +1260,7 @@
           },
           {
             "path": ".harness/evidence/IM-04/manifest.json",
-            "sha256": "ffe6a7e336f90d43d4dd207d879809842915cc55f9429b3a40e5310d7d089a61"
+            "sha256": "d3630d5577039be2741ec5ba4036822eaa879eb58b3ec84a8e48f05d9fc6d381"
           }
         ],
         "commands": [
@@ -1576,10 +1576,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-14T16:33:05.968409+00:00",
+        "verified_at": "2026-12-14T16:51:42.750387+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-06/result.json",
-        "record_sha256": "454b7b93f187be59504e6925d490f5dc9c380daddbd78a645b16bf5580dc6438",
+        "record_sha256": "541277ae24e76f4b2be360ba9262c05cb691b98304059a20f4aa6098ee2d2ea0",
         "files": [
           {
             "path": ".harness/scripts/check_feedback.py",
@@ -1978,10 +1978,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-14T16:33:39.581488+00:00",
+        "verified_at": "2026-12-14T16:52:16.344825+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-02/result.json",
-        "record_sha256": "ef2acc9107a652fc4307899d331ea74d860ff39b3110d371c14be3de56aff16c",
+        "record_sha256": "6c72b462f0e05c696e054013526d2a63fac7ab4adfbe782de08a3ee6dce8de40",
         "files": [
           {
             "path": ".harness/scripts/check_qa_boundaries.py",
@@ -2162,10 +2162,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-14T16:34:06.023167+00:00",
+        "verified_at": "2026-12-14T16:52:42.322676+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-03/result.json",
-        "record_sha256": "ecdbd010cc9a6fe8b04fd4a225e183ec5a4e288fa89042b98a6e61046135ada3",
+        "record_sha256": "9928491351b687ffe087b39e0d244ec996713db687d0f75abb9ada0e73314b4b",
         "files": [
           {
             "path": ".harness/scripts/check_qa_e2e.py",
@@ -2246,7 +2246,7 @@
         "QA-02",
         "QA-03"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "设计文档、可行性、验证证据、可运行源码四项齐备",
         "远程仓库链接与提交历史由人工复核"
@@ -2329,7 +2329,80 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-14T16:53:35.469089+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/QA-04/result.json",
+        "record_sha256": "748667e193d89f7ecb71cbd2a2773edd0c318e93b0d7714b7c88939eefc475a8",
+        "files": [
+          {
+            "path": ".harness/scripts/check_submission.py",
+            "sha256": "543faf6964540977206f22984f619eccc7aef0916f01f39586e63a0235490f4b"
+          },
+          {
+            "path": "docs/submissions/release/06_其他/设计文档精简版.docx",
+            "sha256": "952754670eb23e3e6a4332672b3636c0fd249d2cfaf35c247f0d6866ceeec739"
+          },
+          {
+            "path": "docs/submissions/release/06_其他/可行性分析.docx",
+            "sha256": "a93999e67509c0d3c5b3e11a86b6615a671af11155b40f708bf90a7d95524474"
+          },
+          {
+            "path": "docs/submissions/release/05_初步验证.docx",
+            "sha256": "9f226a23932f9ec8854d9b2f3fa6a2ffc72b2cc5638b5f2ca1456a22a649d184"
+          },
+          {
+            "path": "docs/submissions/release/06_其他/代码仓库与运行说明.md",
+            "sha256": "93f357a4704968a51bde4e3762cbebbc728ee37f00f52788bacd073138f0804e"
+          },
+          {
+            "path": "docs/submissions/release/00_提交清单.xlsx",
+            "sha256": "9d6e8f2606ddc25eb32d0220466a9ed1b3f888916bc3594fe7cc1864adfcfb8c"
+          },
+          {
+            "path": ".harness/evidence/PREP-03/manifest.json",
+            "sha256": "2ddd9071b23f8793b20ff58ae39e7754dab8364987bfe580ee50d4a3f099dea6"
+          },
+          {
+            "path": ".harness/evidence/QA-03/e2e-walkthrough.json",
+            "sha256": "360c5d40ee12f77f7619a18583a6f22fcb6f4f3ed6659595dcd2aa81b8c4c0c2"
+          },
+          {
+            "path": "docs/testing/e2e-walkthrough.md",
+            "sha256": "01dcfb2d4a377c504f3cc0503cced6642107c00263d2d014eddfb5fc90f310c6"
+          },
+          {
+            "path": ".harness/evidence/QA-04/submission-manifest.json",
+            "sha256": "c56c9ed182b77bbad237bb61183ef2ce54c411c0f290be93486292e546fe868c"
+          },
+          {
+            "path": "docs/testing/submission-check-report.md",
+            "sha256": "de298375a9216322e1b2f8f00c77f7209ad540cca140d8ce200be56421312d8d"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_submission.py --min-items 4",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "ENH-01",
@@ -2457,10 +2530,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-14T16:34:23.120389+00:00",
+        "verified_at": "2026-12-14T16:52:59.967351+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/DP-01/result.json",
-        "record_sha256": "b8862ef6fc9146fb298c1f0b46ec4d01b589a1483ee5c896fe4d25b4b748c7b9",
+        "record_sha256": "68c9a7f1d448c18e4eda370a8a258eb9d5e0b4b9a808f5de505ec7fdfa774e0b",
         "files": [
           {
             "path": ".harness/scripts/check_deploy.py",
@@ -2535,7 +2608,7 @@
       "depends_on": [
         "DP-01"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "两次使用独立干净环境",
         "命令、日志、健康检查和时间记录完整",
@@ -2595,7 +2668,60 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-14T16:55:12.038621+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/DP-02/result.json",
+        "record_sha256": "0b70d2c0d38e928964e5d61aa86ba19b0d299cadd7fd950e60df5bc7858185cf",
+        "files": [
+          {
+            "path": ".harness/scripts/check_deploy_drill.py",
+            "sha256": "adf2f0dc61d3483c059224aca0cee18916cbc4af16d9f9d70cf28cc695440d14"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/drill.json",
+            "sha256": "579a5b5d83574450da7fd6209c2018dbf56511adbbcefbf8974d5130355e132d"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/session.log",
+            "sha256": "fe74c08d26a1674d9c17de0509e99585e1b7f8b0b570064b58da132fa6bada28"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/drill.json",
+            "sha256": "f11ae3d7491ba376a2c1159b1238c6f07995135aaa322f093d1484d078a4a08c"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/session.log",
+            "sha256": "eb458d99ffae7229a7fd6d8cdc19cc608b980a215741c1afbe90d65bf6fd185e"
+          },
+          {
+            "path": "docs/testing/deploy-drill-report.md",
+            "sha256": "8c399eba443274231d3b590c6626ac879d98b5b6177ef84b81811310489400f0"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_deploy_drill.py --min-drills 2",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "DP-03",
@@ -2609,7 +2735,7 @@
       "depends_on": [
         "DP-02"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "精确到每条命令",
         "新环境仅按文档即可复现",
@@ -2660,7 +2786,52 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-14T16:55:29.127191+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/DP-03/result.json",
+        "record_sha256": "f2a26acd39b4512d150c8de4b841d25be6d4a5fd02fd01febe51a987cacf8764",
+        "files": [
+          {
+            "path": ".harness/scripts/check_deploy_guide.py",
+            "sha256": "0abf42ac93bdd7aa8f34bffe397a608ffe2039599083c274c39e2e2d4b57268d"
+          },
+          {
+            "path": "docs/deployment/deploy-guide.md",
+            "sha256": "0d709f131165f8099b1b27c7cd950e28e9d4f852185021a5ff94c7140cf8aa93"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/drill.json",
+            "sha256": "579a5b5d83574450da7fd6209c2018dbf56511adbbcefbf8974d5130355e132d"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/drill.json",
+            "sha256": "f11ae3d7491ba376a2c1159b1238c6f07995135aaa322f093d1484d078a4a08c"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_deploy_guide.py --min-chars 6000 --min-commands 30 --min-troubleshoot 5",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "CL-01",
@@ -2813,10 +2984,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-14T16:34:39.628718+00:00",
+        "verified_at": "2026-12-14T16:53:17.610819+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/CL-01/result.json",
-        "record_sha256": "8ed74c76edec8a93d56c7092f15cd7b1fa1e7b32cfaf533e2705ebd47f741d13",
+        "record_sha256": "25cf3db29993dbb435e2786568ff384af1f2652ff8d7ebef0fc92b6f61d06a30",
         "files": [
           {
             "path": ".harness/scripts/check_cl01.py",
@@ -2973,7 +3144,7 @@
       "depends_on": [
         "DP-03"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "不超过 15 页",
         "含闭环、架构交互、接口、表结构、部署指南与 AI 集成说明",
@@ -3035,7 +3206,52 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-14T16:55:46.212827+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/CL-03/result.json",
+        "record_sha256": "b562e0bc3367980d71c8a78485f8136fd9094b6579a4ca04e40bdabc4c406135",
+        "files": [
+          {
+            "path": ".harness/scripts/check_final_doc.py",
+            "sha256": "844f7889c548c3be7f842af1c06ef980dd958dc2502b37b36dd38ba1ff95d521"
+          },
+          {
+            "path": "docs/final/决赛完整文档.md",
+            "sha256": "baeeaad9ef0bcc7ad9f3ec6a2895b2a9da0684c2ea9d278030f2b2f1635189f5"
+          },
+          {
+            "path": ".harness/evidence/CL-03/final-doc.json",
+            "sha256": "b1f79f3acca8b55986263b5193218d3245d4db15ec98f9790c93785908f65370"
+          },
+          {
+            "path": "docs/testing/cl03-final-doc-report.md",
+            "sha256": "6c67171122e53a46f672c43918c0d103ee3365ec239e3e41bda17c7aa6bcaa4d"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_final_doc.py --max-pages 15 --min-chars 6000",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "CL-04",
@@ -3146,10 +3362,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-14T16:36:48.513101+00:00",
+        "verified_at": "2026-12-14T16:54:31.675094+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/PROD-01/result.json",
-        "record_sha256": "81bef4b62c1cbc915e12276813b338496b0a8d64987502d152d4233b2e53b806",
+        "record_sha256": "c086ced8996adad3849677b6e1656b20308218d79e2fe1cb9948c0c943ea9bec",
         "files": [
           {
             "path": ".harness/scripts/check_prod_receipt_query.py",
@@ -3157,7 +3373,7 @@
           },
           {
             "path": "docs/design/receipt-query-availability.md",
-            "sha256": "e573bc58144934937290a00375c02ce2440a3907f45dc2bf7691692653fa6978"
+            "sha256": "51d1317ffd8bb4658c93449679c92d6e850616b1b3c0bc2fb4c7b6d6ee84a6f5"
           },
           {
             "path": "src/runtime/receipt_query.py",
@@ -3169,11 +3385,11 @@
           },
           {
             "path": ".harness/evidence/PROD-01/receipt-query.json",
-            "sha256": "3e1823ea9a04ec33fc02ff986f474486c21f759ff42443d890cec1c7cc4bb8d1"
+            "sha256": "9779ad5a92eef865331927de8b565d9110a04dd855591af75924b162762c399f"
           },
           {
             "path": "docs/testing/prod01-receipt-query-report.md",
-            "sha256": "ee27959f8ab03c3f1e46864f3cac53f06e3881b82e8f9a1c0617cf1a9dcd6733"
+            "sha256": "8c86bc87929e6e37743ffcb895ace61f355b1cc4db1daf8fc392d443c89121d6"
           }
         ],
         "commands": [
