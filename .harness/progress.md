@@ -4,14 +4,17 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-14 gate G5 经 Owner 批准通过，G0~G5 全闭，27/32；下一任务 CL-03 规则待格式裁决）
+## 当前交接（2026-12-14 G0~G5 全闭，27/32；CL-02 规则已冻结待录制，CL-03 待格式裁决）
+
+- **CL-02 验证规则已冻结（`ba09f62`，Super）**：新建受保护验证器 `check_demo_video.py`（8 项阈值：MP4 ftyp/mvhd 纯标准库实测时长 300~480s、≤50MB、五阶段分镜覆盖、single_loop+thread_message_id、feedback 状态一致声明、视频 SHA-256 经证据 JSON 传递锚定、报告六字段、凭据红线）；CL-02 verification ready=true（manual=true 保留，verify 须 Owner 批准）。首跑如实 FAIL 1/8。视频路径约定 `docs/testing/cl02-demo.mp4`，证据 `.harness/evidence/CL-02/demo-video.json`（QA 可写 docs/testing/，证据目录由 Super 代归档），报告 `docs/testing/cl02-demo-video-report.md`。
+- **录制前提已核实**：JJBOOK 有 ffmpeg/ffprobe 9.0.2（WinGet）与 OBS；CL-01 演示运行时（demo_serve 8001，MockTransport）与接口冒烟 13/13 就绪。**内容模式待 Owner 确认**：demo 模式（安全默认，不触真实平台，须如实标注 mode=demo）或真机模式（须另行批准真实发送）。时长与内容 DoD 要求人工复核，录制后 verify 须 `--human-approved-by "廖俊健"`。
 
 - **gate G5 通过**：Owner 本轮「批准，继续推进」即针对上一轮呈报的 gate G5 批准请求；`gate G5 --human-approved-by "廖俊健"` EXIT=0，证据 `.harness/evidence/G5/result.json`，gate_state 已登记。**G0~G5 全部闭合**；状态 27/32（G5 相位计数 3/5 含 Could 项 IM-07/ENH-01，不挡门）。
 - **剩余任务**：CL-02（12-17，演示视频，human，依赖已满足）、CL-03（12-18，决赛文档，依赖 DP-03 已满足）、CL-04（12-20，依赖 CL-02/03）、IM-07/ENH-01（Could/增强，停 Could 保 Must）。三者 verification.ready=false，均须先补规则单独提交。
 - **CL-03 格式口径待 Owner 裁决**：赛题原文 §4.2 允许「Markdown 或 PDF，不超过 15 页」；但 2026-11-26 DS-07 裁决有「不得重新引入 PDF / 页数门禁」口径（其语境为初赛 DS-07/G4）。CL-03 属决赛 G6，页数要求来自赛题原文与任务 DoD，两者关系须 Owner 明确：推荐 Markdown 源 + 渲染 PDF 双交付并实测 PDF 页数（赛题允许格式，真实测量非代理阈值）；备选纯 Markdown + 字符数代理口径（如实标注非实测页数）。未经裁决不冻结规则。
 - **push 仍受阻**：Owner 已批准；代理 10090 本轮探测仍未监听。本地领先远端 10 笔（含本次 G5 提交），远端 HEAD 699c84b 为直系祖先，fast-forward 无分叉；恢复后先 ls-remote 核对再推。
 
-**唯一推荐下一动作**：Owner 裁决 CL-03 格式与页数口径后，RA/Super 补齐 CL-03 验证规则（单独提交）→ 撰写决赛文档（部署指南并入 DP-03 成果）→ verify CL-03；CL-02 演示视频随后推进（12-17 截止，需录屏与人工复核）。
+**唯一推荐下一动作**：Owner 确认 CL-02 内容模式（推荐 demo 模式，安全且不触真实平台）后录屏 5~8 分钟单一闭环 → 归档分镜证据与报告 → check_demo_video 8/8 → Owner 复核时长内容 → verify CL-02。并行待决：CL-03 格式与页数口径裁决（推荐 Markdown+PDF 双交付实测页数）→ 补规则 → 撰写决赛文档。push 待代理恢复（已批准，本地领先 11 笔）。
 
 ## 历史交接（2026-12-14 DP-03 验证通过，27/32，已由顶部 G5 条目接续）
 
