@@ -3433,10 +3433,70 @@
         "失败走既有 send_failed/retry 语义并有单测"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": true,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_prod_file_send.py",
+            "contains": [
+              "PROD-02",
+              "sampleFile",
+              "file_key",
+              "media_upload"
+            ]
+          },
+          {
+            "path": "docs/design/file-send-availability.md",
+            "contains": [
+              "PROD-02",
+              "sampleFile",
+              "file_key",
+              "实测"
+            ]
+          },
+          {
+            "path": "tests/test_file_send.py",
+            "contains": [
+              "send_failed",
+              "retry",
+              "mock"
+            ]
+          },
+          {
+            "path": ".harness/evidence/PROD-02/file-send.json",
+            "contains": [
+              "sha256",
+              "platforms",
+              "live_probe"
+            ]
+          },
+          {
+            "path": "docs/testing/prod02-file-send-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "实测",
+              "批准"
+            ]
+          }
+        ],
+        "commands": [
+          {
+            "command": "python .harness/scripts/harness.py validate"
+          },
+          {
+            "command": "python .harness/scripts/harness.py scan-secrets"
+          },
+          {
+            "command": "python .harness/scripts/check_prod_file_send.py"
+          },
+          {
+            "command": "python -m unittest discover -s tests -p \"test_*.py\""
+          },
+          {
+            "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+          }
+        ]
       },
       "last_verification": null
     },
