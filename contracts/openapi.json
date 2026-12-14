@@ -10,6 +10,7 @@
     {"name": "Auth"},
     {"name": "Messages"},
     {"name": "Todos"},
+    {"name": "Stats"},
     {"name": "Webhooks"},
     {"name": "System"}
   ],
@@ -129,6 +130,23 @@
         }
       }
     },
+    "/api/v1/messages/{messageId}/confirm": {
+      "post": {
+        "tags": ["Messages"],
+        "summary": "确认平台回执（replied → confirmed）",
+        "description": "CL-01 增量路由（ADR-0003，Owner 2026-12-14 批准）。调用核心 confirm_ack：重复回执返回 duplicate；非 replied 状态返回 409。人工确认路径下 receipt.client_request_id 可省略，服务端取该消息最近一次 outbox 的 client_request_id，核心层仍校验回执与本次回复匹配。",
+        "operationId": "confirmMessageReceipt",
+        "parameters": [{"$ref": "#/components/parameters/MessageId"}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ConfirmReceiptRequest"}}}},
+        "responses": {
+          "200": {"description": "回执已确认或重复回执", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ConfirmResult"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "422": {"$ref": "#/components/responses/ValidationError"}
+        }
+      }
+    },
     "/api/v1/todos": {
       "get": {
         "tags": ["Todos"],
@@ -141,6 +159,18 @@
         ],
         "responses": {
           "200": {"description": "待办列表", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TodoPage"}, "example": {"items": [{"message_id": 10490, "platform": "dingtalk", "title": "付款申请审批", "status": "pending", "occurred_at": "2026-11-20T09:38:00+08:00"}]}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"}
+        }
+      }
+    },
+    "/api/v1/stats": {
+      "get": {
+        "tags": ["Stats"],
+        "summary": "处理统计与分类建议",
+        "description": "CL-01 增量路由（ADR-0003，Owner 2026-12-14 批准）。按平台/状态聚合、闭环完成率、待处理/待回执/异常计数；suggestions 为规则式分类建议，逐条带 message_id 与理由，可追踪。",
+        "operationId": "getStats",
+        "responses": {
+          "200": {"description": "统计快照", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/StatsResponse"}}}},
           "401": {"$ref": "#/components/responses/Unauthorized"}
         }
       }
@@ -199,6 +229,10 @@
       "ReplyAttachment": {"type": "object", "additionalProperties": false, "required": ["file_name", "mime_type", "size_bytes"], "properties": {"file_name": {"type": "string"}, "mime_type": {"type": "string"}, "size_bytes": {"type": "integer", "minimum": 0}, "storage_path": {"type": ["string", "null"]}}},
       "ReplyMessageRequest": {"type": "object", "additionalProperties": false, "required": ["client_request_id", "message_type"], "properties": {"client_request_id": {"type": "string", "minLength": 8}, "message_type": {"type": "string", "enum": ["text", "file"]}, "text": {"type": ["string", "null"]}, "attachments": {"type": "array", "items": {"$ref": "#/components/schemas/ReplyAttachment"}}}},
       "RetryMessageRequest": {"type": "object", "additionalProperties": false, "required": ["reason"], "properties": {"reason": {"type": "string"}}},
+      "ConfirmReceiptRequest": {"type": "object", "additionalProperties": false, "required": ["receipt"], "properties": {"receipt": {"type": "object", "additionalProperties": false, "required": ["ok"], "properties": {"ok": {"type": "boolean", "description": "平台是否确认送达；false 或缺失按回执无效拒绝"}, "client_request_id": {"type": "string", "description": "本次回复的请求 ID；省略时取该消息最近一次 outbox 的 client_request_id（人工确认路径）"}, "platform_message_id": {"type": ["string", "null"], "description": "平台侧回执消息 ID（如有）"}}}}},
+      "ConfirmResult": {"type": "object", "additionalProperties": false, "required": ["result", "status", "message_id"], "properties": {"result": {"type": "string", "enum": ["confirmed", "duplicate"]}, "status": {"type": "string", "enum": ["confirmed"]}, "message_id": {"type": "integer"}, "version": {"type": ["integer", "null"]}}},
+      "SuggestionItem": {"type": "object", "additionalProperties": false, "required": ["message_id", "platform", "status", "kind", "reason"], "properties": {"message_id": {"type": "integer"}, "platform": {"$ref": "#/components/schemas/Platform"}, "status": {"$ref": "#/components/schemas/MessageStatus"}, "kind": {"type": "string", "enum": ["pending_process", "retry", "manual", "receipt_follow_up"]}, "reason": {"type": "string"}}},
+      "StatsResponse": {"type": "object", "additionalProperties": false, "required": ["total", "by_platform", "by_status", "completion_rate", "pending_todos", "awaiting_receipt", "failure_count", "suggestions", "cursor"], "properties": {"total": {"type": "integer", "minimum": 0}, "by_platform": {"type": "object", "additionalProperties": {"type": "integer"}}, "by_status": {"type": "object", "additionalProperties": {"type": "integer"}}, "completion_rate": {"type": "number", "minimum": 0, "maximum": 1, "description": "confirmed 消息数 / 总消息数"}, "pending_todos": {"type": "integer", "minimum": 0}, "awaiting_receipt": {"type": "integer", "minimum": 0}, "failure_count": {"type": "integer", "minimum": 0}, "suggestions": {"type": "array", "items": {"$ref": "#/components/schemas/SuggestionItem"}}, "cursor": {"type": "integer"}}},
       "ReplyAccepted": {"type": "object", "additionalProperties": false, "required": ["message_id", "status", "accepted_at"], "properties": {"message_id": {"type": "integer"}, "status": {"type": "string", "enum": ["replying"]}, "accepted_at": {"type": "string", "format": "date-time"}}},
       "TodoItem": {"type": "object", "additionalProperties": false, "required": ["message_id", "platform", "title", "status", "occurred_at"], "properties": {"message_id": {"type": "integer"}, "platform": {"$ref": "#/components/schemas/Platform"}, "title": {"type": "string"}, "status": {"type": "string", "enum": ["pending", "processed"]}, "occurred_at": {"type": "string", "format": "date-time"}}},
       "TodoPage": {"type": "object", "additionalProperties": false, "required": ["items"], "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/TodoItem"}}}},

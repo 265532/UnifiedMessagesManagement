@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "DP-01",
-  "verified_at": "2026-12-09T12:56:09.064411+00:00",
-  "git_head": "3c56933f4c887f44171a4c3922a6f369cc65a71a",
+  "verified_at": "2026-12-14T03:24:26.002688+00:00",
+  "git_head": "146d3efde8feb07666914ba904e72af1581d7262",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -45,29 +45,29 @@
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
       "output_tail": "Harness 结构校验通过"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
       "output_tail": "密钥扫描通过"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_deploy.py --min-health-services 4",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_deploy.py --min-health-services 4",
       "exit_code": 0,
       "output_tail": "[PASS] 部署包文件 6/6\n[PASS] Compose 拓扑与引用 4/4\n[PASS] Dockerfile 完整 3/3\n[PASS] 配置外部化 3/3\n[PASS] 健康检查接线 4/4\n[PASS] 构建与健康证据 1/1\n[PASS] 构建报告与绑定 1/1\n[PASS] 部署包硬编码凭据 0 处\n       - 已扫描 compose、web/Dockerfile 与 deploy/ 全部文件\nDP-01 deploy check: PASS (8/8 项通过)"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "ection object at 0x00000252F1EFC400>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000252F1EFC5E0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000252F1EFC4F0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000252F1EFC6D0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000252F1EFC7C0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000252F1EFC8B0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000252F1EFC9A0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-09 20:56:18,178 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-09 20:56:18,209 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 215 tests in 0.664s\n\nOK"
+      "output_tail": "arning: unclosed database in <sqlite3.Connection object at 0x0000028702268A90>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000028702268B80>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000028702268C70>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000028702268D60>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-14 11:24:35,874 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-14 11:24:35,918 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 226 tests in 0.828s\n\nOK"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.989s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.351s\n\nOK"
     }
   ],
   "errors": []

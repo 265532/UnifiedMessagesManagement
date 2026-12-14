@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
   "task_id": "DS-05",
-  "verified_at": "2026-11-23T01:08:16.050687+00:00",
-  "git_head": "698977ab40a9e38fca67c5000295a4ba8c8a70f5",
+  "verified_at": "2026-12-14T03:19:09.881962+00:00",
+  "git_head": "146d3efde8feb07666914ba904e72af1581d7262",
   "passed": true,
   "human_approved_by": null,
   "files": [
     {
       "path": "contracts/openapi.json",
-      "sha256": "2704b3127ae898d2c99324585d57a0d2d6452ed70590442f62bf69a3d515345b"
+      "sha256": "d806db771922672943fefb8c8e01262ce827470da9f1acbbbd07080138cceca5"
     }
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py openapi contracts/openapi.json",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py openapi contracts/openapi.json",
       "exit_code": 0,
       "output_tail": "OpenAPI 校验通过: contracts/openapi.json"
     }

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "QA-03",
-  "verified_at": "2026-12-09T12:56:22.720258+00:00",
-  "git_head": "3c56933f4c887f44171a4c3922a6f369cc65a71a",
+  "verified_at": "2026-12-14T03:23:18.574347+00:00",
+  "git_head": "146d3efde8feb07666914ba904e72af1581d7262",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -16,7 +16,7 @@
     },
     {
       "path": "docs/design/websocket-events.md",
-      "sha256": "cea0fce0fc391f09eb11f0b889804f33dcd562901e4b1d3cb34962b96a61e053"
+      "sha256": "174559d31e3862fcfe38694e80e19f8e4da33b132677edb4c95782dfa724e296"
     },
     {
       "path": "contracts/message.schema.json",
@@ -36,11 +36,11 @@
     },
     {
       "path": "tests/test_qa_e2e.py",
-      "sha256": "feef33bc4cad0f97c40ab5e9a8dfa4089c5b576c3282d48a06ff4a92019dc273"
+      "sha256": "9f91ca6e9bfcedbc0029b9e5708194a5c655e6d96580a82e7ddee04c980d3d98"
     },
     {
       "path": "docs/testing/e2e-walkthrough.md",
-      "sha256": "aceae5e929323c7018cc62fa9820f96b553c7424708ac66e47818384114831e6"
+      "sha256": "01dcfb2d4a377c504f3cc0503cced6642107c00263d2d014eddfb5fc90f310c6"
     },
     {
       "path": ".harness/evidence/QA-03/e2e-walkthrough.json",
@@ -49,29 +49,29 @@
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
       "output_tail": "Harness 结构校验通过"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
       "output_tail": "密钥扫描通过"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_qa_e2e.py --min-test-count 6 --min-steps 7 --min-faults 1",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_qa_e2e.py --min-test-count 6 --min-steps 7 --min-faults 1",
       "exit_code": 0,
       "output_tail": "[PASS] 交付物文件 3/3\n[PASS] 闭环状态覆盖 7/7\n[PASS] 每步记录字段 4/4\n[PASS] 运行时装配复用 4/4\n[PASS] 事件与回执 4/4\n[PASS] 异常分支可见 2/2\n[PASS] QA-03 套件执行 13/6 项，全绿=True\n[PASS] 报告与证据绑定 1/1\nQA-03 e2e check: PASS (8/8 项通过)\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "ection object at 0x0000020D9B69C400>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020D9B69C5E0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020D9B69C4F0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020D9B69C6D0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020D9B69C7C0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020D9B69C8B0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n<frozen os>:717: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000020D9B69C9A0>\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-09 20:56:32,241 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-09 20:56:32,274 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 215 tests in 0.675s\n\nOK"
+      "output_tail": "arning: unclosed database in <sqlite3.Connection object at 0x00000279EE6F4A90>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000279EE6F4B80>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000279EE6F4C70>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000279EE6F4D60>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-14 11:23:32,888 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-14 11:23:32,947 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 226 tests in 1.017s\n\nOK"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.984s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 6.192s\n\nOK"
     }
   ],
   "errors": []

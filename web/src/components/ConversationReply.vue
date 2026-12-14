@@ -41,6 +41,22 @@ async function retry() {
   await props.client.retry(props.message.message_id);
   emit("refresh");
 }
+
+// CL-01：确认回执（replied → confirmed）。最终状态由服务端推进并经 WebSocket 回流，
+// 这里不乐观修改本地状态；receipt.client_request_id 省略时由服务端取最近一次 outbox。
+async function confirmReceipt() {
+  if (!props.message) return;
+  error.value = "";
+  try {
+    await props.client.confirm(props.message.message_id, {
+      ok: true,
+      platform_message_id: `manual-confirm-${props.message.message_id}`,
+    });
+    emit("refresh");
+  } catch (failure) {
+    error.value = String(failure);
+  }
+}
 </script>
 
 <template>
@@ -56,6 +72,10 @@ async function retry() {
       </div>
       <button class="primary" :disabled="phase === 'replying' || !text.trim()" @click="submit">发送回复</button>
       <p v-if="phase === 'replying'" class="banner warn">回复已受理（replying），等待平台发送结果，不代表已送达。</p>
+      <template v-if="currentStatus === 'replied'">
+        <button @click="confirmReceipt">确认回执 confirm</button>
+        <p class="muted">平台已送达时点击确认，状态由服务端推进为 confirmed（重复确认幂等）。</p>
+      </template>
       <p v-if="phase === 'send_failed'" class="banner error">
         发送失败（send_failed）：{{ error }}
         <button @click="retry">重试 retry</button>

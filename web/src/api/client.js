@@ -11,7 +11,9 @@ export const API_ROUTES = {
   process: "/api/v1/messages/{messageId}/process",
   reply: "/api/v1/messages/{messageId}/reply",
   retry: "/api/v1/messages/{messageId}/retry",
+  confirm: "/api/v1/messages/{messageId}/confirm",
   todos: "/api/v1/todos",
+  stats: "/api/v1/stats",
   health: "/api/v1/health",
 };
 
@@ -66,7 +68,11 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
       }),
     retry: (messageId, reason = "用户手动重试") =>
       request(API_ROUTES.retry, { method: "POST", messageId, body: { reason } }),
+    // CL-01（ADR-0003）：回执确认。receipt.client_request_id 省略时由服务端取最近一次 outbox。
+    confirm: (messageId, receipt) =>
+      request(API_ROUTES.confirm, { method: "POST", messageId, body: { receipt } }),
     listTodos: (query = "") => request(API_ROUTES.todos, { query }),
+    stats: () => request(API_ROUTES.stats),
     health: () => request(API_ROUTES.health),
   };
 }

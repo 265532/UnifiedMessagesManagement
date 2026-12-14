@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "task": "CL-01",
+  "meta": {
+    "command": "python scripts/cl01_demo_path.py --record",
+    "git_head": "146d3efde8feb07666914ba904e72af1581d7262",
+    "env": "Windows-11-10.0.26300-SP0；Python 3.13.16；平台通道为 MockTransport，未连接真实平台；脚本未运行 FastAPI",
+    "generated_at": "2026-12-14T11:17:05+08:00"
+  },
+  "scope": {
+    "演示路径": "DemoRuntime.inject → Ingress.handle → RuntimeRepo.process / accept_reply → OutboxSender.send（MockTransport）→ confirm_ack",
+    "接口层": "confirm/stats 端点接线由 tests/test_cl01_demo.py 静态核对；本脚本不运行 FastAPI。",
+    "边界": "演示路径通过不等于真实平台现场验收；合成事件带「演示」标识，不冒充平台侧真实交互。"
+  },
+  "steps": [
+    {
+      "step": "演示注入：平台事件到达",
+      "status": "received",
+      "input": {
+        "platform": "dingtalk",
+        "demo": true,
+        "text": "【演示】请确认今天的演示排期"
+      },
+      "output": {
+        "ingress_result": "accepted",
+        "status_history_first_row": {
+          "id": 1,
+          "from_status": null,
+          "to_status": "received",
+          "reason": "平台事件到达",
+          "actor": "ingest",
+          "occurred_at": "2026-12-14T03:17:04.886Z"
+        }
+      },
+      "exception": null
+    },
+    {
+      "step": "去重后入库",
+      "status": "stored",
+      "input": {
+        "message_id": 1,
+        "幂等键": "dingtalk:demo-event"
+      },
+      "output": {
+        "status": "stored",
+        "version": 1,
+        "platform": "dingtalk"
+      },
+      "exception": null
+    },
+    {
+      "step": "页面展示",
+      "status": "displayed",
+      "input": {
+        "message_id": 1,
+        "说明": "处理接口内部先补记前端展示"
+      },
+      "output": {
+        "status_history_row": {
+          "id": 3,
+          "from_status": "stored",
+          "to_status": "displayed",
+          "reason": "前端展示",
+          "actor": "web",
+          "occurred_at": "2026-12-14T03:17:04.892Z"
+        }
+      },
+      "exception": null
+    },
+    {
+      "step": "用户处理",
+      "status": "processed",
+      "input": {
+        "message_id": 1,
+        "version": 1,
+        "note": "CL-01 演示：用户处理"
+      },
+      "output": {
+        "status": "processed",
+        "version": 3
+      },
+      "exception": null
+    },
+    {
+      "step": "页面提交回复，服务端受理",
+      "status": "replying",
+      "input": {
+        "message_id": 1,
+        "text": "演示回复：排期已确认",
+        "client_request_id": "cl01-demo-0001"
+      },
+      "output": {
+        "status": "replying",
+        "outbox_id": 1
+      },
+      "exception": null
+    },
+    {
+      "step": "后台发送到平台（MockTransport）",
+      "status": "replied",
+      "input": {
+        "message_id": 1,
+        "channel": "robot_chat",
+        "client_request_id": "cl01-demo-0001"
+      },
+      "output": {
+        "ok": true,
+        "reason": "平台返回 errcode=0；http=200；invalidStaffIdList=[]；filteredStaffIdList=[]；flowControlledStaffIdList=[]；processQueryKey=pq-demo-cl01",
+        "status": "replied",
+        "mock": true,
+        "不连接真实平台": true
+      },
+      "exception": null
+    },
+    {
+      "step": "回执确认（confirm 端点同路径）",
+      "status": "confirmed",
+      "input": {
+        "message_id": 1,
+        "receipt": {
+          "ok": true,
+          "client_request_id": "cl01-demo-0001",
+          "platform_message_id": "om_demo_receipt_cl01"
+        }
+      },
+      "output": {
+        "result": "confirmed",
+        "status": "confirmed"
+      },
+      "exception": null
+    }
+  ],
+  "events": [
+    {
+      "type": "message.created",
+      "cursor": 2,
+      "emitter": "运行时代码调用 hub.broadcast 的实际广播",
+      "step": "演示注入：平台事件到达"
+    },
+    {
+      "type": "message.status_changed",
+      "cursor": 4,
+      "emitter": "接口层广播（app.py 源码核对；脚本未运行 FastAPI）",
+      "step": "用户处理"
+    },
+    {
+      "type": "message.reply_accepted",
+      "cursor": 5,
+      "emitter": "接口层广播（app.py 源码核对；脚本未运行 FastAPI）",
+      "step": "页面提交回复，服务端受理"
+    },
+    {
+      "type": "message.status_changed",
+      "cursor": 6,
+      "emitter": "运行时代码调用 hub.broadcast 的实际广播",
+      "step": "后台发送到平台（MockTransport）"
+    },
+    {
+      "type": "message.status_changed",
+      "cursor": 7,
+      "emitter": "接口层广播（app.py 源码核对；脚本未运行 FastAPI）",
+      "step": "回执确认（confirm 端点同路径）"
+    }
+  ],
+  "faults": [
+    {
+      "kind": "duplicate",
+      "scenario": "duplicate",
+      "observed_status": "ignored",
+      "visible": true,
+      "detail": "同一 platform_event_id 重投：返回 duplicate，消息总数不变，未再广播 message.created。",
+      "observed": {
+        "result": "duplicate",
+        "message_count_before": 1,
+        "message_count_after": 1,
+        "broadcast_after_replay": []
+      }
+    }
+  ],
+  "stats": {
+    "total": 2,
+    "by_platform": {
+      "dingtalk": 1,
+      "feishu": 1
+    },
+    "by_status": {
+      "confirmed": 1,
+      "stored": 1
+    },
+    "completion_rate": 0.5,
+    "pending_todos": 1,
+    "awaiting_receipt": 0,
+    "failure_count": 0,
+    "suggestions": [
+      {
+        "message_id": 2,
+        "platform": "feishu",
+        "status": "stored",
+        "kind": "pending_process",
+        "reason": "已入库尚未处理，建议尽快处理并回复"
+      }
+    ],
+    "cursor": 9
+  },
+  "demo_isolation": {
+    "real_db_untouched": true,
+    "real_db_sha256_before": "29ad755cf14583570c66961a4ba8555ad0ae2a516797b7ad0ec4ac124c8591b3",
+    "real_db_sha256_after": "29ad755cf14583570c66961a4ba8555ad0ae2a516797b7ad0ec4ac124c8591b3",
+    "demo_db": "demo.sqlite3（临时目录内独立演示库）",
+    "reset_only_demo": true,
+    "mock_transport": true,
+    "no_platform_connections": true,
+    "transport_requests": {
+      "dingtalk": 1,
+      "feishu": 0
+    }
+  }
+}

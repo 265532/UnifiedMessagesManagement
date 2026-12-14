@@ -8,7 +8,9 @@
 - FastAPI 接口层不在本套件内运行（验证解释器与 CI 不安装 FastAPI）。接口层广播的
   ``message.reply_accepted`` 与处理接口的 ``message.status_changed`` 只做源码核对，
   在证据里标注来源为接口层，与运行时代码实际广播的事件分开记录。
-- 运行时目前没有平台回执入口去调用 ``confirm_ack``，回执确认步骤由走查直接调用仓储暴露的核心方法。
+- 本走查记录生成时（2026-12-09）运行时没有平台回执入口；CL-01（2026-12-14）已在
+  app.py 接线 confirm 端点调用 confirm_ack。走查的回执确认步骤仍直接调用仓储暴露的
+  核心方法，证据 JSON 保持 2026-12-09 原始归档未重写（QA-04 提交清单哈希绑定）。
 
 证据归档：``python tests/test_qa_e2e.py --record`` 显式生成；常规 unittest 只比对、不改写证据。
 """
@@ -417,7 +419,9 @@ def build_evidence():
             "接口层事件来源": f"{API_REPLY_EVENT} 与处理接口的 {API_PROCESS_EVENT} "
                              "只在 app.py 的接口闭包内广播，走查未运行 FastAPI，"
                              "这两类事件按源码核对结果记录并标注来源。",
-            "回执入口": "src/runtime 中没有调用 confirm_ack 的入口，回执确认步骤由走查直接调用仓储暴露的核心方法。",
+            "回执入口": "走查记录生成时（2026-12-09）src/runtime 中没有调用 confirm_ack 的入口，"
+                        "回执确认步骤由走查直接调用仓储暴露的核心方法；CL-01（2026-12-14）已接线 "
+                        "confirm 端点。本证据为历史走查记录，未重写。",
         },
         "steps": steps,
         "events": events,
@@ -592,10 +596,15 @@ class ApiLayerWiringTests(unittest.TestCase):
         self.assertIn("process", _attribute_names(process))
         self.assertEqual(_broadcast_types(process), [API_PROCESS_EVENT])
 
-    def test_scope_statement_about_receipt_entry_stays_truthful(self):
-        """走查口径核对：接口层没有回执入口，回执确认步骤不得表述为接口层输出。"""
-        for name, function in self.functions.items():
-            self.assertNotIn("confirm_ack", _attribute_names(function), f"{name} 出现回执确认调用")
+    def test_confirm_entry_is_wired_by_cl01(self):
+        """CL-01（2026-12-14）接线后的如实口径：confirm 端点存在并调用 confirm_ack。
+
+        原断言「接口层没有回执入口」记录的是 2026-12-09 走查时的事实；
+        CL-01 按 ADR-0003 接线后该事实已变化，断言随事实更新，不是放宽验收。
+        """
+        confirm = self.functions.get("confirm_message")
+        self.assertIsNotNone(confirm, "app.py 缺少 confirm 端点")
+        self.assertIn("confirm_ack", _attribute_names(confirm))
 
 
 class EvidenceArchiveTests(unittest.TestCase):

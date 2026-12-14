@@ -6,6 +6,8 @@ import TodoCenter from "./components/TodoCenter.vue";
 import StatusTimeline from "./components/StatusTimeline.vue";
 import FailureCenter from "./components/FailureCenter.vue";
 import LoginView from "./components/LoginView.vue";
+import DemoControls from "./components/DemoControls.vue";
+import StatsPanel from "./components/StatsPanel.vue";
 import { createClient } from "./api/client.js";
 import { createStream } from "./api/stream.js";
 import { createInitialState, reduce, CONNECTION_LABELS, STATUS_LABELS } from "./store/state.js";
@@ -20,6 +22,7 @@ const views = [
   { key: "todos", label: "待办中心" },
   { key: "status", label: "状态回流" },
   { key: "failures", label: "异常与恢复" },
+  { key: "stats", label: "数据反馈面板" },
 ];
 const selected = computed(() => state.messages.find((item) => item.message_id === state.selectedId) || null);
 const failures = computed(() => state.messages.filter((item) => ["send_failed", "dead", "parse_failed"].includes(item.status)));
@@ -102,11 +105,13 @@ onUnmounted(() => { if (stream) stream.stop(); });
         {{ CONNECTION_LABELS[state.connection] }} · 当前状态以服务端为准（{{ STATUS_LABELS.replying }}不等于已送达）
       </div>
       <p v-if="state.error" class="banner error">{{ state.error }}</p>
+      <DemoControls @refresh="refresh" />
       <MessageWorkbench v-if="state.activeView === 'inbox'" :messages="state.messages" :loading="state.loading" @select="apply({ type: 'select', messageId: $event })" />
       <ConversationReply v-else-if="state.activeView === 'reply'" :message="selected" :client="client" @refresh="refresh" />
       <TodoCenter v-else-if="state.activeView === 'todos'" :todos="state.todos" />
       <StatusTimeline v-else-if="state.activeView === 'status'" :message="selected" />
       <FailureCenter v-else-if="state.activeView === 'failures'" :failures="failures" :connection="state.connection" :client="client" @refresh="refresh" />
+      <StatsPanel v-else-if="state.activeView === 'stats'" :client="client" />
     </main>
   </div>
 </template>

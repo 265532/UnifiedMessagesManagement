@@ -34,7 +34,7 @@
 
 - **Mock 平台通道**：两个平台 Adapter 注入的是 Mock transport，按预设返回成功或限流响应，未发出任何网络请求。
 - **接口层未运行**：验证解释器与 CI 不安装 FastAPI，走查不启动接口层。`message.reply_accepted` 与处理接口的 `message.status_changed` 只在 `app.py` 的接口闭包内广播，走查用源码解析核对这两处广播语句与仓储调用的接线，并在证据中把这两类事件标注为“接口层广播（源码核对）”，与运行时代码实际广播的事件分开记录。
-- **回执入口缺口**：`src/runtime` 中没有任何入口调用 `confirm_ack`。回执确认步骤由走查直接调用仓储暴露的核心方法，不代表平台回执已经能自动进入系统。
+- **回执入口缺口**：`src/runtime` 中没有任何入口调用 `confirm_ack`。回执确认步骤由走查直接调用仓储暴露的核心方法，不代表平台回执已经能自动进入系统。（**2026-12-14 已由 CL-01 闭合**：`app.py` 新增 confirm 端点调用 `confirm_ack`，见第 9 节补记；本条保留为走查当时的历史事实。）
 
 ## 3. 闭环步骤
 
@@ -78,8 +78,8 @@
 
 以下为走查中观察到的问题，均未修改产品代码，交 Dev / RA 处理：
 
-1. **平台回执入口未接线（缺口）**：`src/runtime` 没有调用 `confirm_ack` 的入口，真实链路中 `replied → confirmed` 目前只能由带查询通道的补偿器或人工触发。真实闭环演示前需要补上回执入口，否则“状态回流”的最后一步无法自动完成。
-2. **事件载荷与设计稿不一致**：`docs/design/websocket-events.md` 约定 `message.status_changed` 的 `data` 含 `message_id`、`from_status`、`to_status`、`version`，`message.send_failed` 的 `data` 含 `error`、`retryable`，事件还带 `schema_version`、`event_id`、`occurred_at`。实际广播为 `{type, cursor, data: {message}}`。需要 RA 确认以哪一份为准，并同步文档或实现。
+1. **平台回执入口未接线（缺口）**：`src/runtime` 没有调用 `confirm_ack` 的入口，真实链路中 `replied → confirmed` 目前只能由带查询通道的补偿器或人工触发。真实闭环演示前需要补上回执入口，否则“状态回流”的最后一步无法自动完成。**【2026-12-14 CL-01 已闭合】**`POST /api/v1/messages/{messageId}/confirm` 已接线（ADR-0003）；平台侧主动查询通道仍属遗留缺口，未冒充已接。
+2. **事件载荷与设计稿不一致**：`docs/design/websocket-events.md` 约定 `message.status_changed` 的 `data` 含 `message_id`、`from_status`、`to_status`、`version`，`message.send_failed` 的 `data` 含 `error`、`retryable`，事件还带 `schema_version`、`event_id`、`occurred_at`。实际广播为 `{type, cursor, data: {message}}`。需要 RA 确认以哪一份为准，并同步文档或实现。**【2026-12-14 CL-01 已闭合】**RA 按方案 v2 默认方向「设计稿向代码对齐」修订了设计稿，标注「以运行时实现为准」并留变更记录。
 3. **`displayed` 没有独立入口**：打开列表不会产生 `displayed`，该状态由处理接口内部补记。若页面需要区分“已展示未处理”，需要单独的展示回调。
 4. **`parse_failed` 在页面不可见**：解析失败的消息不入库，运营人员无法在消息列表里发现被丢弃的回调，只能查 evidence 表。
 
@@ -100,3 +100,13 @@ python .harness/scripts/check_qa_e2e.py --min-test-count 6 --min-steps 7 --min-f
 - 浏览器页面的人工操作与 WebSocket 实际推送：本记录不覆盖。
 - 接口层的 HTTP 实跑：本记录只做源码核对；接口层与登录鉴权的实跑记录见 `docs/testing/exception-boundary-report.md`（QA-02）。
 - 视频：未录制，本记录与证据 JSON 作为可复现记录归档。
+
+## 9. CL-01 补记（2026-12-14）
+
+CL-01（闭环打磨与数据反馈面板，ADR-0003 Owner 已批准）闭合了本记录第 6 节的缺口①与②：
+
+1. **缺口①闭合**：`src/runtime/app.py` 新增 `POST /api/v1/messages/{messageId}/confirm`，调用 `FeedbackTracker.confirm_ack`（replied→confirmed），广播 `message.status_changed`；重复回执返回 duplicate，非法态 409。前端 `ConversationReply.vue` 增加「确认回执」按钮。平台侧主动查询通道仍未接，如实保留。
+2. **缺口②闭合**：`docs/design/websocket-events.md` 已按「设计稿向代码对齐」修订，标注「以运行时实现为准」并附变更记录；广播代码未改。
+3. **走查断言随事实更新**：`tests/test_qa_e2e.py` 原断言「接口层没有回执入口」记录的是 2026-12-09 的事实，现更新为「confirm 端点存在并调用 confirm_ack」（`test_confirm_entry_is_wired_by_cl01`）。这是事实变化后的断言更新，不是放宽验收；走查套件仍 13 项全绿。
+4. **证据 JSON 未重写**：`.harness/evidence/QA-03/e2e-walkthrough.json` 保持 2026-12-09 原始归档（SHA-256 不变），因其被 QA-04 提交清单哈希绑定；本记录第 1 节的 SHA-256 登记继续有效。证据中的「回执入口」scope 表述是走查当时的历史快照。
+5. **当前测试基线**：产品单测 226 项 OK（215 + CL-01 新增 11），Harness 单测 33 项 OK。缺口③（displayed 无独立入口）与缺口④（parse_failed 页面不可见）仍为遗留观察项，不在 CL-01 范围。

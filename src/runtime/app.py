@@ -1,9 +1,14 @@
 """统一入口 API：对齐 ``contracts/openapi.json`` 的路由集合。
 
-与冻结契约的差异（仅两处，均为了本页面可用，已在交接文档说明）：
+与契约示例的呈现差异（为了本页面可用，已在交接文档说明）：
 1. 列表/详情按 openapi 示例的扁平字段返回（``sender_name`` / ``content_text``），
    而不是 ``UnifiedMessageBase`` 的嵌套投影；契约示例本身即此形态。
 2. 列表项附带 ``cursor``（该消息最大状态历史 id），供前端断线轮询补拉去重。
+
+CL-01（ADR-0003，Owner 2026-12-14 批准）新增两条契约内路由：
+``POST /api/v1/messages/{messageId}/confirm``（回执确认，闭合 QA-03 缺口①）与
+``GET /api/v1/stats``（处理统计与分类建议）。demo 系列端点不进契约，仅当
+``create_app`` 传入 ``demo`` 时由独立演示入口挂载；真实入口 serve.py 不挂载。
 
 认证判定（会话时效、受保护范围、验签、口令校验）在纯 ASGI 的 ``auth.py`` 中实现并在
 这里装配：``create_app`` 返回被 ``SessionAuthMiddleware`` 包裹的 ASGI 应用。
@@ -21,6 +26,8 @@ from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from ..core.feedback import ReceiptError
+from ..core.state_machine import TransitionError
 from ..core.store import DuplicateReply, VersionConflict
 from .auth import (
     SESSION_COOKIE,
@@ -30,7 +37,9 @@ from .auth import (
     verify_admin_password,
     verify_webhook,
 )
+from .demo import register_demo_routes
 from .repo import RuntimeRepo, flatten
+from .stats import build_stats
 
 __all__ = ["SESSION_COOKIE", "SessionStore", "create_app"]
 
@@ -54,6 +63,7 @@ def create_app(
     static_dir: str | Path | None = None,
     ingress=None,
     clock=None,
+    demo=None,
 ):
     sessions = SessionStore(clock=clock)
 
@@ -215,6 +225,49 @@ def create_app(
             content={"message_id": message_id, "status": "replying", "accepted_at": _iso_now()},
         )
 
+    # --- 回执确认（CL-01 / ADR-0003 增量路由） ---------------------------
+    @app.post("/api/v1/messages/{message_id}/confirm")
+    async def confirm_message(request: Request, message_id: int):
+        """平台回执确认：replied -> confirmed；重复回执返回 duplicate，非法态 409。
+
+        人工确认路径：receipt.client_request_id 省略时取该消息最近一次 outbox 的
+        client_request_id（即本次被确认的回复）；核心层仍校验回执与本次回复匹配。
+        """
+        require(request)
+        try:
+            body = await request.json()
+        except json.JSONDecodeError:
+            return _error(422, "validation_error", "请求体不是合法 JSON")
+        receipt = body.get("receipt")
+        if not isinstance(receipt, dict):
+            return _error(422, "validation_error", "receipt 必须是对象")
+        receipt = dict(receipt)
+        if not receipt.get("client_request_id"):
+            outbox_payload = repo.latest_outbox(message_id)
+            if outbox_payload is None:
+                return _error(409, "conflict", "消息尚无受理的回复，无法确认回执")
+            receipt["client_request_id"] = outbox_payload.get("client_request_id")
+        try:
+            result = repo.feedback.confirm_ack(message_id, receipt)
+        except KeyError:
+            return _error(404, "not_found", "消息不存在")
+        except TransitionError as exc:
+            return _error(409, "conflict", str(exc))
+        except ReceiptError as exc:
+            return _error(422, "validation_error", str(exc))
+        if result["result"] == "confirmed":
+            hub.broadcast({
+                "type": "message.status_changed",
+                "cursor": repo.cursor(),
+                "data": {"message": flatten(repo.get_message(message_id))},
+            })
+        return {
+            "result": result["result"],
+            "status": result["status"],
+            "message_id": message_id,
+            "version": result.get("version"),
+        }
+
     # --- Todos --------------------------------------------------------
     @app.get("/api/v1/todos")
     async def list_todos(request: Request, limit: int = 50, platform: str | None = None,
@@ -224,6 +277,12 @@ def create_app(
             return _error(422, "validation_error", "status 只能是 pending 或 processed")
         # 过滤条件交给聚合层，保证 items 与 summary 的统计口径一致
         return repo.todos(limit=max(1, min(int(limit), 100)), platform=platform, status=status)
+
+    # --- 统计与分类建议（CL-01 / ADR-0003 增量路由） ---------------------
+    @app.get("/api/v1/stats")
+    async def stats_overview(request: Request):
+        require(request)
+        return build_stats(repo)
 
     # --- System -------------------------------------------------------
     @app.get("/api/v1/health")
@@ -272,6 +331,10 @@ def create_app(
             pass
         finally:
             hub.detach(websocket)
+
+    # --- Demo 端点（契约外，仅演示入口传入 demo 时挂载；真实入口不挂载） ---
+    if demo is not None:
+        register_demo_routes(app, demo, require)
 
     if static_dir:
         directory = Path(static_dir)

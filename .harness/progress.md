@@ -4,7 +4,23 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-14 CL-01 方案 v2 + 验证规则补齐 + ADR-0003 Owner 批准，P1 待开工）
+## 当前交接（2026-12-14 CL-01 实现与验证通过，25/32，G6=1/4）
+
+- **Owner 指令（2026-12-14 本轮）**：① 以 Dev-Core 角色开工 CL-01 P1；② 批准推送本地 3 笔提交；③ 仓库根凭据文件先不管。
+- **实现（角色分工如实）**：Dev-Core 后端/测试/脚本（`src/runtime/demo.py`、`demo_serve.py`、`stats.py`，`app.py` confirm/stats 接线，`scripts/cl01_demo_path.py`、`cl01_api_smoke.py`，`tests/test_cl01_demo.py` 11 项）；Dev-FE 前端（`DemoControls.vue`、`StatsPanel.vue`、`ConversationReply.vue` 确认回执按钮、`App.vue` 挂载、`client.js` confirm/stats 封装，零新增 npm 依赖）；Arch 契约与设计稿（openapi 仅增 ADR-0003 批准的两条路由，既有 11 条语义不变；`websocket-events.md` 设计稿向代码对齐，含「变更记录」与「以运行时实现为准」）；QA 断言更新与报告（`test_qa_e2e.py`、`e2e-walkthrough.md` §9 补记、`cl01-demo-report.md`）；Super 本交接。**零改动清单核实未动**：serve.py / store.py / service.py / state_machine.py / message.schema.json / state-machine.md / connectors/* / docker-compose.yml / web/package.json / README / 初赛提交包。
+- **先写会失败的测试（如实）**：实现前首跑 `python -m unittest tests.test_cl01_demo -v` → `ModuleNotFoundError: No module named 'src.runtime.demo'`，EXIT=1；实现后 11/11 OK。
+- **证据与验证**：`scripts/cl01_demo_path.py --record` 归档 `.harness/evidence/CL-01/demo-path.json`（SHA-256 `0a72d1b8978e47d78a00c60d9a7d2d46aa8826197a851cd8b2a25ad6877bece4`；7 步覆盖七主态、duplicate 分支、游标单调、真实库哨兵字节未触碰、suggestions 带 message_id）。`check_cl01.py --min-steps 7 --min-test-count 8` **PASS 8/8**；产品单测 **226 项 OK**（215+11）、Harness 单测 33 项 OK；doctor/validate/scan-secrets/ci/pre-commit 均 0。
+- **接口层本机冒烟（QA-02 先例，非验证命令）**：`scripts/cl01_api_smoke.py` 首跑暴露真实缺陷——`Request` 惰性导入致 FastAPI 无法解析端点注解，demo/mode 422；修复为注册时注入模块 globals（顶层仍纯标准库）。修复后 **13/13**（登录→inject→process→reply→confirm→重复幂等→非法态 409→stats→duplicate 409→reset→未认证 401）。TestClient 真实 ASGI 装配，MockTransport，不连真实平台；浏览器实跑属 CL-02。
+- **QA-03 缺口闭合口径**：缺口①（回执入口）由 confirm 端点闭合；缺口②（载荷）设计稿向代码对齐。**QA-03 证据 JSON 未重写**（被 QA-04 提交清单哈希绑定），`test_qa_e2e.py` 原「接口层无回执入口」断言随事实更新为 `test_confirm_entry_is_wired_by_cl01`，报告 §9 补记；平台侧主动查询通道仍属遗留，未冒充已接。
+- **级联恢复（如实，按方案 v2 §3.3）**：首验 IM-03/IM-04/IM-05 按设计失败归档并级联失效 IM-06/QA-02/QA-03/DP-01/QA-04；gate G3/G4 归档失败使 validate 归零；按 **DS-05→DS-06→IM-03(人工)→IM-04(人工)→IM-05→IM-06→QA-02→QA-03→QA-04(人工)→DP-01→gate G3→gate G4(人工)→CL-01** 恢复，全部 EXIT=0。冒烟修复后 CL-01 报告哈希刷新又归档一次设计失败，再验通过。
+- **人工批准依据（如实）**：Owner 本轮「以 Dev-Core 角色开工 CL-01 P1」指令——开工回复已显式列出 4 处人工批准点（IM-03/IM-04/QA-04 重验与 gate G4），沿用 Owner 对「证据哈希刷新类级联」的既有口径以 `--human-approved-by "廖俊健"` 执行；AI 未代拟新的批准声明。IM-03/04 真机证据仍为 **2026-12-07** 记录，不冒充重新真机收发；QA-04 清单**未重生成**、remote 签署未动，`check_submission.py --min-items 4` 原样 **PASS 8/8**。
+- **排期如实**：CL-01 due 12-15，实际 **12-14 验证通过**（方案 v2 预估 12-16，提前完成）；第二梯队（聊天视图/流水线动画）未实现，不在 DoD 必需范围。
+- **Git 与 push**：本轮一笔本地提交（实现+级联恢复+本交接），精确 git add，未带入凭据文件。**push 已获用户批准但受阻**：本地代理 `127.0.0.1:10090` 未运行，直连 GitHub 也被重置（curl 28）；待代理恢复后先 `git ls-remote` 核对再推。
+- **状态**：**25/32**；G0=3/3、G1=4/4、G2=6/6、G3=6/6、G4=4/4、**G5=1/5、G6=1/4**。CL-02 现仅依赖 DP-02。
+
+**唯一推荐下一动作**：DevOps 修复 DP-02 drill-1 并完成两次演练——已定位根因：① web 镜像 `npm ci` 网络失败（session.log 2771~2775 行 "Exit handler never called"）致构建失败、六服务全 absent；② GitHub clone 网络失败后回退的本地路径 `/mnt/e/WorkBuddyChats/...` 因仓库迁移到 `C:\doc\project\` 已失效，演练脚本包来源须更新。修复后在全新 WSL2 发行版重跑 drill-1 并完成 drill-2，证据归档后经队长批准 `verify DP-02 --human-approved-by "廖俊健"`；DP-03 规则另笔提交、指南基于演练日志写成，再 gate G5。CL-02（12-17）依赖 DP-02，为当前关键路径。push 待代理恢复后执行（已获批准）。
+
+## 历史交接（2026-12-14 CL-01 方案 v2 + 验证规则补齐 + ADR-0003 Owner 批准，已由顶部实现条目接续）
 
 - **Owner 指令（2026-12-14）**：按评审结论修订 CL-01 演示增强方案使其真实可行，并补齐 CL-01 验证规则准备开工。本轮完成：方案 v2、ADR-0003 草案、check_cl01.py 受保护验证器、CL-01 验证规则（单独提交）。**未开工实现、未改契约、未 push。**
 - **方案 v2（docs/design/cl-01-demo-enhancement-plan.md）**：核心修订——①新增级联预算：openapi.json（DS-05/IM-03/04/05/06）+ websocket-events.md（QA-03）+ app.py（QA-02）+ 前端接线（IM-05/06）预期级联失效 10 任务，恢复顺序 DS-05→DS-06→IM-03(人工)→IM-04(人工)→IM-05→IM-06→QA-02→QA-03→QA-04(人工)→DP-01→gate G3→gate G4(人工)→verify CL-01；②演示隔离改为独立入口 demo_serve.py + 独立演示库 demo.sqlite3 + MockTransport，**serve.py/store.py/message.schema.json/state_machine.py/web/package.json 零改动**（后五者及 connectors/compose 被 QA-04 提交清单或预算外任务绑定，动不得）；③confirm/stats 产品端点进契约须 ADR-0003 Owner 批准，demo 端点不进契约；④载荷对齐默认"设计稿向代码对齐"（RA 执行，仅 QA-03 级联）；⑤范围按 DoD 分级（统计面板是 DoD 必需，不得排在聊天视图/动画之后）；⑥排期如实：verify 目标 12-16，较 due 12-15 延约 1 天，不改历史日期。事实修正：状态机 11 态非九态；DP-02 是"首跑失败待修复"非"没规则"；演示 UI 无企微徽标。
