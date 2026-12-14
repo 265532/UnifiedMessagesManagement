@@ -2715,10 +2715,136 @@
         "反馈或状态流转有数据证据"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_cl01.py",
+            "contains": [
+              "CL-01",
+              "CL01_SPEC",
+              "MIN_STEPS"
+            ]
+          },
+          {
+            "path": "src/runtime/demo.py",
+            "contains": [
+              "ingress.handle",
+              "platform_event_id",
+              "reset",
+              "demo_db"
+            ]
+          },
+          {
+            "path": "src/runtime/demo_serve.py",
+            "contains": [
+              "demo.sqlite3",
+              "MockTransport",
+              "RuntimeRepo",
+              "不启动平台长连接"
+            ]
+          },
+          {
+            "path": "src/runtime/stats.py",
+            "contains": [
+              "suggestions",
+              "platform",
+              "status"
+            ]
+          },
+          {
+            "path": "src/runtime/app.py",
+            "contains": [
+              "confirm_ack",
+              "/api/v1/stats",
+              "/confirm"
+            ]
+          },
+          {
+            "path": "web/src/components/DemoControls.vue",
+            "contains": [
+              "inject",
+              "duplicate",
+              "reset"
+            ]
+          },
+          {
+            "path": "web/src/components/StatsPanel.vue",
+            "contains": [
+              "stats",
+              "suggestions"
+            ]
+          },
+          {
+            "path": "web/src/components/ConversationReply.vue",
+            "contains": [
+              "confirm"
+            ]
+          },
+          {
+            "path": "docs/design/websocket-events.md",
+            "contains": [
+              "变更记录",
+              "以运行时实现为准"
+            ]
+          },
+          {
+            "path": "docs/design/adr/0003-cl01-incremental-endpoints.md",
+            "contains": [
+              "CL-01",
+              "approved_by"
+            ]
+          },
+          {
+            "path": "contracts/openapi.json",
+            "contains": [
+              "/api/v1/messages/{messageId}/confirm",
+              "/api/v1/stats"
+            ]
+          },
+          {
+            "path": "scripts/cl01_demo_path.py",
+            "contains": [
+              "--record",
+              "Ingress",
+              "confirm"
+            ]
+          },
+          {
+            "path": "tests/test_cl01_demo.py",
+            "contains": [
+              "unittest",
+              "demo",
+              "confirm",
+              "stats"
+            ]
+          },
+          {
+            "path": ".harness/evidence/CL-01/demo-path.json",
+            "contains": [
+              "steps",
+              "events",
+              "stats",
+              "demo_isolation"
+            ]
+          },
+          {
+            "path": "docs/testing/cl01-demo-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "证据路径",
+              "阈值"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
