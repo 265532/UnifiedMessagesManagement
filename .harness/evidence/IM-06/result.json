@@ -1,74 +1,13 @@
 {
   "schema_version": 1,
   "task_id": "IM-06",
-  "verified_at": "2026-12-14T16:51:42.750387+00:00",
-  "git_head": "c7bcb2ae823555354c5337dbc108e19992962612",
-  "passed": true,
+  "verified_at": "2026-12-14T17:15:12.480670+00:00",
+  "git_head": "cf159de6deb357d3ee4b9e9f3da12a672518e812",
+  "passed": false,
   "human_approved_by": null,
-  "files": [
-    {
-      "path": ".harness/scripts/check_feedback.py",
-      "sha256": "d06ec3ed75e80d756afc6576bb5987f4e512bf74755df21a82e8361ed5b7da4c"
-    },
-    {
-      "path": "src/core/state_machine.py",
-      "sha256": "ae8e3a4e17b0df66b1667e526131d000fc2ba3bc4e16ad2ce64f73894859ccc0"
-    },
-    {
-      "path": "contracts/message.schema.json",
-      "sha256": "b3fe3666d1d14eb6cb5d76b95e1956ac1e236aa0353ff0c7ffba52b0c36f563a"
-    },
-    {
-      "path": "contracts/openapi.json",
-      "sha256": "d806db771922672943fefb8c8e01262ce827470da9f1acbbbd07080138cceca5"
-    },
-    {
-      "path": "docs/design/state-machine.md",
-      "sha256": "0de9744a93863f4a6d8c85d1d267b31c40ad1e12207766aef1f5d2f83fb1d7dc"
-    },
-    {
-      "path": "src/core/feedback.py",
-      "sha256": "d670b8956ce0bf6b20aa03427588b3ef9a09689c316a39f99b6e5d18d358c46f"
-    },
-    {
-      "path": "tests/test_feedback.py",
-      "sha256": "6ed73467a5b685f67923173274072c40b2885768bb46421d125b6410026e736d"
-    },
-    {
-      "path": "web/src/store/state.js",
-      "sha256": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb"
-    },
-    {
-      "path": "docs/testing/m3-feedback-demo.md",
-      "sha256": "20afa9b96f47a089a6addda422432e8f5ac3a4ddd01dff3a93e34d78a9dcc789"
-    }
-  ],
-  "commands": [
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
-      "exit_code": 0,
-      "output_tail": "Harness 结构校验通过"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
-      "exit_code": 0,
-      "output_tail": "密钥扫描通过"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_feedback.py",
-      "exit_code": 0,
-      "output_tail": "[PASS] 状态回流模块 1/1\n[PASS] 状态机复用 4/4\n[PASS] 回执超时补偿 2/2\n[PASS] 待办聚合 3/3\n[PASS] 失败可见 3/3\n[PASS] 入口侧接线 3/3\n[PASS] 离线单测 1/1\n[PASS] M3 演示与边界 2/2\nfeedback check: PASS (8/8 项通过)"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
-      "exit_code": 0,
-      "output_tail": " []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002023D458F40>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002023D459030>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\transports.py:136: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002023D459120>\n  lists = {name: list(body.get(name) or []) for name in RECEIVER_LISTS}\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...2026-12-15 00:52:10,733 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:52:10,734 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 00:52:10,780 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 00:52:10,780 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 235 tests in 0.900s\n\nOK"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
-      "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.052s\n\nOK"
-    }
-  ],
-  "errors": []
+  "files": [],
+  "commands": [],
+  "errors": [
+    "上游依赖 IM-03 失效，需重新验证"
+  ]
 }
