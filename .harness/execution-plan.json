@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "2026-11-13-rebaseline",
+  "version": "2026-12-14-prod-acceleration",
   "supersedes": "docs/index.md 中已过期的 Phase 0~3 日期",
   "baseline_observed_at": "2026-11-13",
   "baseline_facts": [
@@ -86,9 +86,9 @@
     {
       "phase": 7,
       "gate": "G7",
-      "start": "2026-12-21",
-      "due": "2027-01-17",
-      "goal": "决赛后产品化首批：可信闭环补全（P1）+ AI 供应商管理模块（P2 首项）"
+      "start": "2026-12-15",
+      "due": "2026-12-18",
+      "goal": "产品化首批提前至决赛期（Owner 2026-12-14 裁决）：六项全压决赛前，录屏与答辩顺延其后；原日期 2026-12-21~2027-01-17 留痕于 progress.md"
     }
   ],
   "milestones": [
@@ -144,7 +144,7 @@
     },
     {
       "id": "G7",
-      "due": "2027-01-17",
+      "due": "2026-12-18",
       "features": [
         "PROD-01",
         "PROD-02",
@@ -153,7 +153,7 @@
         "PROD-05",
         "PROD-06"
       ],
-      "goal": "产品化首批验收（决赛后）"
+      "goal": "产品化首批验收（决赛期，Owner 裁决提前；原 due 2027-01-17）"
     }
   ],
   "escalation": "里程碑预计延期 1 天或外部账号依赖未解除时，立即停止 Could 项，保留 Must 闭环并更新本计划；不得修改历史日期制造按期完成的假象。"

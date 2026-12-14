@@ -3081,7 +3081,7 @@
       "gate": "G6",
       "owner": "QA-Agent",
       "priority": "Must",
-      "due": "2026-12-17",
+      "due": "2026-12-19",
       "human_required": true,
       "depends_on": [
         "CL-01",
@@ -3287,11 +3287,9 @@
       "gate": "G7",
       "owner": "Dev-Connector",
       "priority": "Must",
-      "due": "2027-01-10",
+      "due": "2026-12-17",
       "human_required": true,
-      "depends_on": [
-        "CL-04"
-      ],
+      "depends_on": [],
       "passes": false,
       "dod": [
         "候选官方查询 API 可用性实测报告归档（不可用如实登记，不预断存在）",
@@ -3313,11 +3311,9 @@
       "gate": "G7",
       "owner": "Dev-Connector",
       "priority": "Must",
-      "due": "2027-01-08",
+      "due": "2026-12-17",
       "human_required": true,
-      "depends_on": [
-        "CL-04"
-      ],
+      "depends_on": [],
       "passes": false,
       "dod": [
         "双 Adapter 支持 file/image 发送（msgKey/msg_type 以官方文档实测为准）",
@@ -3339,11 +3335,9 @@
       "gate": "G7",
       "owner": "Dev-FE",
       "priority": "Must",
-      "due": "2027-01-05",
+      "due": "2026-12-16",
       "human_required": false,
-      "depends_on": [
-        "CL-04"
-      ],
+      "depends_on": [],
       "passes": false,
       "dod": [
         "新消息/失败/待回执三类可配置提醒（Notification + 标题角标）",
@@ -3365,11 +3359,9 @@
       "gate": "G7",
       "owner": "RA-Agent",
       "priority": "Must",
-      "due": "2027-01-05",
+      "due": "2026-12-15",
       "human_required": false,
-      "depends_on": [
-        "CL-04"
-      ],
+      "depends_on": [],
       "passes": false,
       "dod": [
         "统一入口回复后平台侧会话状态行为核实并文档化",
@@ -3391,11 +3383,9 @@
       "gate": "G7",
       "owner": "Dev-FE",
       "priority": "Must",
-      "due": "2027-01-08",
+      "due": "2026-12-16",
       "human_required": false,
-      "depends_on": [
-        "CL-04"
-      ],
+      "depends_on": [],
       "passes": false,
       "dod": [
         "confirmed/dead 消息归档列表 + 时间范围筛选（复用现有搜索）",
@@ -3417,11 +3407,9 @@
       "gate": "G7",
       "owner": "Dev-Core",
       "priority": "Must",
-      "due": "2027-01-17",
+      "due": "2026-12-18",
       "human_required": false,
-      "depends_on": [
-        "CL-04"
-      ],
+      "depends_on": [],
       "passes": false,
       "dod": [
         "供应商/模型注册 + 使用人员界面快捷切换模型（运行时生效，无需重部署）",
