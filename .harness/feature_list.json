@@ -3094,10 +3094,41 @@
         "时长与内容经人工复核"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": true,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_demo_video.py",
+            "contains": [
+              "CL-02",
+              "MIN_SECONDS",
+              "LOOP_STAGES"
+            ]
+          },
+          {
+            "path": ".harness/evidence/CL-02/demo-video.json",
+            "contains": [
+              "segments",
+              "feedback",
+              "sha256"
+            ]
+          },
+          {
+            "path": "docs/testing/cl02-demo-video-report.md",
+            "contains": [
+              "时长",
+              "人工复核",
+              "证据路径"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_demo_video.py --min-seconds 300 --max-seconds 480 --max-mb 50",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
