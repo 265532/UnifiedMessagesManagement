@@ -110,3 +110,9 @@ python .harness/scripts/harness.py scan-secrets
 ```
 
 验证器只需要 Python 标准库和本地 git，不联网。
+
+## 第五轮（2026-12-15 PROD-02 收尾）
+
+命令：python .harness/scripts/check_submission.py；退出码：0（8/8，重验时复核）
+manifest 哈希刷新：2 个文件因 PROD-02 实施变更重算；remote 据 Owner 批准重签（commit=b028f68）。
+manifest SHA-256：60efe5170480fdc6952345ff5a96d95782517bff22809ec6691400ac38dc132d

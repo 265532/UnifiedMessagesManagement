@@ -3426,7 +3426,7 @@
       "due": "2026-12-17",
       "human_required": true,
       "depends_on": [],
-      "passes": false,
+      "passes": true,
       "dod": [
         "双 Adapter 支持 file/image 发送（msgKey/msg_type 以官方文档实测为准）",
         "测试企业真机发文件成功证据归档（最小权限，向真实用户发送须另行批准）",
@@ -3488,7 +3488,56 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-15T05:28:27.570667+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/PROD-02/result.json",
+        "record_sha256": "97088f311651270eb35d5c99580f26908fb98cc78d450b50ad718c90365e4e37",
+        "files": [
+          {
+            "path": ".harness/scripts/check_prod_file_send.py",
+            "sha256": "afbab1f9398f20b2cfe19f3c41faa9b09d04e4a48b6c0d3d997cda1589651495"
+          },
+          {
+            "path": "docs/design/file-send-availability.md",
+            "sha256": "cb2f56fac05d3eb24366c078818f111de0fcfdc773fc17b6e00b931c1406a3f0"
+          },
+          {
+            "path": "tests/test_file_send.py",
+            "sha256": "df22e31f9dfbc7d705a6f79370e518fdd39e45023df93b7ed8d555d88eebe9c9"
+          },
+          {
+            "path": ".harness/evidence/PROD-02/file-send.json",
+            "sha256": "823216a4964e07375736f8f63ba5dd19a0ba32aa4844a4472e7d3ff0c20f9066"
+          },
+          {
+            "path": "docs/testing/prod02-file-send-report.md",
+            "sha256": "fe5c58376205fa3ec471f460a3ca25ba570bfd3f878b678a16b000b8feac7ea5"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_prod_file_send.py",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "PROD-03",

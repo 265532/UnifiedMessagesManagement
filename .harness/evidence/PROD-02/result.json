@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-02",
+  "verified_at": "2026-12-15T05:28:27.570667+00:00",
+  "git_head": "38a7d41d18b880ee57e7bcf1954d2b57b9c5dfd8",
+  "passed": true,
+  "human_approved_by": "廖俊健",
+  "files": [
+    {
+      "path": ".harness/scripts/check_prod_file_send.py",
+      "sha256": "afbab1f9398f20b2cfe19f3c41faa9b09d04e4a48b6c0d3d997cda1589651495"
+    },
+    {
+      "path": "docs/design/file-send-availability.md",
+      "sha256": "cb2f56fac05d3eb24366c078818f111de0fcfdc773fc17b6e00b931c1406a3f0"
+    },
+    {
+      "path": "tests/test_file_send.py",
+      "sha256": "df22e31f9dfbc7d705a6f79370e518fdd39e45023df93b7ed8d555d88eebe9c9"
+    },
+    {
+      "path": ".harness/evidence/PROD-02/file-send.json",
+      "sha256": "823216a4964e07375736f8f63ba5dd19a0ba32aa4844a4472e7d3ff0c20f9066"
+    },
+    {
+      "path": "docs/testing/prod02-file-send-report.md",
+      "sha256": "fe5c58376205fa3ec471f460a3ca25ba570bfd3f878b678a16b000b8feac7ea5"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_prod_file_send.py",
+      "exit_code": 0,
+      "output_tail": "[PASS] 交付物 2/2\n[PASS] 双Adapter文件载荷 2/2\n[PASS] 上传通道 2/2\n[PASS] 失败语义单测 2/2\n[PASS] 双平台真机实测 2/2\n[PASS] 证据绑定 2/2\n[PASS] 报告与红线 4/4\n[PASS] Mock与真实分离 1/1\nprod02 file send check: PASS (8/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": "onnection object at 0x00000262943B1300>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\tempfile.py:91: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000262943B13F0>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\tempfile.py:91: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000262943B14E0>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\tempfile.py:91: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000262943B15D0>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-15 13:28:30,170 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 13:28:30,170 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 13:28:30,204 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 13:28:30,204 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.768s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.507s\n\nOK"
+    }
+  ],
+  "errors": []
+}

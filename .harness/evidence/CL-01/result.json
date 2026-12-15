@@ -1,13 +1,98 @@
 {
   "schema_version": 1,
   "task_id": "CL-01",
-  "verified_at": "2026-12-14T17:15:22.915287+00:00",
-  "git_head": "cf159de6deb357d3ee4b9e9f3da12a672518e812",
-  "passed": false,
-  "human_approved_by": null,
-  "files": [],
-  "commands": [],
-  "errors": [
-    "依赖尚未通过: IM-06"
-  ]
+  "verified_at": "2026-12-15T05:24:56.255018+00:00",
+  "git_head": "b028f68043717d26903bd0ce270f04875279a065",
+  "passed": true,
+  "human_approved_by": "廖俊健",
+  "files": [
+    {
+      "path": ".harness/scripts/check_cl01.py",
+      "sha256": "1e0ac41c35f0244d8c76aaaa07295de03c3acb319a9f7d5f1219190197bfaa90"
+    },
+    {
+      "path": "src/runtime/demo.py",
+      "sha256": "01340a3755d3a3896af949fbc8c2564fbddc20b75bbdc8b5c9ee2ed77f6e0a8b"
+    },
+    {
+      "path": "src/runtime/demo_serve.py",
+      "sha256": "defdb88dc6010c03819bff9ae0580f782b77645443d2ef491cd240ccd7d43a04"
+    },
+    {
+      "path": "src/runtime/stats.py",
+      "sha256": "405920672e3392cd19c944a2a06d0b4cafcb00b3403d608f03555332a917b78b"
+    },
+    {
+      "path": "src/runtime/app.py",
+      "sha256": "e85f07acdaeafa3bada849c95a6529b3350b5e7fe967a8ade2646dd59bca825c"
+    },
+    {
+      "path": "web/src/components/DemoControls.vue",
+      "sha256": "203492e406a24735ecf08f1f03ae25effa6ae01d7bd7ce639d3d7ccd8697b784"
+    },
+    {
+      "path": "web/src/components/StatsPanel.vue",
+      "sha256": "112af88812d2c69f02678b3765df59810fc8215c800ce2dbffafeccdbda88a6a"
+    },
+    {
+      "path": "web/src/components/ConversationReply.vue",
+      "sha256": "0c9c0a4b13dc462e0fc25228a6d2fc53d19c7d2bca9b04b5cf088fb12d3f92f7"
+    },
+    {
+      "path": "docs/design/websocket-events.md",
+      "sha256": "174559d31e3862fcfe38694e80e19f8e4da33b132677edb4c95782dfa724e296"
+    },
+    {
+      "path": "docs/design/adr/0003-cl01-incremental-endpoints.md",
+      "sha256": "922e27e16dbc26adeca9a2415ad86039cd2c3d9f4ec7f1b3d9c5f78ddbcfaabc"
+    },
+    {
+      "path": "contracts/openapi.json",
+      "sha256": "d806db771922672943fefb8c8e01262ce827470da9f1acbbbd07080138cceca5"
+    },
+    {
+      "path": "scripts/cl01_demo_path.py",
+      "sha256": "5519547765fc04c32e782f3f99139188294164e4713a0ec5cb68d264d8acb7eb"
+    },
+    {
+      "path": "tests/test_cl01_demo.py",
+      "sha256": "b84710a5fc5fd811087323cf23249ba5f9a3c2fda589c809adbe421cb9a57e66"
+    },
+    {
+      "path": ".harness/evidence/CL-01/demo-path.json",
+      "sha256": "0a72d1b8978e47d78a00c60d9a7d2d46aa8826197a851cd8b2a25ad6877bece4"
+    },
+    {
+      "path": "docs/testing/cl01-demo-report.md",
+      "sha256": "fca3cf3f081e9867d30259f2d50fc24a0adad6c2f96760186427a4f216ce339a"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8",
+      "exit_code": 0,
+      "output_tail": "[PASS] 交付物 7/7\n[PASS] 演示隔离 4/4\n[PASS] 真实管线复用 3/3\n[PASS] 回执接线 4/4\n[PASS] 统计与分类 3/3\n[PASS] 演示路径证据 5/5\n[PASS] 离线测试与脚本 3/3\n[PASS] 契约/ADR/报告 4/4\ncl01 check: PASS (8/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": "onnection object at 0x0000017358E51300>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\tempfile.py:91: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000017358E513F0>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\tempfile.py:91: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000017358E514E0>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\tempfile.py:91: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000017358E515D0>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-15 13:25:05,017 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 13:25:05,017 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 13:25:05,053 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 13:25:05,053 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.737s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.549s\n\nOK"
+    }
+  ],
+  "errors": []
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "QA-04",
-  "generated_at": "2026-12-15T00:48:06.957828+08:00",
+  "generated_at": "2026-12-15T05:23:26.774650+00:00",
   "items": [
     {
       "category": "design",
@@ -78,13 +78,13 @@
         },
         {
           "path": "connectors/dingtalk_adapter.py",
-          "sha256": "e39aeb71bc747b63bb02e2074319178215fa730e49d8882687478d10ecb29268",
-          "bytes": 16512
+          "sha256": "78c58b909d25cf266447e74035b7fc28c67cdfb9be578f35b7d56a093e343bd3",
+          "bytes": 19391
         },
         {
           "path": "connectors/feishu_adapter.py",
-          "sha256": "31930057e3af7462a039d6ba46196892c33d1aa9df842905b8f75d5fcfc1cb77",
-          "bytes": 18260
+          "sha256": "546d7f310d38b37227d7d88d65e5cf73c2f039b6496cb5fd0cfb25ec62526316",
+          "bytes": 21963
         },
         {
           "path": "docker-compose.yml",
@@ -102,11 +102,11 @@
   "remote": {
     "url": "https://github.com/265532/UnifiedMessagesManagement.git",
     "branch": "harness/bootstrap",
-    "commit": "c7bcb2ae823555354c5337dbc108e19992962612",
+    "commit": "b028f68043717d26903bd0ce270f04875279a065",
     "reviewed_by": "廖俊健",
-    "reviewed_at": "2026-12-15T00:48:06.957828+08:00",
+    "reviewed_at": "2026-12-15T05:23:26.774665+00:00",
     "review_status": "approved",
-    "note": "2026-12-15 Owner 廖俊健对话明确「批准push，确认签署」：对已推送 c7bcb2a（含解冻后 connectors 与 PROD-01 真机证据）重新签署远程复核；本地与远端 harness/bootstrap 经 ls-remote 复核一致。AI 未代填复核结论。"
+    "note": "Owner 2026-12-15 interaction_ask 批准签署并 push（PROD-02 收尾轮）；commit 全哈希见 git rev-parse"
   },
   "local_state_at_generation": {
     "local_head": "3c56933f4c887f44171a4c3922a6f369cc65a71a",
