@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-02",
+  "generated_at": "2026-12-15T05:21:16.315673+00:00",
+  "approved_by": "廖俊健",
+  "platforms": {
+    "dingtalk": {
+      "conversation_fp": "e7f6c011776e8db7cd330b54174fd76f",
+      "recipient_fp": "095e0133184cd6304697c4eab37928f2",
+      "probes": [
+        {
+          "kind": "file",
+          "probed_at": "2026-12-14T17:30:45.239815+00:00",
+          "approved_by": "廖俊健",
+          "media_fp": "e074ac42d4c1c0ff2ced7ee0230a14a1",
+          "errcode": 0,
+          "http_status": null,
+          "ok": true
+        },
+        {
+          "kind": "image",
+          "probed_at": "2026-12-14T17:30:46.017000+00:00",
+          "approved_by": "廖俊健",
+          "media_fp": "8a0add29387e72e59d5432b72a77241e",
+          "errcode": 0,
+          "http_status": null,
+          "ok": true
+        }
+      ],
+      "send_ok": true,
+      "live_probe": {
+        "kind": "file",
+        "probed_at": "2026-12-14T17:30:45.239815+00:00",
+        "approved_by": "廖俊健",
+        "media_fp": "e074ac42d4c1c0ff2ced7ee0230a14a1",
+        "errcode": 0,
+        "http_status": null,
+        "ok": true
+      }
+    },
+    "feishu": {
+      "conversation_fp": "2c624232cdd221771294dfbb310aca00",
+      "reply_to_fp": "ba3a407e54a0bc80936c89b5d50a8867",
+      "probes": [
+        {
+          "kind": "file",
+          "probed_at": "2026-12-14T17:30:46.365605+00:00",
+          "approved_by": "廖俊健",
+          "media_fp": "c6339346ba2bb0fcad977f291ab9f800",
+          "code": 0,
+          "http_status": null,
+          "ok": true
+        },
+        {
+          "kind": "image",
+          "probed_at": "2026-12-15T05:21:14.581749+00:00",
+          "approved_by": "廖俊健",
+          "media_fp": "5c1f17ca72ae2a2b4f24f914e64cada1",
+          "code": 0,
+          "http_status": null,
+          "ok": true
+        }
+      ],
+      "send_ok": true,
+      "live_probe": {
+        "kind": "file",
+        "probed_at": "2026-12-14T17:30:46.365605+00:00",
+        "approved_by": "廖俊健",
+        "media_fp": "c6339346ba2bb0fcad977f291ab9f800",
+        "code": 0,
+        "http_status": null,
+        "ok": true
+      }
+    }
+  }
+}

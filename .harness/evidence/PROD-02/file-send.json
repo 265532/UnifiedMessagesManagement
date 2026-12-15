@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-02",
+  "generated_at": "2026-12-15T05:21:39.023257+00:00",
+  "method": "repository_adapter_live_file_send",
+  "evidence_type": "real",
+  "source_type": "repository_adapter",
+  "approved_by": "廖俊健",
+  "platforms": {
+    "dingtalk": {
+      "send_ok": true,
+      "live_probe": {
+        "kind": "file",
+        "probed_at": "2026-12-14T17:30:45.239815+00:00",
+        "approved_by": "廖俊健",
+        "media_fp": "e074ac42d4c1c0ff2ced7ee0230a14a1",
+        "errcode": 0,
+        "http_status": null,
+        "ok": true
+      },
+      "probes": [
+        {
+          "kind": "file",
+          "probed_at": "2026-12-14T17:30:45.239815+00:00",
+          "approved_by": "廖俊健",
+          "media_fp": "e074ac42d4c1c0ff2ced7ee0230a14a1",
+          "errcode": 0,
+          "http_status": null,
+          "ok": true
+        },
+        {
+          "kind": "image",
+          "probed_at": "2026-12-14T17:30:46.017000+00:00",
+          "approved_by": "廖俊健",
+          "media_fp": "8a0add29387e72e59d5432b72a77241e",
+          "errcode": 0,
+          "http_status": null,
+          "ok": true
+        }
+      ],
+      "conversation_fp": "e7f6c011776e8db7cd330b54174fd76f"
+    },
+    "feishu": {
+      "send_ok": true,
+      "live_probe": {
+        "kind": "file",
+        "probed_at": "2026-12-14T17:30:46.365605+00:00",
+        "approved_by": "廖俊健",
+        "media_fp": "c6339346ba2bb0fcad977f291ab9f800",
+        "code": 0,
+        "http_status": null,
+        "ok": true
+      },
+      "probes": [
+        {
+          "kind": "file",
+          "probed_at": "2026-12-14T17:30:46.365605+00:00",
+          "approved_by": "廖俊健",
+          "media_fp": "c6339346ba2bb0fcad977f291ab9f800",
+          "code": 0,
+          "http_status": null,
+          "ok": true
+        },
+        {
+          "kind": "image",
+          "probed_at": "2026-12-15T05:21:14.581749+00:00",
+          "approved_by": "廖俊健",
+          "media_fp": "5c1f17ca72ae2a2b4f24f914e64cada1",
+          "code": 0,
+          "http_status": null,
+          "ok": true
+        }
+      ],
+      "conversation_fp": "2c624232cdd221771294dfbb310aca00"
+    }
+  },
+  "sha256": {
+    "design": "cb2f56fac05d3eb24366c078818f111de0fcfdc773fc17b6e00b931c1406a3f0",
+    "tests": "df22e31f9dfbc7d705a6f79370e518fdd39e45023df93b7ed8d555d88eebe9c9"
+  },
+  "limitations": [
+    "仅 Owner 已触发测试会话（钉钉单聊 id6 / 飞书群 id8），每平台 1 pdf + 1 png 共 4 条",
+    "飞书图片腿首跑遇瞬时 SSL handshake 超时，经 Owner 批准范围内 --only feishu:image 重跑成功；首跑失败记录保留于本文件 probes 历史之外另行归档",
+    "钉钉 oapi media/upload 首试即 errcode=0，未触发旧版 gettoken 回退"
+  ]
+}

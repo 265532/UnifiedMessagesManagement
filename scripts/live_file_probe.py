@@ -4,8 +4,9 @@
 链路：本仓库 Adapter.upload_media（oapi media/upload / im/v1/files / im/v1/images）→
 build_send_payload（sampleFile/sampleImageMsg / msg_type=file/image）→ send → 平台回执。
 会话范围：仅 Owner 已触发的测试会话（钉钉单聊 id6、飞书群 id8），每平台 1 文件 + 1 图片。
+--only feishu:image 等可仅重跑失败腿，成功腿沿用上次证据，不重复发送。
 脱敏：media_id/file_key/image_key/收件人仅 SHA-256 前 32 位；凭据仅本地 .env。
-退出码：0=四链路全成功；2=任一失败；5=凭证/装配失败；6=未提供批准人。
+退出码：0=四腿全成功；2=任一失败；5=凭证/装配失败；6=未提供批准人。
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ PDF_BYTES = (
 PNG_BYTES = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
 )
+LEGS = (("file", PDF_BYTES, "prod02-test.pdf"), ("image", PNG_BYTES, "prod02-test.png"))
 
 
 def now_iso():
@@ -47,10 +49,17 @@ def fp(v):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--approved-by", required=True)
+    parser.add_argument("--only", default="", help="仅重跑指定腿，如 feishu:image（逗号分隔）")
     parser.add_argument("--out", default=str(ROOT / ".harness/evidence/PROD-02/live-file-probe.json"))
     args = parser.parse_args()
     if not args.approved_by.strip():
         raise SystemExit(6)
+    only = {s.strip() for s in args.only.split(",") if s.strip()}
+
+    out = Path(args.out)
+    prev = {}
+    if out.is_file():
+        prev = json.loads(out.read_text(encoding="utf-8")).get("platforms", {})
 
     adapters = build_adapters(load_credentials())
     conn = sqlite3.connect(f"file:{(ROOT / '.runtime' / 'unified.sqlite3').as_posix()}?mode=ro", uri=True)
@@ -60,77 +69,61 @@ def main():
         row = conn.execute("SELECT payload_json FROM reply_contexts WHERE message_id=?", (mid,)).fetchone()
         return json.loads(row["payload_json"]) if row else {}
 
-    results = {}
     stamp = int(datetime.now(timezone.utc).timestamp())
-
-    # 钉钉单聊 id6：robot_chat 文件 + 图片
-    dt = adapters["dingtalk"]
-    ctx6 = context(6)
-    staff = ctx6.get("sender_staff_id")
-    dt_entry = {"conversation_fp": fp(6), "recipient_fp": fp(staff), "probes": []}
-    if not staff:
-        dt_entry["send_ok"] = False
-        dt_entry["reason"] = "缺少入站 sender_staff_id，拒绝冒充收件人"
-    else:
-        ok_all = True
-        for kind, content, name in (("file", PDF_BYTES, "prod02-test.pdf"), ("image", PNG_BYTES, "prod02-test.png")):
+    results = {}
+    for platform, mid, adapter in (("dingtalk", 6, adapters["dingtalk"]), ("feishu", 8, adapters["feishu"])):
+        entry = dict(prev.get(platform, {}))
+        probes = {p["kind"]: p for p in entry.get("probes", [])}
+        ctx = context(mid)
+        if platform == "dingtalk":
+            target = ctx.get("sender_staff_id")
+            entry["recipient_fp"] = fp(target)
+            channel = "robot_chat"
+            extra = {"recipient": target}
+            missing_reason = "缺少入站 sender_staff_id，拒绝冒充收件人"
+        else:
+            target = ctx.get("platform_message_id")
+            entry["reply_to_fp"] = fp(target)
+            channel = "reply"
+            extra = {"reply_to": target}
+            missing_reason = "缺少入站 message_id，无法原路回复"
+        entry["conversation_fp"] = fp(mid)
+        if not target:
+            entry["send_ok"] = False
+            entry["reason"] = missing_reason
+            results[platform] = entry
+            continue
+        for kind, content, name in LEGS:
+            if only and f"{platform}:{kind}" not in only:
+                continue
             probe = {"kind": kind, "probed_at": now_iso(), "approved_by": args.approved_by}
             try:
-                up = dt.upload_media(content, kind, name)
-                probe["media_fp"] = fp(up["media_id"])
-                payload = dt.build_send_payload({
-                    "client_request_id": f"prod02-dt-{kind}-{stamp}",
-                    "channel": "robot_chat", "recipient": staff,
-                    "media": {"kind": kind, "media_id": up["media_id"], "file_name": name},
+                up = adapter.upload_media(content, kind, name)
+                key_field = "media_id" if platform == "dingtalk" else (
+                    "file_key" if kind == "file" else "image_key")
+                probe["media_fp"] = fp(up[key_field])
+                media = {"kind": kind, "file_name": name}
+                media[key_field] = up[key_field]
+                payload = adapter.build_send_payload({
+                    "client_request_id": f"prod02-{platform[:2]}-{kind}-{stamp}",
+                    "channel": channel, "media": media, **extra,
                 })
-                res = dt.send(payload)
-                probe["errcode"] = res.get("errcode")
+                res = adapter.send(payload)
+                probe["errcode" if platform == "dingtalk" else "code"] = res.get(
+                    "errcode" if platform == "dingtalk" else "code")
                 probe["http_status"] = res.get("http_status")
                 probe["ok"] = bool(res.get("ok"))
             except Exception as exc:  # noqa: BLE001 - 失败如实记录
                 probe["ok"] = False
                 probe["error"] = f"{type(exc).__name__}: {exc}"
-            ok_all = ok_all and probe["ok"]
-            dt_entry["probes"].append(probe)
-        dt_entry["send_ok"] = ok_all
-        dt_entry["live_probe"] = dt_entry["probes"][0]
-    results["dingtalk"] = dt_entry
+            probes[kind] = probe
+        entry["probes"] = [probes[k] for k, _, _ in LEGS if k in probes]
+        entry["send_ok"] = all(p.get("ok") for p in entry["probes"]) and len(entry["probes"]) == 2
+        file_probes = [p for p in entry["probes"] if p["kind"] == "file"]
+        if file_probes:
+            entry["live_probe"] = file_probes[0]
+        results[platform] = entry
 
-    # 飞书群 id8：reply 文件 + 图片
-    fs = adapters["feishu"]
-    ctx8 = context(8)
-    reply_to = ctx8.get("platform_message_id")
-    fs_entry = {"conversation_fp": fp(8), "reply_to_fp": fp(reply_to), "probes": []}
-    if not reply_to:
-        fs_entry["send_ok"] = False
-        fs_entry["reason"] = "缺少入站 message_id，无法原路回复"
-    else:
-        ok_all = True
-        for kind, content, name in (("file", PDF_BYTES, "prod02-test.pdf"), ("image", PNG_BYTES, "prod02-test.png")):
-            probe = {"kind": kind, "probed_at": now_iso(), "approved_by": args.approved_by}
-            try:
-                up = fs.upload_media(content, kind, name)
-                key_field = "file_key" if kind == "file" else "image_key"
-                probe["media_fp"] = fp(up[key_field])
-                payload = fs.build_send_payload({
-                    "client_request_id": f"prod02-fs-{kind}-{stamp}",
-                    "channel": "reply", "reply_to": reply_to,
-                    "media": {"kind": kind, key_field: up[key_field]},
-                })
-                res = fs.send(payload)
-                probe["code"] = res.get("code")
-                probe["http_status"] = res.get("http_status")
-                probe["ok"] = bool(res.get("ok"))
-            except Exception as exc:  # noqa: BLE001
-                probe["ok"] = False
-                probe["error"] = f"{type(exc).__name__}: {exc}"
-            ok_all = ok_all and probe["ok"]
-            fs_entry["probes"].append(probe)
-        fs_entry["send_ok"] = ok_all
-        fs_entry["live_probe"] = fs_entry["probes"][0]
-    results["feishu"] = fs_entry
-
-    out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({
         "schema_version": 1, "task_id": "PROD-02", "generated_at": now_iso(),
