@@ -7,7 +7,7 @@
 | 文件 | 用途 | 是否可手工改 |
 |---|---|---|
 | `feature_list.json` | 任务、依赖、DoD、验证规则、通过状态 | 可维护任务和验证规则；**不得手工改 passes** |
-| `gates.json` | G0–G6 必需任务与命令 | 仅经 Super Agent 审查 |
+| `gates.json` | G0–G7 必需任务与命令（G7 为产品化首批） | 仅经 Super Agent 审查 |
 | `gate_state.json` | 每个门禁最新结果归档的 SHA-256 指针与结论 | 只能由 `gate` 命令更新 |
 | `execution-plan.json` | 当前日期、范围与里程碑 | 变更须保留历史原因 |
 | `roles.json` / `roles/` | 工具权限与 persona | 权限扩大须审批 |
@@ -37,6 +37,6 @@ sha256sum path/to/evidence.png
 (Get-FileHash path/to/evidence.png -Algorithm SHA256).Hash.ToLowerInvariant()
 ```
 
-## 当前真实状态
+## 当前状态导航（数字会过期）
 
-Harness 建立不等于产品阶段完成。2026-11-13 初始状态为 0/33；G0 需要真实人工证据，G1 因依赖 G0 尚未解锁，G2 契约待产出。使用 `status` 获取实时结果，不要复制本段数字作为长期状态。
+Harness 建立不等于产品阶段完成。历史起点为 2026-11-13 的 0/33；之后 DS-07 删除、G5/G6/G7 任务新增，当前任务总数 38。截至 2026-12-15：`python .harness/scripts/harness.py status` 显示 31/38 通过，G0–G4 全闭、G5 过门（缺两个 Could 项）、G6=2/4、G7=3/6；`gate_state.json` 记录 G0–G5 的通过归档。**本段只是导航**：唯一任务状态见 `feature_list.json` 与实时 `status`，唯一验收结论见验证命令与 `evidence/`，交接见 `progress.md`，项目背景快照见根目录 `PROJECT_CONTEXT.md` §7。
