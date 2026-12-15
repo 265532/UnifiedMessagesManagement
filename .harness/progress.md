@@ -24,7 +24,12 @@
 - **级联全恢复（30/38）**：manifest/PROD-01 交付物更新再次触发漂移，按治理以失败归档解除循环锁（PROD-01→IM-03→IM-04 各一次如实 FAIL）后按依赖顺序重验 IM-03/04（human）→IM-06/QA-02/QA-03/DP-01/CL-01→QA-04（human）→DP-02/DP-03（human，据 Owner 解冻接受级联裁决+本轮批准）→CL-03→PROD-01（human）全 0；gate G3/G4/G5 重闭（G4/G5 human 廖俊健）。**G0–G4 全闭、G5=3/5 过门（缺 IM-07/ENH-01 为 Could）、G6=2/4（缺 CL-02 录屏/CL-04 答辩）、G7=2/6（缺 PROD-02/03/05/06）**。
 - **Git**：远端=c7bcb2a；本轮全链路证据+清单签署+重验归档笔待 push（本轮批准覆盖）。
 
-**唯一推荐下一动作**：PROD-03（通知+角标，Dev-FE due 12-16）补规则冻结→实施（FE 无 vitest，离线单测用 node --test 纯逻辑模块，先验证 node 可用性）；随后 PROD-05（归档列表，due 12-16）、PROD-06（AI 供应商模块，due 12-18，真实供应商账号/选型须 Owner 授权）。CL-02 录屏（due 12-19）待 PROD 全完成后由 Owner 拍板模式（推荐 demo 8001）。开工前先 git ls-remote 复核远端=7b00517。
+- **12-15 下午文档体检与修订（Owner 批准）**：`PROJECT_CONTEXT.md` §3/§4/§5/§7/§8 快照刷新至 12-15 实时状态（31/38、G0–G4 闭、G5 过门、G6=2/4、G7=3/6；仓库根路径、demo 描述、G7、凭据风险、产品缺口与唯一推荐下一动作全部更正）；`.harness/README.md` 表格改 G0–G7、初始快照段改为导航说明；`d706b69`。补提被 `*.log` 忽略且从未提交的 `.harness/evidence/DP-02/drill-2/session.log`（`git add -f`，内容/哈希未改，消除干净 checkout 下 DP-02 证据缺失）；`df7d88b`，提交用 `-c core.whitespace=-trailing-space` 单次配置让钩子 `git diff --cached --check` 放行真实演练日志的尾随空格，未跳过钩子。
+- **决赛完整文档按 Owner 裁决推迟修订**：`docs/final/决赛完整文档.md/pdf` 仍写「回执查询/文件发送为规划项、PROD 决赛后实施」，因是 CL-03 的 SHA-256 绑定证据，等 PROD 全部完成后统一改 md+pdf+证据+报告并重新 verify CL-03；期间不得把旧口径当产品现状，已在 PROJECT_CONTEXT §8 标注。
+- **README/workflow 文案修订与级联恢复**：`README.md`「已执行的验证/尚未完成/分支保护」与 `.github/workflows/harness.yml` gate 输入描述 (G0-G6→G0-G7) 修订。两文件都是 IM-01 文件证据 → 如实归档 IM-01 失败记录并触发 18 下游失效；G3/G4/G5 先归档失败记录（validate 恢复 0），再按依赖顺序重验 15 项全 0：IM-01→02→03(human)→04(human)→05→06→CL-01→DP-01→DP-02(human)→DP-03→CL-03→QA-01→02→03→QA-04(human)；人工任务经 Owner 本轮授权以「廖俊健」签署。G3 无人工、G4/G5 同口径重闭。**31/38 与门禁结论未变**；QA-04 清单未改动，`manifest.remote` 无需重签（check_submission 只要求 commit 可在本地历史解析）。
+- **本轮诊断教训（防复现）**：① `git commit -- <路径>` 会生成临时 index 并把 `GIT_INDEX_FILE` 传入钩子，导致 harness 单测的临时 git 仓与真实 index 互相污染 → 提交一律**不带路径参数**，先精确 `git add` 再 `git commit`；② 严禁在仓库环境设 `GIT_DIR`/`GIT_WORK_TREE` 运行 harness 单测（测试会污染真实仓库配置与历史）；③ `git reset --hard` 在 `* text=auto` 的 Windows 环境会把 .md 检出为 CRLF，`check_prod_read_semantics.py`/`check_prod_file_send.py` 用原始字节 SHA-256，须把证据绑定 .md 归一回 LF（harness 自身哈希按 LF 规范化，Git 内容无差异）；④ 证据日志含真实命令输出尾随空格，提交此类文件用单次 `-c core.whitespace=-trailing-space`，不改文件内容。
+
+**唯一推荐下一动作**：PROD-03（通知+角标，Dev-FE due 12-16）补规则冻结→实施（FE 无 vitest，离线单测用 `node --test` 纯逻辑模块；本机 node v22.23.4 已验证可用）；随后 PROD-05（归档列表，due 12-16）、PROD-06（AI 供应商模块，due 12-18，真实供应商账号/选型须 Owner 授权）。CL-02 录屏（due 12-19）待 PROD 全完成后由 Owner 拍板模式（推荐 demo 8001）。开工前先 `git ls-remote` 复核远端。
 
 ## 历史交接（2026-12-14 晚 CL-03 已通过，28/38，G6=2/4；已由顶部 PROD 重排条目接续）
 

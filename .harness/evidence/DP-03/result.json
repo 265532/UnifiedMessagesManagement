@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "task_id": "DP-03",
-  "verified_at": "2026-12-15T05:26:01.254212+00:00",
-  "git_head": "b028f68043717d26903bd0ce270f04875279a065",
+  "verified_at": "2026-12-15T09:37:33.138142+00:00",
+  "git_head": "df7d88b8f4eeb5b7622ad7290eac8523cda00b1d",
   "passed": true,
-  "human_approved_by": "廖俊健",
+  "human_approved_by": null,
   "files": [
     {
       "path": ".harness/scripts/check_deploy_guide.py",
@@ -25,29 +25,29 @@
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
       "output_tail": "Harness 结构校验通过"
     },
     {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
       "output_tail": "密钥扫描通过"
     },
     {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_deploy_guide.py --min-chars 6000 --min-commands 30 --min-troubleshoot 5",
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_deploy_guide.py --min-chars 6000 --min-commands 30 --min-troubleshoot 5",
       "exit_code": 0,
       "output_tail": "[PASS] 指南文件与规模 1/1\n[PASS] 必备章节 8/8\n[PASS] 命令规模 59/30\n[PASS] 关键命令 7/7\n[PASS] 与冻结部署包一致 4/4\n[PASS] 演练证据绑定 2/2\n[PASS] 故障排查 8/5 条且覆盖四类\n[PASS] 回滚与红线 3/3\nDP-03 deploy guide check: PASS (8/8 项通过)"
     },
     {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "onnection object at 0x000001E1F7BF1300>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\tempfile.py:91: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001E1F7BF13F0>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\tempfile.py:91: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001E1F7BF14E0>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\Lib\\tempfile.py:91: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001E1F7BF15D0>\n  continue\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-15 13:26:09,636 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 13:26:09,637 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 13:26:09,673 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 13:26:09,673 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.737s\n\nOK"
+      "output_tail": "sed database in <sqlite3.Connection object at 0x000001AAFA71D7B0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001AAFA71D8A0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001AAFA71D990>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001AAFA71DA80>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-15 17:37:43,688 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 17:37:43,688 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 17:37:43,744 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 17:37:43,745 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.958s\n\nOK"
     },
     {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.550s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.187s\n\nOK"
     }
   ],
   "errors": []

@@ -87,7 +87,8 @@ git log --oneline -8
 - 其中 `verification.ready=false` 的 6 项（IM-07、ENH-01、CL-04、PROD-03/05/06）**不得开工**，须先由 Arch/Super 补文件、命令、量化阈值并单独提交冻结；CL-02 规则已冻结、`human_required=true`，待录制与人工批准。
 - 测试基线（本轮实跑）：产品单测 **248/248 OK**、Harness 单测 **33/33 OK**；`doctor`、`validate`、`pre-commit`、`ci` 均通过。
 - 证据链：31 个任务 `result.json` 与 G0~G5 门禁 `result.json` 的 SHA-256 指针（按 LF 规范化）全部匹配，文件证据哈希零漂移，各记录 `git_head` 均为当前 HEAD 的祖先。
-- Git：`harness/bootstrap` 本地 = 远端 `origin/harness/bootstrap` = `693e3a5`，工作区干净；本轮文档刷新与证据补提后会产生新提交（快照在此之前的读数，以 `git log -1` 为准）。
+- Git：分支 `harness/bootstrap`；本轮（12-15 下午）已提交文档快照刷新 `d706b69`、DP-02 证据日志补提 `df7d88b`，并完成 README/workflow 文案修订触发的级联重验与门禁重闭。最终 HEAD 与 `origin/harness/bootstrap` 以 `git log -1`、`git ls-remote` 实时核对为准，本段哈希不作为长期状态。
+- **12-15 下午文档修订与级联恢复（如实）**：`README.md` 与 `.github/workflows/harness.yml` 是 IM-01 的文件证据，文案修订触发 18 个下游任务失效（失败记录与 G3/G4/G5 失败归档均如实提交），随后按依赖顺序重验 15 项全 0：IM-01/02/03/04/05/06、CL-01、DP-01/02/03、CL-03、QA-01/02/03/04；其中 IM-03/04、DP-02、QA-04 经 Owner 授权以「廖俊健」签署，G4/G5 门禁同口径重闭。**31/38 与各门禁结论未变**；QA-04 提交清单未改动，故未重签 `manifest.remote`。
 - **已完成的关键验收（勿再当作待办）**：DP-02 两次纯净 WSL2 演练与 DP-03 部署指南 → G5 过门；QA-04 提交清单经 Owner 复核签署（manifest `remote.commit=b028f680...`、reviewed_by 廖俊健）；12-15 全链路真机复跑（三链路 replied + 双平台回执查询 available）；PROD-01 回执查询通道与 worker 接线、PROD-02 文件/图片四腿实测、PROD-04 已读语义核实；PROD-02 改动触发的级联重验已全部恢复，G3/G4/G5 重闭。
 - **Owner 裁决（2026-12-14 深夜）**：PROD-01~06 六项全压决赛前，决赛直接交 PROD 增强版；初赛冻结包解冻并接受级联重验；CL-02 录屏移到 PROD 完成后（due 12-19）；决赛 12-20 硬截止不变，延期风险如实登记。
 - 本地运行时：`src/runtime` 装配 FastAPI + 钉钉 Stream + 飞书 WS，服务 `http://127.0.0.1:8000`（演示账号 admin/admin123，可用 `UM_ADMIN_USERNAME`/`UM_ADMIN_PASSWORD` 环境变量覆盖）；演示模式 8001 端口用独立演示库与 MockTransport，不等于真机验收；日志 `.runtime/server.log`（已 gitignore）。本机 `node v22.23.4` 可用，满足 PROD-03 用 `node --test` 跑纯逻辑单测的前置条件。

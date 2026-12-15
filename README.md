@@ -73,9 +73,9 @@ python -m unittest discover -s tests -p "test_*.py"
 
 - `.env.example` 只保留键名与两个非敏感默认值；Token、Secret、口令只来自本地 `.env` 或环境变量。
 - 平台接入使用长连接：钉钉 Stream 与飞书长连接，不需要公网回调地址。某个平台的凭据留空时，该平台不接入，其余功能照常运行。
-- **已执行的验证**（证据在 `.harness/evidence/`）：2026-12-07 使用仓库内的连接器完成飞书群、钉钉群与钉钉单聊的真实收发，平台均返回成功；2026-12-09 在本机执行 `docker compose build --no-cache` 与 `docker compose up -d --wait`，退出码均为 0，6 个服务就绪，冒烟检查 7 项通过。
-- **尚未完成**：纯净 Linux 环境的从零部署演练；应用接入 MySQL 与 Redis；平台回执确认（消息从“已回复”到“已确认”）的入口接线。容器内未配置平台凭据，平台收发没有在容器内验证。
-- 分支保护：`main` 强制 PR + CODEOWNERS Owner 审查，见上文「外部信任锚」。
+- **已执行的验证**（证据在 `.harness/evidence/`）：2026-12-07 使用仓库内的连接器完成飞书群、钉钉群与钉钉单聊的真实收发，平台均返回成功；2026-12-09 在本机执行 `docker compose build --no-cache` 与 `docker compose up -d --wait`，退出码均为 0，6 个服务就绪，冒烟检查 7 项通过；2026-12-14 完成两次纯净 WSL2 从零部署演练与部署指南（DP-02/DP-03，G5 已过门）；2026-12-15 完成全链路真机复跑（三链路 replied + 双平台回执查询 available）、文件/图片发送四腿实测（钉钉 sampleFile/sampleImageMsg errcode=0、飞书 file/image code=0）与回执主动查询接线（PROD-01）、已读语义核实（PROD-04）。
+- **尚未完成**：应用接入 MySQL 与 Redis（当前数据保存在 SQLite）；PROD-03 桌面通知、PROD-05 历史归档视图、PROD-06 AI 供应商模块；CL-02 演示视频与 CL-04 模拟答辩；加分项 IM-07/ENH-01 按升级条款顺延。容器内未配置平台凭据，平台收发没有在容器内验证。
+- 分支保护：目标配置为 `main` 强制 PR + CODEOWNERS Owner 审查（见上文「外部信任锚」）；远端实际启用状态未在仓库内核验，默认分支仍是 `main`，提交材料宜使用 `harness/bootstrap` 分支链接。
 
 ## 文档与当前计划
 

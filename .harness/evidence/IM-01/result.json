@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-01",
-  "verified_at": "2026-12-09T12:53:17.658573+00:00",
-  "git_head": "3c56933f4c887f44171a4c3922a6f369cc65a71a",
+  "verified_at": "2026-12-15T09:34:58.143365+00:00",
+  "git_head": "df7d88b8f4eeb5b7622ad7290eac8523cda00b1d",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -16,7 +16,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f6a78ad55cea6ee758dc92f046c73842a5ee4b9b9b4f469d4644fa6bb58b6746"
+      "sha256": "9a3de5563c4dad8f4d85c99908f43e1faba973c79fa48b928ce4b641507016ad"
     },
     {
       "path": ".env.example",
@@ -40,29 +40,29 @@
     },
     {
       "path": ".github/workflows/harness.yml",
-      "sha256": "3281b72ed9000377d075862fc0a0177064162942ce6297a3b83ba74bdb72392d"
+      "sha256": "47a49bc6439bcd3b177089c1aa9001d1097579b4cef465dccc30e59921260351"
     }
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
       "output_tail": "Harness 结构校验通过"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
       "output_tail": "密钥扫描通过"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" .harness/scripts/check_scaffold.py",
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_scaffold.py",
       "exit_code": 0,
       "output_tail": "[PASS] 必需脚手架文件 8/8\n[PASS] Compose 服务 6/6\n       - 检出服务: web, api, worker, mysql, redis, nginx\n[PASS] 入库 .env 类文件 0 个\n[PASS] .env.example 非空赋值 0 个\n       - 允许的非敏感默认值: SESSION_IDLE_MINUTES, TOKEN_REFRESH_SKEW_SECONDS\n[PASS] 源码硬编码凭据 0 处\n       - 已扫描目录: src, connectors, web\n[PASS] lint 接线 4/4\n       - lint 实际执行由 CI 必需检查承担；此处仅判定已接线\n[PASS] 分支规范 2/2\n[PASS] 一键启动说明 1/1\nIM-01 scaffold check: PASS (8/8 项通过)"
     },
     {
-      "command": "\"C:\\Users\\L265532PC\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.026s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.159s\n\nOK"
     }
   ],
   "errors": []

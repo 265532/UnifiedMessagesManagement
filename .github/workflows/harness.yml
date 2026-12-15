@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       gate:
-        description: "Optional gate to verify (G0-G6)"
+        description: "Optional gate to verify (G0-G7)"
         required: false
         default: ""
       approved_by:

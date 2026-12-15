@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "gate": "G3",
-  "verified_at": "2026-12-15T05:29:24.800766+00:00",
+  "verified_at": "2026-12-15T09:40:27.248954+00:00",
   "passed": true,
-  "human_approved_by": "廖俊健",
+  "human_approved_by": null,
   "required_features": [
     "IM-01",
     "IM-02",
