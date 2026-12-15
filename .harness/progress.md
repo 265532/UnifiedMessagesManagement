@@ -8,7 +8,7 @@
 
 - **PROD-02 闭合（文件发送双 Adapter）**：冻结笔 cf159de（check_prod_file_send 8 阈值、夹具 9/9、首跑如实 FAIL 0/8）→ 实施笔 ebb1f0a（双 Adapter media 分支 sampleFile/sampleImageMsg 与 msg_type=file/image、transports.post_multipart+media_upload 通道、outbox/repo/app 媒体受理；单测 13/13、全量 248/248 绿）→ Owner interaction_ask「批准发送」→ scripts/live_file_probe.py 四腿全成功（钉钉单聊 sampleFile/sampleImageMsg errcode=0；飞书群 reply file/image code=0；飞书图片腿首跑瞬时 SSL handshake 超时，--only feishu:image 重跑成功，首跑失败如实保留）→ check 8/8 → 收尾笔 b028f68。
 - **级联重验恢复 31/38（Owner「批准签署并 push」）**：manifest 两条 connectors 哈希刷新+remote 重签（reviewed commit=b028f68）；依序重验 IM-03/04（human）→IM-06/QA-02/QA-03→CL-01→QA-04（human）→DP-01→DP-02/03（human）→CL-03→PROD-02（human）全 0；G3/G4/G5 重闭。中途修正冻结格式笔（commands 须字符串列表，harness run 期望）。**G7=3/6（PROD-01/02/04）**。
-- **Git**：push 成功 22eb6f3..7b00517（含冻结/实施/级联归档/收尾/格式修正/重验六笔）；ls-remote 复核两次遇网络重置未成，下轮先复核远端=7b00517 再继续。
+- **Git**：push 成功 22eb6f3..7b00517（含冻结/实施/级联归档/收尾/格式修正/重验六笔）；当时 ls-remote 复核两次遇网络重置未成，**本轮（12-15 下午）已 ls-remote 复核远端起点 693e3a5，并 push 三笔 d706b69/df7d88b/96101e2 至 96101e2，推后远端复核一致**，旧复核待办解除。
 
 - **Owner 裁决（2026-12-14 深夜，据对话声明记录）**：①PROD-01~06 **六项全压决赛前**实施，决赛直接交 PROD 增强版当作品；②初赛冻结包**现在解冻，接受级联重验**——允许改动 connectors/compose 等冻结绑定文件，受影响已通过任务按依赖顺序重验，**真机复跑须 Owner 另行批准真实发送**；③录屏移至 **PROD 完成后**（CL-02 due 12-17→12-19）；④已知风险 Owner 接受：决赛 12-20 硬截止不变，六项+录屏+答辩压缩在 6 天内，延期风险如实登记不制造按期假象。
 - **重排留痕（原值→新值）**：PROD-01 due 2027-01-10→12-17、PROD-02 2027-01-08→12-17、PROD-03 2027-01-05→12-16、PROD-04 2027-01-05→12-15、PROD-05 2027-01-08→12-16、PROD-06 2027-01-17→12-18；六项 depends_on [CL-04]→[]；CL-02 due 12-17→12-19；execution-plan 相位 7 2026-12-21~2027-01-17→2026-12-15~12-18，G7 里程碑 due 2027-01-17→12-18。初赛提交包与 QA-04 证据**保留为历史归档不删除**；解冻是裁决许可，不是删除证据。
@@ -22,7 +22,7 @@
 - **全链路真机复跑（scripts/live_full_rerun.py，退出码 0）**：三链路入站经本仓库 ingress/normalize 入库 → 统一入口 API 真实回复（乐观锁 version + client_request_id 幂等）→ 平台 errcode=0/code=0、状态链至 replied；钉钉单聊新 processQueryKey → readStatus http=200/sendStatus=SUCCESS/unread=1；飞书群 reply → read_users code=0。**PROD-01 最终二态双 available**；证据 IM-03/IM-04 adapter-live-run-2026-12-15-full.json + PROD-01 live-probe-2026-12-15-success.json；reason 中 processQueryKey 明文已脱敏为 sha32。
 - **QA-04 闭合**：submission-manifest source 两条 connectors 哈希按当前字节刷新 + remote 重新签署（sha c56c9ed182b77bbad237bb61183ef2ce54c411c0f290be93486292e546fe868c）；submission-check-report 第四轮留痕；check_submission 8/8；verify QA-04 0。
 - **级联全恢复（30/38）**：manifest/PROD-01 交付物更新再次触发漂移，按治理以失败归档解除循环锁（PROD-01→IM-03→IM-04 各一次如实 FAIL）后按依赖顺序重验 IM-03/04（human）→IM-06/QA-02/QA-03/DP-01/CL-01→QA-04（human）→DP-02/DP-03（human，据 Owner 解冻接受级联裁决+本轮批准）→CL-03→PROD-01（human）全 0；gate G3/G4/G5 重闭（G4/G5 human 廖俊健）。**G0–G4 全闭、G5=3/5 过门（缺 IM-07/ENH-01 为 Could）、G6=2/4（缺 CL-02 录屏/CL-04 答辩）、G7=2/6（缺 PROD-02/03/05/06）**。
-- **Git**：远端=c7bcb2a；本轮全链路证据+清单签署+重验归档笔待 push（本轮批准覆盖）。
+- **Git（历史快照，已被后续 push 覆盖）**：当时远端=c7bcb2a，全链路证据+清单签署+重验归档笔待 push；当前真实远端见本交接最新 Git 条目（96101e2）。
 
 - **12-15 下午文档体检与修订（Owner 批准）**：`PROJECT_CONTEXT.md` §3/§4/§5/§7/§8 快照刷新至 12-15 实时状态（31/38、G0–G4 闭、G5 过门、G6=2/4、G7=3/6；仓库根路径、demo 描述、G7、凭据风险、产品缺口与唯一推荐下一动作全部更正）；`.harness/README.md` 表格改 G0–G7、初始快照段改为导航说明；`d706b69`。补提被 `*.log` 忽略且从未提交的 `.harness/evidence/DP-02/drill-2/session.log`（`git add -f`，内容/哈希未改，消除干净 checkout 下 DP-02 证据缺失）；`df7d88b`，提交用 `-c core.whitespace=-trailing-space` 单次配置让钩子 `git diff --cached --check` 放行真实演练日志的尾随空格，未跳过钩子。
 - **决赛完整文档按 Owner 裁决推迟修订**：`docs/final/决赛完整文档.md/pdf` 仍写「回执查询/文件发送为规划项、PROD 决赛后实施」，因是 CL-03 的 SHA-256 绑定证据，等 PROD 全部完成后统一改 md+pdf+证据+报告并重新 verify CL-03；期间不得把旧口径当产品现状，已在 PROJECT_CONTEXT §8 标注。
