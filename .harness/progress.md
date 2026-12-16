@@ -4,7 +4,7 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-16 上午：PROD-03 闭合，32/38；G0–G4 闭、G5 过门、G7=4/6）
+## 当前交接（2026-12-16 中午：PROD-05 闭合，33/38；G0–G4 闭、G5 过门、G7=5/6）
 
 - **PROD-02 闭合（文件发送双 Adapter）**：冻结笔 cf159de（check_prod_file_send 8 阈值、夹具 9/9、首跑如实 FAIL 0/8）→ 实施笔 ebb1f0a（双 Adapter media 分支 sampleFile/sampleImageMsg 与 msg_type=file/image、transports.post_multipart+media_upload 通道、outbox/repo/app 媒体受理；单测 13/13、全量 248/248 绿）→ Owner interaction_ask「批准发送」→ scripts/live_file_probe.py 四腿全成功（钉钉单聊 sampleFile/sampleImageMsg errcode=0；飞书群 reply file/image code=0；飞书图片腿首跑瞬时 SSL handshake 超时，--only feishu:image 重跑成功，首跑失败如实保留）→ check 8/8 → 收尾笔 b028f68。
 - **级联重验恢复 31/38（Owner「批准签署并 push」）**：manifest 两条 connectors 哈希刷新+remote 重签（reviewed commit=b028f68）；依序重验 IM-03/04（human）→IM-06/QA-02/QA-03→CL-01→QA-04（human）→DP-01→DP-02/03（human）→CL-03→PROD-02（human）全 0；G3/G4/G5 重闭。中途修正冻结格式笔（commands 须字符串列表，harness run 期望）。**G7=3/6（PROD-01/02/04）**。
@@ -34,7 +34,12 @@
 - **PROD-03 接线引发的级联恢复（Owner 本轮授权签署）**：`web/src/App.vue` 是 IM-05 文件证据 → 如实归档 IM-05 失败记录并触发 8 下游失效（31/38→22/38）；G3/G4/G5 先归档失败记录（validate 恢复 0），再按依赖顺序重验 9 项全 0：IM-05→IM-06→QA-03→QA-04(human)→DP-01→DP-02(human)→DP-03→CL-01→CL-03；QA-04/DP-02 及 G4/G5 经 Owner 授权以「廖俊健」签署，G3/G4/G5 重闭。**最终 32/38，G0–G4 全闭、G5=3/5 过门、G6=2/4、G7=4/6**。QA-04 清单未改，`manifest.remote` 未重签。
 - **注意**：`web/src/App.vue`、`web/src/api/stream.js`、`web/src/store/state.js` 都是 IM-05 文件证据，后续前端改动会重复触发该级联；`web/src/notify/` 与 `web/src/styles.css` 未被证据绑定，改动不触发级联。
 
-**唯一推荐下一动作**：**PROD-05（历史归档视图，Dev-FE due 12-16）** 先补验证规则单独提交冻结 → 再实施（验收要点见 `docs/design/productization-optimization-plan.md` P1-5：已 confirmed/dead 消息归档列表 + 时间范围筛选、主工作台默认只显示活跃消息）；随后 PROD-06（AI 供应商模块，due 12-18，真实供应商账号/选型须 Owner 授权）。CL-02 录屏（due 12-19）待 PROD 全完成后由 Owner 拍板模式（推荐 demo 8001）。开工前先 `git ls-remote` 复核远端。
+- **PROD-05 规则冻结（12-16 中午，补规则≠通过）**：`e2b886b` 新增受保护验证器 `.harness/scripts/check_prod_archive_view.py`（8 阈值：交付物 / 归档状态口径 / 复用现有搜索 / 时间范围筛选 / 主工作台默认活跃 / 离线单测 / 证据绑定 / 报告红线），7 项 files（含验证器自身与工作台组件）+ 6 条 commands；脚本断言**仅 PROD-05 verification 变更**。临时目录夹具自测 **9/9**，真实仓库首跑**如实 FAIL 0/8**。
+- **PROD-05 实施并 verify 通过（33/38，G7=5/6）**：`docs/design/archive-view-design.md`（活跃/归档互斥、occurred_at 闭区间、复用筛选、验收口径）；`web/src/archive/filter.js`（`ARCHIVE_STATUSES=["confirmed","dead"]`、`isArchived`、`inTimeRange`、`filterMessages`）；`web/src/archive/filter.test.js` **12/12 node --test**；`web/src/components/MessageWorkbench.vue` 接线 `filterMessages`、默认 `view="active"`、归档切换与起止日期输入、指标改按活跃统计并加归档计数；`web/src/styles.css` 补样式。`npm run build`、产品单测 248、Harness 单测 33 全绿；check_prod_archive_view **8/8**，`verify PROD-05` 0。证据 `.harness/evidence/PROD-05/archive-view.json`（6 条命令全 0 + 四份文件 SHA-256）、报告 `docs/testing/prod05-archive-view-report.md`。
+- **无级联（实现路径选择，非放宽规则）**：只改 `web/src/components/MessageWorkbench.vue`、`web/src/archive/`、`web/src/styles.css` 与文档/证据；`MessageWorkbench.vue` 不在 IM-05 文件证据清单内，未碰 `App.vue`/`api/stream.js`/`store/state.js` 等绑定文件，`validate` 全程 0，无需重验下游或重闭门禁。
+- **口径如实**：离线单测 + 代码路径核实，不是真机浏览器实测，未做真实发送；归档只看当前 status，时间取 `occurred_at` 日期前缀闭区间、不做时区换算，归档列表复用当前已加载 `messages`、不新增后端接口。
+
+**唯一推荐下一动作**：**PROD-06（AI 供应商管理模块，Dev-Core due 12-18）** 先补验证规则单独提交冻结 → 再实施（P2-1：供应商/模型注册表、设置界面快捷切换、运行时生效、异常自动降级、可测量；真实供应商账号申请与选型评测须 Owner 另行授权）。随后按 Owner 12-15 裁决等 PROD 全部完成后统一修订决赛文档并重验 CL-03，再 CL-02 录屏（due 12-19，Owner 拍板模式）→ CL-04 模拟答辩（due 12-20）。开工前先 `git ls-remote` 复核远端（本轮曾遇 502，可用 GitHub API 核对）。
 
 ## 历史交接（2026-12-14 晚 CL-03 已通过，28/38，G6=2/4；已由顶部 PROD 重排条目接续）
 
