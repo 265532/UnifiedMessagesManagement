@@ -3556,10 +3556,71 @@
         "离线单测覆盖触发与降级分支"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_prod_desktop_notify.py",
+            "contains": [
+              "PROD-03",
+              "PROD03_SPEC",
+              "updateBadge"
+            ]
+          },
+          {
+            "path": "docs/design/desktop-notification-design.md",
+            "contains": [
+              "PROD-03",
+              "新消息",
+              "权限",
+              "降级"
+            ]
+          },
+          {
+            "path": "web/src/notify/desktop.js",
+            "contains": [
+              "notifyFromEvent",
+              "updateBadge",
+              "Notification.permission"
+            ]
+          },
+          {
+            "path": "web/src/notify/desktop.test.js",
+            "contains": [
+              "node:test",
+              "denied",
+              "badge"
+            ]
+          },
+          {
+            "path": ".harness/evidence/PROD-03/desktop-notify.json",
+            "contains": [
+              "sha256",
+              "reminders",
+              "permission",
+              "badge"
+            ]
+          },
+          {
+            "path": "docs/testing/prod03-desktop-notify-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "用例数",
+              "环境",
+              "证据路径",
+              "阈值"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_prod_desktop_notify.py",
+          "node --test web/src/notify/desktop.test.js",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
