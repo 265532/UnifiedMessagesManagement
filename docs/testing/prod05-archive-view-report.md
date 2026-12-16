@@ -1,0 +1,18 @@
+# PROD-05 历史归档视图验证报告
+
+- 命令：node --test web/src/archive/filter.test.js；另有 validate / scan-secrets / 产品单测 / Harness 单测 / npm run build，逐条退出码见证据 JSON `commands`。
+- 退出码：6 条命令全部 0；`check_prod_archive_view` 结果见文末。
+- 用例数：12 个 `node --test` 用例全部通过（阈值 >= 8）；产品单测 248 项、Harness 单测 33 项同轮绿。
+- 环境：本机 Windows / Python 3.13.14 / Node v22.23.4；纯逻辑模块离线运行，未启动服务、未连平台。
+- 证据路径：`.harness/evidence/PROD-05/archive-view.json`（本文件登记其 SHA-256）；设计文档 `docs/design/archive-view-design.md`、模块 `web/src/archive/filter.js`、组件 `web/src/components/MessageWorkbench.vue`、单测 `web/src/archive/filter.test.js` 的 SHA-256 均登记于证据 JSON。
+- 阈值：`.harness/scripts/check_prod_archive_view.py` 8 项量化阈值（交付物 / 归档状态口径 / 复用现有搜索 / 时间范围筛选 / 主工作台默认活跃 / 离线单测 / 证据绑定 / 报告与红线）。
+
+## 口径声明
+
+本次验收是**离线单测 + 代码路径核实**，不是真机浏览器实测，也不等于向平台做过真实发送；**未做真实发送**，未读取任何平台凭据。归档判定只看当前 `status`，时间筛选取 `occurred_at` 日期前缀闭区间且不做时区换算，归档列表复用当前已加载的 `messages`、不新增后端接口。真机浏览器里的日期控件、空态文案与切换体验仍需在演示环境人工复核，不得以本报告的 8/8 通过替代该项。
+
+本次实现只改 `web/src/components/MessageWorkbench.vue`、`web/src/archive/`、`web/src/styles.css` 与文档/证据，**未触碰 IM-05 的文件证据清单**，因此 `validate` 无哈希漂移、未触发级联重验；这是实现路径选择，不是放宽验证规则。
+
+证据 JSON SHA-256：672f60693fd5637489a99ebdb5fdf2e78f4fb2a46f68fc71fa5bec01eb31fbae
+
+验证器实跑：`python .harness/scripts/check_prod_archive_view.py` 退出码 0，8/8 项通过。

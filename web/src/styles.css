@@ -48,3 +48,7 @@ textarea { min-height: 84px; }
 .notify-settings label { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
 .notify-settings input[type="checkbox"] { width: auto; }
 .notify-settings button { display: block; width: 100%; margin-top: 8px; padding: 6px 8px; font-size: 12px; }
+button.archive-toggle { width: auto; white-space: nowrap; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; cursor: pointer; }
+.archive-range { flex-wrap: wrap; }
+.archive-range label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.archive-range input[type="date"] { width: auto; }

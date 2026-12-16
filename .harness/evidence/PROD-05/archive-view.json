@@ -1,0 +1,113 @@
+{
+  "task": "PROD-05",
+  "generated_at": "2026-12-16T12:53:00.056614+08:00",
+  "method": "离线单测 + 代码路径核实；未真机浏览器实测，未做真实发送",
+  "sha256": {
+    "design": "298f4f85bbe94f13f6740cd397ad8163e22d6676f5581a924f959d43f698f047",
+    "module": "e46360b8abb7e404ad1697384be601b97e95fc5bd2a9717ad1134965fa0d1456",
+    "component": "01f8c8e7df73e47d92c6a69608dacea7a0c20e137a829735de37b1e7b2f4089e",
+    "test": "72a8539947e1d7f0be6711fda35a33287a3f684fa687d4766ddd8fcfcea67989"
+  },
+  "archive_statuses": [
+    "confirmed",
+    "dead"
+  ],
+  "default_view": "active",
+  "archive_visible": "主工作台默认只显示活跃消息，点击「查看归档」后 confirmed/dead 可查，含时间范围筛选",
+  "filters": {
+    "keyword": "复用 content_text 搜索",
+    "status": "复用状态筛选",
+    "platform": "复用平台筛选"
+  },
+  "time_ranges": [
+    {
+      "from": "2026-12-10",
+      "to": "2026-12-10",
+      "boundary_hit": true,
+      "matched": 1,
+      "note": "单日闭区间边界命中"
+    },
+    {
+      "from": "2026-12-10",
+      "to": "2026-12-15",
+      "boundary_hit": true,
+      "matched": 2,
+      "note": "跨天闭区间"
+    },
+    {
+      "from": "2020-01-01",
+      "to": "2020-01-02",
+      "matched": 0,
+      "note": "范围外空结果"
+    },
+    {
+      "from": "2026-01-01",
+      "to": "",
+      "matched": 0,
+      "note": "缺 occurred_at 时排除"
+    }
+  ],
+  "scenarios": [
+    {
+      "view": "active",
+      "matched": 3,
+      "note": "默认活跃：stored/replied/send_failed"
+    },
+    {
+      "view": "archive",
+      "matched": 2,
+      "note": "归档：confirmed/dead"
+    },
+    {
+      "view": "archive",
+      "platform": "feishu",
+      "matched": 1,
+      "note": "归档 + 平台筛选"
+    },
+    {
+      "view": "archive",
+      "keyword": "放弃",
+      "matched": 1,
+      "note": "归档 + 关键词"
+    }
+  ],
+  "test_cases": 12,
+  "commands": [
+    {
+      "command": "python .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "python .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "node --test web/src/archive/filter.test.js",
+      "exit_code": 0,
+      "output_tail": "eRange 闭区间语义独立可测\nok 12 - inTimeRange 闭区间语义独立可测\n  ---\n  duration_ms: 0.1007\n  type: 'test'\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 160.6244"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": "NFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.983s\n\nOK"
+    },
+    {
+      "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.536s\n\nOK"
+    },
+    {
+      "command": "npm run build --prefix web",
+      "exit_code": 0,
+      "output_tail": "ss  \u001b[39m\u001b[1m\u001b[2m 2.69 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  1.01 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-BEbWRyLj.js   \u001b[39m\u001b[1m\u001b[2m92.94 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 36.27 kB\u001b[22m\n\u001b[32m✓ built in 1.02s\u001b[39m"
+    }
+  ],
+  "boundaries": [
+    "活跃与归档互斥且不重叠，并集覆盖全部已加载消息",
+    "时间筛选取 occurred_at 日期前缀闭区间，不做时区换算",
+    "归档复用当前已加载 messages，不新增后端接口与分页",
+    "未触碰 IM-05 证据绑定文件，因此未触发级联重验"
+  ]
+}

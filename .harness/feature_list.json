@@ -3819,7 +3819,7 @@
       "due": "2026-12-16",
       "human_required": false,
       "depends_on": [],
-      "passes": false,
+      "passes": true,
       "dod": [
         "confirmed/dead 消息归档列表 + 时间范围筛选（复用现有搜索）",
         "主工作台默认只显示活跃消息，归档可查",
@@ -3899,7 +3899,68 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-16T04:53:05.062801+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/PROD-05/result.json",
+        "record_sha256": "6555bb1c036dbf81dac1c82de6b80cb9e25872587a1ee00e315b620acf673df0",
+        "files": [
+          {
+            "path": ".harness/scripts/check_prod_archive_view.py",
+            "sha256": "5b3f69456dadbffe45a0f504a641e9b7fb09fab1d482d9917f2114c30f33e844"
+          },
+          {
+            "path": "docs/design/archive-view-design.md",
+            "sha256": "298f4f85bbe94f13f6740cd397ad8163e22d6676f5581a924f959d43f698f047"
+          },
+          {
+            "path": "web/src/archive/filter.js",
+            "sha256": "e46360b8abb7e404ad1697384be601b97e95fc5bd2a9717ad1134965fa0d1456"
+          },
+          {
+            "path": "web/src/archive/filter.test.js",
+            "sha256": "72a8539947e1d7f0be6711fda35a33287a3f684fa687d4766ddd8fcfcea67989"
+          },
+          {
+            "path": "web/src/components/MessageWorkbench.vue",
+            "sha256": "01f8c8e7df73e47d92c6a69608dacea7a0c20e137a829735de37b1e7b2f4089e"
+          },
+          {
+            "path": ".harness/evidence/PROD-05/archive-view.json",
+            "sha256": "672f60693fd5637489a99ebdb5fdf2e78f4fb2a46f68fc71fa5bec01eb31fbae"
+          },
+          {
+            "path": "docs/testing/prod05-archive-view-report.md",
+            "sha256": "ac753a91d648c3c20f3d1502131e29c0f2e19da4e74e3183e455937889de4c7b"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_prod_archive_view.py",
+            "exit_code": 0
+          },
+          {
+            "command": "node --test web/src/archive/filter.test.js",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "PROD-06",
