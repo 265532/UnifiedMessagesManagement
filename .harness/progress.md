@@ -4,7 +4,21 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-16 中午：PROD-05 闭合，33/38；G0–G4 闭、G5 过门、G7=5/6）
+## 当前交接（2026-12-16 晚：迁移至 Qoder 的环境同步完成，33/38 未变；本轮只做同步，未开工 PROD-06）
+
+- **工具迁移**：项目此前在「豆包」「WorkBuddy」上推进，本轮迁至 Qoder。按 `.harness/dsh/README.md` §5，其他工具无需模拟 DSH：读根 `AGENTS.md` + 角色文件 + 当前任务 JSON，调用同一 CLI、输出同一报告。Qoder 已常驻加载 `AGENTS.md`。
+- **Owner 本轮裁定（2026-12-16 晚，据对话记录）**：①记忆策略＝Qoder 记忆放**指针**不复制口径原文，每次对话按需同步更新 Qoder 记忆 + `.workbuddy/memory` + `.harness` 文档，日志继续以仓库事实源为准；②验证解释器**对齐部署目标 Python 3.12**；③**先不建** Qoder 自定义角色子代理，由主 Agent 直接执行本协议；④本轮**只做环境同步，不开工 PROD-06**。
+- **解释器口径（已实测，无需系统级安装）**：采用本机既有 `C:\Users\15113\AppData\Local\Programs\Python\Python312\python.exe`（**3.12.10**，`py` 启动器默认 `-V:3.12 *`），与 `deploy/api.Dockerfile`/`worker.Dockerfile` 的 `python:3.12-slim`、ruff `target-version=py312` 一致。用该解释器启动 CLI 时，`verification.commands` 的 `python ` 自动替换为它，证据即记录 3.12 路径。**3.12 实测**：产品单测 **248 OK**、Harness 单测 **33 OK**、`ci` 通过、`pre-commit` 通过。背景（勿混用）：当前 shell 默认 `C:\software\Anaconda\python.exe` 为 3.14.6（同样 248/33/12/12 全绿）；既有 33 项通过证据由 WorkBuddy 私有 3.13.12（86 条命令）与豆包沙箱 Python（16 条）产生，二者本机仍在，**历史证据不改写**，路径差异属如实留痕。CI 用 ubuntu + Python 3.11，只跑 `ci`/`history`，不重跑任务命令。
+- **环境体检（全过）**：`doctor`/`validate`/`status`/`ci`/`pre-commit`/`scan-secrets` 均通过；前端 `node --test` 归档 12/12、桌面通知 12/12；`web/node_modules` 就位（Node v25.8.2、npm 11.11.1）；凭据文件 `docs/多平台连接器-信息.txt` 本地存在且被 `.gitignore:20` 排除、`.env` 未跟踪、密钥扫描通过。钩子已由 `core.hooksPath=.harness/hooks` 挂好（`.git/hooks` 只有 sample 属正常）。
+- **修好一处索引假脏（无内容改动）**：`git status` 曾报 114 个 `.md` 被修改，实为索引 stat 缓存过期——缓存 CRLF 尺寸 6981、磁盘 LF 6878，`git hash-object` 与索引/HEAD blob SHA 完全一致、`git diff --quiet` 退出 0。用 `git add --renormalize -- <这批文件>` 刷新后工作区干净、`git diff --cached` 为空、字节仍 LF。**未**用 `checkout --`/`reset --hard`，避免把证据绑定 `.md` 写成 CRLF 打破 `check_prod_*.py` 的原始字节 SHA-256。
+- **Git**：`git ls-remote origin harness/bootstrap` 当次成功，远端＝本地＝`8ff2cea`（此前 502 待办已解除）。本同步笔**未 push**，推送须 Owner 另行批准。
+- **绑定核实（2026-12-16）**：`AGENTS.md`、`.harness/progress.md`、`.workbuddy/memory/*`、`.harness/feature_list.json` 均**未**出现在任何任务的 `verification.files` 中，故本轮文档同步不触发级联。另核实：改 `verification.commands` 不会推翻已归档证据——一致性检查比对的是 `last_verification` 与 `evidence/<TASK>/result.json` 两份已存记录，不比对规则本身；规则本身已是可移植的 `python ...` 字符串，硬编码解释器路径只存在于已归档记录中。
+- **Qoder 记忆已建（仓库外，不推送）**：用户级 `~/.qoder-cn/memory/`（索引 + 协作偏好）；项目级 `~/.qoder-cn/projects/C--doc-project-UnifiedMessagesManagement/memory/`（索引 + 仓库导航与陷阱 + 本次迁移裁定 + 三处同步约定）。只放指针与 dated 事实，不复制易变状态，不写真实凭据值。
+- **任务状态未变**：33/38，G0–G4 全闭、G5=3/5 过门、G6=2/4、G7=5/6。**PROD-06 `verification.ready=false`、files/commands 均空**，按 AGENTS.md §4 必须先补规则单独提交冻结才能实施；本轮未开工、未改任何 `passes`、未做真实发送。
+
+**唯一推荐下一动作**：**等 Owner 确认后开工 PROD-06（AI 供应商管理模块，Dev-Core due 12-18）**——先补验证规则单独提交冻结（受保护验证器 + 8 阈值 + files/commands，夹具自测并如实首跑 FAIL）→ 再实施 → `verify`。真实供应商账号申请与选型评测须 Owner 另行授权。随后按 12-15 裁决等 PROD 全部完成后统一修订决赛文档并重验 CL-03，再 CL-02 录屏（due 12-19）→ CL-04 模拟答辩（due 12-20）。决赛硬截止 12-20，剩约 4 天。**今后 verify/gate 一律用 3.12 解释器启动 CLI**；开工前先 `git ls-remote` 复核远端。
+
+## 历史交接（2026-12-16 中午：PROD-05 闭合，33/38；G0–G4 闭、G5 过门、G7=5/6；已由顶部 Qoder 迁移同步条目接续）
 
 - **PROD-02 闭合（文件发送双 Adapter）**：冻结笔 cf159de（check_prod_file_send 8 阈值、夹具 9/9、首跑如实 FAIL 0/8）→ 实施笔 ebb1f0a（双 Adapter media 分支 sampleFile/sampleImageMsg 与 msg_type=file/image、transports.post_multipart+media_upload 通道、outbox/repo/app 媒体受理；单测 13/13、全量 248/248 绿）→ Owner interaction_ask「批准发送」→ scripts/live_file_probe.py 四腿全成功（钉钉单聊 sampleFile/sampleImageMsg errcode=0；飞书群 reply file/image code=0；飞书图片腿首跑瞬时 SSL handshake 超时，--only feishu:image 重跑成功，首跑失败如实保留）→ check 8/8 → 收尾笔 b028f68。
 - **级联重验恢复 31/38（Owner「批准签署并 push」）**：manifest 两条 connectors 哈希刷新+remote 重签（reviewed commit=b028f68）；依序重验 IM-03/04（human）→IM-06/QA-02/QA-03→CL-01→QA-04（human）→DP-01→DP-02/03（human）→CL-03→PROD-02（human）全 0；G3/G4/G5 重闭。中途修正冻结格式笔（commands 须字符串列表，harness run 期望）。**G7=3/6（PROD-01/02/04）**。

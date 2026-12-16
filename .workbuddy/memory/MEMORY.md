@@ -45,3 +45,13 @@
 - **记忆文件本身已被 Git 跟踪并推送**（`.workbuddy/memory/*` 7 个文件），因此该文件的真实值绝不能写入记忆文件——写进去等于推上 GitHub，绕过 `.gitignore` 也无效。本记忆只登记元信息与位置。
 - 真实值仅存在于本地该文件；需要调用平台时由脚本运行时读取，不打印、不入库。多日明文存放且曾计划推送，**建议轮换全部密钥**。
 - 三份联调记录（`平台接入准备清单.md`、`钉钉Stream联调记录.md`、`飞书凭证联调记录.md`）经核查不含真实值（命中均为 `xxx`、`<uuid>` 占位或表格线），已正常入库。
+
+## 工具迁移与验证解释器口径（2026-12-16）
+
+- 项目此前在「豆包」「WorkBuddy」上推进，2026-12-16 迁至 **Qoder**。按 `.harness/dsh/README.md` §5，其他工具无需模拟 DSH：读根 `AGENTS.md` + 角色文件 + 当前任务 JSON，调用同一 CLI、输出同一报告。
+- **Owner 裁定（2026-12-16）**：①Qoder 记忆放**指针**不复制口径原文，每次对话按需同步更新 Qoder 记忆 + 本目录 + `.harness` 文档，日志继续以仓库事实源为准；②验证解释器**对齐部署目标 Python 3.12**；③**先不建** Qoder 自定义角色子代理，由主 Agent 直接执行本协议；④当日只做环境同步，未开工 PROD-06。
+- **验证解释器（已实测）**：`C:\Users\15113\AppData\Local\Programs\Python\Python312\python.exe`（3.12.10，本机既有，`py` 默认，无需系统级安装），与 `deploy/*.Dockerfile` 的 `python:3.12-slim`、ruff `py312` 一致。用它启动 CLI 时 `verification.commands` 的 `python ` 自动替换为它。3.12 上产品单测 248、Harness 单测 33、`ci`、`pre-commit` 全过。**今后 verify/gate 一律用该解释器。**
+- 既有 33 项通过证据由 WorkBuddy 私有 3.13.12（86 条命令）与豆包沙箱 Python（16 条）产生，二者本机仍在；**历史证据不改写**，解释器路径差异属如实留痕。当前 shell 默认 Anaconda 3.14.6 亦全绿，但不作为验证口径。CI 用 ubuntu + Python 3.11，只跑 `ci`/`history`。
+- **Windows 索引假脏陷阱（2026-12-16 修好）**：`git status` 报大量 `.md` 被修改但 `git diff` 为空、`git hash-object` 与索引 SHA 一致时，是索引 stat 缓存了 CRLF 尺寸而磁盘为 LF。用 `git add --renormalize -- <文件>` 刷新（内容不变、无暂存差异）；**不要** `checkout --`/`reset --hard`，那会写成 CRLF 并打破 `check_prod_*.py` 的原始字节 SHA-256。
+- **绑定核实（2026-12-16）**：`AGENTS.md`、`.harness/progress.md`、`.workbuddy/memory/*`、`.harness/feature_list.json` 均未被任何任务 `verification.files` 绑定，文档同步不触发级联。改 `verification.commands` 也不推翻已归档证据——一致性比对的是 `last_verification` 与 `evidence/<TASK>/result.json` 两份已存记录，不比对规则本身。
+- Qoder 记忆位置（仓库外，不推送，只放指针与元信息）：用户级 `~/.qoder-cn/memory/`；项目级 `~/.qoder-cn/projects/C--doc-project-UnifiedMessagesManagement/memory/`。
