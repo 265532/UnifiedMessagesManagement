@@ -3979,10 +3979,147 @@
         "成功率/响应时间/降级率可测量入库；密钥仅环境变量/.env，预算护栏超限降级"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_prod_ai_provider.py",
+            "contains": [
+              "PROD-06",
+              "PROD06_SPEC",
+              "set_active"
+            ]
+          },
+          {
+            "path": "docs/design/ai-provider-design.md",
+            "contains": [
+              "PROD-06",
+              "供应商",
+              "降级",
+              "回溯"
+            ]
+          },
+          {
+            "path": "docs/design/adr/0004-ai-provider-endpoints.md",
+            "contains": [
+              "approved",
+              "/api/v1/ai/providers",
+              "/api/v1/ai/active"
+            ]
+          },
+          {
+            "path": "contracts/openapi.json",
+            "contains": [
+              "/api/v1/ai/providers",
+              "/api/v1/ai/active",
+              "/api/v1/ai/metrics",
+              "/summary"
+            ]
+          },
+          {
+            "path": "src/runtime/ai/registry.py",
+            "contains": [
+              "PROVIDERS",
+              "MODELS",
+              "set_active",
+              "budget"
+            ]
+          },
+          {
+            "path": "src/runtime/ai/service.py",
+            "contains": [
+              "ai_calls",
+              "rule_based",
+              "latency_ms",
+              "degraded"
+            ]
+          },
+          {
+            "path": "src/runtime/app.py",
+            "contains": [
+              "/api/v1/ai/providers",
+              "/api/v1/ai/active",
+              "/api/v1/ai/metrics",
+              "/summary"
+            ]
+          },
+          {
+            "path": "tests/test_ai_provider.py",
+            "contains": [
+              "unittest",
+              "set_active",
+              "degraded",
+              "budget"
+            ]
+          },
+          {
+            "path": "web/src/ai/provider.js",
+            "contains": [
+              "providers",
+              "switchPayload",
+              "degraded"
+            ]
+          },
+          {
+            "path": "web/src/ai/provider.test.js",
+            "contains": [
+              "node:test",
+              "providers",
+              "degraded"
+            ]
+          },
+          {
+            "path": "web/src/components/AiProviderPanel.vue",
+            "contains": [
+              "setActiveModel",
+              "select"
+            ]
+          },
+          {
+            "path": "web/src/components/MessageWorkbench.vue",
+            "contains": [
+              "AiProviderPanel"
+            ]
+          },
+          {
+            "path": "web/src/api/client.js",
+            "contains": [
+              "/api/v1/ai/providers",
+              "/api/v1/ai/active",
+              "/api/v1/ai/metrics",
+              "/summary"
+            ]
+          },
+          {
+            "path": ".harness/evidence/PROD-06/ai-provider.json",
+            "contains": [
+              "sha256",
+              "scenarios",
+              "metrics",
+              "switch"
+            ]
+          },
+          {
+            "path": "docs/testing/prod06-ai-provider-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "用例数",
+              "环境",
+              "证据路径",
+              "阈值"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_prod_ai_provider.py",
+          "python -m unittest discover -s tests -p \"test_ai_provider.py\"",
+          "node --test web/src/ai/provider.test.js",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     }
