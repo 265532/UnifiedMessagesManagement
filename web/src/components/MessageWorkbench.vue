@@ -2,8 +2,13 @@
 import { computed, ref } from "vue";
 import { STATUS_LABELS } from "../store/state.js";
 import { ARCHIVE_STATUSES, filterMessages, isArchived } from "../archive/filter.js";
+import AiProviderPanel from "./AiProviderPanel.vue";
 
-const props = defineProps({ messages: { type: Array, default: () => [] }, loading: Boolean });
+const props = defineProps({
+  messages: { type: Array, default: () => [] },
+  loading: Boolean,
+  client: Object,
+});
 const emit = defineEmits(["select"]);
 const keyword = ref("");
 const statusFilter = ref("all");
@@ -34,6 +39,9 @@ const metrics = computed(() => ({
 function toggleView() {
   view.value = view.value === "archive" ? "active" : "archive";
 }
+
+// PROD-06：摘要目标消息，供 AI 面板按 message_id 生成并回溯原文。
+const summaryTarget = ref(null);
 </script>
 
 <template>
@@ -77,7 +85,13 @@ function toggleView() {
         <span>{{ item.sender_name || item.sender_platform_user_id }}</span>
         <span class="muted">{{ item.content_text }}</span>
         <span v-if="view === 'archive'" class="muted">{{ item.occurred_at }}</span>
+        <button type="button" class="link" @click.stop="summaryTarget = item.message_id">摘要</button>
       </li>
     </ul>
   </section>
+  <AiProviderPanel
+    :client="client"
+    :message-id="summaryTarget"
+    @select="emit('select', $event)"
+  />
 </template>

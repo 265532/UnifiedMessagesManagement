@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "DP-02",
-  "verified_at": "2026-12-16T04:22:47.774888+00:00",
-  "git_head": "b60280e2f8c905577ed92356ae6b6b2cbd510497",
+  "verified_at": "2026-12-16T12:27:24.094076+00:00",
+  "git_head": "fd475cddc41e14a901ca4a1fdcf53cf0b9061f4e",
   "passed": true,
   "human_approved_by": "廖俊健",
   "files": [
@@ -33,29 +33,29 @@
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
-      "output_tail": "Harness 结构校验通过"
+      "output_tail": "Harness 缁撴瀯鏍￠獙閫氳繃"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
-      "output_tail": "密钥扫描通过"
+      "output_tail": "瀵嗛挜鎵�鎻忛�氳繃"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_deploy_drill.py --min-drills 2",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_deploy_drill.py --min-drills 2",
       "exit_code": 0,
-      "output_tail": "[PASS] 演练证据 2/2\n[PASS] 独立干净环境 2/2\n[PASS] 命令记录完整 2/2\n[PASS] 健康检查证据 2/2\n[PASS] 时间记录 2/2\n[PASS] 失败记录保留 1/1\n[PASS] 演练报告 1/1\n[PASS] 凭据扫描 0 处\n       - 已扫描演练证据、原始日志与报告\nDP-02 deploy drill check: PASS (8/8 项通过)"
+      "output_tail": "[PASS] 婕旂粌璇佹嵁 2/2\n[PASS] 鐙�绔嬪共鍑�鐜�澧� 2/2\n[PASS] 鍛戒护璁板綍瀹屾暣 2/2\n[PASS] 鍋ュ悍妫�鏌ヨ瘉鎹� 2/2\n[PASS] 鏃堕棿璁板綍 2/2\n[PASS] 澶辫触璁板綍淇濈暀 1/1\n[PASS] 婕旂粌鎶ュ憡 1/1\n[PASS] 鍑�鎹�鎵�鎻� 0 澶�\n       - 宸叉壂鎻忔紨缁冭瘉鎹�銆佸師濮嬫棩蹇椾笌鎶ュ憡\nDP-02 deploy drill check: PASS (8/8 椤归�氳繃)"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "sed database in <sqlite3.Connection object at 0x000001944B7057B0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001944B7058A0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001944B705990>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001944B705A80>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-16 12:22:58,474 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-16 12:22:58,474 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-16 12:22:58,531 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-16 12:22:58,532 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.961s\n\nOK"
+      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-16 20:27:33,457 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:27:33,457 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-16 20:27:33,507 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:27:33,507 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 1.045s\n\nOK"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.308s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 2.604s\n\nOK"
     }
   ],
   "errors": []

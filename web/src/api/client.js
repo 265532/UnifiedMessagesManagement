@@ -14,6 +14,10 @@ export const API_ROUTES = {
   confirm: "/api/v1/messages/{messageId}/confirm",
   todos: "/api/v1/todos",
   stats: "/api/v1/stats",
+  aiProviders: "/api/v1/ai/providers",
+  aiActive: "/api/v1/ai/active",
+  aiSummary: "/api/v1/messages/{messageId}/summary",
+  aiMetrics: "/api/v1/ai/metrics",
   health: "/api/v1/health",
 };
 
@@ -73,6 +77,12 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
       request(API_ROUTES.confirm, { method: "POST", messageId, body: { receipt } }),
     listTodos: (query = "") => request(API_ROUTES.todos, { query }),
     stats: () => request(API_ROUTES.stats),
+    // PROD-06（ADR-0004）：AI 供应商注册表、运行时切换、按 message_id 摘要、AI 指标。
+    listAiProviders: () => request(API_ROUTES.aiProviders),
+    setActiveModel: ({ provider, model, scene = "summary" }) =>
+      request(API_ROUTES.aiActive, { method: "PUT", body: { provider, model, scene } }),
+    summarize: (messageId) => request(API_ROUTES.aiSummary, { method: "POST", messageId }),
+    aiMetrics: () => request(API_ROUTES.aiMetrics),
     health: () => request(API_ROUTES.health),
   };
 }

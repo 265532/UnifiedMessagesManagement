@@ -137,7 +137,7 @@ onUnmounted(() => { if (stream) stream.stop(); });
       </div>
       <p v-if="state.error" class="banner error">{{ state.error }}</p>
       <DemoControls @refresh="refresh" />
-      <MessageWorkbench v-if="state.activeView === 'inbox'" :messages="state.messages" :loading="state.loading" @select="apply({ type: 'select', messageId: $event })" />
+      <MessageWorkbench v-if="state.activeView === 'inbox'" :messages="state.messages" :loading="state.loading" :client="client" @select="apply({ type: 'select', messageId: $event })" />
       <ConversationReply v-else-if="state.activeView === 'reply'" :message="selected" :client="client" @refresh="refresh" />
       <TodoCenter v-else-if="state.activeView === 'todos'" :todos="state.todos" />
       <StatusTimeline v-else-if="state.activeView === 'status'" :message="selected" />

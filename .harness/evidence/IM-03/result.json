@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-03",
-  "verified_at": "2026-12-15T09:35:26.318159+00:00",
-  "git_head": "df7d88b8f4eeb5b7622ad7290eac8523cda00b1d",
+  "verified_at": "2026-12-16T12:24:55.500538+00:00",
+  "git_head": "fd475cddc41e14a901ca4a1fdcf53cf0b9061f4e",
   "passed": true,
   "human_approved_by": "廖俊健",
   "files": [
@@ -20,7 +20,7 @@
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "d806db771922672943fefb8c8e01262ce827470da9f1acbbbd07080138cceca5"
+      "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
     },
     {
       "path": "connectors/feishu_adapter.py",
@@ -37,29 +37,29 @@
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
-      "output_tail": "Harness 结构校验通过"
+      "output_tail": "Harness 缁撴瀯鏍￠獙閫氳繃"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
-      "output_tail": "密钥扫描通过"
+      "output_tail": "瀵嗛挜鎵�鎻忛�氳繃"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_connector.py --platform feishu --min-evidence 1",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_connector.py --platform feishu --min-evidence 1",
       "exit_code": 0,
-      "output_tail": "[PASS] Adapter 实现 1/1\n[PASS] 统一接口复用 4/4\n[PASS] 离线单测 1/1\n[PASS] 无硬编码凭据 1/1\n[PASS] M1/M2 manifest 5/5\n[PASS] 真实收发成对证据 2/2\n       - receive: 有效证据 3 个（阈值 1）\n       - send: 有效证据 4 个（阈值 1）\n[PASS] 平台返回与语义边界 3/3\n[PASS] Mock 与真实分离 1/1\nconnector check: PASS (8/8 项通过)"
+      "output_tail": "[PASS] Adapter 瀹炵幇 1/1\n[PASS] 缁熶竴鎺ュ彛澶嶇敤 4/4\n[PASS] 绂荤嚎鍗曟祴 1/1\n[PASS] 鏃犵‖缂栫爜鍑�鎹� 1/1\n[PASS] M1/M2 manifest 5/5\n[PASS] 鐪熷疄鏀跺彂鎴愬�硅瘉鎹� 2/2\n       - receive: 鏈夋晥璇佹嵁 3 涓�锛堥槇鍊� 1锛�\n       - send: 鏈夋晥璇佹嵁 4 涓�锛堥槇鍊� 1锛�\n[PASS] 骞冲彴杩斿洖涓庤��涔夎竟鐣� 3/3\n[PASS] Mock 涓庣湡瀹炲垎绂� 1/1\nconnector check: PASS (8/8 椤归�氳繃)"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "sed database in <sqlite3.Connection object at 0x000002D9665B97B0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002D9665B98A0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002D9665B9990>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002D9665B9A80>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-15 17:35:37,082 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 17:35:37,082 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 17:35:37,141 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 17:35:37,141 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.987s\n\nOK"
+      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-16 20:25:05,108 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:25:05,108 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-16 20:25:05,159 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:25:05,159 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 1.072s\n\nOK"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.184s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 2.798s\n\nOK"
     }
   ],
   "errors": []

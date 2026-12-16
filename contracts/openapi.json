@@ -5,243 +5,1765 @@
     "version": "0.1.0",
     "description": "初赛设计稿 API 契约。该文件用于统一前后端、连接器与验证口径，不代表实现已完成。"
   },
-  "servers": [{"url": "http://localhost:8000"}],
+  "servers": [
+    {
+      "url": "http://localhost:8000"
+    }
+  ],
   "tags": [
-    {"name": "Auth"},
-    {"name": "Messages"},
-    {"name": "Todos"},
-    {"name": "Stats"},
-    {"name": "Webhooks"},
-    {"name": "System"}
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Messages"
+    },
+    {
+      "name": "Todos"
+    },
+    {
+      "name": "Stats"
+    },
+    {
+      "name": "Webhooks"
+    },
+    {
+      "name": "System"
+    },
+    {
+      "name": "AI"
+    }
   ],
   "paths": {
     "/api/v1/auth/login": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "summary": "登录统一入口",
         "operationId": "login",
         "security": [],
-        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LoginRequest"}, "example": {"username": "admin", "password": "replace-me"}}}},
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "example": {
+                "username": "admin",
+                "password": "replace-me"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {"description": "登录成功", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserSession"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "422": {"$ref": "#/components/responses/ValidationError"}
+          "200": {
+            "description": "登录成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
         }
       }
     },
     "/api/v1/auth/logout": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "summary": "退出登录",
         "operationId": "logout",
         "responses": {
-          "200": {"description": "退出成功", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OkResponse"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"}
+          "200": {
+            "description": "退出成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/api/v1/auth/me": {
       "get": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "summary": "获取当前登录用户",
         "operationId": "getCurrentUser",
         "responses": {
-          "200": {"description": "当前用户", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserSession"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"}
+          "200": {
+            "description": "当前用户",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/api/v1/messages": {
       "get": {
-        "tags": ["Messages"],
+        "tags": [
+          "Messages"
+        ],
         "summary": "查询统一消息列表",
         "operationId": "listMessages",
         "parameters": [
-          {"name": "platform", "in": "query", "schema": {"$ref": "#/components/schemas/Platform"}},
-          {"name": "conversationId", "in": "query", "schema": {"type": "integer", "minimum": 1}},
-          {"name": "status", "in": "query", "schema": {"$ref": "#/components/schemas/MessageStatus"}},
-          {"name": "cursor", "in": "query", "description": "断线补拉起点，取 message_status_history.id 的全局递增值；返回该游标之后有新建或状态变化的消息。", "schema": {"type": "integer", "minimum": 1}},
-          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}
+          {
+            "name": "platform",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Platform"
+            }
+          },
+          {
+            "name": "conversationId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/MessageStatus"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "断线补拉起点，取 message_status_history.id 的全局递增值；返回该游标之后有新建或状态变化的消息。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
         ],
         "responses": {
-          "200": {"description": "消息页", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MessagePage"}, "example": {"items": [{"schema_version": "1.0.0", "message_id": 10482, "platform": "dingtalk", "conversation": {"id": 501, "platform_conversation_id": "cid-test-001", "title": "测试会话", "conversation_type": "group"}, "sender_name": "测试用户", "message_type": "text", "content_text": "请确认今天的发货清单", "direction": "inbound", "status": "stored", "occurred_at": "2026-11-20T09:40:00+08:00", "version": 1, "client_request_id": null}], "next_cursor": 12482}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "422": {"$ref": "#/components/responses/ValidationError"}
+          "200": {
+            "description": "消息页",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagePage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "schema_version": "1.0.0",
+                      "message_id": 10482,
+                      "platform": "dingtalk",
+                      "conversation": {
+                        "id": 501,
+                        "platform_conversation_id": "cid-test-001",
+                        "title": "测试会话",
+                        "conversation_type": "group"
+                      },
+                      "sender_name": "测试用户",
+                      "message_type": "text",
+                      "content_text": "请确认今天的发货清单",
+                      "direction": "inbound",
+                      "status": "stored",
+                      "occurred_at": "2026-11-20T09:40:00+08:00",
+                      "version": 1,
+                      "client_request_id": null
+                    }
+                  ],
+                  "next_cursor": 12482
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
         }
       }
     },
     "/api/v1/messages/{messageId}": {
       "get": {
-        "tags": ["Messages"],
+        "tags": [
+          "Messages"
+        ],
         "summary": "查询消息详情与状态历史",
         "operationId": "getMessage",
-        "parameters": [{"$ref": "#/components/parameters/MessageId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageId"
+          }
+        ],
         "responses": {
-          "200": {"description": "消息详情", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MessageDetail"}, "example": {"schema_version": "1.0.0", "message_id": 10482, "platform": "dingtalk", "conversation": {"id": 501, "platform_conversation_id": "cid-test-001", "title": "测试会话", "conversation_type": "group"}, "sender_name": "测试用户", "message_type": "text", "content_text": "请确认今天的发货清单", "direction": "inbound", "status": "processed", "occurred_at": "2026-11-20T09:40:00+08:00", "version": 3, "client_request_id": null, "status_history": [{"from_status": "displayed", "to_status": "processed", "reason": "用户确认处理", "actor": "user", "occurred_at": "2026-11-20T09:41:18+08:00"}]}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "200": {
+            "description": "消息详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageDetail"
+                },
+                "example": {
+                  "schema_version": "1.0.0",
+                  "message_id": 10482,
+                  "platform": "dingtalk",
+                  "conversation": {
+                    "id": 501,
+                    "platform_conversation_id": "cid-test-001",
+                    "title": "测试会话",
+                    "conversation_type": "group"
+                  },
+                  "sender_name": "测试用户",
+                  "message_type": "text",
+                  "content_text": "请确认今天的发货清单",
+                  "direction": "inbound",
+                  "status": "processed",
+                  "occurred_at": "2026-11-20T09:40:00+08:00",
+                  "version": 3,
+                  "client_request_id": null,
+                  "status_history": [
+                    {
+                      "from_status": "displayed",
+                      "to_status": "processed",
+                      "reason": "用户确认处理",
+                      "actor": "user",
+                      "occurred_at": "2026-11-20T09:41:18+08:00"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     },
     "/api/v1/messages/{messageId}/process": {
       "post": {
-        "tags": ["Messages"],
+        "tags": [
+          "Messages"
+        ],
         "summary": "标记消息为已处理",
         "operationId": "processMessage",
-        "parameters": [{"$ref": "#/components/parameters/MessageId"}],
-        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProcessMessageRequest"}}}},
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessMessageRequest"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {"description": "处理后的消息", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UnifiedMessage"}, "example": {"schema_version": "1.0.0", "message_id": 10482, "platform": "dingtalk", "conversation": {"id": 501, "platform_conversation_id": "cid-test-001", "title": "测试会话", "conversation_type": "group"}, "sender_name": "测试用户", "message_type": "text", "content_text": "请确认今天的发货清单", "direction": "inbound", "status": "processed", "occurred_at": "2026-11-20T09:40:00+08:00", "version": 3, "client_request_id": null}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "404": {"$ref": "#/components/responses/NotFound"},
-          "409": {"$ref": "#/components/responses/Conflict"}
+          "200": {
+            "description": "处理后的消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedMessage"
+                },
+                "example": {
+                  "schema_version": "1.0.0",
+                  "message_id": 10482,
+                  "platform": "dingtalk",
+                  "conversation": {
+                    "id": 501,
+                    "platform_conversation_id": "cid-test-001",
+                    "title": "测试会话",
+                    "conversation_type": "group"
+                  },
+                  "sender_name": "测试用户",
+                  "message_type": "text",
+                  "content_text": "请确认今天的发货清单",
+                  "direction": "inbound",
+                  "status": "processed",
+                  "occurred_at": "2026-11-20T09:40:00+08:00",
+                  "version": 3,
+                  "client_request_id": null
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
         }
       }
     },
     "/api/v1/messages/{messageId}/reply": {
       "post": {
-        "tags": ["Messages"],
+        "tags": [
+          "Messages"
+        ],
         "summary": "从统一入口回复消息",
         "operationId": "replyMessage",
-        "parameters": [{"$ref": "#/components/parameters/MessageId"}],
-        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReplyMessageRequest"}}}},
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyMessageRequest"
+              }
+            }
+          }
+        },
         "responses": {
-          "202": {"description": "回复已受理并进入发送队列", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReplyAccepted"}}}},
-          "400": {"$ref": "#/components/responses/BadRequest"},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "404": {"$ref": "#/components/responses/NotFound"},
-          "409": {"$ref": "#/components/responses/Conflict"},
-          "422": {"$ref": "#/components/responses/ValidationError"}
+          "202": {
+            "description": "回复已受理并进入发送队列",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
         }
       }
     },
     "/api/v1/messages/{messageId}/retry": {
       "post": {
-        "tags": ["Messages"],
+        "tags": [
+          "Messages"
+        ],
         "summary": "重试失败的发送",
         "operationId": "retryMessage",
-        "parameters": [{"$ref": "#/components/parameters/MessageId"}],
-        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RetryMessageRequest"}}}},
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryMessageRequest"
+              }
+            }
+          }
+        },
         "responses": {
-          "202": {"description": "重试已受理", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReplyAccepted"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "404": {"$ref": "#/components/responses/NotFound"},
-          "409": {"$ref": "#/components/responses/Conflict"}
+          "202": {
+            "description": "重试已受理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyAccepted"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
         }
       }
     },
     "/api/v1/messages/{messageId}/confirm": {
       "post": {
-        "tags": ["Messages"],
+        "tags": [
+          "Messages"
+        ],
         "summary": "确认平台回执（replied → confirmed）",
         "description": "CL-01 增量路由（ADR-0003，Owner 2026-12-14 批准）。调用核心 confirm_ack：重复回执返回 duplicate；非 replied 状态返回 409。人工确认路径下 receipt.client_request_id 可省略，服务端取该消息最近一次 outbox 的 client_request_id，核心层仍校验回执与本次回复匹配。",
         "operationId": "confirmMessageReceipt",
-        "parameters": [{"$ref": "#/components/parameters/MessageId"}],
-        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ConfirmReceiptRequest"}}}},
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmReceiptRequest"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {"description": "回执已确认或重复回执", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ConfirmResult"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "404": {"$ref": "#/components/responses/NotFound"},
-          "409": {"$ref": "#/components/responses/Conflict"},
-          "422": {"$ref": "#/components/responses/ValidationError"}
+          "200": {
+            "description": "回执已确认或重复回执",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
         }
       }
     },
     "/api/v1/todos": {
       "get": {
-        "tags": ["Todos"],
+        "tags": [
+          "Todos"
+        ],
         "summary": "查询跨平台待办列表",
         "operationId": "listTodos",
         "parameters": [
-          {"name": "platform", "in": "query", "schema": {"$ref": "#/components/schemas/Platform"}},
-          {"name": "status", "in": "query", "schema": {"type": "string", "enum": ["pending", "processed"]}},
-          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}
+          {
+            "name": "platform",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Platform"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "processed"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
         ],
         "responses": {
-          "200": {"description": "待办列表", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TodoPage"}, "example": {"items": [{"message_id": 10490, "platform": "dingtalk", "title": "付款申请审批", "status": "pending", "occurred_at": "2026-11-20T09:38:00+08:00"}]}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"}
+          "200": {
+            "description": "待办列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "message_id": 10490,
+                      "platform": "dingtalk",
+                      "title": "付款申请审批",
+                      "status": "pending",
+                      "occurred_at": "2026-11-20T09:38:00+08:00"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/api/v1/stats": {
       "get": {
-        "tags": ["Stats"],
+        "tags": [
+          "Stats"
+        ],
         "summary": "处理统计与分类建议",
         "description": "CL-01 增量路由（ADR-0003，Owner 2026-12-14 批准）。按平台/状态聚合、闭环完成率、待处理/待回执/异常计数；suggestions 为规则式分类建议，逐条带 message_id 与理由，可追踪。",
         "operationId": "getStats",
         "responses": {
-          "200": {"description": "统计快照", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/StatsResponse"}}}},
-          "401": {"$ref": "#/components/responses/Unauthorized"}
+          "200": {
+            "description": "统计快照",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/webhooks/{platform}": {
       "post": {
-        "tags": ["Webhooks"],
+        "tags": [
+          "Webhooks"
+        ],
         "summary": "接收平台 Webhook 事件",
         "operationId": "receivePlatformWebhook",
         "security": [],
-        "parameters": [{"name": "platform", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/Platform"}}],
-        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}},
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Platform"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {"description": "事件已受理", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OkResponse"}}}},
-          "400": {"$ref": "#/components/responses/BadRequest"},
-          "401": {"description": "验签失败", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
-          "409": {"description": "重复事件，已忽略", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OkResponse"}}}}
+          "200": {
+            "description": "事件已受理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "验签失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "重复事件，已忽略",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/health": {
       "get": {
-        "tags": ["System"],
+        "tags": [
+          "System"
+        ],
         "summary": "健康检查",
         "operationId": "healthCheck",
         "responses": {
-          "200": {"description": "服务可用", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HealthResponse"}}}},
-          "503": {"description": "服务不可用", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HealthResponse"}}}}
+          "200": {
+            "description": "服务可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/providers": {
+      "get": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "AI 供应商/模型注册表与当前激活项",
+        "description": "PROD-06 增量路由（ADR-0004，Owner 2026-12-16 批准）。返回供应商与模型清单、密钥配置存在性、激活模型、按场景默认与预算护栏状态；不含任何凭据值。",
+        "operationId": "listAiProviders",
+        "responses": {
+          "200": {
+            "description": "注册表快照",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiProviderList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/ai/active": {
+      "put": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "切换激活供应商/模型（运行时生效）",
+        "description": "PROD-06 增量路由（ADR-0004，Owner 2026-12-16 批准）。只改内存激活项与按场景默认，同进程立即生效，无需重启或重部署；未注册模型或模型与供应商不匹配返回 422。",
+        "operationId": "setAiActiveModel",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiActiveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "切换后的激活状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiActiveState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/messages/{messageId}/summary": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "按 message_id 生成摘要（异常降级为规则式）",
+        "description": "PROD-06 增量路由（ADR-0004，Owner 2026-12-16 批准）。摘要携带原文 message_id 可回溯；只读消息，不改状态与版本、不向平台发送。供应商异常/超时/缺密钥/预算超限一律降级为规则式并登记 error_kind，主闭环不阻断。",
+        "operationId": "summarizeMessage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "摘要结果（含降级标注）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/ai/metrics": {
+      "get": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "AI 成功率/响应时间/降级率",
+        "description": "PROD-06 增量路由（ADR-0004，Owner 2026-12-16 批准）。由 ai_calls 表实算：calls、degraded_calls、success_rate、avg_latency_ms、degrade_rate。",
+        "operationId": "getAiMetrics",
+        "responses": {
+          "200": {
+            "description": "AI 调用指标",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiMetrics"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     }
   },
   "components": {
     "parameters": {
-      "MessageId": {"name": "messageId", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1}}
+      "MessageId": {
+        "name": "messageId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     },
     "responses": {
-      "BadRequest": {"description": "请求不合法", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
-      "Unauthorized": {"description": "未认证或会话失效", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
-      "NotFound": {"description": "资源不存在", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
-      "Conflict": {"description": "状态冲突或重复请求", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
-      "ValidationError": {"description": "参数校验失败", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+      "BadRequest": {
+        "description": "请求不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未认证或会话失效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "状态冲突或重复请求",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "参数校验失败",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
     },
     "schemas": {
-      "Platform": {"type": "string", "enum": ["feishu", "dingtalk"]},
-      "MessageStatus": {"type": "string", "enum": ["received", "stored", "displayed", "processed", "replying", "replied", "confirmed", "parse_failed", "ignored", "send_failed", "dead"]},
-      "LoginRequest": {"type": "object", "additionalProperties": false, "required": ["username", "password"], "properties": {"username": {"type": "string"}, "password": {"type": "string", "format": "password"}}},
-      "UserSession": {"type": "object", "additionalProperties": false, "required": ["user_id", "username", "display_name", "session_expires_at"], "properties": {"user_id": {"type": "integer"}, "username": {"type": "string"}, "display_name": {"type": "string"}, "session_expires_at": {"type": "string", "format": "date-time"}}},
-      "Conversation": {"type": "object", "additionalProperties": false, "required": ["id", "platform_conversation_id", "conversation_type"], "properties": {"id": {"type": "integer"}, "platform_conversation_id": {"type": "string"}, "title": {"type": ["string", "null"]}, "conversation_type": {"type": "string", "enum": ["direct", "group", "todo"]}}},
-      "UnifiedMessageBase": {"type": "object", "required": ["schema_version", "message_id", "platform", "conversation", "sender_name", "message_type", "content_text", "direction", "status", "occurred_at", "version"], "properties": {"schema_version": {"type": "string"}, "message_id": {"type": "integer"}, "platform": {"$ref": "#/components/schemas/Platform"}, "conversation": {"$ref": "#/components/schemas/Conversation"}, "sender_name": {"type": ["string", "null"]}, "message_type": {"type": "string", "enum": ["text", "file", "todo"]}, "content_text": {"type": ["string", "null"]}, "direction": {"type": "string", "enum": ["inbound", "outbound"]}, "status": {"$ref": "#/components/schemas/MessageStatus"}, "occurred_at": {"type": "string", "format": "date-time"}, "version": {"type": "integer", "minimum": 0}, "client_request_id": {"type": ["string", "null"]}}},
-      "UnifiedMessage": {"allOf": [{"$ref": "#/components/schemas/UnifiedMessageBase"}], "unevaluatedProperties": false},
-      "MessagePage": {"type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/UnifiedMessage"}}, "next_cursor": {"type": ["integer", "null"], "description": "本页最大的 message_status_history.id；客户端作为下次补拉游标保存。"}}},
-      "StatusHistoryItem": {"type": "object", "additionalProperties": false, "required": ["from_status", "to_status", "actor", "occurred_at"], "properties": {"from_status": {"type": ["string", "null"]}, "to_status": {"type": "string"}, "reason": {"type": ["string", "null"]}, "actor": {"type": "string"}, "occurred_at": {"type": "string", "format": "date-time"}}},
-      "MessageDetail": {"allOf": [{"$ref": "#/components/schemas/UnifiedMessageBase"}, {"type": "object", "required": ["status_history"], "properties": {"status_history": {"type": "array", "items": {"$ref": "#/components/schemas/StatusHistoryItem"}}}}], "unevaluatedProperties": false},
-      "ProcessMessageRequest": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "minimum": 0}, "note": {"type": ["string", "null"]}}},
-      "ReplyAttachment": {"type": "object", "additionalProperties": false, "required": ["file_name", "mime_type", "size_bytes"], "properties": {"file_name": {"type": "string"}, "mime_type": {"type": "string"}, "size_bytes": {"type": "integer", "minimum": 0}, "storage_path": {"type": ["string", "null"]}}},
-      "ReplyMessageRequest": {"type": "object", "additionalProperties": false, "required": ["client_request_id", "message_type"], "properties": {"client_request_id": {"type": "string", "minLength": 8}, "message_type": {"type": "string", "enum": ["text", "file"]}, "text": {"type": ["string", "null"]}, "attachments": {"type": "array", "items": {"$ref": "#/components/schemas/ReplyAttachment"}}}},
-      "RetryMessageRequest": {"type": "object", "additionalProperties": false, "required": ["reason"], "properties": {"reason": {"type": "string"}}},
-      "ConfirmReceiptRequest": {"type": "object", "additionalProperties": false, "required": ["receipt"], "properties": {"receipt": {"type": "object", "additionalProperties": false, "required": ["ok"], "properties": {"ok": {"type": "boolean", "description": "平台是否确认送达；false 或缺失按回执无效拒绝"}, "client_request_id": {"type": "string", "description": "本次回复的请求 ID；省略时取该消息最近一次 outbox 的 client_request_id（人工确认路径）"}, "platform_message_id": {"type": ["string", "null"], "description": "平台侧回执消息 ID（如有）"}}}}},
-      "ConfirmResult": {"type": "object", "additionalProperties": false, "required": ["result", "status", "message_id"], "properties": {"result": {"type": "string", "enum": ["confirmed", "duplicate"]}, "status": {"type": "string", "enum": ["confirmed"]}, "message_id": {"type": "integer"}, "version": {"type": ["integer", "null"]}}},
-      "SuggestionItem": {"type": "object", "additionalProperties": false, "required": ["message_id", "platform", "status", "kind", "reason"], "properties": {"message_id": {"type": "integer"}, "platform": {"$ref": "#/components/schemas/Platform"}, "status": {"$ref": "#/components/schemas/MessageStatus"}, "kind": {"type": "string", "enum": ["pending_process", "retry", "manual", "receipt_follow_up"]}, "reason": {"type": "string"}}},
-      "StatsResponse": {"type": "object", "additionalProperties": false, "required": ["total", "by_platform", "by_status", "completion_rate", "pending_todos", "awaiting_receipt", "failure_count", "suggestions", "cursor"], "properties": {"total": {"type": "integer", "minimum": 0}, "by_platform": {"type": "object", "additionalProperties": {"type": "integer"}}, "by_status": {"type": "object", "additionalProperties": {"type": "integer"}}, "completion_rate": {"type": "number", "minimum": 0, "maximum": 1, "description": "confirmed 消息数 / 总消息数"}, "pending_todos": {"type": "integer", "minimum": 0}, "awaiting_receipt": {"type": "integer", "minimum": 0}, "failure_count": {"type": "integer", "minimum": 0}, "suggestions": {"type": "array", "items": {"$ref": "#/components/schemas/SuggestionItem"}}, "cursor": {"type": "integer"}}},
-      "ReplyAccepted": {"type": "object", "additionalProperties": false, "required": ["message_id", "status", "accepted_at"], "properties": {"message_id": {"type": "integer"}, "status": {"type": "string", "enum": ["replying"]}, "accepted_at": {"type": "string", "format": "date-time"}}},
-      "TodoItem": {"type": "object", "additionalProperties": false, "required": ["message_id", "platform", "title", "status", "occurred_at"], "properties": {"message_id": {"type": "integer"}, "platform": {"$ref": "#/components/schemas/Platform"}, "title": {"type": "string"}, "status": {"type": "string", "enum": ["pending", "processed"]}, "occurred_at": {"type": "string", "format": "date-time"}}},
-      "TodoPage": {"type": "object", "additionalProperties": false, "required": ["items"], "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/TodoItem"}}}},
-      "OkResponse": {"type": "object", "additionalProperties": false, "required": ["ok"], "properties": {"ok": {"type": "boolean"}}},
-      "HealthResponse": {"type": "object", "additionalProperties": false, "required": ["status", "checks"], "properties": {"status": {"type": "string", "enum": ["ok", "degraded"]}, "checks": {"type": "object", "additionalProperties": {"type": "string"}}}},
-      "ErrorResponse": {"type": "object", "additionalProperties": false, "required": ["code", "message", "retryable"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "retryable": {"type": "boolean"}, "trace_id": {"type": ["string", "null"]}}}
+      "Platform": {
+        "type": "string",
+        "enum": [
+          "feishu",
+          "dingtalk"
+        ]
+      },
+      "MessageStatus": {
+        "type": "string",
+        "enum": [
+          "received",
+          "stored",
+          "displayed",
+          "processed",
+          "replying",
+          "replied",
+          "confirmed",
+          "parse_failed",
+          "ignored",
+          "send_failed",
+          "dead"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        }
+      },
+      "UserSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "user_id",
+          "username",
+          "display_name",
+          "session_expires_at"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "integer"
+          },
+          "username": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "session_expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Conversation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "platform_conversation_id",
+          "conversation_type"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "platform_conversation_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conversation_type": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "group",
+              "todo"
+            ]
+          }
+        }
+      },
+      "UnifiedMessageBase": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "message_id",
+          "platform",
+          "conversation",
+          "sender_name",
+          "message_type",
+          "content_text",
+          "direction",
+          "status",
+          "occurred_at",
+          "version"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "message_id": {
+            "type": "integer"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "conversation": {
+            "$ref": "#/components/schemas/Conversation"
+          },
+          "sender_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message_type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "file",
+              "todo"
+            ]
+          },
+          "content_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/MessageStatus"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "client_request_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UnifiedMessage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UnifiedMessageBase"
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "MessagePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnifiedMessage"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "本页最大的 message_status_history.id；客户端作为下次补拉游标保存。"
+          }
+        }
+      },
+      "StatusHistoryItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from_status",
+          "to_status",
+          "actor",
+          "occurred_at"
+        ],
+        "properties": {
+          "from_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to_status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actor": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MessageDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UnifiedMessageBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "status_history"
+            ],
+            "properties": {
+              "status_history": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/StatusHistoryItem"
+                }
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "ProcessMessageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReplyAttachment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file_name",
+          "mime_type",
+          "size_bytes"
+        ],
+        "properties": {
+          "file_name": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "storage_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReplyMessageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "client_request_id",
+          "message_type"
+        ],
+        "properties": {
+          "client_request_id": {
+            "type": "string",
+            "minLength": 8
+          },
+          "message_type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "file"
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplyAttachment"
+            }
+          }
+        }
+      },
+      "RetryMessageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "ConfirmReceiptRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt"
+        ],
+        "properties": {
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ok"
+            ],
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "description": "平台是否确认送达；false 或缺失按回执无效拒绝"
+              },
+              "client_request_id": {
+                "type": "string",
+                "description": "本次回复的请求 ID；省略时取该消息最近一次 outbox 的 client_request_id（人工确认路径）"
+              },
+              "platform_message_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "平台侧回执消息 ID（如有）"
+              }
+            }
+          }
+        }
+      },
+      "ConfirmResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "status",
+          "message_id"
+        ],
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "duplicate"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed"
+            ]
+          },
+          "message_id": {
+            "type": "integer"
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "SuggestionItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "platform",
+          "status",
+          "kind",
+          "reason"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MessageStatus"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pending_process",
+              "retry",
+              "manual",
+              "receipt_follow_up"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "StatsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "total",
+          "by_platform",
+          "by_status",
+          "completion_rate",
+          "pending_todos",
+          "awaiting_receipt",
+          "failure_count",
+          "suggestions",
+          "cursor"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "by_platform": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "by_status": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "completion_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "confirmed 消息数 / 总消息数"
+          },
+          "pending_todos": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "awaiting_receipt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failure_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestionItem"
+            }
+          },
+          "cursor": {
+            "type": "integer"
+          }
+        }
+      },
+      "ReplyAccepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "status",
+          "accepted_at"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "replying"
+            ]
+          },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TodoItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "platform",
+          "title",
+          "status",
+          "occurred_at"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processed"
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TodoPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodoItem"
+            }
+          }
+        }
+      },
+      "OkResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "checks"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ]
+          },
+          "checks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "trace_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AiModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "max_chars"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "AiProvider": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "key_present",
+          "models"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "openai_compatible"
+            ]
+          },
+          "key_present": {
+            "type": "boolean",
+            "description": "是否已配置密钥；只报告存在性，不返回任何凭据值"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiModel"
+            }
+          }
+        }
+      },
+      "AiBudget": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "limit",
+          "used",
+          "exceeded"
+        ],
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exceeded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AiActiveState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "active",
+          "scene_defaults",
+          "budget",
+          "restarted"
+        ],
+        "properties": {
+          "active": {
+            "type": "string"
+          },
+          "scene_defaults": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "budget": {
+            "$ref": "#/components/schemas/AiBudget"
+          },
+          "restarted": {
+            "type": "boolean",
+            "enum": [
+              false
+            ],
+            "description": "切换只改内存激活项，恒为 false"
+          }
+        }
+      },
+      "AiProviderList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "providers",
+          "active",
+          "scene_defaults",
+          "budget",
+          "restarted"
+        ],
+        "properties": {
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiProvider"
+            }
+          },
+          "active": {
+            "type": "string"
+          },
+          "scene_defaults": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "budget": {
+            "$ref": "#/components/schemas/AiBudget"
+          },
+          "restarted": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        }
+      },
+      "AiActiveRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "model"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "scene": {
+            "type": "string",
+            "default": "summary"
+          }
+        }
+      },
+      "AiSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "summary",
+          "degraded",
+          "source",
+          "provider",
+          "model",
+          "error_kind",
+          "latency_ms"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer",
+            "description": "原文消息 id，摘要可回溯"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "degraded": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "rule"
+            ]
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "error_kind": {
+            "type": "string",
+            "enum": [
+              "",
+              "provider_error",
+              "timeout",
+              "missing_key",
+              "budget_exceeded"
+            ]
+          },
+          "latency_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "AiMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "calls",
+          "degraded_calls",
+          "success_rate",
+          "avg_latency_ms",
+          "degrade_rate"
+        ],
+        "properties": {
+          "calls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "degraded_calls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "success_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "avg_latency_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "degrade_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
     },
     "securitySchemes": {
-      "sessionCookie": {"type": "apiKey", "in": "cookie", "name": "umm_session"}
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "umm_session"
+      }
     },
     "x-websocket": {
       "url": "/ws/v1",
@@ -249,5 +1771,9 @@
       "contract": "docs/design/websocket-events.md"
     }
   },
-  "security": [{"sessionCookie": []}]
+  "security": [
+    {
+      "sessionCookie": []
+    }
+  ]
 }

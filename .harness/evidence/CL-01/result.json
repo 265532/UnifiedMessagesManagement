@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "CL-01",
-  "verified_at": "2026-12-16T04:23:19.845280+00:00",
-  "git_head": "b60280e2f8c905577ed92356ae6b6b2cbd510497",
+  "verified_at": "2026-12-16T12:26:54.027658+00:00",
+  "git_head": "fd475cddc41e14a901ca4a1fdcf53cf0b9061f4e",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -24,7 +24,7 @@
     },
     {
       "path": "src/runtime/app.py",
-      "sha256": "e85f07acdaeafa3bada849c95a6529b3350b5e7fe967a8ade2646dd59bca825c"
+      "sha256": "8aa8ec17df4a2337c21ba7217413cf1035333ccddfbadf85428eb28abd12af09"
     },
     {
       "path": "web/src/components/DemoControls.vue",
@@ -48,7 +48,7 @@
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "d806db771922672943fefb8c8e01262ce827470da9f1acbbbd07080138cceca5"
+      "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
     },
     {
       "path": "scripts/cl01_demo_path.py",
@@ -69,29 +69,29 @@
   ],
   "commands": [
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py validate",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
-      "output_tail": "Harness 结构校验通过"
+      "output_tail": "Harness 缁撴瀯鏍￠獙閫氳繃"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
-      "output_tail": "密钥扫描通过"
+      "output_tail": "瀵嗛挜鎵�鎻忛�氳繃"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8",
       "exit_code": 0,
-      "output_tail": "[PASS] 交付物 7/7\n[PASS] 演示隔离 4/4\n[PASS] 真实管线复用 3/3\n[PASS] 回执接线 4/4\n[PASS] 统计与分类 3/3\n[PASS] 演示路径证据 5/5\n[PASS] 离线测试与脚本 3/3\n[PASS] 契约/ADR/报告 4/4\ncl01 check: PASS (8/8 项通过)"
+      "output_tail": "[PASS] 浜や粯鐗� 7/7\n[PASS] 婕旂ず闅旂�� 4/4\n[PASS] 鐪熷疄绠＄嚎澶嶇敤 3/3\n[PASS] 鍥炴墽鎺ョ嚎 4/4\n[PASS] 缁熻�′笌鍒嗙被 3/3\n[PASS] 婕旂ず璺�寰勮瘉鎹� 5/5\n[PASS] 绂荤嚎娴嬭瘯涓庤剼鏈� 3/3\n[PASS] 濂戠害/ADR/鎶ュ憡 4/4\ncl01 check: PASS (8/8 椤归�氳繃)\nException in thread Thread-1 (_readerthread):\nTraceback (most recent call last):\n  File \"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\threading.py\", line 1075, in _bootstrap_inner\n    self.run()\n  File \"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\threading.py\", line 1012, in run\n    self._target(*self._args, **self._kwargs)\n  File \"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\subprocess.py\", line 1599, in _readerthread\n    buffer.append(fh.read())\n                  ^^^^^^^^^\nUnicodeDecodeError: 'gbk' codec can't decode byte 0xaf in position 14: illegal multibyte sequence"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "sed database in <sqlite3.Connection object at 0x00000226E3C657B0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000226E3C658A0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000226E3C65990>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000226E3C65A80>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-16 12:23:31,118 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-16 12:23:31,118 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-16 12:23:31,171 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-16 12:23:31,171 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.944s\n\nOK"
+      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-16 20:27:03,840 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:27:03,840 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-16 20:27:03,883 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:27:03,883 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 1.054s\n\nOK"
     },
     {
-      "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.280s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 2.844s\n\nOK"
     }
   ],
   "errors": []

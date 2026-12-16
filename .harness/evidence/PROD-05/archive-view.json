@@ -1,11 +1,12 @@
 {
   "task": "PROD-05",
-  "generated_at": "2026-12-16T12:53:00.056614+08:00",
+  "generated_at": "2026-12-16T20:19:30.317705+08:00",
   "method": "离线单测 + 代码路径核实；未真机浏览器实测，未做真实发送",
+  "reverified_for": "PROD-06 在 MessageWorkbench.vue 挂载 AI 面板后重新绑定组件哈希；归档判定与筛选逻辑零改动",
   "sha256": {
     "design": "298f4f85bbe94f13f6740cd397ad8163e22d6676f5581a924f959d43f698f047",
     "module": "e46360b8abb7e404ad1697384be601b97e95fc5bd2a9717ad1134965fa0d1456",
-    "component": "01f8c8e7df73e47d92c6a69608dacea7a0c20e137a829735de37b1e7b2f4089e",
+    "component": "ae9e7048eb98a2df2cdcd79db5494f5d48ee7733ddb3aaabaa352ad3b95b7a32",
     "test": "72a8539947e1d7f0be6711fda35a33287a3f684fa687d4766ddd8fcfcea67989"
   },
   "archive_statuses": [
@@ -71,43 +72,44 @@
       "note": "归档 + 关键词"
     }
   ],
+  "mutual_exclusion": true,
   "test_cases": 12,
   "commands": [
     {
       "command": "python .harness/scripts/harness.py validate",
       "exit_code": 0,
-      "output_tail": "Harness 结构校验通过"
+      "output_tail": "Harness 结构校验通过\n"
     },
     {
       "command": "python .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
-      "output_tail": "密钥扫描通过"
+      "output_tail": "密钥扫描通过\n"
     },
     {
       "command": "node --test web/src/archive/filter.test.js",
       "exit_code": 0,
-      "output_tail": "eRange 闭区间语义独立可测\nok 12 - inTimeRange 闭区间语义独立可测\n  ---\n  duration_ms: 0.1007\n  type: 'test'\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 160.6244"
+      "output_tail": "示 confirmed/dead (0.0999ms)\n✔ 活跃与归档互斥且并集覆盖全部消息 (0.1478ms)\n✔ occurred_at 时间闭区间：单日边界命中 (0.1004ms)\n✔ 时间范围跨天命中与空结果 (0.1182ms)\n✔ 时间边界只设一端与未知 occurred_at 排除 (0.171ms)\n✔ 关键词筛选复用 content_text (0.2083ms)\n✔ status/platform 与视图组合筛选 (0.3051ms)\n✔ 非法 view 与空数组 / 缺字段容错 (0.3071ms)\n✔ inTimeRange 闭区间语义独立可测 (0.1891ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.2659\n"
     },
     {
       "command": "python -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "NFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.983s\n\nOK"
+      "output_tail": "alk,feishu\n2026-12-16 20:19:24,912 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-16 20:19:24,961 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-16 20:19:24,961 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 0.967s\n\nOK\n"
     },
     {
       "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.536s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.069s\n\nOK\n"
     },
     {
       "command": "npm run build --prefix web",
       "exit_code": 0,
-      "output_tail": "ss  \u001b[39m\u001b[1m\u001b[2m 2.69 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  1.01 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-BEbWRyLj.js   \u001b[39m\u001b[1m\u001b[2m92.94 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 36.27 kB\u001b[22m\n\u001b[32m✓ built in 1.02s\u001b[39m"
+      "output_tail": "rmed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m 0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.32 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-DzFaE5JZ.css  \u001b[39m\u001b[1m\u001b[2m 3.11 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  1.09 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-BGzYjh42.js   \u001b[39m\u001b[1m\u001b[2m97.62 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 38.01 kB\u001b[22m\n\u001b[32m✓ built in 728ms\u001b[39m\n"
     }
   ],
   "boundaries": [
     "活跃与归档互斥且不重叠，并集覆盖全部已加载消息",
     "时间筛选取 occurred_at 日期前缀闭区间，不做时区换算",
     "归档复用当前已加载 messages，不新增后端接口与分页",
-    "未触碰 IM-05 证据绑定文件，因此未触发级联重验"
+    "PROD-06 契约增量改动组件后按治理重验 PROD-05，证据重新绑定当前字节"
   ]
 }

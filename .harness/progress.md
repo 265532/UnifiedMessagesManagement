@@ -4,7 +4,22 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-16 晚续：push 344c8cc 完成 + PROD-06 规则已冻结，33/38 未变；补规则≠通过）
+## 当前交接（2026-12-16 深夜：PROD-06 实施并 verify 通过，34/38；G7=6/6 全闭，14 项级联全部重验恢复）
+
+- **PROD-06 闭合**：`check_prod_ai_provider` **PASS 8/8** → `verify PROD-06` 退出 0，证据 `.harness/evidence/PROD-06/result.json` + `ai-provider.json`。状态 **34/38**，质量门 G0–G5 全闭、**G7=6/6**、G6=2/4。剩余 IM-07（可选第三平台/AI 摘要）、ENH-01（决赛前增强）为 needs-verification，CL-02 录屏（due 12-19，人工）、CL-04 答辩（due 12-20，人工，依赖 CL-02）。
+- **ADR-0004 已撰写并留痕**：`docs/design/adr/0004-ai-provider-endpoints.md`，`status: approved` / `approved_by: 廖俊健`，`decision_ref` ＝ Owner 本轮对话明确选择「批准 ADR-0004，接受级联」。契约 `contracts/openapi.json` **13 → 17 条路由**，新增 8 schema + `AI` tag；既有 13 条路径、既有 schema、`info`、`security` **零改动**（脚本断言核验）。四条新路由均受会话中间件保护，未认证 401。
+- **交付物**：设计 `docs/design/ai-provider-design.md`（含 `DEEPSEEK_API_KEY`/`DOUBAO_API_KEY` 字段名登记，`.env.example` 按 ADR 第 6 条本轮不改）；后端 `src/runtime/ai/{__init__,registry,service,transport}.py` + `src/runtime/app.py` 接线（`create_app(ai=None)` 默认自建 AiService，`serve.py`/`demo_serve.py` 零改动）；`tests/test_ai_provider.py` **25 用例**；前端 `web/src/ai/provider.js` + `provider.test.js` **14 用例** + `AiProviderPanel.vue` + `MessageWorkbench.vue` 挂载 + `App.vue` 传 client + `api/client.js` 四方法 + `styles.css`；报告 `docs/testing/prod06-ai-provider-report.md`。
+- **实测数据（非估值）**：3 供应商 / 4 模型；切换 `mock/fast`→`mock/pro` 且 `restarted=false`，下一次摘要即用新模型；6 个场景 `message_id` 与 `source_message_id` 逐一相等；`provider_error`/`timeout`/`missing_key`/`budget_exceeded` 四类均降级且摘要前后 `status`/`version` 不变；**每个降级场景后实跑 `process`+`accept_reply` 推进到 processed→replying 并生成 outbox**，`main_loop_blocked=false`；`ai_calls` 6 行实算 `calls=6`、`degraded_calls=4`、`degrade_rate=0.6666…`（=4/6 未四舍五入）、`avg_latency_ms=0.0`（Mock 纯本地计算不足 1ms，取整为 0，如实登记）。
+- **级联重验（Owner 本轮明确授权「授权全部签署与重闭」）**：先如实归档失败记录（14 项失效 + G3/G4/G5 失败归档），再按依赖顺序全部重验退出 0：DS-05→DS-06→IM-03(人工)→IM-04(人工)→IM-05→IM-06→QA-02→QA-03→QA-04(人工)→CL-01→DP-01→DP-02(人工)→DP-03→CL-03→PROD-05→PROD-06；随后 **G3 重闭、G4/G5/G7 人工门签署重闭**（批准人廖俊健）。IM-03/04 沿用既有真机证据**不冒充重新真机收发**；DP-02 沿用既有两次演练**未重跑**；QA-04 提交清单不重生成、`manifest.remote` 不重签。
+- **PROD-05 证据重绑定**：组件挂载 AI 面板使字节变化 → 先归档 FAIL 7/8，再用真实 filter 模块重算场景（活跃 3 / 归档 2 / 归档+平台 1 / 归档+关键词 1，与首轮完全一致，归档逻辑零改动）→ 重写 `archive-view.json` 与报告（环境更正为 3.12.10 / Node v25.8.2、产品单测 273）→ check **8/8** → verify 0。
+- **两处夹具修正（未下调任何阈值）**：①`tests/test_ai_provider.py` 原以 `find_spec("httpx")` 做框架守卫，命中验证器离线黑名单字面量 → 改为 `try: from fastapi.testclient import TestClient / except ImportError` 守卫；②测试占位凭据 `unit-test-placeholder`/`ai-only-password` 不在验证器占位词表内 → 改用 `placeholder-key`/`placeholder-password`。**验证器 8 组阈值、用例下限、故障类别数均未改**。
+- **实跑（全部 3.12.10 解释器）**：`validate` 0、`scan-secrets` 0、`pre-commit` 0、产品单测 **273 OK**、Harness 单测 **33 OK**、PROD-06 后端 **25 OK**、前端 `node --test` **14 pass**、`npm run build` 0、`npx eslint src` 0。
+- **口径红线**：本模块为**离线单测 + Mock 供应商 + 假 client 故障注入**，**不是真实供应商实测**；DeepSeek/豆包仅候选登记，未申请账号、未评测、未发起任何真实调用；**未做真实发送**、未读取平台凭据。真实供应商账号申请与选型评测仍须 Owner 另行授权。真机浏览器切换/回溯/预算提示体验仍需人工复核，不得以 8/8 替代。
+- **Git**：冻结笔 `53fb1ee` 与文档同步笔 `fd475cd` 已按 Owner 指令 push；**本轮实施笔未 push**，推送须 Owner 另行批准。
+
+**唯一推荐下一动作**：按 2026-12-15 裁决，PROD-01~06 现已全部完成 → **统一修订决赛完整文档（CL-03，due 12-18）并重验**，把 PROD 六项增强写入决赛文档 → 再 **CL-02 录屏**（5~8 分钟单一闭环，due 12-19，人工）→ **CL-04 模拟答辩与本地兜底**（due 12-20，人工）。决赛硬截止 **12-20**，剩约 4 天。IM-07/ENH-01 属可选/增强，不阻断 G6。今后 verify/gate 一律用 `C:/Users/15113/AppData/Local/Programs/Python/Python312/python.exe` 启动 CLI；开工前先 `git ls-remote` 复核远端。
+
+## 历史交接（2026-12-16 晚续：push 344c8cc 完成 + PROD-06 规则已冻结，33/38 未变；补规则≠通过；已由顶部 PROD-06 实施闭合条目接续）
 
 - **Git**：Owner 明确指令「push 344c8cc」→ push 退出 0（`8ff2cea..344c8cc`），推后 `ls-remote` 复核远端＝`344c8cc`，与本地一致；该批准只覆盖这一笔。冻结笔 **`53fb1ee`**（新增验证器 + feature_list 的 PROD-06 verification，2 文件）**未 push**，推送须 Owner 另行批准。
 - **Owner 本轮裁定：批准 ADR-0004 契约增量并接受级联**。范围＝`contracts/openapi.json` **仅新增四条 AI 路由**，既有 13 条路径与语义不变：`GET /api/v1/ai/providers`、`PUT /api/v1/ai/active`、`POST /api/v1/messages/{messageId}/summary`、`GET /api/v1/ai/metrics`。ADR 文本属实施阶段交付物，尚未撰写；批准留痕以本轮对话选择为 `decision_ref`，AI 不代拟批准人。

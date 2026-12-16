@@ -1,0 +1,276 @@
+{
+  "task": "PROD-06",
+  "generated_at": "2026-12-16T20:29:42.606804+08:00",
+  "method": "离线单测 + Mock 供应商 + 假 client 故障注入；未申请真实供应商账号、未做真实供应商实测、未做真实发送",
+  "adr": "ADR-0004（Owner 2026-12-16 批准契约增量四条 AI 路由）",
+  "sha256": {
+    "design": "e22bf07acaf65cac75b9309f9ed94d168a13196757986a61e76b0da3e4ad3ab5",
+    "adr": "e022d65290e7129f59e951556907442709b184aa359a52a940bfeb5b212f552b",
+    "registry": "5a1e5e9e2fabc8f9982b10288b55d2e4e6f5c4d5234e2f87fe47bef12886b9ea",
+    "service": "c857203749242978696a617b724cc55cb68f94273c34208dd165302ad6cd6972",
+    "panel": "39f2ba03d8c547031870f752755dc16d117bab281b0ad1722727297349e3588b",
+    "fe_module": "9ed7559f95d66e0df4a97510c4580f53459dc8b8ec13d2d75896594c98bb178a",
+    "test": "fb8384f5cc0f9a8c3154df216e36eba9029d7ca0c6fd0848bee829f5b9143a23",
+    "fe_test": "3b2e564a0d107b159ff41a8722968ebc67abc01174ffeb519c93bfb9e86b7a6b"
+  },
+  "providers": [
+    {
+      "id": "mock",
+      "label": "Mock（离线演示）",
+      "kind": "mock",
+      "key_present": true,
+      "models": [
+        {
+          "id": "mock/fast",
+          "label": "Mock 快速",
+          "max_chars": 4000
+        },
+        {
+          "id": "mock/pro",
+          "label": "Mock 精细",
+          "max_chars": 8000
+        }
+      ]
+    },
+    {
+      "id": "deepseek",
+      "label": "DeepSeek（候选，待评测授权）",
+      "kind": "openai_compatible",
+      "key_present": false,
+      "models": [
+        {
+          "id": "deepseek/deepseek-chat",
+          "label": "DeepSeek Chat",
+          "max_chars": 8000
+        }
+      ]
+    },
+    {
+      "id": "doubao",
+      "label": "豆包（候选，待评测授权）",
+      "kind": "openai_compatible",
+      "key_present": false,
+      "models": [
+        {
+          "id": "doubao/doubao-pro",
+          "label": "豆包 Pro",
+          "max_chars": 8000
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "mock/fast",
+      "provider": "mock",
+      "label": "Mock 快速",
+      "api_model": "mock-fast",
+      "max_chars": 4000
+    },
+    {
+      "id": "mock/pro",
+      "provider": "mock",
+      "label": "Mock 精细",
+      "api_model": "mock-pro",
+      "max_chars": 8000
+    },
+    {
+      "id": "deepseek/deepseek-chat",
+      "provider": "deepseek",
+      "label": "DeepSeek Chat",
+      "api_model": "deepseek-chat",
+      "max_chars": 8000
+    },
+    {
+      "id": "doubao/doubao-pro",
+      "provider": "doubao",
+      "label": "豆包 Pro",
+      "api_model": "doubao-pro",
+      "max_chars": 8000
+    }
+  ],
+  "key_env_names": {
+    "deepseek": "DEEPSEEK_API_KEY",
+    "doubao": "DOUBAO_API_KEY"
+  },
+  "switch": {
+    "before": "mock/fast",
+    "after": "mock/pro",
+    "restarted": false,
+    "scene": "summary",
+    "note": "只改内存激活项，同进程立即生效，未重启未重部署"
+  },
+  "scenarios": [
+    {
+      "kind": "runtime_switch",
+      "message_id": 1,
+      "source_message_id": 1,
+      "model": "mock/pro",
+      "provider": "mock",
+      "source": "ai",
+      "degraded": false,
+      "error_kind": "",
+      "latency_ms": 0,
+      "summary_prefix": "【摘要】sample message",
+      "status_unchanged_by_summary": true,
+      "main_loop_blocked": false,
+      "main_loop_after": {
+        "processed": "processed",
+        "reply": "replying",
+        "outbox_id": 1
+      },
+      "note": "切换到 mock/pro 后下一次摘要即用新模型（运行时生效）"
+    },
+    {
+      "kind": "summary",
+      "message_id": 2,
+      "source_message_id": 2,
+      "model": "mock/fast",
+      "provider": "mock",
+      "source": "ai",
+      "degraded": false,
+      "error_kind": "",
+      "latency_ms": 0,
+      "summary_prefix": "【摘要】sample message",
+      "status_unchanged_by_summary": true,
+      "main_loop_blocked": false,
+      "main_loop_after": {
+        "processed": "processed",
+        "reply": "replying",
+        "outbox_id": 2
+      },
+      "note": "Mock 供应商成功摘要，message_id 可回溯原文"
+    },
+    {
+      "kind": "provider_error",
+      "message_id": 3,
+      "source_message_id": 3,
+      "model": "mock/fast",
+      "provider": "mock",
+      "source": "rule",
+      "degraded": true,
+      "error_kind": "provider_error",
+      "latency_ms": 0,
+      "summary_prefix": "【规则式摘要】sample message",
+      "status_unchanged_by_summary": true,
+      "main_loop_blocked": false,
+      "main_loop_after": {
+        "processed": "processed",
+        "reply": "replying",
+        "outbox_id": 3
+      },
+      "note": "注入供应商 HTTP 异常 -> 降级规则式"
+    },
+    {
+      "kind": "timeout",
+      "message_id": 4,
+      "source_message_id": 4,
+      "model": "mock/fast",
+      "provider": "mock",
+      "source": "rule",
+      "degraded": true,
+      "error_kind": "timeout",
+      "latency_ms": 0,
+      "summary_prefix": "【规则式摘要】sample message",
+      "status_unchanged_by_summary": true,
+      "main_loop_blocked": false,
+      "main_loop_after": {
+        "processed": "processed",
+        "reply": "replying",
+        "outbox_id": 4
+      },
+      "note": "注入超时 -> 降级规则式"
+    },
+    {
+      "kind": "missing_key",
+      "message_id": 5,
+      "source_message_id": 5,
+      "model": "deepseek/deepseek-chat",
+      "provider": "deepseek",
+      "source": "rule",
+      "degraded": true,
+      "error_kind": "missing_key",
+      "latency_ms": 0,
+      "summary_prefix": "【规则式摘要】sample message",
+      "status_unchanged_by_summary": true,
+      "main_loop_blocked": false,
+      "main_loop_after": {
+        "processed": "processed",
+        "reply": "replying",
+        "outbox_id": 5
+      },
+      "note": "切到 DeepSeek 候选且环境变量缺密钥 -> 降级规则式"
+    },
+    {
+      "kind": "budget_exceeded",
+      "message_id": 6,
+      "source_message_id": 6,
+      "model": "mock/fast",
+      "provider": "mock",
+      "source": "rule",
+      "degraded": true,
+      "error_kind": "budget_exceeded",
+      "latency_ms": 0,
+      "summary_prefix": "【规则式摘要】sample message",
+      "status_unchanged_by_summary": true,
+      "main_loop_blocked": false,
+      "main_loop_after": {
+        "processed": "processed",
+        "reply": "replying",
+        "outbox_id": 6
+      },
+      "note": "把预算阈值压到已用量以触发护栏 -> 降级规则式"
+    }
+  ],
+  "metrics": {
+    "calls": 6,
+    "degraded_calls": 4,
+    "success_rate": 0.3333333333333333,
+    "avg_latency_ms": 0.0,
+    "degrade_rate": 0.6666666666666666
+  },
+  "metrics_source": "ai_calls 表 SQL 聚合实算（COUNT/SUM/AVG），degrade_rate 未做四舍五入",
+  "test_cases": {
+    "python": 25,
+    "node": 14
+  },
+  "commands": [
+    {
+      "command": "python .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过\n"
+    },
+    {
+      "command": "python .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过\n"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p \"test_ai_provider.py\"",
+      "exit_code": 0,
+      "output_tail": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 0.155s\n\nOK\n"
+    },
+    {
+      "command": "node --test web/src/ai/provider.test.js",
+      "exit_code": 0,
+      "output_tail": "ive 未知模型回退为原始 id (0.1553ms)\n✔ active 切换载荷默认场景为 summary (0.1874ms)\n✔ active 切换载荷保留显式场景 (0.0831ms)\n✔ active 切换缺供应商时拒绝 (0.3158ms)\n✔ active 切换缺模型时拒绝 (0.171ms)\n✔ degraded 为真时标注规则式降级 (0.2123ms)\n✔ degraded 为假时标注 AI 摘要 (0.1909ms)\n✔ 四类降级原因均有可读文案 (0.0996ms)\n✔ 指标格式化为百分比与毫秒 (0.1603ms)\n✔ 零调用时指标不产生 NaN (0.0886ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.0817\n"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": "alk,feishu\n2026-12-16 20:29:39,526 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-16 20:29:39,575 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-16 20:29:39,575 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 1.066s\n\nOK\n"
+    },
+    {
+      "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 2.754s\n\nOK\n"
+    }
+  ],
+  "boundaries": [
+    "离线单测 + Mock 供应商不等于真实供应商实测；DeepSeek/豆包仅候选登记，未评测未申请账号",
+    "未向任何真实企业或真实用户做真实发送；摘要只读消息，不改状态与版本",
+    "密钥只从环境变量读取，接口只回 key_present 布尔，前端不出现凭据字段",
+    "budget_exceeded 场景把产品预算阈值压到已用量以触发护栏，属故障注入，未改验证器阈值",
+    "每个降级场景后实跑 process + accept_reply，主闭环照常推进（main_loop_blocked=false）"
+  ]
+}

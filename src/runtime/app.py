@@ -10,6 +10,10 @@ CL-01（ADR-0003，Owner 2026-12-14 批准）新增两条契约内路由：
 ``GET /api/v1/stats``（处理统计与分类建议）。demo 系列端点不进契约，仅当
 ``create_app`` 传入 ``demo`` 时由独立演示入口挂载；真实入口 serve.py 不挂载。
 
+PROD-06（ADR-0004，Owner 2026-12-16 批准）新增四条契约内 AI 路由：供应商/模型注册表、
+运行时切换激活模型、按 message_id 生成摘要（异常降级为规则式）、AI 指标。摘要只读消息，
+不改状态与版本、不向平台发送，主闭环不阻断。
+
 认证判定（会话时效、受保护范围、验签、口令校验）在纯 ASGI 的 ``auth.py`` 中实现并在
 这里装配：``create_app`` 返回被 ``SessionAuthMiddleware`` 包裹的 ASGI 应用。
 """
@@ -29,6 +33,7 @@ from fastapi.staticfiles import StaticFiles
 from ..core.feedback import ReceiptError
 from ..core.state_machine import TransitionError
 from ..core.store import DuplicateReply, VersionConflict
+from .ai import MODELS, AiService
 from .auth import (
     SESSION_COOKIE,
     SESSION_TTL,
@@ -64,8 +69,10 @@ def create_app(
     ingress=None,
     clock=None,
     demo=None,
+    ai=None,
 ):
     sessions = SessionStore(clock=clock)
+    ai = ai if ai is not None else AiService(repo)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -283,6 +290,47 @@ def create_app(
     async def stats_overview(request: Request):
         require(request)
         return build_stats(repo)
+
+    # --- AI 供应商管理（PROD-06 / ADR-0004 增量路由） ---------------------
+    @app.get("/api/v1/ai/providers")
+    async def ai_providers(request: Request):
+        require(request)
+        return {"providers": ai.registry.provider_options(), **ai.registry.state()}
+
+    @app.put("/api/v1/ai/active")
+    async def ai_active(request: Request):
+        """切换激活供应商/模型：只改内存激活项，同进程立即生效，不重启不重部署。"""
+        require(request)
+        try:
+            body = await request.json()
+        except json.JSONDecodeError:
+            return _error(422, "validation_error", "请求体不是合法 JSON")
+        model_id = str(body.get("model") or "")
+        provider_id = str(body.get("provider") or "")
+        scene = str(body.get("scene") or "summary")
+        if model_id not in MODELS:
+            return _error(422, "validation_error", "未注册的模型")
+        if MODELS[model_id]["provider"] != provider_id:
+            return _error(422, "validation_error", "模型与供应商不匹配")
+        try:
+            ai.registry.set_active(model_id, scene)
+        except KeyError as exc:
+            return _error(422, "validation_error", str(exc))
+        return ai.registry.state()
+
+    @app.post("/api/v1/messages/{message_id}/summary")
+    async def summarize_message(request: Request, message_id: int):
+        """按 message_id 生成摘要；供应商异常/超时/缺密钥/预算超限降级为规则式。"""
+        require(request)
+        try:
+            return ai.summarize(message_id)
+        except KeyError:
+            return _error(404, "not_found", "消息不存在")
+
+    @app.get("/api/v1/ai/metrics")
+    async def ai_metrics(request: Request):
+        require(request)
+        return ai.metrics()
 
     # --- System -------------------------------------------------------
     @app.get("/api/v1/health")
