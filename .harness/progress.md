@@ -13,7 +13,7 @@
 - **证据重绑定顺序（无级联）**：CL-03 的唯一下游 CL-04 本就 `passes=false`、G6 无通过归档，故只影响自身。修订后首跑 `verify CL-03` 因其 `validate` 命令返回 1 而**如实归档失败**（`passes` 置 false）→ `validate` 恢复 0 → 重写证据与报告 → check 8/8 → 再 `verify CL-03` 退出 0。**未手改任何哈希**：md/pdf SHA-256 按落盘原始字节实算（`check_final_doc.sha256` 用 raw bytes，不做 CRLF 归一化）。
 - **实跑（全部 3.12.10 解释器）**：`validate` 0、`scan-secrets` 0、产品单测 **273 OK**、Harness 单测 **33 OK**、渲染脚本 0（pages=6）、check_final_doc **8/8**。报告落盘后不再重渲染，以免 PDF 字节变化再次推翻证据哈希。
 - **事实核实**：17 条路由 / 32 个 schema（`contracts/openapi.json`）、11 态 + 7 表（`contracts/schema.sql`）、8 个二级标题，均按仓库源文件实算核对，非沿用旧文档数字。
-- **Git**：`23cf5d6`（PROD-06 实施笔）与本轮 CL-03 修订笔**均未 push**；远端 `origin/harness/bootstrap` = `fd475cd`。推送须 Owner 逐笔批准。
+- **Git**：`23cf5d6`（PROD-06 实施笔）与 **`712ae7a`**（本轮 CL-03 修订笔，8 文件）`pre-commit`/`ci` 均退出 0，**两笔均未 push**；远端 `origin/harness/bootstrap` = `fd475cd`。本轮 `git ls-remote` 两次遇 `curl 56 Recv failure`，改用 GitHub API `repos/265532/UnifiedMessagesManagement/git/ref/heads/harness/bootstrap` 核对成功（如实留痕，非跳过复核）。推送须 Owner 逐笔批准。
 
 **唯一推荐下一动作**：**CL-02 演示录屏**（5~8 分钟单一闭环，due **12-19**，`human_required=true`，需真人出镜/操作与批准）。录屏前应人工在真机浏览器复核 PROD-03 通知 / PROD-05 归档视图 / PROD-06 AI 面板的实际体验（这三项目前只有离线单测证据）。随后 **CL-04 模拟答辩与本地兜底环境**（due **12-20**，人工，依赖 CL-02+CL-03），G6 才能闭合。决赛硬截止 **12-20**，剩约 4 天。IM-07/ENH-01 属可选/增强，不阻断 G6。今后 verify/gate 一律用 `C:/Users/15113/AppData/Local/Programs/Python/Python312/python.exe` 启动 CLI；开工前先 `git ls-remote` 复核远端。
 
