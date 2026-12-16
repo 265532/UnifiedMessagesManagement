@@ -4,7 +4,20 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-16 晚：迁移至 Qoder 的环境同步完成，33/38 未变；本轮只做同步，未开工 PROD-06）
+## 当前交接（2026-12-16 晚续：push 344c8cc 完成 + PROD-06 规则已冻结，33/38 未变；补规则≠通过）
+
+- **Git**：Owner 明确指令「push 344c8cc」→ push 退出 0（`8ff2cea..344c8cc`），推后 `ls-remote` 复核远端＝`344c8cc`，与本地一致；该批准只覆盖这一笔。冻结笔 **`53fb1ee`**（新增验证器 + feature_list 的 PROD-06 verification，2 文件）**未 push**，推送须 Owner 另行批准。
+- **Owner 本轮裁定：批准 ADR-0004 契约增量并接受级联**。范围＝`contracts/openapi.json` **仅新增四条 AI 路由**，既有 13 条路径与语义不变：`GET /api/v1/ai/providers`、`PUT /api/v1/ai/active`、`POST /api/v1/messages/{messageId}/summary`、`GET /api/v1/ai/metrics`。ADR 文本属实施阶段交付物，尚未撰写；批准留痕以本轮对话选择为 `decision_ref`，AI 不代拟批准人。
+- **级联预算（实算）**：改 `openapi.json` + `app.py` → 闭包 18 项、其中当前已通过 **14 项**将失效（CL-01/CL-03/DP-01/DP-02/DP-03/DS-05/DS-06/IM-03/IM-04/IM-05/IM-06/QA-02/QA-03/QA-04），需人工签署 4 项（IM-03、IM-04、QA-04、DP-02）。
+- **最小级联接缝（实现路径选择，不放宽规则）**：前端面板挂 `web/src/components/MessageWorkbench.vue`（仅 PROD-05 绑定，闭包 1 项）而非 `web/src/App.vue`（IM-05 绑定，闭包 13 项/9 项已通过）；AI 指标表建在新模块内，不动 `src/runtime/repo.py`/`stats.py`。
+- **PROD-06 规则冻结（`53fb1ee`）**：新增受保护验证器 `.harness/scripts/check_prod_ai_provider.py`（8 阈值：交付物含 ADR 已批准 / 契约增量合规含既有 13 条保留 / 供应商注册与运行时切换 / 摘要可回溯 message_id / 异常降级不阻断 / 指标入库与预算护栏 / 离线单测 / 证据绑定与红线）；**15 files + 7 commands**；脚本断言除 PROD-06 verification 外全文件零改动、`passes` 仍 false、`last_verification` 仍 null。**夹具自测 11/11**（临时目录，未碰仓库：完整 PASS 8/8；设计过短/ADR 缺批准人/删既有路由/声称重启生效/故障只两类/降级率与实算不符/哈希不符/注入真实凭据/前端出现 api_key/摘要不可回溯 各 FAIL）；**真实仓库首跑如实 FAIL 0/8**。
+- **一处误报已修**：凭据扫描命中冻结契约的 `"password": "replace-me"` 占位示例 → 改为只放行显式占位值，真实密钥仍拦截。
+- **实跑（全部 3.12.10 解释器）**：`validate` 0、`scan-secrets` 0、`pre-commit` 0、Harness 单测 **33 OK**、产品单测 **248 OK**；状态 **33/38 未变**，G0–G4 全闭、G5=3/5 过门、G6=2/4、G7=5/6，PROD-06 转 `[ready]`。未改任何 `passes`、未做真实发送、未申请真实供应商账号。
+- **交付路径约定**：`docs/design/ai-provider-design.md` + `docs/design/adr/0004-ai-provider-endpoints.md`；`src/runtime/ai/registry.py`（注册表/激活/场景默认/预算）+ `src/runtime/ai/service.py`（摘要/降级/ai_calls 指标）；`src/runtime/app.py` 接线；`tests/test_ai_provider.py`；`web/src/ai/provider.js` + `provider.test.js` + `web/src/components/AiProviderPanel.vue` + `MessageWorkbench.vue` 挂载 + `web/src/api/client.js` 增路由；证据 `.harness/evidence/PROD-06/ai-provider.json`；报告 `docs/testing/prod06-ai-provider-report.md`。
+
+**唯一推荐下一动作**：**PROD-06 实施**——撰写 ADR-0004（据本轮批准留痕）→ 契约增量 + `src/runtime/ai/` 模块 + `app.py` 接线 + 前端面板与纯逻辑模块 + 离线单测（后端 ≥8、前端 ≥8）→ 证据与报告 → `check_prod_ai_provider` 8/8 → `verify PROD-06` → 按依赖顺序重验 14 项并重闭 G3/G4/G5（人工签署须 Owner 授权）。**真实供应商账号申请与选型评测仍须 Owner 另行授权**，本任务以 Mock 供应商离线验证，不冒充真实供应商实测。随后按 12-15 裁决等 PROD 全部完成后统一修订决赛文档并重验 CL-03，再 CL-02 录屏（due 12-19）→ CL-04 模拟答辩（due 12-20）。决赛硬截止 12-20，剩约 4 天。今后 verify/gate 一律用 3.12 解释器启动 CLI；开工前先 `git ls-remote` 复核远端。
+
+## 历史交接（2026-12-16 晚：迁移至 Qoder 的环境同步完成，33/38 未变；已由顶部 PROD-06 规则冻结条目接续）
 
 - **工具迁移**：项目此前在「豆包」「WorkBuddy」上推进，本轮迁至 Qoder。按 `.harness/dsh/README.md` §5，其他工具无需模拟 DSH：读根 `AGENTS.md` + 角色文件 + 当前任务 JSON，调用同一 CLI、输出同一报告。Qoder 已常驻加载 `AGENTS.md`。
 - **Owner 本轮裁定（2026-12-16 晚，据对话记录）**：①记忆策略＝Qoder 记忆放**指针**不复制口径原文，每次对话按需同步更新 Qoder 记忆 + `.workbuddy/memory` + `.harness` 文档，日志继续以仓库事实源为准；②验证解释器**对齐部署目标 Python 3.12**；③**先不建** Qoder 自定义角色子代理，由主 Agent 直接执行本协议；④本轮**只做环境同步，不开工 PROD-06**。
