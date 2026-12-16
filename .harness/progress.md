@@ -4,7 +4,20 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-16 深夜：PROD-06 实施并 verify 通过，34/38；G7=6/6 全闭，14 项级联全部重验恢复）
+## 当前交接（2026-12-16 深夜续：决赛完整文档 CL-03 统一修订并重验通过，34/38；G6=2/4 待录屏与答辩）
+
+- **CL-03 重验通过**：`check_final_doc --max-pages 15 --min-chars 6000` **PASS 8/8** → `verify CL-03` 退出 0，证据 `.harness/evidence/CL-03/result.json` + `final-doc.json`。状态仍 **34/38**（CL-03 本已通过，本轮是内容修订后重绑定），G0–G5 全闭、G7=6/6、**G6=2/4**（CL-01/CL-03 过，CL-02/CL-04 待办）。
+- **文档 2.0 交付物**：`docs/final/决赛完整文档.md` 重写为 8 节（业务闭环 / 架构交互 / 接口设计 / 表结构 / 部署指南 / AI 集成说明 / 产品化增强 PROD-01~06 / 质量与治理证据），**10369 字符**（1.0 为 6543）；PDF 重渲染 **6 页 / 499690 字节**（1.0 为 4 页），页数由 `measure_pdf_pages` 交叉核验实测。报告 `docs/testing/cl03-final-doc-report.md` 同步重写为 2.0。
+- **作废的过期表述**：1.0 中「回执主动查询未实现」「AI 摘要/分类未实现（PROD-06 规划）」已随 PROD-01/PROD-06 实施而作废；接口表由 13 条更新为 **17 条**（含 ADR-0004 四条 AI 路由），单测口径 226 → **273**，环境更正为 **Python 3.12.10**。
+- **新增如实边界（答辩不得夸大）**：`ai_calls` 是 `src/runtime/ai/service.py` 建的运行时增量表，**不在冻结 `schema.sql` 7 表内**；PROD-01 主动查询虽已真机实测，但飞书 `message_read` 未订阅、群 webhook 无 `processQueryKey`，「已回复」≠「平台已确认」仍须人工确认；**DP-02 两次演练针对 PROD 增量前的提交包，PROD 完成后未重跑从零演练**（本轮 Owner 授权范围明确为沿用既有证据重验）；PROD-03/05/06 前端能力均未真机浏览器实测；AI 仅 Mock 离线验证，DeepSeek/豆包仅候选登记。
+- **证据重绑定顺序（无级联）**：CL-03 的唯一下游 CL-04 本就 `passes=false`、G6 无通过归档，故只影响自身。修订后首跑 `verify CL-03` 因其 `validate` 命令返回 1 而**如实归档失败**（`passes` 置 false）→ `validate` 恢复 0 → 重写证据与报告 → check 8/8 → 再 `verify CL-03` 退出 0。**未手改任何哈希**：md/pdf SHA-256 按落盘原始字节实算（`check_final_doc.sha256` 用 raw bytes，不做 CRLF 归一化）。
+- **实跑（全部 3.12.10 解释器）**：`validate` 0、`scan-secrets` 0、产品单测 **273 OK**、Harness 单测 **33 OK**、渲染脚本 0（pages=6）、check_final_doc **8/8**。报告落盘后不再重渲染，以免 PDF 字节变化再次推翻证据哈希。
+- **事实核实**：17 条路由 / 32 个 schema（`contracts/openapi.json`）、11 态 + 7 表（`contracts/schema.sql`）、8 个二级标题，均按仓库源文件实算核对，非沿用旧文档数字。
+- **Git**：`23cf5d6`（PROD-06 实施笔）与本轮 CL-03 修订笔**均未 push**；远端 `origin/harness/bootstrap` = `fd475cd`。推送须 Owner 逐笔批准。
+
+**唯一推荐下一动作**：**CL-02 演示录屏**（5~8 分钟单一闭环，due **12-19**，`human_required=true`，需真人出镜/操作与批准）。录屏前应人工在真机浏览器复核 PROD-03 通知 / PROD-05 归档视图 / PROD-06 AI 面板的实际体验（这三项目前只有离线单测证据）。随后 **CL-04 模拟答辩与本地兜底环境**（due **12-20**，人工，依赖 CL-02+CL-03），G6 才能闭合。决赛硬截止 **12-20**，剩约 4 天。IM-07/ENH-01 属可选/增强，不阻断 G6。今后 verify/gate 一律用 `C:/Users/15113/AppData/Local/Programs/Python/Python312/python.exe` 启动 CLI；开工前先 `git ls-remote` 复核远端。
+
+## 历史交接（2026-12-16 深夜：PROD-06 实施并 verify 通过，34/38；G7=6/6 全闭，14 项级联全部重验恢复；已由顶部 CL-03 修订条目接续）
 
 - **PROD-06 闭合**：`check_prod_ai_provider` **PASS 8/8** → `verify PROD-06` 退出 0，证据 `.harness/evidence/PROD-06/result.json` + `ai-provider.json`。状态 **34/38**，质量门 G0–G5 全闭、**G7=6/6**、G6=2/4。剩余 IM-07（可选第三平台/AI 摘要）、ENH-01（决赛前增强）为 needs-verification，CL-02 录屏（due 12-19，人工）、CL-04 答辩（due 12-20，人工，依赖 CL-02）。
 - **ADR-0004 已撰写并留痕**：`docs/design/adr/0004-ai-provider-endpoints.md`，`status: approved` / `approved_by: 廖俊健`，`decision_ref` ＝ Owner 本轮对话明确选择「批准 ADR-0004，接受级联」。契约 `contracts/openapi.json` **13 → 17 条路由**，新增 8 schema + `AI` tag；既有 13 条路径、既有 schema、`info`、`security` **零改动**（脚本断言核验）。四条新路由均受会话中间件保护，未认证 401。
@@ -17,7 +30,7 @@
 - **口径红线**：本模块为**离线单测 + Mock 供应商 + 假 client 故障注入**，**不是真实供应商实测**；DeepSeek/豆包仅候选登记，未申请账号、未评测、未发起任何真实调用；**未做真实发送**、未读取平台凭据。真实供应商账号申请与选型评测仍须 Owner 另行授权。真机浏览器切换/回溯/预算提示体验仍需人工复核，不得以 8/8 替代。
 - **Git**：冻结笔 `53fb1ee` 与文档同步笔 `fd475cd` 已按 Owner 指令 push；**本轮实施笔未 push**，推送须 Owner 另行批准。
 
-**唯一推荐下一动作**：按 2026-12-15 裁决，PROD-01~06 现已全部完成 → **统一修订决赛完整文档（CL-03，due 12-18）并重验**，把 PROD 六项增强写入决赛文档 → 再 **CL-02 录屏**（5~8 分钟单一闭环，due 12-19，人工）→ **CL-04 模拟答辩与本地兜底**（due 12-20，人工）。决赛硬截止 **12-20**，剩约 4 天。IM-07/ENH-01 属可选/增强，不阻断 G6。今后 verify/gate 一律用 `C:/Users/15113/AppData/Local/Programs/Python/Python312/python.exe` 启动 CLI；开工前先 `git ls-remote` 复核远端。
+**当时推荐下一动作（CL-03 修订已于本轮完成，见顶部）**：按 2026-12-15 裁决，PROD-01~06 现已全部完成 → **统一修订决赛完整文档（CL-03，due 12-18）并重验**，把 PROD 六项增强写入决赛文档 → 再 **CL-02 录屏**（5~8 分钟单一闭环，due 12-19，人工）→ **CL-04 模拟答辩与本地兜底**（due 12-20，人工）。决赛硬截止 **12-20**，剩约 4 天。IM-07/ENH-01 属可选/增强，不阻断 G6。今后 verify/gate 一律用 `C:/Users/15113/AppData/Local/Programs/Python/Python312/python.exe` 启动 CLI；开工前先 `git ls-remote` 复核远端。
 
 ## 历史交接（2026-12-16 晚续：push 344c8cc 完成 + PROD-06 规则已冻结，33/38 未变；补规则≠通过；已由顶部 PROD-06 实施闭合条目接续）
 

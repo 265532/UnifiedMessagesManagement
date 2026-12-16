@@ -3207,10 +3207,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-16T12:27:49.398622+00:00",
+        "verified_at": "2026-12-16T12:59:33.292823+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/CL-03/result.json",
-        "record_sha256": "5c392df090cb77881cec6d5a2b35445f580479161e771036f46184ab511ca334",
+        "record_sha256": "56eb1dab1f4f324c8417ba9b1cea25faea5657cc23e033e9017f643a9b64a1af",
         "files": [
           {
             "path": ".harness/scripts/check_final_doc.py",
@@ -3218,15 +3218,15 @@
           },
           {
             "path": "docs/final/决赛完整文档.md",
-            "sha256": "baeeaad9ef0bcc7ad9f3ec6a2895b2a9da0684c2ea9d278030f2b2f1635189f5"
+            "sha256": "41d0ef74112b4865d03d7415719f30401c5ccd62b9ea66266dc9993546214023"
           },
           {
             "path": ".harness/evidence/CL-03/final-doc.json",
-            "sha256": "b1f79f3acca8b55986263b5193218d3245d4db15ec98f9790c93785908f65370"
+            "sha256": "b56cf64c5c036916ec7a3e9e51ec3aff432d6cba1287313b78d1feb14ec13165"
           },
           {
             "path": "docs/testing/cl03-final-doc-report.md",
-            "sha256": "6c67171122e53a46f672c43918c0d103ee3365ec239e3e41bda17c7aa6bcaa4d"
+            "sha256": "485edb82d0ff90e0334f7a7f81580b5f50b1ae96c44b1f654a99363810a17e2d"
           }
         ],
         "commands": [
