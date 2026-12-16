@@ -3826,10 +3826,78 @@
         "离线单测覆盖筛选与归档边界"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_prod_archive_view.py",
+            "contains": [
+              "PROD-05",
+              "PROD05_SPEC",
+              "ARCHIVE_STATUSES"
+            ]
+          },
+          {
+            "path": "docs/design/archive-view-design.md",
+            "contains": [
+              "PROD-05",
+              "confirmed",
+              "occurred_at",
+              "活跃"
+            ]
+          },
+          {
+            "path": "web/src/archive/filter.js",
+            "contains": [
+              "ARCHIVE_STATUSES",
+              "filterMessages",
+              "occurred_at"
+            ]
+          },
+          {
+            "path": "web/src/archive/filter.test.js",
+            "contains": [
+              "node:test",
+              "occurred_at",
+              "confirmed"
+            ]
+          },
+          {
+            "path": "web/src/components/MessageWorkbench.vue",
+            "contains": [
+              "filterMessages",
+              "archive"
+            ]
+          },
+          {
+            "path": ".harness/evidence/PROD-05/archive-view.json",
+            "contains": [
+              "sha256",
+              "archive_statuses",
+              "scenarios",
+              "time_ranges"
+            ]
+          },
+          {
+            "path": "docs/testing/prod05-archive-view-report.md",
+            "contains": [
+              "命令",
+              "退出码",
+              "用例数",
+              "环境",
+              "证据路径",
+              "阈值"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_prod_archive_view.py",
+          "node --test web/src/archive/filter.test.js",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
