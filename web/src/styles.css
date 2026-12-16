@@ -43,3 +43,8 @@ input, textarea, select { padding: 8px; border: 1px solid #d1d5db; border-radius
 textarea { min-height: 84px; }
 .row { display: flex; gap: 12px; align-items: center; margin: 10px 0; }
 .muted { color: #6b7280; font-size: 13px; }
+.notify-settings { margin-top: 14px; padding-top: 10px; border-top: 1px solid #e5e7eb; }
+.notify-settings p { margin: 0 0 6px; }
+.notify-settings label { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+.notify-settings input[type="checkbox"] { width: auto; }
+.notify-settings button { display: block; width: 100%; margin-top: 8px; padding: 6px 8px; font-size: 12px; }

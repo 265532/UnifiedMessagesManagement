@@ -11,10 +11,14 @@ import StatsPanel from "./components/StatsPanel.vue";
 import { createClient } from "./api/client.js";
 import { createStream } from "./api/stream.js";
 import { createInitialState, reduce, CONNECTION_LABELS, STATUS_LABELS } from "./store/state.js";
+import { NOTIFY_LABELS, loadPrefs, savePrefs, notifyFromEvent, updateBadge, requestNotificationPermission } from "./notify/desktop.js";
 
 const state = reactive(createInitialState());
 const client = createClient({ onUnauthorized: () => Object.assign(state, reduce(state, { type: "auth.unauthorized" })) });
 let stream = null;
+const notifyPrefs = reactive(loadPrefs());
+const notifyLabels = NOTIFY_LABELS;
+let unread = 0;
 
 const views = [
   { key: "inbox", label: "消息工作台" },
@@ -30,7 +34,26 @@ const bannerClass = computed(() => state.connection === "online" ? "" : (state.c
 
 function apply(action) { Object.assign(state, reduce(state, action)); }
 
+// PROD-03：WS 事件触发三类可配置提醒；权限不可用时降级为标题角标，不阻断入库。
+function handleNotifyEvent(event) {
+  const result = notifyFromEvent(event, notifyPrefs);
+  if (result.kind === "new_message" && result.reason !== "disabled" && result.reason !== "unmapped_event") {
+    unread += 1;
+    updateBadge(unread);
+  }
+  return result;
+}
+
+function clearBadge() { unread = 0; updateBadge(0); }
+function toggleNotify(kind) { notifyPrefs[kind] = !notifyPrefs[kind]; savePrefs(notifyPrefs); }
+function askNotifyPermission() { return requestNotificationPermission(); }
+function selectView(view) {
+  apply({ type: "view", view: view.key });
+  if (view.key === "inbox") clearBadge();
+}
+
 function upsertFromEvent(event) {
+  handleNotifyEvent(event);
   const message = event.data && event.data.message;
   if (message) apply({ type: "message.upsert", message });
 }
@@ -68,6 +91,7 @@ async function onLogout() {
   if (stream) stream.stop();
   await client.logout();
   Object.assign(state, createInitialState());
+  clearBadge();
 }
 
 onMounted(async () => {
@@ -94,10 +118,17 @@ onUnmounted(() => { if (stream) stream.stop(); });
   <div v-else class="layout">
     <aside class="sidebar">
       <h1>统一消息管理</h1>
-      <button v-for="view in views" :key="view.key" :class="{ active: state.activeView === view.key }" @click="apply({ type: 'view', view: view.key })">
+      <button v-for="view in views" :key="view.key" :class="{ active: state.activeView === view.key }" @click="selectView(view)">
         {{ view.label }}
       </button>
       <button @click="onLogout">退出登录</button>
+      <div class="muted notify-settings">
+        <p>桌面通知设置</p>
+        <label v-for="(label, kind) in notifyLabels" :key="kind">
+          <input type="checkbox" :checked="notifyPrefs[kind]" @change="toggleNotify(kind)" /> {{ label }}
+        </label>
+        <button @click="askNotifyPermission">启用桌面通知权限</button>
+      </div>
       <p class="muted">游标 {{ state.cursor }}</p>
     </aside>
     <main class="main">

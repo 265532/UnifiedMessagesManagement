@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "DP-01",
-  "verified_at": "2026-12-15T09:37:02.307537+00:00",
-  "git_head": "df7d88b8f4eeb5b7622ad7290eac8523cda00b1d",
+  "verified_at": "2026-12-16T04:22:31.817616+00:00",
+  "git_head": "b60280e2f8c905577ed92356ae6b6b2cbd510497",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -62,12 +62,12 @@
     {
       "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "sed database in <sqlite3.Connection object at 0x000001D19F2657B0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001D19F2658A0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001D19F265990>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001D19F265A80>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-15 17:37:12,829 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 17:37:12,829 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-15 17:37:12,882 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-15 17:37:12,882 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 1.016s\n\nOK"
+      "output_tail": "sed database in <sqlite3.Connection object at 0x000001914EF257B0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001914EF258A0>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001914EF25990>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\unittest\\mock.py:2253: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001914EF25A80>\n  def __init__(self, name, parent):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n2026-12-16 12:22:42,554 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-16 12:22:42,554 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-16 12:22:42,611 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-16 12:22:42,611 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.926s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\15113\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.100s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.230s\n\nOK"
     }
   ],
   "errors": []

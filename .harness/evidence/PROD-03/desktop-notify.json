@@ -1,0 +1,106 @@
+{
+  "task": "PROD-03",
+  "generated_at": "2026-12-16T12:26:06.667792+08:00",
+  "method": "离线单测 + 代码路径核实；未真机浏览器实测，未做真实发送",
+  "sha256": {
+    "design": "e11761b7e3787e13d778e1d0cd508cbcd173267e08e7788b32238d9408beeb94",
+    "module": "e11053dc21390c9463bd9a24b738dceda310943c66b7577d97066b9cf43f3a09",
+    "test": "096779fd587e7930713f1108aabda72cc00b8640b5b69296d7da5dc60d213187"
+  },
+  "reminders": {
+    "new_message": {
+      "enabled": true,
+      "ws_event": "message.created",
+      "label": "新消息",
+      "badge": true
+    },
+    "send_failed": {
+      "enabled": true,
+      "ws_event": "message.send_failed",
+      "label": "失败",
+      "badge": false
+    },
+    "receipt_pending": {
+      "enabled": true,
+      "ws_event": "message.status_changed",
+      "label": "待回执",
+      "badge": false
+    }
+  },
+  "ws_events_unmapped": [
+    "message.reply_accepted",
+    "connection.ready"
+  ],
+  "badge": [
+    {
+      "unread": 3,
+      "title": "(3) 统一消息管理"
+    },
+    {
+      "unread": 0,
+      "title": "统一消息管理"
+    }
+  ],
+  "permission": {
+    "default": {
+      "degraded": true,
+      "notify_called": false,
+      "request_on_gesture": true
+    },
+    "denied": {
+      "degraded": true,
+      "notify_called": false
+    },
+    "granted": {
+      "degraded": false,
+      "notified": true
+    }
+  },
+  "prefs": {
+    "storage": "localStorage 仅存三个布尔开关",
+    "defaults": {
+      "new_message": true,
+      "send_failed": true,
+      "receipt_pending": true
+    }
+  },
+  "test_cases": 12,
+  "commands": [
+    {
+      "command": "python .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "python .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "node --test web/src/notify/desktop.test.js",
+      "exit_code": 0,
+      "output_tail": "# Subtest: 未知事件与契约事件映射一致\nok 12 - 未知事件与契约事件映射一致\n  ---\n  duration_ms: 1.1147\n  type: 'test'\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 151.3246"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": "NFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.939s\n\nOK"
+    },
+    {
+      "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.304s\n\nOK"
+    },
+    {
+      "command": "npm run build --prefix web",
+      "exit_code": 0,
+      "output_tail": "ss  \u001b[39m\u001b[1m\u001b[2m 2.40 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.95 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-B0SH1DPR.js   \u001b[39m\u001b[1m\u001b[2m91.36 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 35.65 kB\u001b[22m\n\u001b[32m✓ built in 1.02s\u001b[39m"
+    }
+  ],
+  "boundaries": [
+    "离线单测不等于真机浏览器弹窗实测",
+    "权限拒绝/未授权时降级为标题角标，不阻断消息入库与状态流转",
+    "页面完全关闭时无后台推送；未做 Service Worker / PWA",
+    "不改变后端契约、数据库结构与平台接入逻辑"
+  ]
+}
