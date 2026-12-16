@@ -80,16 +80,17 @@ git log --oneline -8
 - 遇到计划不完整、要求冲突或不明确事项，先向用户确认，不得猜测或把候选方案写成既定事实。
 - 密钥只从环境变量或本地 `.env` 读取；不打印、不入库。
 
-## 7. 当前快照（截至 2026-12-15 16:00，会过期，以实时 status 为准）
+## 7. 当前快照（截至 2026-12-16 上午，会过期，以实时 status 为准）
 
-- **31/38 任务通过**；G0=3/3、G1=4/4、G2=6/6、G3=6/6、G4=4/4 全闭，**G5=3/5 已过门**（缺 IM-07/ENH-01 两个 Could 项）、**G6=2/4**（缺 CL-02 录屏、CL-04 答辩）、**G7=3/6**（PROD-01/02/04）。
-- 已通过（31 项）：PREP-01~03、RA-01~04、DS-01~06、IM-01~06、QA-01~04、DP-01~03、CL-01、CL-03、PROD-01、PROD-02、PROD-04。未通过（7 项）：IM-07、ENH-01、CL-02、CL-04、PROD-03、PROD-05、PROD-06。
-- 其中 `verification.ready=false` 的 6 项（IM-07、ENH-01、CL-04、PROD-03/05/06）**不得开工**，须先由 Arch/Super 补文件、命令、量化阈值并单独提交冻结；CL-02 规则已冻结、`human_required=true`，待录制与人工批准。
-- 测试基线（本轮实跑）：产品单测 **248/248 OK**、Harness 单测 **33/33 OK**；`doctor`、`validate`、`pre-commit`、`ci` 均通过。
-- 证据链：31 个任务 `result.json` 与 G0~G5 门禁 `result.json` 的 SHA-256 指针（按 LF 规范化）全部匹配，文件证据哈希零漂移，各记录 `git_head` 均为当前 HEAD 的祖先。
-- Git：分支 `harness/bootstrap`；本轮（12-15 下午）已提交文档快照刷新 `d706b69`、DP-02 证据日志补提 `df7d88b`，并完成 README/workflow 文案修订触发的级联重验与门禁重闭。最终 HEAD 与 `origin/harness/bootstrap` 以 `git log -1`、`git ls-remote` 实时核对为准，本段哈希不作为长期状态。
+- **32/38 任务通过**；G0=3/3、G1=4/4、G2=6/6、G3=6/6、G4=4/4 全闭，**G5=3/5 已过门**（缺 IM-07/ENH-01 两个 Could 项）、**G6=2/4**（缺 CL-02 录屏、CL-04 答辩）、**G7=4/6**（PROD-01/02/03/04）。
+- 已通过（32 项）：PREP-01~03、RA-01~04、DS-01~06、IM-01~06、QA-01~04、DP-01~03、CL-01、CL-03、PROD-01~04。未通过（6 项）：IM-07、ENH-01、CL-02、CL-04、PROD-05、PROD-06。
+- 其中 `verification.ready=false` 的 5 项（IM-07、ENH-01、CL-04、PROD-05/06）**不得开工**，须先由 Arch/Super 补文件、命令、量化阈值并单独提交冻结；CL-02 规则已冻结、`human_required=true`，待录制与人工批准。
+- 测试基线（本轮实跑）：产品单测 **248/248 OK**、Harness 单测 **33/33 OK**、前端离线 `node --test` **12/12 OK**、`npm run build` 与 eslint 0；`doctor`、`validate`、`pre-commit`、`ci` 均通过。
+- 证据链：32 个任务 `result.json` 与 G0~G5 门禁 `result.json` 的 SHA-256 指针（按 LF 规范化）全部匹配，文件证据哈希零漂移，各记录 `git_head` 均为当前 HEAD 的祖先。
+- Git：分支 `harness/bootstrap`；12-15 下午已完成文档快照刷新 `d706b69`、DP-02 证据日志补提 `df7d88b`、README/workflow 文案修订触发的级联重验与门禁重闭（至 `0ab7656`）；12-16 上午完成 PROD-03 规则冻结 `b60280e`、实施与级联恢复。最终 HEAD 与 `origin/harness/bootstrap` 以 `git log -1`、`git ls-remote` 实时核对为准，本段哈希不作为长期状态。
 - **12-15 下午文档修订与级联恢复（如实）**：`README.md` 与 `.github/workflows/harness.yml` 是 IM-01 的文件证据，文案修订触发 18 个下游任务失效（失败记录与 G3/G4/G5 失败归档均如实提交），随后按依赖顺序重验 15 项全 0：IM-01/02/03/04/05/06、CL-01、DP-01/02/03、CL-03、QA-01/02/03/04；其中 IM-03/04、DP-02、QA-04 经 Owner 授权以「廖俊健」签署，G4/G5 门禁同口径重闭。**31/38 与各门禁结论未变**；QA-04 提交清单未改动，故未重签 `manifest.remote`。
-- **已完成的关键验收（勿再当作待办）**：DP-02 两次纯净 WSL2 演练与 DP-03 部署指南 → G5 过门；QA-04 提交清单经 Owner 复核签署（manifest `remote.commit=b028f680...`、reviewed_by 廖俊健）；12-15 全链路真机复跑（三链路 replied + 双平台回执查询 available）；PROD-01 回执查询通道与 worker 接线、PROD-02 文件/图片四腿实测、PROD-04 已读语义核实；PROD-02 改动触发的级联重验已全部恢复，G3/G4/G5 重闭。
+- **已完成的关键验收（勿再当作待办）**：DP-02 两次纯净 WSL2 演练与 DP-03 部署指南 → G5 过门；QA-04 提交清单经 Owner 复核签署（manifest `remote.commit=b028f680...`、reviewed_by 廖俊健）；12-15 全链路真机复跑（三链路 replied + 双平台回执查询 available）；PROD-01 回执查询通道与 worker 接线、PROD-02 文件/图片四腿实测、PROD-04 已读语义核实；**PROD-03 桌面通知（三类可配置提醒、WS 接线、角标、权限拒绝降级、12 项离线单测，check 8/8 → verify 0）**；历次改动触发的级联重验均已恢复，G3/G4/G5 重闭。
+- **前端证据绑定提醒**：`web/src/App.vue`、`web/src/api/stream.js`、`web/src/store/state.js` 是 IM-05 文件证据，改它们会触发 IM-05 及其 8 个下游失效（含 QA-04/DP-02 人工任务与 G3/G4/G5 重闭）；`web/src/notify/`、`web/src/styles.css` 未被绑定，改动不触发级联。
 - **Owner 裁决（2026-12-14 深夜）**：PROD-01~06 六项全压决赛前，决赛直接交 PROD 增强版；初赛冻结包解冻并接受级联重验；CL-02 录屏移到 PROD 完成后（due 12-19）；决赛 12-20 硬截止不变，延期风险如实登记。
 - 本地运行时：`src/runtime` 装配 FastAPI + 钉钉 Stream + 飞书 WS，服务 `http://127.0.0.1:8000`（演示账号 admin/admin123，可用 `UM_ADMIN_USERNAME`/`UM_ADMIN_PASSWORD` 环境变量覆盖）；演示模式 8001 端口用独立演示库与 MockTransport，不等于真机验收；日志 `.runtime/server.log`（已 gitignore）。本机 `node v22.23.4` 可用，满足 PROD-03 用 `node --test` 跑纯逻辑单测的前置条件。
 
@@ -97,10 +98,10 @@ git log --oneline -8
 
 - **凭据文件（红线不变）**：真实凭据只在本地 `docs/多平台连接器-信息.txt`，已被 `.gitignore:20` 精确排除、`git ls-files` 未跟踪；**仓库根不存在该文件**，历史交接中「根路径未被忽略」的描述已核实不成立。仍**建议轮换全部密钥**（明文存放多日），且提交一律精确 `git add`，禁止 `git add .`；字段构成（仅字段名）：钉钉 CorpId/API Token；连接器 AgentId/AppKey/AppSecret；飞书 App ID/App Secret。
 - **评审可见性（待队长决定）**：远端默认分支仍是 `main`（早期 README），评审人打开仓库链接默认看不到 `harness/bootstrap`；需改默认分支或在提交材料中使用分支链接。
-- **进度风险（高）**：决赛 12-20 硬截止，剩余约 5 天内需完成 PROD-03/05/06 三项增强、CL-02 录屏、CL-04 答辩；IM-07/ENH-01 为 Could 加分项，按升级条款停 Could 保 Must，不得改历史日期制造按期假象。PROD-06 的真实供应商账号申请与选型评测须 Owner 另行授权。
+- **进度风险（高）**：决赛 12-20 硬截止，剩余约 4 天内需完成 PROD-05/06 两项增强、CL-02 录屏、CL-04 答辩；IM-07/ENH-01 为 Could 加分项，按升级条款停 Could 保 Must，不得改历史日期制造按期假象。PROD-06 的真实供应商账号申请与选型评测须 Owner 另行授权。
 - **文档时效**：本文件 §7 与 `README.md`、`.harness/README.md`、`docs/final/决赛完整文档.md` 属导航/交付文档，会随进度过期；每次会话结束应刷新，`任务状态永远以 feature_list.json + harness.py status 为准`。`docs/index.md` 已声明为原始基线，不参与状态判定。**已知滞后（2026-12-15 Owner 裁决）**：决赛完整文档（md+pdf）仍写「回执查询/文件发送为规划项、PROD-01~06 决赛后实施」，与 Owner 12-14 裁决及 PROD-01/02/04 已通过不符；因该文件是 CL-03 的 SHA-256 绑定证据，按 Owner 本轮裁决**等 PROD 全部完成后统一修订**（重渲染 PDF、刷新证据与报告、重新 verify CL-03），期间不得引用其旧口径作为产品现状。
 - **产品缺口（如实）**：QA-03 走查发现的「平台回执确认入口未接线」已由 PROD-01 的 `src/runtime/receipt_query.py` + worker 装配解决；「事件载荷与设计稿不一致」是否已消除尚未复核，勿断言已修。
-- **唯一推荐下一动作**：**PROD-03（桌面通知，Dev-FE，due 12-16）** 先补验证规则并单独提交冻结 → 再实施（FE 无 vitest，离线单测用 `node --test` 纯逻辑模块）；随后 PROD-05（历史归档视图，due 12-16）→ PROD-06（AI 供应商模块，due 12-18）→ CL-02 录屏（due 12-19，由 Owner 拍板演示模式）→ CL-04 模拟答辩（due 12-20）。每任务补规则不等于通过；开工前 `git ls-remote` 复核远端。
+- **唯一推荐下一动作**：**PROD-05（历史归档视图，Dev-FE，due 12-16）** 先补验证规则并单独提交冻结 → 再实施（P1-5：已 confirmed/dead 消息归档列表 + 时间范围筛选，主工作台默认只显示活跃消息）；随后 PROD-06（AI 供应商模块，due 12-18）→ CL-02 录屏（due 12-19，由 Owner 拍板演示模式）→ CL-04 模拟答辩（due 12-20）。每任务补规则不等于通过；开工前 `git ls-remote` 复核远端。
 
 ## 9. 对 AI 回复的要求
 

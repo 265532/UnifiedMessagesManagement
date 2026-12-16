@@ -4,7 +4,7 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-15 夜：PROD-02 闭合，31/38；G0–G4 闭、G5 过门、G7=3/6）
+## 当前交接（2026-12-16 上午：PROD-03 闭合，32/38；G0–G4 闭、G5 过门、G7=4/6）
 
 - **PROD-02 闭合（文件发送双 Adapter）**：冻结笔 cf159de（check_prod_file_send 8 阈值、夹具 9/9、首跑如实 FAIL 0/8）→ 实施笔 ebb1f0a（双 Adapter media 分支 sampleFile/sampleImageMsg 与 msg_type=file/image、transports.post_multipart+media_upload 通道、outbox/repo/app 媒体受理；单测 13/13、全量 248/248 绿）→ Owner interaction_ask「批准发送」→ scripts/live_file_probe.py 四腿全成功（钉钉单聊 sampleFile/sampleImageMsg errcode=0；飞书群 reply file/image code=0；飞书图片腿首跑瞬时 SSL handshake 超时，--only feishu:image 重跑成功，首跑失败如实保留）→ check 8/8 → 收尾笔 b028f68。
 - **级联重验恢复 31/38（Owner「批准签署并 push」）**：manifest 两条 connectors 哈希刷新+remote 重签（reviewed commit=b028f68）；依序重验 IM-03/04（human）→IM-06/QA-02/QA-03→CL-01→QA-04（human）→DP-01→DP-02/03（human）→CL-03→PROD-02（human）全 0；G3/G4/G5 重闭。中途修正冻结格式笔（commands 须字符串列表，harness run 期望）。**G7=3/6（PROD-01/02/04）**。
@@ -29,7 +29,12 @@
 - **README/workflow 文案修订与级联恢复**：`README.md`「已执行的验证/尚未完成/分支保护」与 `.github/workflows/harness.yml` gate 输入描述 (G0-G6→G0-G7) 修订。两文件都是 IM-01 文件证据 → 如实归档 IM-01 失败记录并触发 18 下游失效；G3/G4/G5 先归档失败记录（validate 恢复 0），再按依赖顺序重验 15 项全 0：IM-01→02→03(human)→04(human)→05→06→CL-01→DP-01→DP-02(human)→DP-03→CL-03→QA-01→02→03→QA-04(human)；人工任务经 Owner 本轮授权以「廖俊健」签署。G3 无人工、G4/G5 同口径重闭。**31/38 与门禁结论未变**；QA-04 清单未改动，`manifest.remote` 无需重签（check_submission 只要求 commit 可在本地历史解析）。
 - **本轮诊断教训（防复现）**：① `git commit -- <路径>` 会生成临时 index 并把 `GIT_INDEX_FILE` 传入钩子，导致 harness 单测的临时 git 仓与真实 index 互相污染 → 提交一律**不带路径参数**，先精确 `git add` 再 `git commit`；② 严禁在仓库环境设 `GIT_DIR`/`GIT_WORK_TREE` 运行 harness 单测（测试会污染真实仓库配置与历史）；③ `git reset --hard` 在 `* text=auto` 的 Windows 环境会把 .md 检出为 CRLF，`check_prod_read_semantics.py`/`check_prod_file_send.py` 用原始字节 SHA-256，须把证据绑定 .md 归一回 LF（harness 自身哈希按 LF 规范化，Git 内容无差异）；④ 证据日志含真实命令输出尾随空格，提交此类文件用单次 `-c core.whitespace=-trailing-space`，不改文件内容。
 
-**唯一推荐下一动作**：PROD-03（通知+角标，Dev-FE due 12-16）补规则冻结→实施（FE 无 vitest，离线单测用 `node --test` 纯逻辑模块；本机 node v22.23.4 已验证可用）；随后 PROD-05（归档列表，due 12-16）、PROD-06（AI 供应商模块，due 12-18，真实供应商账号/选型须 Owner 授权）。CL-02 录屏（due 12-19）待 PROD 全完成后由 Owner 拍板模式（推荐 demo 8001）。开工前先 `git ls-remote` 复核远端。
+- **PROD-03 规则冻结（12-16，补规则≠通过）**：`b60280e` 新增受保护验证器 `.harness/scripts/check_prod_desktop_notify.py`（8 阈值：交付物 / 三类可配置提醒 / WS 事件接线 / 标题角标 / 权限拒绝降级 / 离线单测 / 证据绑定 / 报告红线），6 项 files（含验证器自身）+ 6 条 commands；脚本断言**仅 PROD-03 verification 变更**。系统临时目录夹具自测 **9/9**（完整 PASS 8/8；设计文档过短/缺一类提醒/WS 未接线/角标场景不足/denied 仍调用/用例不足/哈希不符/注入凭据各 FAIL），**真实仓库首跑如实 FAIL 0/8**。
+- **PROD-03 实施并 verify 通过（32/38，G7=4/6）**：`docs/design/desktop-notification-design.md`（事件映射、可配置开关、权限三态与降级、验收口径如实）；`web/src/notify/desktop.js` 纯逻辑模块（env 注入浏览器能力，不发起网络请求）；`web/src/notify/desktop.test.js` **12/12 node --test**；`web/src/App.vue` 在 `createStream.onEvent` 链路调用 `notifyFromEvent`、视图切换清零角标、侧栏三个开关与权限按钮；`web/src/styles.css` 补设置样式。`npm run build` 与 eslint 均 0。证据 `.harness/evidence/PROD-03/desktop-notify.json`（6 条命令全 0、design/module/test SHA-256）、报告 `docs/testing/prod03-desktop-notify-report.md`；check_prod_desktop_notify **PASS 8/8**，`verify PROD-03` 退出码 0。**口径：离线单测 + 代码路径核实，不是真机浏览器实测，未做真实发送。**
+- **PROD-03 接线引发的级联恢复（Owner 本轮授权签署）**：`web/src/App.vue` 是 IM-05 文件证据 → 如实归档 IM-05 失败记录并触发 8 下游失效（31/38→22/38）；G3/G4/G5 先归档失败记录（validate 恢复 0），再按依赖顺序重验 9 项全 0：IM-05→IM-06→QA-03→QA-04(human)→DP-01→DP-02(human)→DP-03→CL-01→CL-03；QA-04/DP-02 及 G4/G5 经 Owner 授权以「廖俊健」签署，G3/G4/G5 重闭。**最终 32/38，G0–G4 全闭、G5=3/5 过门、G6=2/4、G7=4/6**。QA-04 清单未改，`manifest.remote` 未重签。
+- **注意**：`web/src/App.vue`、`web/src/api/stream.js`、`web/src/store/state.js` 都是 IM-05 文件证据，后续前端改动会重复触发该级联；`web/src/notify/` 与 `web/src/styles.css` 未被证据绑定，改动不触发级联。
+
+**唯一推荐下一动作**：**PROD-05（历史归档视图，Dev-FE due 12-16）** 先补验证规则单独提交冻结 → 再实施（验收要点见 `docs/design/productization-optimization-plan.md` P1-5：已 confirmed/dead 消息归档列表 + 时间范围筛选、主工作台默认只显示活跃消息）；随后 PROD-06（AI 供应商模块，due 12-18，真实供应商账号/选型须 Owner 授权）。CL-02 录屏（due 12-19）待 PROD 全完成后由 Owner 拍板模式（推荐 demo 8001）。开工前先 `git ls-remote` 复核远端。
 
 ## 历史交接（2026-12-14 晚 CL-03 已通过，28/38，G6=2/4；已由顶部 PROD 重排条目接续）
 
