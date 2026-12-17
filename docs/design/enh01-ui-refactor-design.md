@@ -51,12 +51,12 @@
 - 哈希失配：IM-05（`App.vue`）、CL-01（`DemoControls.vue`、`StatsPanel.vue`）；CL-03 因文档 2.1 同步修订而失配。
 - 依赖闭包（已通过任务）：IM-06、QA-03、DP-01、QA-04、DP-02、DP-03、CL-03。
 - 实算需重验 **9 项**：IM-05 → IM-06 → QA-03 → CL-01 → DP-01 → QA-04（人工）→ DP-02（人工）→ DP-03 → CL-03；PROD-05/06 证据哈希未变，**无需重验**（与 Qoder 会话中「11 项」估算的差异来自实现接缝不同，已实算核实）。
-- 门禁：G3 重闭（IM-05/IM-06）、G4 重闭（QA-03/QA-04）、G5 重闭（DP-01/DP-02/DP-03/ENH-01 等）、G6（CL-03 恢复；CL-02/CL-04 仍待人工）；G4/G5 门禁需 Owner 人工批准签字。
-- 人工批准：QA-04、DP-02 为 `human_required=true`（历史批准人均为廖俊健），**重验须 Owner 本人给出批准人，AI 不代填**。
+- 门禁：G3 重闭（IM-05/IM-06）、G4 重闭（QA-03/QA-04）、G5 重闭（DP-01/DP-02/DP-03/ENH-01 等）、G6（CL-03 恢复；CL-02/CL-04 仍待人工）；G4/G5 门禁需 Owner 人工批准签字。**2026-12-17 已按 Owner 批准完成重验与 G4/G5 重闭。**
+- 人工批准：QA-04、DP-02 为 `human_required=true`（历史批准人均为廖俊健），**重验须 Owner 本人给出批准人，AI 不代填**；2026-12-17 Owner 已确认批准人廖俊健并完成重验。
 
 ## 6. 验证通道与如实边界
 
 - 验证命令：`check_enh_ui.py`、`check_web.py`、`check_cl01.py --min-steps 7 --min-test-count 8`、`unittest discover`（产品 273 / Harness 33）、`node --test` 四条（prefs 14 + provider 14 + archive 12 + notify 12）。
 - 构建：`npm run build`（Vite 5，30 modules，成功）——仅作本机构建证据，`web/dist` 为产物不入库。
-- **真实边界（不得夸大）**：本任务为**离线单测 + 静态结构校验 + Vite 构建 + headless（Chrome/DevTools Protocol）结构/像素验证**，**未经真机浏览器联调**；`docs/design/ui/duty-console-preview.html` 是零级联静态样式稿，**不等于产品实现闭环**；未发起任何真实平台发送，未做真实发送。
-- ENH-01 的 `cascade` 证据要求 11 项任务均 `passes=true`；在 QA-04/DP-02 人工重验完成前该条件不可满足，验证器会如实 FAIL，不得手工改 `passes` 或降低阈值。
+- **真实边界（不得夸大）**：本任务为**离线单测 + 静态结构校验 + Vite 构建 + headless（Chrome/DevTools Protocol）结构/像素验证**，审批时未做真机浏览器联调；**2026-12-17 10:35–10:48 补记：已完成本机 Chrome 有头窗口 + CDP 真机只读联调（登录/三栏/点选/状态时间线/归档空态/AI 面板只读/主题切换），并修复 2 处样式缺陷后重验**；该只读时段未执行写操作（10:49 服务器日志另见 message 7/8 confirm 200 与两次 PUT /api/v1/ai/active 200，来源未留名，不计作验收）；写路径未验证；`docs/design/ui/duty-console-preview.html` 是零级联静态样式稿，**不等于产品实现闭环**；未发起任何真实平台发送，未做真实发送。
+- ENH-01 的 `cascade` 证据要求 11 项任务均 `passes=true`；在 QA-04/DP-02 人工重验完成前该条件不可满足，验证器会如实 FAIL，不得手工改 `passes` 或降低阈值。**2026-12-17 已完成重验，cascade 11/11、check_enh_ui 8/8。**

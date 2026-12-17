@@ -1,10 +1,10 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-17T10:39:34.295367+08:00",
+  "generated_at": "2026-12-17T03:31:59.303Z",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
-    "design": "b2a858897ded968a376d00a5a12f983982b5c80b0f3106bee864225a32a28596",
-    "adr": "5df62abe3e4946b76a8089b6aa6b4b0a74a61fc213140af8ccc5562603d31b92",
+    "design": "914947b3bb4462f4ad080d509b3652272aa2d8e2fd2234261b6ee38c85fb3b76",
+    "adr": "7570835a2ab2ce5969a19d0b414ea65ec0b84cf1491510afcebaf08fb0a736e9",
     "styles": "d66aec661003abd9a3f526da5babd1c33ebaf10dddd8593d9eeea79d4b335c42",
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
@@ -122,5 +122,6 @@
       "command": "node --test web/src/notify/desktop.test.js",
       "exit_code": 0
     }
-  ]
+  ],
+  "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准"
 }

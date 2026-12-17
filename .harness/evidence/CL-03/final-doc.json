@@ -1,11 +1,11 @@
 {
   "task": "CL-03",
-  "generated_at": "2026-12-17T10:12:56.841032+08:00",
-  "revision": "2.2（2026-12-17）：ENH-01 重档重构 verify 通过、G4/G5 重闭后同步任务状态（35/38）与治理留痕表述；md/pdf 重渲染",
+  "generated_at": "2026-12-17T03:31:50.207Z",
+  "revision": "2.4（2026-12-17）：统一门禁表述（G0–G4、G7 闭；G5 已过门 4/5）；补记 10:49 服务器日志 confirm/PUT ai/active 与真实库 2 条 confirmed；md/pdf 重渲染",
   "format_ruling": "Owner 2026-12-14：Markdown 源 + 渲染 PDF 双交付，实测 PDF 页数 <= 15",
   "sha256": {
-    "md": "9ce546c32bf52d25ad481b70e983d484a2a494b25950a23c35a8b55d3a412aba",
-    "pdf": "f5353fc3c787a05f59fa992c6c5cdc36f434f3cd0a50f2195398c62cecd1ba4c"
+    "md": "0afe9daa4f3e68b36f889e075045ad7da013c08833182a54d74cc486afdb5b47",
+    "pdf": "b26d03d626d9bb261cc7eb2ac803aa1e063739c354c70c653def784a3419f9e2"
   },
   "pages": 6,
   "method": "Pages /Count 与 /Type /Page 页对象数交叉核验一致",
@@ -19,8 +19,8 @@
     "产品化增强",
     "质量与治理证据"
   ],
-  "md_chars": 11098,
-  "pdf_bytes": 518745,
+  "md_chars": 12306,
+  "pdf_bytes": 535572,
   "renderer": "python scripts/render_final_doc.py --md docs/final/决赛完整文档.md --pdf docs/final/决赛完整文档.pdf",
   "renderer_toolchain": "Chrome headless --print-to-pdf（本机 Chrome，A4，@page margin 16mm/15mm，10.5pt）；MD→HTML 为纯标准库转换",
   "page_measurement": "check_final_doc.measure_pdf_pages：Pages /Count 与可见 /Type /Page 页对象数交叉核验",
@@ -30,7 +30,7 @@
     "product_tests": 273,
     "harness_tests": 33,
     "tasks_passed": "35/38",
-    "gates": "G0~G5 全闭（G5 4/5 仅 IM-07 可选任务待验）+ G7 6/6，G6 2/4",
+    "gates": "G0~G4 与 G7 全闭；G5 已过门（4/5，仅 IM-07 可选待验）；G6 2/4",
     "interpreter": "Python 3.12.10（与 python:3.12-slim 部署镜像对齐）"
   },
   "boundary_notes": [
@@ -38,7 +38,7 @@
     "已回复不等于平台已确认：PROD-01 主动查询已真机实测，但飞书 message_read 事件未订阅、群 webhook 无 processQueryKey，属遗留缺口",
     "双平台不支持代用户标记已读（PROD-04 文档+代码路径核实，未真机）",
     "AI 为离线单测+Mock 供应商验证，非真实供应商实测；DeepSeek/豆包仅候选登记，未申请账号未评测",
-    "PROD-03/05/06 前端能力未真机浏览器实测；部署演练为 WSL2 且针对 PROD 增量前的包，PROD 完成后未重跑从零演练",
-    "ENH-01 重档重构（双主题/三栏值班台）为离线单测 + Vite 生产构建 + headless 结构验证，未经真机浏览器联调；静态样式稿不是产品实现"
+    "2026-12-17 10:35–10:48 真机 Chrome 有头窗口 + CDP 只读联调已确认登录、三栏、消息点选、状态时间线、归档空态、AI 面板只读与主题切换；10:49 服务器日志另见 message 7/8 confirm 200 与两次 PUT /api/v1/ai/active 200（真实库 2 条 confirmed、ai_calls 0；来源未留名，不计作只读联调或验收）；通知权限弹窗、非空归档筛选、AI 面板切换/摘要生成等写路径未留验收记录；部署演练为 WSL2 且针对 PROD 增量前的包，PROD 完成后未重跑从零演练",
+    "ENH-01 重档重构（双主题/三栏值班台）为离线单测 + Vite 生产构建 + headless 结构验证 + 2026-12-17 10:35–10:48 真机 Chrome 只读联调（修 2 处样式缺陷后重验）；静态样式稿不是产品实现；该只读时段未执行写操作，10:49 日志另有 confirm/PUT ai/active 请求（来源未留名）"
   ]
 }

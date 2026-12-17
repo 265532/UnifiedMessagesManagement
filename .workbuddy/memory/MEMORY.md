@@ -55,3 +55,5 @@
 - **Windows 索引假脏陷阱（2026-12-16 修好）**：`git status` 报大量 `.md` 被修改但 `git diff` 为空、`git hash-object` 与索引 SHA 一致时，是索引 stat 缓存了 CRLF 尺寸而磁盘为 LF。用 `git add --renormalize -- <文件>` 刷新（内容不变、无暂存差异）；**不要** `checkout --`/`reset --hard`，那会写成 CRLF 并打破 `check_prod_*.py` 的原始字节 SHA-256。
 - **绑定核实（2026-12-16）**：`AGENTS.md`、`.harness/progress.md`、`.workbuddy/memory/*`、`.harness/feature_list.json` 均未被任何任务 `verification.files` 绑定，文档同步不触发级联。改 `verification.commands` 也不推翻已归档证据——一致性比对的是 `last_verification` 与 `evidence/<TASK>/result.json` 两份已存记录，不比对规则本身。
 - Qoder 记忆位置（仓库外，不推送，只放指针与元信息）：用户级 `~/.qoder-cn/memory/`；项目级 `~/.qoder-cn/projects/C--doc-project-UnifiedMessagesManagement/memory/`。
+- **2026-12-17 文档同步实测**：`README.md` 是 IM-01 文件证据，修订它触发 16 个已通过任务失效（含 IM-03/IM-04/QA-04/DP-02 等本轮重验涉及的 4 个人工任务）；已按依赖顺序重验并重闭 G3/G4/G5（人工批准人廖俊健），35/38 不变。`PROJECT_CONTEXT.md`、`.harness/README.md`、`.harness/progress.md`、本目录日志未绑定，可安全同步。
+- 2026-12-17 复核补正：10:49 服务器日志另有 message 7/8 confirm 200 与两次 PUT /api/v1/ai/active 200（真实库 2 条 confirmed、ai_calls 0；来源未留名，不计作 10:35–10:48 只读联调或验收）；只读声明已限定到该时段。

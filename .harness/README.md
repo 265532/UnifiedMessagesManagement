@@ -39,4 +39,4 @@ sha256sum path/to/evidence.png
 
 ## 当前状态导航（数字会过期）
 
-Harness 建立不等于产品阶段完成。历史起点为 2026-11-13 的 0/33；之后 DS-07 删除、G5/G6/G7 任务新增，当前任务总数 38。截至 2026-12-15：`python .harness/scripts/harness.py status` 显示 31/38 通过，G0–G4 全闭、G5 过门（缺两个 Could 项）、G6=2/4、G7=3/6；`gate_state.json` 记录 G0–G5 的通过归档。**本段只是导航**：唯一任务状态见 `feature_list.json` 与实时 `status`，唯一验收结论见验证命令与 `evidence/`，交接见 `progress.md`，项目背景快照见根目录 `PROJECT_CONTEXT.md` §7。
+Harness 建立不等于产品阶段完成。历史起点为 2026-11-13 的 0/33；之后 DS-07 删除、G5/G6/G7 任务新增，当前任务总数 38。**截至 2026-12-17**：`python .harness/scripts/harness.py status` 显示 **35/38** 通过，G0–G4 与 G7 全闭、G5=4/5（必需任务全过，仅可选 IM-07 待验）、G6=2/4（CL-02 录屏、CL-04 答辩待人工完成）；`gate_state.json` 记录 G0–G5 与 G7 的通过归档（G6 尚无通过归档）。**本段只是导航**：唯一任务状态见 `feature_list.json` 与实时 `status`，唯一验收结论见验证命令与 `evidence/`，交接见 `progress.md`，项目背景快照见根目录 `PROJECT_CONTEXT.md` §7。

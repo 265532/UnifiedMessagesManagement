@@ -4,7 +4,20 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-17 上午完成：ENH-01 规则冻结 + 重档重构 verify 通过，35/38；G0–G5 全闭（G5 4/5 仅 IM-07）、G7 6/6、G6 2/4）
+## 当前交接（2026-12-17 文档同步完成：README 触发 16 项级联重验并恢复 35/38；G0–G4、G7 闭，G5 4/5、G6 2/4）
+
+- **Owner 授权（2026-12-17）**：用户回复「同步文档」，并在确认问题中选「完整同步，批准人沿用廖俊健」——授权改 README/PROJECT_CONTEXT/.harness README/决赛文档与报告，接受 README 的 IM-01 级联重验，人工任务与 G4/G5 重闭沿用批准人廖俊健。**未 push**。
+- **同步内容（事实基线 35/38）**：`README.md`「当前状态」改为 35/38 快照；`PROJECT_CONTEXT.md` §2/§3/§7/§8 刷新；`.harness/README.md` 状态导航改为 35/38；`docs/final/决赛完整文档.md` 升 **2.4**（版本头 2.0→2.4、34/38→35/38；门禁表述统一为 G0–G4、G7 闭 / G5 已过门 4/5；补记 10:35–10:48 真机只读联调、10:49 写请求日志与 2 处样式修复后的 ENH-01 重验）；6 页 / **12306 字符** / **535572 字节**，md sha256 `0afe9daa…`、pdf sha256 `b26d03d6…`、final-doc.json sha256 `4f172a6f…`。
+- **同批文档修正**：`docs/testing/cl03-final-doc-report.md` 升 2.4（修正 34/38→35/38 笔误、统一门禁表述、补 10:49 日志边界）；`docs/testing/enh01-ui-refactor-report.md` 清掉「cascade 未全过 / 待人工」旧表述并补真机只读联调与 10:49 日志边界；`docs/design/enh01-ui-refactor-design.md` 与 `docs/design/adr/0005-ui-refactor.md` 补 2026-12-17 真机只读联调与重验完成补记（不改已批准决策；ADR 边界改「审批时」）；`enh-ui.json` design/adr 哈希刷新（design `914947b3…`、adr `7570835a…`、enh-ui `84d44f80…`）。re-verify 前 `check_final_doc` **8/8**、`check_enh_ui` **8/8**。
+- **独立复核与补正**：复核发现并已修正——① 服务器日志 10:49 显示 `POST /api/v1/messages/8/{process,reply,retry}` 409 → `/8/confirm` 200、`/7/process` 409 → `/7/confirm` 200，随后两次 `PUT /api/v1/ai/active` 200；真实库 #7/#8 于 10:49 转 confirmed（reason `manual-confirm-7/8`），`ai_calls` 仍 0。来源未留名，**不计作 10:35–10:48 只读联调或验收结论**；文档已把只读声明限定到该时段并如实登记。② 重验顺序按最终 `verified_at` 更正（见下）；③ 修正 CL-03 报告「35/38→35/38」笔误与「G0~G5 全闭」歧义表述。
+- **级联实测与恢复（如实）**：改 README 后 `validate` 报 IM-01/ENH-01/CL-03 文件哈希漂移；`verify IM-01` 首跑失败（依赖命令 validate 失败），**级联失效 15 个下游**（IM-02、IM-05、IM-03、IM-04、QA-01、IM-06、QA-02、QA-04、QA-03、ENH-01、DP-01、CL-01、DP-02、DP-03、CL-03），19/38；`gate G3`/`G4`/`G5` 如实归档失败记录后 `validate` 0。随后按依赖顺序重验 **16 项**全部 exit 0；最终 `last_verification.verified_at` 顺序：IM-01→IM-02→IM-03（human 廖俊健）→IM-04（human）→IM-05→IM-06→CL-01→DP-01→DP-02（human）→DP-03→QA-01→QA-02→QA-03→QA-04（human）→`gate G3`→`gate G4 --human-approved-by 廖俊健`→`gate G5 --human-approved-by 廖俊健`→CL-03→ENH-01（后两项为 2.4 补正后的重验，09:24Z）。**35/38 不变**，G0–G4 全闭、G5 4/5、G6 2/4、G7 6/6。本轮重验涉及的 4 个人工任务与 2 个人工门禁均由 Owner 授权的批准人廖俊健签署。
+- **CL-03 LF 归一化补笔**：`final-doc.json` 首次写盘为 CRLF；因 `*.json eol=lf` 且 `check_final_doc` 用原始字节哈希，已把 `final-doc.json` 转为 LF 并把报告证据哈希改为 LF 版；随后 `verify CL-03` 因 validate 哈希漂移如实失败一次 → validate 0 → 再 `verify CL-03` 通过（最终 validate 0）。
+- **验证与提交**：产品单测 273 OK、Harness 单测 33 OK、前端 `node --test` 52 项全过；`validate` 0、`ci` 0（终跑后补记）；`pre-commit` 通过后本地提交（提交见 `git log -1`），**未 push**。`git ls-remote` 上一轮网络失败，远端实时未复核。
+- **未纳入/遗留**：3 个未跟踪文件仍未提交（`scripts/scenario_session_probe.py`、`scripts/scenario_usability_run.py`、`交接 Qoder 未完成的 UI 任务.miora`）；8000 端口服务仍运行；真机口径为 **10:35–10:48 Chrome 只读联调**；10:49 的 confirm / PUT ai/active 日志来源未留名，不计验收；写操作与真实供应商调用未做验收。PROD-03/05/06 的既有报告仍保留各自完成时点的「未真机」表述（未改，避免触发 PROD 级联）。
+
+**唯一推荐下一动作**：**CL-02 演示录屏**（5~8 分钟单一闭环，due **12-19**，`human_required=true`）→ **CL-04 模拟答辩与本地兜底**（due **12-20**，人工，依赖 CL-02+CL-03）。录屏前人工确认：PROD-03 通知权限弹窗、PROD-05 非空归档路径（真实库现有 2 confirmed / 6 replied，来自 10:49 confirm 日志）、PROD-06 摘要生成与真实供应商账号/选型评测（Owner 另行授权）。决赛硬截止 12-20；IM-07 可选不阻断。
+
+### 历史交接（2026-12-17 上午：ENH-01 规则冻结 + 重档重构 verify 通过，35/38；已由顶部文档同步条目接续）
 
 - **Owner 授权（2026-12-17）**：用户明确「授权了，冻结 ENH-01 规则，重档重构」，并在提问中指示「继续冻结 ENH-01 规则，重档重构」。据此先单独提交规则笔，再实施壳层重构；**未 push**。
 - **规则笔（两笔，均只动受保护验证器）**：`79b74fa` 新增 `.harness/scripts/check_enh_ui.py`（8 项阈值，16 files / 10 commands，`ready=true`），夹具自测 8/8、真实仓库首跑如实 FAIL 2/8（既有契约/路由不回归与状态机诚实语义两项本已达标）；`a5441d7` 修正冻结笔的自指缺陷（原第 6 项要求证据登记验证器自身退出码 0，而它仅 8/8 时返回 0、逻辑不可满足），`py` 回归命令改为 `check_web.py` / `check_cl01.py --min-steps 7 --min-test-count 8` / `unittest` 两条，**不降低任何量化阈值**，夹具复跑 8/8。
