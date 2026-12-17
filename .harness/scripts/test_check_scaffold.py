@@ -1,15 +1,22 @@
 """IM-01 验证器的回归用例：覆盖 2026-11-27 补强的三处判定缺陷。"""
 
+import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import check_scaffold
 
 
 class ScaffoldCheckTestCase(unittest.TestCase):
     def setUp(self):
+        # Keep temporary Git fixtures independent from a hook's inherited Git variables.
+        isolated_env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        self._git_env = patch.dict(os.environ, isolated_env, clear=True)
+        self._git_env.start()
+        self.addCleanup(self._git_env.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)

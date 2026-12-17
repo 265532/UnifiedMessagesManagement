@@ -1,15 +1,23 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from harness import Harness
 
 
 class HarnessTestCase(unittest.TestCase):
     def setUp(self):
+        # Git hooks export GIT_DIR/GIT_INDEX_FILE for the real repository. Tests create
+        # temporary Git repositories, so they must not inherit those variables.
+        isolated_env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        self._git_env = patch.dict(os.environ, isolated_env, clear=True)
+        self._git_env.start()
+        self.addCleanup(self._git_env.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         (self.root / ".harness" / "roles").mkdir(parents=True)
@@ -274,6 +282,79 @@ class HarnessTestCase(unittest.TestCase):
         errors = self.harness.validate()
         self.assertTrue(any("门禁归档" in error for error in errors))
 
+    def test_gate_archive_is_validated_for_every_declared_gate_including_g7(self):
+        self.write_json(".harness/gates.json", {
+            "schema_version": 1,
+            "gates": [{
+                "id": "G7", "phase": 7, "required_features": ["RA-01"],
+                "commands": [], "human_approval_required": False,
+            }],
+        })
+        self.write_json(".harness/execution-plan.json", {
+            "schema_version": 1, "phases": [{"phase": 7, "gate": "G7"}],
+        })
+        self.write_feature(self.feature(gate="G7", phase=7))
+        self.assertTrue(self.harness.verify("RA-01")[0])
+        ok, messages = self.harness.gate("G7")
+        self.assertTrue(ok, messages)
+        self.assertEqual([], self.harness.validate())
+        record_path = self.root / ".harness" / "evidence" / "G7" / "result.json"
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        record["passed"] = False
+        record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+        errors = self.harness.validate()
+        self.assertTrue(any("门禁归档" in error and "G7" in error for error in errors), errors)
+
+    def test_gate_state_pointer_without_archive_is_rejected(self):
+        self.assertTrue(self.harness.verify("RA-01")[0])
+        ok, messages = self.harness.gate("G1")
+        self.assertTrue(ok, messages)
+        self.assertEqual([], self.harness.validate())
+        (self.root / ".harness" / "evidence" / "G1" / "result.json").unlink()
+        errors = self.harness.validate()
+        self.assertTrue(any("G1" in error and "归档缺失" in error for error in errors), errors)
+
+    def test_gate_state_pointer_for_unknown_gate_is_rejected(self):
+        self.assertTrue(self.harness.verify("RA-01")[0])
+        ok, messages = self.harness.gate("G1")
+        self.assertTrue(ok, messages)
+        state = self.harness.load(".harness/gate_state.json")
+        state["gates"]["G9"] = {
+            "record_path": ".harness/evidence/G9/result.json", "record_sha256": "0" * 64,
+            "passed": True, "verified_at": "2026-11-13T00:00:00+00:00",
+        }
+        self.write_json(".harness/gate_state.json", state)
+        errors = self.harness.validate()
+        self.assertTrue(any("G9" in error for error in errors), errors)
+
+    def test_history_anchors_gate_transition_to_committed_record(self):
+        git = ["git", "-c", "user.name=Harness Test", "-c", "user.email=test@example.invalid"]
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        subprocess.run(["git", "config", "core.autocrlf", "false"], cwd=self.root, check=True)
+        subprocess.run(git + ["add", "-A"], cwd=self.root, check=True)
+        subprocess.run(git + ["commit", "-qm", "base"], cwd=self.root, check=True)
+        base = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=self.root, check=True, capture_output=True, text=True
+        ).stdout.strip()
+        self.assertTrue(self.harness.verify("RA-01")[0])
+        ok, messages = self.harness.gate("G1")
+        self.assertTrue(ok, messages)
+        record_path = self.root / ".harness" / "evidence" / "G1" / "result.json"
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        self.assertEqual(base, record.get("git_head"))
+        subprocess.run(git + ["add", "-A"], cwd=self.root, check=True)
+        subprocess.run(git + ["commit", "-qm", "gated"], cwd=self.root, check=True)
+        self.assertEqual([], self.harness.history(base, "HEAD"))
+        record["git_head"] = "0" * 40
+        record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        state = self.harness.load(".harness/gate_state.json")
+        state["gates"]["G1"]["record_sha256"] = self.harness.sha256(record_path)
+        self.write_json(".harness/gate_state.json", state)
+        subprocess.run(git + ["add", "-A"], cwd=self.root, check=True)
+        subprocess.run(git + ["commit", "-qm", "tampered"], cwd=self.root, check=True)
+        errors = self.harness.history(base, "HEAD")
+        self.assertTrue(any("门禁历史 G1" in error and "git_head" in error for error in errors), errors)
+
     def test_non_completed_stop_reason_cannot_claim_completion(self):
         report = {
             "schema_version": 1, "task_id": "RA-01", "agent": "RA-Agent",
@@ -305,6 +386,17 @@ class HarnessTestCase(unittest.TestCase):
             "key=sk-" + "abcdefghijklmnopqrstuvwxyz123456", encoding="utf-8"
         )
         self.assertFalse(any("fixture.txt" in error for error in self.harness.scan_secrets()))
+
+    def test_secret_scan_ignores_generated_cache_in_non_git_export(self):
+        cache = self.root / ".harness" / "scripts" / "__pycache__"
+        cache.mkdir(parents=True, exist_ok=True)
+        (cache / "test_harness.cpython-314.pyc").write_bytes(b"\x00\x01 sk-" + b"a" * 32)
+        (self.root / "docs" / "payload.bin").write_bytes(b"\x00 binary sk-" + b"b" * 32)
+        self.assertEqual([], self.harness.scan_secrets())
+        (self.root / "docs" / "real-secret.txt").write_text("key=sk-" + "c" * 32, encoding="utf-8")
+        errors = self.harness.scan_secrets()
+        self.assertTrue(any("real-secret.txt" in error for error in errors))
+        self.assertFalse(any("__pycache__" in error or "payload.bin" in error for error in errors))
 
     def test_secret_scan_includes_untracked_files_in_git_repository(self):
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
@@ -404,6 +496,33 @@ class HarnessTestCase(unittest.TestCase):
         command = mocked.call_args.args[0]
         self.assertTrue(command.startswith(f'"{sys.executable}"'), command)
         self.assertEqual(0, result["exit_code"])
+
+    def test_repeated_global_verification_command_is_cached_per_process(self):
+        completed = subprocess.CompletedProcess(["python"], 0, stdout="ok", stderr="")
+        with patch("subprocess.run", return_value=completed) as mocked:
+            first = self.harness.run("python .harness/scripts/harness.py validate")
+            first["exit_code"] = 99
+            second = self.harness.run("python  .harness/scripts/harness.py validate")
+            third = Harness(self.root).run("python .harness/scripts/harness.py validate")
+        self.assertEqual(2, mocked.call_count)
+        self.assertEqual(0, second["exit_code"])
+        self.assertEqual("ok", second["output_tail"])
+        self.assertEqual(0, third["exit_code"])
+
+    def test_non_global_verification_command_is_not_cached(self):
+        completed = subprocess.CompletedProcess(["python"], 0, stdout="ok", stderr="")
+        with patch("subprocess.run", return_value=completed) as mocked:
+            self.harness.run('python -c "print(1)"')
+            self.harness.run('python -c "print(1)"')
+        self.assertEqual(2, mocked.call_count)
+
+    def test_command_cache_can_be_disabled(self):
+        completed = subprocess.CompletedProcess(["python"], 0, stdout="ok", stderr="")
+        harness = Harness(self.root, cache_results=False)
+        with patch("subprocess.run", return_value=completed) as mocked:
+            harness.run("python .harness/scripts/harness.py validate")
+            harness.run("python .harness/scripts/harness.py validate")
+        self.assertEqual(2, mocked.call_count)
 
     def test_non_git_export_checks_env_against_gitignore_text(self):
         (self.root / ".gitignore").write_text(".env\n", encoding="utf-8")

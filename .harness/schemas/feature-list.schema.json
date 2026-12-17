@@ -17,8 +17,8 @@
         "properties": {
           "id": {"type": "string", "pattern": "^[A-Z]+-[0-9]+$"},
           "title": {"type": "string", "minLength": 1},
-          "phase": {"type": "integer", "minimum": 0, "maximum": 6},
-          "gate": {"pattern": "^G[0-6]$"},
+          "phase": {"type": "integer", "minimum": 0},
+          "gate": {"type": "string", "pattern": "^G[0-9]+$"},
           "owner": {"enum": ["Super-Agent", "RA-Agent", "Arch-Agent", "Dev-Core", "Dev-Connector", "Dev-FE", "QA-Agent", "DevOps-Agent"]},
           "priority": {"enum": ["Must", "Should", "Could"]},
           "due": {"type": "string", "format": "date"},

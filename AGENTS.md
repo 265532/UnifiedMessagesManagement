@@ -29,7 +29,7 @@ python .harness/scripts/harness.py status
 git log --oneline -8
 ```
 
-然后阅读 `.harness/progress.md`、本任务 DoD 和验证规则，运行现有测试或服务确认基线。**一次只选择一个已解锁的主任务**；不要重建整个项目，不要一次性实现所有 Phase。
+然后阅读 `.harness/progress.md` 顶部的「当前交接」、本任务 DoD 和验证规则，运行现有测试或服务确认基线；历史交接归档在 `.harness/history/`，只在需要追溯时查阅。**一次只选择一个已解锁的主任务**；不要重建整个项目，不要一次性实现所有 Phase。
 
 ## 4. 完成定义
 

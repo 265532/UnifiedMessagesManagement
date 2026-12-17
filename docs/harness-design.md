@@ -1,7 +1,7 @@
 # 项目 Harness 工程设计
 
-版本：v1.0
-日期：2026-11-13
+版本：v1.1
+日期：2026-11-13（v1.0）；2026-12-17（v1.1 加固，见 §10）
 状态：已批准实施（用户指定 DeepSeek Harness 为参考，结合标准 Git + CI）
 
 ## 1. 目标与边界
@@ -28,7 +28,7 @@
 
 1. 赛题原文与经批准的需求基线；
 2. `.harness/feature_list.json`：任务、依赖、当前通过状态；
-3. `.harness/gates.json`：G0–G6 的可执行验收规则；
+3. `.harness/gates.json`：质量门的可执行验收规则（当前 G0–G7）；
 4. `.harness/roles.json` 与 `.harness/roles/*.md`：角色权限与上下文；
 5. `contracts/`、`docs/design/`、源码与测试：实际交付物；
 6. `.harness/evidence/`：机器或人工产生的验证证据；
@@ -42,8 +42,8 @@
 - `passes` 只能是布尔值；`verify` 成功后才允许由 `false` 变为 `true`。
 - 每个任务必须有 DoD；实现类任务在开工前必须补齐可执行 `verification`，否则拒绝验证。
 - 文件证据记录 SHA-256；文件变化后，旧的通过结论失效。
-- `verify` 另写 `.harness/evidence/<TASK_ID>/result.json`，`feature_list.json` 保存该归档的 SHA-256 指针；两者不一致即失败，避免只有一处可手工改动的完成声明。门禁结果同样由 `.harness/gate_state.json` 保存 SHA-256 指针。
-- 所有 `passes=false→true` 的状态变化都由 CI 的 `history` 与 Git 历史交叉核验：证据必须随提交保存，其 `git_head` 必须位于被检查的提交历史中。仓库内的两个文件仍可能被协同伪造，因此外部信任锚是 `.github/CODEOWNERS`、分支保护和必需状态检查；这不是可选的管理建议，而是 Harness 信任模型的一部分。
+- `verify` 另写 `.harness/evidence/<TASK_ID>/result.json`，`feature_list.json` 保存该归档的 SHA-256 指针；两者不一致即失败，避免只有一处可手工改动的完成声明。门禁结果同样由 `.harness/gate_state.json` 保存 SHA-256 指针；`validate` 按 `gates.json` 动态枚举门禁归档（不写死 ID 范围），悬空指针、缺失归档与未定义门禁的归档都报错。
+- 所有 `passes=false→true` 的状态变化都由 CI 的 `history` 与 Git 历史交叉核验：证据必须随提交保存，其 `git_head` 必须位于被检查的提交历史中。门禁 `passed=false→true` 同样锚定到随 `head` 提交保存的归档与 `git_head`。仓库内的两个文件仍可能被协同伪造，因此外部信任锚是 `.github/CODEOWNERS`、分支保护和必需状态检查；这不是可选的管理建议，而是 Harness 信任模型的一部分。
 - 命令证据保存命令、退出码和输出尾部；`feature_list.json` 仅保存命令与退出码，完整输出留在 evidence。CI 会重新执行已声明通过的任务。
 - 文本证据哈希先把 CRLF 规范化为 LF，二进制证据按原始字节计算，避免 Git 跨平台换行转换使已验证状态失效。
 - `human_required=true` 的任务必须保存人工批准人和证据；人工质量门也必须把批准人、命令退出码与结果写入 `.harness/evidence/<gate>/result.json`，AI 不得代为批准。
@@ -62,7 +62,7 @@ AGENTS.md                       所有 AI 工具首先读取的工作协议
   execution-plan.json           重排后的阶段日期与范围
   feature_list.json             唯一任务状态
   roles.json + roles/           角色权限与 persona
-  gates.json                    G0–G6 门禁
+  gates.json                    质量门（当前 G0–G7）
   schemas/                      外部工具可用的 JSON Schema
   templates/                    报告与会话交接模板
   scripts/harness.py            标准库 CLI
@@ -86,6 +86,8 @@ python .harness/scripts/harness.py ci
 python -m unittest .harness/scripts/test_harness.py
 ```
 
+`ci`、`gate`、`verify` 在同一次 CLI 进程内对重复的全局只读验证命令（`validate`、`scan-secrets`、两套 unittest）只执行一次；不跨进程、不落盘。需要强制逐条重跑时加 `--no-cache`。
+
 ## 6. 会话协议
 
 每个新会话必须：读取 `AGENTS.md` → 运行 `doctor/status` → 阅读 Git 日志和 `progress.md` → 选择一个已解锁任务 → 核对验证规则 → 小步实现并验证 → 提交 → 更新交接。
@@ -104,4 +106,14 @@ DSH 负责提供模型、Subagent、Skill 和工具运行环境，但不持有�
 
 ## 9. 验证策略
 
-先写 CLI 失败测试，再实现功能。27 个测试覆盖：有效清单、重复任务 ID、未知依赖、非布尔状态、未定义验证规则、文件哈希失效、依赖回退级联失效、独立验证归档与篡改检测、人工批准缺失、人工/失败门禁归档及哈希指针、空门禁定义防洗白、非 completed 停止原因、已跟踪与未跟踪文件密钥扫描、质量门失败和通过、OpenAPI 最小结构、连通证据哈希、Git 历史状态锚点、解释器替换、glob 白名单以及 Docker 可选性。交付前运行单元测试、结构校验、密钥扫描、状态输出、历史锚点及实际门禁负向检查，保留命令结果。
+先写 CLI 失败测试，再实现功能。Harness 单元测试覆盖：有效清单、重复任务 ID、未知依赖、非布尔状态、未定义验证规则、文件哈希失效、依赖回退级联失效、独立验证归档与篡改检测、人工批准缺失、人工/失败门禁归档及哈希指针、所有已配置门禁的归档校验与缺失归档检测、空门禁定义防洗白、非 completed 停止原因、已跟踪与未跟踪文件密钥扫描、非 Git 导出密钥扫描的缓存/二进制排除、重复只读验证命令的进程内缓存与关闭开关、OpenAPI 最小结构、连通证据哈希、Git 历史状态锚点（含门禁）、解释器替换、glob 白名单以及 Docker 可选性。具体用例数以 `python -m unittest discover -s .harness/scripts -p "test_*.py"` 为准；交付前运行单元测试、结构校验、密钥扫描、状态输出、历史锚点及实际门禁负向检查，保留命令结果。
+
+## 10. v1.1 迭代记录（2026-12-17，Harness 工程化加固）
+
+本轮只加固 Harness 自身，不改任何任务的 `passes`、`verification`、阈值或证据文件，不触达产品代码：
+
+- **门禁证据不再有盲区**：`validate` 从 `gates.json` 动态枚举门禁归档（G7 与 G0–G6 同规则），并拒绝 `gate_state.json` 中悬空指针、未知门禁、未定义门禁的归档。`gate` 新写入的归档记录携带 `git_head`；`history` 对 `passed=false→true` 的门禁跃迁核对归档已随 `head` 提交保存、哈希/时间/结论与指针一致、`required_features` 与 `gates.json` 一致且 `git_head` 位于被检查历史内。`feature-list.schema.json` 同步去掉 `phase≤6` / `G0–G6` 的过期限制。
+- **导出模式密钥扫描降噪**：非 Git 导出扫描忽略生成缓存目录（`__pycache__`、`.venv`、`node_modules` 等）、`*.pyc/*.pyo` 与含 NUL 的二进制文件，避免缓存字节误报；真实文本密钥仍被命中。
+- **只读验证命令进程内缓存**：同一次 CLI 进程内，`validate`、`scan-secrets`、两套 unittest 四条全局只读命令的重复调用复用首次结果；不跨进程、不写缓存文件，`--no-cache` 可关闭。`ci` 因此显著提速。
+- **测试与 Git hook 隔离**：单元测试在 `setUp` 中移除继承的 `GIT_DIR`/`GIT_INDEX_FILE` 等变量，避免 hook 环境下临时 Git 仓库误操作真实仓库。
+- **交接瘦身**：2026-12-17 之前的完整会话交接移入 `.harness/history/progress-archive-2026-12-17.md`，`.harness/progress.md` 只保留当前交接与会话结束检查单；AGENTS.md 与 `.harness/README.md` 的状态导航改为引导看实时 `status`。

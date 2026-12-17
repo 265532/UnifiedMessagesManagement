@@ -30,13 +30,23 @@ SECRET_PATTERNS = (
     re.compile(r"(?i)\b(?:api[_-]?key|app[_-]?secret|access[_-]?token)\b\s*[:=]\s*['\"]?[A-Za-z0-9_-]{20,}"),
 )
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".zip", ".exe", ".dll", ".ico", ".mp4"}
+SECRET_SCAN_IGNORED_DIRS = {".git", "__pycache__", ".pytest_cache", "node_modules", ".venv", "venv", ".mypy_cache", ".ruff_cache", ".tox"}
+SECRET_SCAN_IGNORED_SUFFIXES = {".pyc", ".pyo"}
 PLACEHOLDER_MARKERS = ("替换", "TODO", "REPLACE", "<待")
 SHA256_PATTERN = re.compile(r"^[a-f0-9]{64}$")
+CACHEABLE_COMMANDS = frozenset({
+    "python .harness/scripts/harness.py validate",
+    "python .harness/scripts/harness.py scan-secrets",
+    'python -m unittest discover -s .harness/scripts -p "test_*.py"',
+    'python -m unittest discover -s tests -p "test_*.py"',
+})
 
 
 class Harness:
-    def __init__(self, root):
+    def __init__(self, root, cache_results=True):
         self.root = Path(root).resolve()
+        self.cache_results = cache_results
+        self._command_cache = {}
 
     def path(self, value):
         candidate = Path(value)
@@ -188,10 +198,14 @@ class Harness:
         return command
 
     def run(self, command):
-        command = self.portable_command(command)
+        normalized = " ".join(command.split())
+        resolved = self.portable_command(command)
+        cache_key = normalized if self.cache_results and normalized in CACHEABLE_COMMANDS else None
+        if cache_key is not None and cache_key in self._command_cache:
+            return dict(self._command_cache[cache_key])
         try:
             result = subprocess.run(
-                command,
+                resolved,
                 cwd=self.root,
                 shell=True,
                 capture_output=True,
@@ -201,13 +215,16 @@ class Harness:
                 env=os.environ.copy(),
             )
             output = (result.stdout + result.stderr).strip()
-            return {
-                "command": command,
+            result = {
+                "command": resolved,
                 "exit_code": result.returncode,
                 "output_tail": output[-1500:],
             }
         except subprocess.TimeoutExpired:
-            return {"command": command, "exit_code": 124, "output_tail": "命令超过 180 秒，已终止"}
+            result = {"command": resolved, "exit_code": 124, "output_tail": "命令超过 180 秒，已终止"}
+        if cache_key is not None:
+            self._command_cache[cache_key] = dict(result)
+        return result
 
     def validate(self):
         errors = []
@@ -323,50 +340,78 @@ class Harness:
                 gate_state = loaded_state
             except (json.JSONDecodeError, ValueError) as exc:
                 errors.append(f"gate_state.json 不可解析: {exc}")
+        state_gates = gate_state.get("gates", {})
+        # A pointer without an archive is a dangling pass claim: check every pointer,
+        # not only the archives that happen to exist on disk.
+        for gate_id, pointer in state_gates.items():
+            if gate_id not in gates:
+                errors.append(f"gate_state.json 含未知质量门: {gate_id}")
+                continue
+            expected_record = f".harness/evidence/{gate_id}/result.json"
+            if not isinstance(pointer, dict):
+                errors.append(f"gate_state.json {gate_id}: 归档指针必须是对象")
+                continue
+            if pointer.get("record_path") != expected_record:
+                errors.append(f"gate_state.json {gate_id}: 归档路径必须是 {expected_record}")
+            if not (evidence_root / gate_id / "result.json").is_file():
+                errors.append(f"门禁归档缺失 {expected_record}: gate_state.json 有指针但归档不存在")
+        # Enumerate gates from gates.json, never a hard-coded id range: G7 was added
+        # later and must be validated with the same rules as G0-G6.
+        for gate_id in sorted(gates):
+            record_path = evidence_root / gate_id / "result.json"
+            if not record_path.is_file():
+                continue
+            relative = self.relative(record_path)
+            try:
+                record = json.loads(record_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                errors.append(f"门禁归档不可解析 {relative}: {exc}")
+                continue
+            gate = gates[gate_id]
+            prefix = f"门禁归档 {relative}"
+            if record.get("gate") != gate_id:
+                errors.append(f"{prefix}: gate 与目录不匹配")
+                continue
+            pointer = state_gates.get(gate_id)
+            if not isinstance(pointer, dict):
+                errors.append(f"{prefix}: gate_state.json 缺少该门禁的归档指针")
+            else:
+                if pointer.get("record_path") != relative:
+                    errors.append(f"{prefix}: gate_state.json 记录路径不一致")
+                if pointer.get("record_sha256") != self.sha256(record_path):
+                    errors.append(f"{prefix}: gate_state.json 记录哈希不一致")
+                if pointer.get("verified_at") != record.get("verified_at"):
+                    errors.append(f"{prefix}: gate_state.json 记录时间不一致")
+                if pointer.get("passed") != record.get("passed"):
+                    errors.append(f"{prefix}: gate_state.json 结论不一致")
+            if record.get("schema_version") != 1 or not record.get("verified_at"):
+                errors.append(f"{prefix}: schema_version/verified_at 缺失")
+            if record.get("required_features") != gate.get("required_features"):
+                errors.append(f"{prefix}: required_features 与 gates.json 不一致")
+            record_head = record.get("git_head")
+            if record_head is not None and not (
+                isinstance(record_head, str)
+                and (record_head == "ungitted" or re.fullmatch(r"[0-9a-f]{40}", record_head))
+            ):
+                errors.append(f"{prefix}: git_head 格式无效")
+            if not isinstance(record.get("passed"), bool):
+                errors.append(f"{prefix}: passed 必须是布尔值")
+            elif record["passed"]:
+                if record.get("errors"):
+                    errors.append(f"{prefix}: 通过记录仍包含错误")
+                if any(command.get("exit_code") != 0 for command in record.get("commands", [])):
+                    errors.append(f"{prefix}: 通过记录包含失败命令")
+                if gate.get("human_approval_required") and not record.get("human_approved_by"):
+                    errors.append(f"{prefix}: 人工门禁缺少批准人")
+                for task_id in gate.get("required_features", []):
+                    if task_id in by_id and not by_id[task_id].get("passes"):
+                        errors.append(f"{prefix}: {task_id} 当前未通过，归档不能作为通过凭据")
+            elif not record.get("errors"):
+                errors.append(f"{prefix}: 失败记录缺少错误原因")
         if evidence_root.is_dir():
-            for record_path in sorted(evidence_root.glob("G[0-6]/result.json")):
-                relative = self.relative(record_path)
-                try:
-                    record = json.loads(record_path.read_text(encoding="utf-8"))
-                except json.JSONDecodeError as exc:
-                    errors.append(f"门禁归档不可解析 {relative}: {exc}")
-                    continue
-                gate_id = record.get("gate")
-                gate = gates.get(gate_id)
-                prefix = f"门禁归档 {relative}"
-                if not gate or record_path.parent.name != gate_id:
-                    errors.append(f"{prefix}: gate 与目录不匹配")
-                    continue
-                pointer = gate_state.get("gates", {}).get(gate_id)
-                if not isinstance(pointer, dict):
-                    errors.append(f"{prefix}: gate_state.json 缺少该门禁的归档指针")
-                else:
-                    if pointer.get("record_path") != relative:
-                        errors.append(f"{prefix}: gate_state.json 记录路径不一致")
-                    if pointer.get("record_sha256") != self.sha256(record_path):
-                        errors.append(f"{prefix}: gate_state.json 记录哈希不一致")
-                    if pointer.get("verified_at") != record.get("verified_at"):
-                        errors.append(f"{prefix}: gate_state.json 记录时间不一致")
-                    if pointer.get("passed") != record.get("passed"):
-                        errors.append(f"{prefix}: gate_state.json 结论不一致")
-                if record.get("schema_version") != 1 or not record.get("verified_at"):
-                    errors.append(f"{prefix}: schema_version/verified_at 缺失")
-                if record.get("required_features") != gate.get("required_features"):
-                    errors.append(f"{prefix}: required_features 与 gates.json 不一致")
-                if not isinstance(record.get("passed"), bool):
-                    errors.append(f"{prefix}: passed 必须是布尔值")
-                elif record["passed"]:
-                    if record.get("errors"):
-                        errors.append(f"{prefix}: 通过记录仍包含错误")
-                    if any(command.get("exit_code") != 0 for command in record.get("commands", [])):
-                        errors.append(f"{prefix}: 通过记录包含失败命令")
-                    if gate.get("human_approval_required") and not record.get("human_approved_by"):
-                        errors.append(f"{prefix}: 人工门禁缺少批准人")
-                    for task_id in gate.get("required_features", []):
-                        if task_id in by_id and not by_id[task_id].get("passes"):
-                            errors.append(f"{prefix}: {task_id} 当前未通过，归档不能作为通过凭据")
-                elif not record.get("errors"):
-                    errors.append(f"{prefix}: 失败记录缺少错误原因")
+            for record_path in sorted(evidence_root.glob("G*/result.json")):
+                if record_path.parent.name not in gates:
+                    errors.append(f"门禁归档 {self.relative(record_path)}: 对应未知质量门")
         return errors
 
     def check_feature(self, item, human_approved_by=None, use_stored_approval=False):
@@ -483,6 +528,7 @@ class Harness:
             "schema_version": 1,
             "gate": gate_id,
             "verified_at": datetime.now(timezone.utc).isoformat(),
+            "git_head": self.git_head(),
             "passed": not errors,
             "human_approved_by": human_approved_by,
             "required_features": gate.get("required_features", []),
@@ -571,13 +617,26 @@ class Harness:
             if result.returncode == 0:
                 files = [self.root / line for line in result.stdout.splitlines() if line]
         if not files:
-            files = [path for path in self.root.rglob("*") if path.is_file() and ".git" not in path.parts]
+            files = [
+                path for path in self.root.rglob("*")
+                if path.is_file()
+                and not (set(path.relative_to(self.root).parts) & SECRET_SCAN_IGNORED_DIRS)
+                and path.suffix.lower() not in SECRET_SCAN_IGNORED_SUFFIXES
+            ]
         for path in files:
             relative = self.relative(path)
             excluded = any(fnmatch.fnmatch(relative, pattern) for pattern in exclude)
-            if excluded or path.suffix.lower() in BINARY_SUFFIXES or path.stat().st_size > 2_000_000:
+            if (
+                excluded
+                or path.suffix.lower() in BINARY_SUFFIXES
+                or path.suffix.lower() in SECRET_SCAN_IGNORED_SUFFIXES
+                or path.stat().st_size > 2_000_000
+            ):
                 continue
-            text = path.read_text(encoding="utf-8", errors="ignore")
+            data = path.read_bytes()
+            if b"\0" in data:
+                continue
+            text = data.decode("utf-8", errors="ignore")
             for pattern in SECRET_PATTERNS:
                 if pattern.search(text):
                     errors.append(f"疑似密钥: {relative} 匹配 {pattern.pattern}")
@@ -806,6 +865,80 @@ class Harness:
             changed = git(["diff", "--name-only", record_head, head_commit, "--", record_relative])
             if changed.returncode or record_relative not in changed.stdout.splitlines():
                 errors.append(f"{prefix}: 通过记录未在其 git_head 之后的提交中出现")
+
+        # Gate state must be anchored too: a gate that first becomes passed in
+        # base..head needs its archive committed at head, the pointer hash intact,
+        # and (when recorded) a git_head that lies inside the checked history.
+        gate_state_path = ".harness/gate_state.json"
+        gates_path = ".harness/gates.json"
+
+        def committed_json(revision, relative, required=False):
+            result = git(["show", f"{revision}:{relative}"])
+            if result.returncode:
+                if required:
+                    raise ValueError(f"{revision} 缺少 {relative}，无法进行门禁历史状态锚点校验")
+                return None
+            try:
+                return json.loads(result.stdout)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{revision} 的 {relative} 不可解析: {exc}") from exc
+
+        try:
+            before_gate_doc = committed_json(base_commit, gate_state_path) or {"gates": {}}
+            after_gate_doc = committed_json(head_commit, gate_state_path) or {"gates": {}}
+            gates_doc = committed_json(head_commit, gates_path, required=True) or {"gates": []}
+        except ValueError as exc:
+            return [str(exc)]
+        before_gates = before_gate_doc.get("gates") if isinstance(before_gate_doc, dict) else {}
+        after_gates = after_gate_doc.get("gates") if isinstance(after_gate_doc, dict) else {}
+        if not isinstance(before_gates, dict):
+            before_gates = {}
+        if not isinstance(after_gates, dict):
+            after_gates = {}
+        gate_defs = {}
+        if isinstance(gates_doc, dict):
+            for gate in gates_doc.get("gates") or []:
+                if isinstance(gate, dict) and gate.get("id"):
+                    gate_defs[gate["id"]] = gate
+        for gate_id, pointer in after_gates.items():
+            if not isinstance(pointer, dict) or pointer.get("passed") is not True:
+                continue
+            previous = before_gates.get(gate_id)
+            if isinstance(previous, dict) and previous.get("passed") is True:
+                continue
+            prefix = f"门禁历史 {gate_id}"
+            expected = f".harness/evidence/{gate_id}/result.json"
+            if pointer.get("record_path") != expected:
+                errors.append(f"{prefix}: 通过记录路径必须是 {expected}")
+                continue
+            record_result = git(["show", f"{head_commit}:{expected}"], binary=True)
+            if record_result.returncode:
+                errors.append(f"{prefix}: 通过记录未随提交保存")
+                continue
+            raw = record_result.stdout
+            if self.bytes_sha256(raw, Path(expected).suffix) != pointer.get("record_sha256"):
+                errors.append(f"{prefix}: 通过记录哈希与 gate_state.json 不一致")
+                continue
+            try:
+                gate_record = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                errors.append(f"{prefix}: 通过记录不可解析: {exc}")
+                continue
+            if gate_record.get("gate") != gate_id or gate_record.get("passed") is not True:
+                errors.append(f"{prefix}: 通过记录与门禁不匹配")
+            if gate_record.get("verified_at") != pointer.get("verified_at"):
+                errors.append(f"{prefix}: 通过记录时间与 gate_state.json 不一致")
+            gate_def = gate_defs.get(gate_id)
+            if not isinstance(gate_def, dict) or gate_record.get("required_features") != gate_def.get("required_features"):
+                errors.append(f"{prefix}: required_features 与 gates.json 不一致")
+            record_head = gate_record.get("git_head")
+            if record_head is not None:
+                if not isinstance(record_head, str) or record_head not in allowed_heads:
+                    errors.append(f"{prefix}: git_head 不在 {base}..{head} 的历史中")
+                    continue
+                changed = git(["diff", "--name-only", record_head, head_commit, "--", expected])
+                if changed.returncode or expected not in changed.stdout.splitlines():
+                    errors.append(f"{prefix}: 通过记录未在其 git_head 之后的提交中出现")
         return errors
 
     def doctor(self):
@@ -859,8 +992,9 @@ def main(argv=None):
     parser.add_argument("maximum", nargs="?")
     parser.add_argument("--human-approved-by")
     parser.add_argument("--json", action="store_true", dest="json_output")
+    parser.add_argument("--no-cache", action="store_true", help="不复用同一次运行内重复的只读全局验证命令结果")
     args = parser.parse_args(argv)
-    harness = Harness(Path(__file__).resolve().parents[2])
+    harness = Harness(Path(__file__).resolve().parents[2], cache_results=not args.no_cache)
 
     try:
         if args.command == "doctor":
@@ -892,7 +1026,7 @@ def main(argv=None):
             return print_result(ok, messages)
         if args.command == "gate":
             if not args.value:
-                parser.error("gate 需要 G0~G6")
+                parser.error("gate 需要质量门 ID（如 G1；门禁以 gates.json 为准）")
             ok, messages = harness.gate(args.value, args.human_approved_by)
             return print_result(ok, messages)
         if args.command == "report":
