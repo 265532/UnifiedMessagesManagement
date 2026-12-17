@@ -1,0 +1,82 @@
+{
+  "task": "IM-07",
+  "route": "ai_summary",
+  "third_platform_implemented": false,
+  "generated_at": "2026-12-17T22:22:48+08:00",
+  "command": "python scripts/im07_ai_summary_probe.py --out .harness/evidence/IM-07/ai-summary.json",
+  "python": "3.12.10",
+  "thread_message_id": "1",
+  "live_probe": {
+    "ok": true,
+    "success": {
+      "http_status": 200,
+      "message_id": 1,
+      "summary": "【摘要】【演示】IM-07 可选 AI 摘要验收：报销系统提示发票校验失败，请核对税率字段。",
+      "summary_len": 46,
+      "degraded": false,
+      "source": "ai",
+      "provider": "mock",
+      "model": "mock/fast",
+      "error_kind": "",
+      "latency_ms": 0
+    },
+    "degrade": {
+      "http_status": 200,
+      "error_kind": "missing_key",
+      "degraded": true,
+      "source": "rule",
+      "provider": "deepseek",
+      "model": "deepseek/deepseek-chat",
+      "summary": "【规则式摘要】【演示】IM-07 可选 AI 摘要验收：报销系统提示发票校验失败，请核对税率字段。",
+      "summary_prefix": "【规则式摘要】【演示"
+    },
+    "read_only": {
+      "status_before": "stored",
+      "status_after": "stored",
+      "version_before": 1,
+      "version_after": 1,
+      "outbox_before": 0,
+      "outbox_after": 0,
+      "status_mid": "stored",
+      "version_mid": 1,
+      "outbox_mid": 0
+    },
+    "provider_switch": {
+      "before": "mock/fast",
+      "after": "deepseek/deepseek-chat",
+      "restored": "mock/fast"
+    },
+    "metrics": {
+      "calls": 2,
+      "degraded_calls": 1,
+      "success_rate": 0.5,
+      "avg_latency_ms": 0,
+      "degrade_rate": 0.5
+    },
+    "demo_mode": true
+  },
+  "degrade_cases": [
+    "provider_error",
+    "timeout",
+    "missing_key",
+    "budget_exceeded"
+  ],
+  "degrade_cases_source": "tests/test_ai_provider.py（provider_error/timeout/missing_key/budget_exceeded 四类单测）+ src/runtime/ai/service.py",
+  "regression": {
+    "product_tests": 273,
+    "harness_tests": 33,
+    "main_loop_exit_code": 0,
+    "exit_code": 0
+  },
+  "boundaries": [
+    "演示模式（隔离演示库 + MockTransport），不连接真实平台",
+    "AI 摘要为 Mock 供应商离线验证，非真实供应商实测；deepseek/doubao 仅候选登记",
+    "第三平台（企业微信）未实现；IM-07 选择 AI 摘要路线"
+  ],
+  "cleanup": true,
+  "sha256": {
+    "report": "ea7cbf3c676918fe09dea1da13ad4390cc29a28ad207bd8dfaa344bfc5fc82f9",
+    "scope": "4e691a30915703519e4c6d1f2a09b34d6fc8a46f42e61004003f654c8e3a439b",
+    "probe": "f1ada053c21e81080796a25be86fe59d72c47103c763f7dace741784f1490f9a"
+  }
+}

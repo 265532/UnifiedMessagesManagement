@@ -4,7 +4,15 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-17 深夜二：文档 2.5 状态同步完成；37/38、G0–G7 全闭、G6 4/4；仅可选 IM-07 待验）
+## 当前交接（2026-12-17 深夜三：IM-07 可选 AI 摘要通过 → **38/38**；G5=5/5，G0–G7 全闭；文档待 2.6 同步）
+
+- **Owner 指示（22:18）**：「继续 IM-07」。选择 **AI 摘要** 路线（复用 PROD-06），**不实现第三平台**（不选、不宣称）。
+- **规则冻结**：`a2507d3` 新增 `.harness/scripts/check_im07_optional.py`（8 阈值、5 files / 6 commands、`--min-cases 4`）；首跑如实 0/8。`eb2db1e` 规则修正：移除 report↔evidence 自指哈希环（不降阈值）。
+- **交付**：`docs/design/im07-ai-summary-scope.md`、`docs/testing/im07-ai-summary-report.md`、`scripts/im07_ai_summary_probe.py`、`.harness/evidence/IM-07/ai-summary.json` + `result.json`。
+- **实测**：探针在隔离 demo_serve 上实跑：成功摘要（degraded=false/source=ai/mock-fast，46 字符）；切 deepseek/deepseek-chat 无 key → missing_key 降级（degraded=true/source=rule，规则式摘要）；status/version/outbox 前后不变（stored/1/0）；metrics calls=2 degraded=1 success=.5 degrade=.5；provider 恢复 mock/fast。四类降级由 `tests/test_ai_provider.py` 覆盖。
+- **验证**：`check_im07_optional --min-cases 4` 8/8；`verify IM-07` exit 0（human_required=false）；status **38/38**，G5=5/5（IM-07 可选）→ 全部任务通过；validate 0；ci 待文档同步后跑。
+- **下一步（同晚执行）**：文档 2.6 同步 38/38（README/决赛文档/CL-03 报告/README 相关）会触发 README→IM-01 级联（现含 IM-07，共 19 项）及 G3–G6 重闭 —— 按上次 18 项级联相同方式处理，需额外注意 IM-07 校验器读 gate_state.G4.passed，故顺序上先重闭 G4 再 verify IM-07。
+### 历史交接（2026-12-17 深夜二：文档 2.5 状态同步完成；已由顶部 IM-07 条目接续）
 
 - **Owner 指示（21:52）**：「继续」→ 在 CL-04/G6 完成后同步文档状态：决赛文档 2.5、README、CL-03 报告/证据、PROJECT_CONTEXT 注记、.harness README；修复裁判指出的旧口径。
 - **决赛文档 2.5**：版本头 37/38、G0–G7 全闭（G5 4/5 仅 IM-07；G6 4/4）；CL-02（350.1s demo 视频 SHA `1242133a…`）与 CL-04（15 题模拟答辩+本地兜底）通过；追加 CL-04 答辩发现缺口；重渲染 **7 页 / 12767 字符 / 537242 字节**；md sha `24311aa3…`、pdf sha `90b15166…`、final-doc evidence sha `29c40b72…`。`docs/testing/cl03-final-doc-report.md` 同步 2.5 与哈希。
