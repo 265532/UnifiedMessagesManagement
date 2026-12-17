@@ -17,8 +17,9 @@ AGENTS.md §4 冻结；本文件位于受保护路径，Dev 无权修改。passe
 5. 状态机诚实语义 4/4：ConversationReply 不含乐观 replied；state.js 保留 11 态标签
    与 replying/send_failed/unauthorized；stream.js 含 5 个 WS 事件与补拉标记；
    AiProviderPanel 保留 setActiveModel/select
-6. 离线单测与回归命令 4/4：证据登记 check_enh_ui/check_web/unittest 全套/
-   node --test 三条命令退出码 0；prefs.test.js >= 8 个 test()；覆盖主题/密度/
+6. 离线单测与回归命令 4/4：证据登记 check_web / check_cl01 / unittest 两条
+   共 4 条 python 回归命令退出码 0（不含本验证器自身，避免自指不可满足）；
+   node --test 四条退出码 0；prefs.test.js >= 8 个 test()；覆盖主题/密度/
    动效/无回归四类；新测试无网络调用
 7. 主闭环回归与级联 3/3：证据 cascade 列出 11 个任务且均 passes=true；
    regression 登记 17 路由 / 273 单测口径与主闭环命令退出码；报告如实声明
@@ -132,8 +133,8 @@ ENH01_SPEC = {
         "node --test web/src/notify/desktop.test.js",
     ),
     "py_commands": (
-        "python .harness/scripts/check_enh_ui.py",
         "python .harness/scripts/check_web.py",
+        "python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8",
         'python -m unittest discover -s tests -p "test_*.py"',
         'python -m unittest discover -s .harness/scripts -p "test_*.py"',
     ),
