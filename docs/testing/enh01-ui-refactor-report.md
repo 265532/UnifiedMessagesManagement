@@ -18,7 +18,7 @@
 | 证据 JSON | .harness/evidence/ENH-01/enh-ui.json |
 | 本报告 | docs/testing/enh01-ui-refactor-report.md |
 
-证据 JSON 自身 SHA-256：`c4d2c71ac72218691389d267fe85ceb29c50a02f2b51ff828b9d2a315c787fda`
+证据 JSON 自身 SHA-256：`9c3be819b872a30b4c8a08070a0f8be2bdda9d6c97d0b422330c38498426b525`
 
 ## 2. 命令与退出码（全部实跑）
 
@@ -45,7 +45,7 @@
 | 4 | 契约与路由不回归：client.js 路由均在契约内；8 必需路由在；平台隔离 0；未新增依赖 | openapi 17 条路径；依赖 7 个冻结未增 | PASS |
 | 5 | 状态机诚实语义：无乐观 replied；11 态与 replying/send_failed/unauthorized；5 WS 事件 + 4 补拉标记；AiProviderPanel 标记 | 未改 ConversationReply/state.js/stream.js；check_web 8/8 | PASS |
 | 6 | 离线单测与回归命令：4 python + 4 node 退出码 0；prefs ≥8 用例；四类主题覆盖且无网络 | 8 条全部退出 0；prefs.test.js 14 个 test() | PASS |
-| 7 | 主闭环回归与级联：cascade 11 项均 passes=true；17 路由/273 单测/主闭环退出码 0；如实口径声明 | 路由 17、单测 273、主闭环退出 0；**cascade 当前未全通过：待人工与下游 ['QA-04', 'DP-02', 'DP-03', 'CL-03']**（已通过 7/11） | FAIL（待人工批准后重验） |
+| 7 | 主闭环回归与级联：cascade 11 项均 passes=true；17 路由/273 单测/主闭环退出码 0；如实口径声明 | 路由 17、单测 273、主闭环退出 0；**cascade 当前未全通过：待人工与下游 无**（已通过 11/11） | PASS |
 | 8 | 证据绑定与红线：12 份 SHA-256 一致 + 报告登记证据哈希；六字段；凭据 0 与前端无 api_key；不引用真实凭据文件、如实无真实发送 | 报告登记证据哈希；硬编码凭据 0；未引用凭据文件 | PASS |
 
 ## 4. 口径声明（实测与代理）
