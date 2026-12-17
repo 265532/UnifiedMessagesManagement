@@ -1,6 +1,6 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-17T10:07:31.439Z",
+  "generated_at": "2026-12-17T11:09:43.230Z",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
     "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
@@ -8,7 +8,7 @@
     "styles": "54a1d909d94037a3848cece2aa8f236a50e1deb775f97f0edcb6f28e98d9ef91",
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
-    "app": "64fd1c362cb2d2181cb4929cfa5a6f9c5084b49bb24e003f3cd5d93ea6aff3b9",
+    "app": "4b2873479802b59ed8c2e351f3c22f56b722f9fdab349711b283f6b812ae8d13",
     "workbench": "e29caf8c2cd86898efb571255553a607fe31e09539fdcd24ae31bcca5151eeb2",
     "reply": "8bb0393dd3f1512e702ef3cecbbb3f2bd3943e3a3efeedebe32c1cccccd343c6",
     "panel": "39f2ba03d8c547031870f752755dc16d117bab281b0ad1722727297349e3588b",

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "ENH-01",
-  "verified_at": "2026-12-17T10:12:15.848535+00:00",
-  "git_head": "cd08a3f917fd834b15a0694e2577b1c9814b01c8",
+  "verified_at": "2026-12-17T11:14:08.188446+00:00",
+  "git_head": "51c9393e410aa0152100acc8e3d5d77b0caca297",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -32,7 +32,7 @@
     },
     {
       "path": "web/src/App.vue",
-      "sha256": "64fd1c362cb2d2181cb4929cfa5a6f9c5084b49bb24e003f3cd5d93ea6aff3b9"
+      "sha256": "4b2873479802b59ed8c2e351f3c22f56b722f9fdab349711b283f6b812ae8d13"
     },
     {
       "path": "web/src/components/MessageWorkbench.vue",
@@ -64,11 +64,11 @@
     },
     {
       "path": ".harness/evidence/ENH-01/enh-ui.json",
-      "sha256": "b3280d930549f52d5f52e0f3c73dc4bf389a9e0024f61c829061089f53f5d60a"
+      "sha256": "7322a5a63cc0c98248a599a6e1116f1fe5a966039d1a3c8fac1702f41a2bdcec"
     },
     {
       "path": "docs/testing/enh01-ui-refactor-report.md",
-      "sha256": "c47fabda7d7a1f177bfd16797e73160ed77f7695a0438e6a2c8d64a8d458c17f"
+      "sha256": "1abfac752ee5b956b0a842c6017b46d21cd3177ebb0f66258dd9237f5608a49e"
     }
   ],
   "commands": [
@@ -95,32 +95,32 @@
     {
       "command": "node --test web/src/ui/prefs.test.js",
       "exit_code": 0,
-      "output_tail": "鉁� theme 榛樿�ゆ繁鑹蹭笖鍙�鏋氫妇 (1.8084ms)\n鉁� theme 鍒囨崲鍦ㄥ弻涓婚�橀棿寰�杩� (0.1277ms)\n鉁� density 涓夌�嶅彇鍊煎潎琚�鎺ュ彈 (0.1633ms)\n鉁� density 闈炴硶鍊煎洖钀� standard (0.1051ms)\n鉁� motion 甯冨皵寮�涓庡叧閮戒繚鐣� (0.1272ms)\n鉁� motion 闈炲竷灏斿洖钀� true (0.0785ms)\n鉁� fallback 瑙ｆ瀽鎹熷潖 JSON 涓� null 鍧囧洖钀介粯璁� (0.7101ms)\n鉁� fallback 鏃� storage 鏃� loadPrefs 涓嶆姏閿欎笖鍥炶惤榛樿�� (0.1332ms)\n鉁� loadPrefs 浠� storage 璇诲彇鍚堟硶 theme (0.1939ms)\n鉁� loadPrefs 閬囨崯鍧� storage 鍐呭�规椂 fallback (0.1457ms)\n鉁� savePrefs 寰�杩斾笖鍙�鍐欒�勮寖鍖栧瓧娈� (0.1649ms)\n鉁� savePrefs 鍦� storage 鎶涢敊鏃堕潤榛橀檷绾т笖涓嶉樆鏂� (0.1174ms)\n鉁� applyPrefs 鍐� data-theme / data-density / data-motion (0.1615ms)\n鉁� applyPrefs 鏃� root 涓嶆姏閿欎笖杩斿洖瑙勮寖鍖栧亸濂斤紙鏃犲洖褰掞級 (0.076ms)\n鈩� tests 14\n鈩� suites 0\n鈩� pass 14\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 120.3728"
+      "output_tail": "鉁� theme 榛樿�ゆ繁鑹蹭笖鍙�鏋氫妇 (1.825ms)\n鉁� theme 鍒囨崲鍦ㄥ弻涓婚�橀棿寰�杩� (0.1024ms)\n鉁� density 涓夌�嶅彇鍊煎潎琚�鎺ュ彈 (0.144ms)\n鉁� density 闈炴硶鍊煎洖钀� standard (0.0866ms)\n鉁� motion 甯冨皵寮�涓庡叧閮戒繚鐣� (0.1114ms)\n鉁� motion 闈炲竷灏斿洖钀� true (0.084ms)\n鉁� fallback 瑙ｆ瀽鎹熷潖 JSON 涓� null 鍧囧洖钀介粯璁� (0.1806ms)\n鉁� fallback 鏃� storage 鏃� loadPrefs 涓嶆姏閿欎笖鍥炶惤榛樿�� (0.1377ms)\n鉁� loadPrefs 浠� storage 璇诲彇鍚堟硶 theme (0.2509ms)\n鉁� loadPrefs 閬囨崯鍧� storage 鍐呭�规椂 fallback (0.2243ms)\n鉁� savePrefs 寰�杩斾笖鍙�鍐欒�勮寖鍖栧瓧娈� (0.2473ms)\n鉁� savePrefs 鍦� storage 鎶涢敊鏃堕潤榛橀檷绾т笖涓嶉樆鏂� (0.1395ms)\n鉁� applyPrefs 鍐� data-theme / data-density / data-motion (0.1576ms)\n鉁� applyPrefs 鏃� root 涓嶆姏閿欎笖杩斿洖瑙勮寖鍖栧亸濂斤紙鏃犲洖褰掞級 (0.0951ms)\n鈩� tests 14\n鈩� suites 0\n鈩� pass 14\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 147.0744"
     },
     {
       "command": "node --test web/src/ai/provider.test.js",
       "exit_code": 0,
-      "output_tail": "鉁� providers 灞曞紑涓烘ā鍨嬮�夐」 (0.6456ms)\n鉁� providers 缂虹渷瀹归敊涓虹┖鍒楄〃 (0.726ms)\n鉁� providers 鐨� key_present 鏄犲皠涓� ready (0.0944ms)\n鉁� active 妯″瀷瑙ｆ瀽涓哄彲璇绘爣绛� (0.0991ms)\n鉁� active 鏈�鐭ユā鍨嬪洖閫�涓哄師濮� id (0.0965ms)\n鉁� active 鍒囨崲杞借嵎榛樿�ゅ満鏅�涓� summary (0.1684ms)\n鉁� active 鍒囨崲杞借嵎淇濈暀鏄惧紡鍦烘櫙 (0.0884ms)\n鉁� active 鍒囨崲缂轰緵搴斿晢鏃舵嫆缁� (0.2724ms)\n鉁� active 鍒囨崲缂烘ā鍨嬫椂鎷掔粷 (0.127ms)\n鉁� degraded 涓虹湡鏃舵爣娉ㄨ�勫垯寮忛檷绾� (0.1297ms)\n鉁� degraded 涓哄亣鏃舵爣娉� AI 鎽樿�� (0.0626ms)\n鉁� 鍥涚被闄嶇骇鍘熷洜鍧囨湁鍙�璇绘枃妗� (0.0607ms)\n鉁� 鎸囨爣鏍煎紡鍖栦负鐧惧垎姣斾笌姣�绉� (0.1712ms)\n鉁� 闆惰皟鐢ㄦ椂鎸囨爣涓嶄骇鐢� NaN (0.1034ms)\n鈩� tests 14\n鈩� suites 0\n鈩� pass 14\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 99.4273"
+      "output_tail": "鉁� providers 灞曞紑涓烘ā鍨嬮�夐」 (0.6534ms)\n鉁� providers 缂虹渷瀹归敊涓虹┖鍒楄〃 (0.3814ms)\n鉁� providers 鐨� key_present 鏄犲皠涓� ready (0.0978ms)\n鉁� active 妯″瀷瑙ｆ瀽涓哄彲璇绘爣绛� (0.1086ms)\n鉁� active 鏈�鐭ユā鍨嬪洖閫�涓哄師濮� id (0.097ms)\n鉁� active 鍒囨崲杞借嵎榛樿�ゅ満鏅�涓� summary (0.1597ms)\n鉁� active 鍒囨崲杞借嵎淇濈暀鏄惧紡鍦烘櫙 (0.0979ms)\n鉁� active 鍒囨崲缂轰緵搴斿晢鏃舵嫆缁� (0.2902ms)\n鉁� active 鍒囨崲缂烘ā鍨嬫椂鎷掔粷 (0.1617ms)\n鉁� degraded 涓虹湡鏃舵爣娉ㄨ�勫垯寮忛檷绾� (0.2097ms)\n鉁� degraded 涓哄亣鏃舵爣娉� AI 鎽樿�� (0.1159ms)\n鉁� 鍥涚被闄嶇骇鍘熷洜鍧囨湁鍙�璇绘枃妗� (0.0702ms)\n鉁� 鎸囨爣鏍煎紡鍖栦负鐧惧垎姣斾笌姣�绉� (0.1255ms)\n鉁� 闆惰皟鐢ㄦ椂鎸囨爣涓嶄骇鐢� NaN (0.1046ms)\n鈩� tests 14\n鈩� suites 0\n鈩� pass 14\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 107.6341"
     },
     {
       "command": "node --test web/src/archive/filter.test.js",
       "exit_code": 0,
-      "output_tail": "鉁� ARCHIVE_STATUSES 绮剧‘涓� confirmed/dead (0.9166ms)\n鉁� isArchived 鍙�鎸� status 鍒ゅ畾锛屽紓甯告�佷粛灞炴椿璺� (0.5436ms)\n鉁� filterMessages 榛樿�� \"active\" 瑙嗗浘鍙�鏄剧ず娲昏穬娑堟伅 (0.1576ms)\n鉁� filterMessages \"archive\" 瑙嗗浘鍙�鏄剧ず confirmed/dead (0.0903ms)\n鉁� 娲昏穬涓庡綊妗ｄ簰鏂ヤ笖骞堕泦瑕嗙洊鍏ㄩ儴娑堟伅 (0.1361ms)\n鉁� occurred_at 鏃堕棿闂�鍖洪棿锛氬崟鏃ヨ竟鐣屽懡涓� (0.102ms)\n鉁� 鏃堕棿鑼冨洿璺ㄥぉ鍛戒腑涓庣┖缁撴灉 (0.1126ms)\n鉁� 鏃堕棿杈圭晫鍙�璁句竴绔�涓庢湭鐭� occurred_at 鎺掗櫎 (0.1284ms)\n鉁� 鍏抽敭璇嶇瓫閫夊�嶇敤 content_text (0.1723ms)\n鉁� status/platform 涓庤�嗗浘缁勫悎绛涢�� (0.1824ms)\n鉁� 闈炴硶 view 涓庣┖鏁扮粍 / 缂哄瓧娈靛�归敊 (0.114ms)\n鉁� inTimeRange 闂�鍖洪棿璇�涔夌嫭绔嬪彲娴� (0.0584ms)\n鈩� tests 12\n鈩� suites 0\n鈩� pass 12\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 98.2213"
+      "output_tail": "鉁� ARCHIVE_STATUSES 绮剧‘涓� confirmed/dead (0.9595ms)\n鉁� isArchived 鍙�鎸� status 鍒ゅ畾锛屽紓甯告�佷粛灞炴椿璺� (0.6074ms)\n鉁� filterMessages 榛樿�� \"active\" 瑙嗗浘鍙�鏄剧ず娲昏穬娑堟伅 (0.1691ms)\n鉁� filterMessages \"archive\" 瑙嗗浘鍙�鏄剧ず confirmed/dead (0.0977ms)\n鉁� 娲昏穬涓庡綊妗ｄ簰鏂ヤ笖骞堕泦瑕嗙洊鍏ㄩ儴娑堟伅 (0.1612ms)\n鉁� occurred_at 鏃堕棿闂�鍖洪棿锛氬崟鏃ヨ竟鐣屽懡涓� (0.0887ms)\n鉁� 鏃堕棿鑼冨洿璺ㄥぉ鍛戒腑涓庣┖缁撴灉 (0.1045ms)\n鉁� 鏃堕棿杈圭晫鍙�璁句竴绔�涓庢湭鐭� occurred_at 鎺掗櫎 (0.1572ms)\n鉁� 鍏抽敭璇嶇瓫閫夊�嶇敤 content_text (0.1763ms)\n鉁� status/platform 涓庤�嗗浘缁勫悎绛涢�� (0.1819ms)\n鉁� 闈炴硶 view 涓庣┖鏁扮粍 / 缂哄瓧娈靛�归敊 (0.1166ms)\n鉁� inTimeRange 闂�鍖洪棿璇�涔夌嫭绔嬪彲娴� (0.0642ms)\n鈩� tests 12\n鈩� suites 0\n鈩� pass 12\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 107.1392"
     },
     {
       "command": "node --test web/src/notify/desktop.test.js",
       "exit_code": 0,
-      "output_tail": "(node:284948) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n鉁� notifyFromEvent: message.created 瑙﹀彂鏂版秷鎭�鎻愰啋 (0.7386ms)\n鉁� notifyFromEvent: message.send_failed 瑙﹀彂澶辫触鎻愰啋 (0.5599ms)\n鉁� notifyFromEvent: message.status_changed 瑙﹀彂寰呭洖鎵ф彁閱� (0.0774ms)\n鉁� prefs: 鍏抽棴鏌愪竴绫诲悗涓嶉�氱煡涓斾笉褰卞搷鍏朵粬绫� (0.219ms)\n鉁� denied: 鏉冮檺鎷掔粷浼橀泤闄嶇骇锛屼笉璋冪敤閫氱煡鏋勯�犲櫒 (0.1107ms)\n鉁� default: 鏈�鍦ㄤ簨浠跺洖璋冧腑涓诲姩鐢宠�锋潈闄愶紝璧伴檷绾� (0.1285ms)\n鉁� permissionOf: 缂哄皯娴忚�堝櫒 Notification API 鏃舵寜 denied 澶勭悊 (0.0785ms)\n鉁� badge: updateBadge 绱�鍔犱笌娓呴浂 (0.1344ms)\n鉁� badge: 鏉冮檺闄嶇骇鏃惰�掓爣浠嶇敓鏁堬紝markRead 娓呴浂 (0.1947ms)\n鉁� prefs: setPref 鍙�鎺ュ彈宸茬煡绫诲瀷涓斿己鍒跺竷灏� (0.1546ms)\n鉁� prefs: localStorage 璇诲啓涓庨潪娉曞�煎洖閫� (1.0053ms)\n鉁� 鏈�鐭ヤ簨浠朵笌濂戠害浜嬩欢鏄犲皠涓�鑷� (0.0739ms)\n鈩� tests 12\n鈩� suites 0\n鈩� pass 12\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 99.3341"
+      "output_tail": "(node:327396) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n鉁� notifyFromEvent: message.created 瑙﹀彂鏂版秷鎭�鎻愰啋 (0.988ms)\n鉁� notifyFromEvent: message.send_failed 瑙﹀彂澶辫触鎻愰啋 (0.6759ms)\n鉁� notifyFromEvent: message.status_changed 瑙﹀彂寰呭洖鎵ф彁閱� (0.1428ms)\n鉁� prefs: 鍏抽棴鏌愪竴绫诲悗涓嶉�氱煡涓斾笉褰卞搷鍏朵粬绫� (0.4356ms)\n鉁� denied: 鏉冮檺鎷掔粷浼橀泤闄嶇骇锛屼笉璋冪敤閫氱煡鏋勯�犲櫒 (0.1284ms)\n鉁� default: 鏈�鍦ㄤ簨浠跺洖璋冧腑涓诲姩鐢宠�锋潈闄愶紝璧伴檷绾� (0.1467ms)\n鉁� permissionOf: 缂哄皯娴忚�堝櫒 Notification API 鏃舵寜 denied 澶勭悊 (0.0922ms)\n鉁� badge: updateBadge 绱�鍔犱笌娓呴浂 (0.1599ms)\n鉁� badge: 鏉冮檺闄嶇骇鏃惰�掓爣浠嶇敓鏁堬紝markRead 娓呴浂 (0.2548ms)\n鉁� prefs: setPref 鍙�鎺ュ彈宸茬煡绫诲瀷涓斿己鍒跺竷灏� (0.236ms)\n鉁� prefs: localStorage 璇诲啓涓庨潪娉曞�煎洖閫� (0.8004ms)\n鉁� 鏈�鐭ヤ簨浠朵笌濂戠害浜嬩欢鏄犲皠涓�鑷� (0.0826ms)\n鈩� tests 12\n鈩� suites 0\n鈩� pass 12\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 121.7418"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-17 18:12:24,672 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-17 18:12:24,672 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-17 18:12:24,704 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-17 18:12:24,704 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 0.854s\n\nOK"
+      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-17 19:14:17,909 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-17 19:14:17,909 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-17 19:14:17,940 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-17 19:14:17,940 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 0.838s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 2.836s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.318s\n\nOK"
     }
   ],
   "errors": []

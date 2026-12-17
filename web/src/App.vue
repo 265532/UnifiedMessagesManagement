@@ -95,13 +95,20 @@ function selectView(view) {
   if (window.innerWidth < 1024) railOpen.value = false;
 }
 
-// 点选消息后补拉详情（带 status_history），让上下文时间线有真实数据；失败不影响本地已选状态。
-function selectMessage(messageId) {
-  apply({ type: "select", messageId });
-  if (window.innerWidth < 1024) railOpen.value = false;
+// 详情补拉：列表与 WS 事件里的消息不含 status_history；补拉详情后时间线才完整。
+// 失败不影响本地已选状态，也不阻断后续事件。
+function hydrateSelected(messageId) {
+  if (messageId === null || messageId === undefined) return;
   client.getMessage(messageId)
     .then((detail) => apply({ type: "message.upsert", message: detail }))
     .catch(() => {});
+}
+
+// 点选消息后补拉详情（带 status_history），让上下文时间线有真实数据。
+function selectMessage(messageId) {
+  apply({ type: "select", messageId });
+  if (window.innerWidth < 1024) railOpen.value = false;
+  hydrateSelected(messageId);
 }
 
 function runPalette(command) {
@@ -124,7 +131,9 @@ function onKeydown(event) {
 function upsertFromEvent(event) {
   handleNotifyEvent(event);
   const message = event.data && event.data.message;
-  if (message) apply({ type: "message.upsert", message });
+  if (!message) return;
+  apply({ type: "message.upsert", message });
+  if (state.selectedId === message.message_id) hydrateSelected(message.message_id);
 }
 
 async function refresh() {
@@ -133,6 +142,7 @@ async function refresh() {
     const [page, todos] = await Promise.all([client.listMessages(), client.listTodos()]);
     apply({ type: "messages.set", messages: page.items || [] });
     apply({ type: "todos.set", todos: todos.items || [] });
+    if (state.selectedId !== null && state.selectedId !== undefined) hydrateSelected(state.selectedId);
   } catch (error) {
     apply({ type: "load.error", error: String(error) });
   }

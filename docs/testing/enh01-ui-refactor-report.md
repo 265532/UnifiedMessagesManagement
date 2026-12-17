@@ -18,7 +18,7 @@
 | 证据 JSON | .harness/evidence/ENH-01/enh-ui.json |
 | 本报告 | docs/testing/enh01-ui-refactor-report.md |
 
-证据 JSON 自身 SHA-256：`b3280d930549f52d5f52e0f3c73dc4bf389a9e0024f61c829061089f53f5d60a`
+证据 JSON 自身 SHA-256：`7322a5a63cc0c98248a599a6e1116f1fe5a966039d1a3c8fac1702f41a2bdcec`
 
 ## 2. 命令与退出码（全部实跑）
 

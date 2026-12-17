@@ -13,6 +13,7 @@
 - **证据重绑**：`enh-ui.json` 更新 styles/app/workbench/reply/design 哈希与生成时间；报告 evidence sha → `b3280d93…`；`archive-view.json` component 哈希 → `e29caf8c…`；报告 sha → `dcfe4d6e…`；design.md/report/prod05-report 增补第二轮说明。
 - **级联（如实）**：`verify IM-05` 首跑失败 → 级联失效 9 个下游（IM-06、QA-03、ENH-01、DP-01、CL-01、QA-04、DP-02、DP-03、CL-03）→ 25/38；`verify PROD-05`、`verify PROD-06` 失败 → 23/38；`gate G3/G4/G5/G7` 失败归档后 validate 0。依序重验 12 项全部 exit 0：IM-05→IM-06→CL-01→DP-01→DP-02(human 廖俊健)→DP-03→CL-03→QA-03→QA-04(human)→PROD-05→PROD-06→ENH-01；重闭 G3、G4(human)、G5(human)、G7(human)。**35/38 不变**。
 - **验证与提交**：`validate` 0、`ci` 0（141s）；`pre-commit` 通过后本地提交（提交见 `git log -1`），未 push。
+- **CL-02 录屏前修复（19:10）**：点选后 `status_history` 仅存于详情；refresh 的 `messages.set` 与 WS `message.upsert` 会丢时间线（实测变为 0 条）。App.vue 新增 `hydrateSelected`，在 select/refresh/选中消息的 WS 事件后补拉详情；实测 confirmed 后时间线 8 条。App.vue 哈希变更触发 10 项级联（IM-05→…→ENH-01）再次重验，G3/G4/G5 重闭（G4/G5 廖俊健签署），35/38。
 
 **唯一推荐下一动作**：**CL-02 演示录屏**（5~8 分钟单一闭环，due **12-19**，`human_required=true`）→ **CL-04 模拟答辩与本地兜底**（due **12-20**，人工，依赖 CL-02+CL-03）。录屏前人工确认：PROD-03 通知权限弹窗、PROD-05 非空归档路径、PROD-06 摘要生成与真实供应商账号/选型评测（Owner 另行授权）。决赛硬截止 12-20；IM-07 可选不阻断。
 
