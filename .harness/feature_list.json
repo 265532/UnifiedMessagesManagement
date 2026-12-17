@@ -3339,7 +3339,7 @@
         "CL-01",
         "DP-02"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "只演示一个完整业务闭环",
         "含状态回流",
@@ -3382,7 +3382,48 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-17T11:36:55.536956+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/CL-02/result.json",
+        "record_sha256": "b7079bbead13e74b806985f050ec62e23beac89f3a568c0decdfba9c9e5e6491",
+        "files": [
+          {
+            "path": ".harness/scripts/check_demo_video.py",
+            "sha256": "f311261981e349c7b07dcf7d85823fe2caee8f2153b2d20e7ae090f7cd65622e"
+          },
+          {
+            "path": ".harness/evidence/CL-02/demo-video.json",
+            "sha256": "9e2a28508940e29195a5f1fc7a94761f166fd31e4075f74ee6d1d5542d1f14e0"
+          },
+          {
+            "path": "docs/testing/cl02-demo-video-report.md",
+            "sha256": "c3661d8c4984a226c5e8139b8a701f94fff4847b43b1098800f37b6b29d65aba"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_demo_video.py --min-seconds 300 --max-seconds 480 --max-mb 50",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "CL-03",

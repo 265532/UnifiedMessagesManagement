@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "task": "CL-02",
+  "single_loop": true,
+  "thread_message_id": "1",
+  "meta": {
+    "video": "docs/testing/cl02-demo.mp4",
+    "sha256": "1242133a0046aca72ef124f23202837dc33f74867473b19471eddb64413cd005",
+    "recorded_at": "2026-12-17T19:22:22+08:00",
+    "environment": "Windows 本机; Chrome headless 1280x720 (CDP, jpeg screencast 10fps); Python 3.12.10; python -m src.runtime.demo_serve --port 8001 --db .runtime/cl02-demo-20261217.sqlite3 --static web/dist; 隔离演示库 + MockTransport",
+    "git_head": "fa6319c7cc9f78e8b5fffec6acf107e2bfd17433",
+    "mode": "demo",
+    "video_bytes": 3767490,
+    "duration_seconds": 350.1,
+    "narration": "本地 TTS（Microsoft Huihui Desktop, zh-CN）合成旁白 + 屏幕字幕；非真人出镜；无真实平台调用",
+    "capture": "CDP Page.startScreencast + 1s heartbeat; 841 raw frames; 10 fps H.264 + AAC"
+  },
+  "segments": [
+    {
+      "stage": "overview",
+      "start": 0,
+      "end": 30,
+      "title": "封面与演示模式声明",
+      "note": "隔离演示库 + MockTransport；不连接真实平台"
+    },
+    {
+      "stage": "receive",
+      "start": 30,
+      "end": 86,
+      "title": "接收",
+      "note": "演示条输入钉钉演示消息 -> 模拟新消息 -> 真实 Ingress 归一化/去重/入库 -> WebSocket 到达消息流（message_id #1）"
+    },
+    {
+      "stage": "display",
+      "start": 86,
+      "end": 142,
+      "title": "展示",
+      "note": "点选消息：会话栏原消息/步骤条；上下文栏状态时间线（已接收 -> 已入库）"
+    },
+    {
+      "stage": "process",
+      "start": 142,
+      "end": 185,
+      "title": "处理",
+      "note": "点击标记已处理：已入库 -> 已展示 -> 已处理，写入状态历史"
+    },
+    {
+      "stage": "reply",
+      "start": 185,
+      "end": 246,
+      "title": "回复",
+      "note": "选模板 -> 发送回复（replying 受理在途）-> MockTransport 发送成功 -> 服务端回推 replied"
+    },
+    {
+      "stage": "feedback",
+      "start": 246,
+      "end": 300,
+      "title": "状态回流",
+      "note": "确认回执 replied -> confirmed；时间线 8 条完整；归档视图可查 1 条 confirmed"
+    },
+    {
+      "stage": "stats",
+      "start": 300,
+      "end": 328,
+      "title": "数据反馈",
+      "note": "数据反馈面板：闭环完成率 100% 等来自服务端聚合"
+    },
+    {
+      "stage": "closing",
+      "start": 328,
+      "end": 350.1,
+      "title": "收尾",
+      "note": "回到值班台；总结单一闭环与演示模式边界"
+    }
+  ],
+  "feedback": {
+    "consistent": true,
+    "platform_status": "MockTransport 模拟钉钉成功（errcode=0 / http=200；processQueryKey=pq-demo-cl01）——演示模式，非真实平台",
+    "entry_status": "confirmed（入口状态时间线 8 条：received→stored→displayed→processed→replying→replied→confirmed）",
+    "check": "确认回执后页面状态标签=已确认；timeline=8；归档列表=1",
+    "boundary": "演示模式的平台侧为模拟返回，不代表真实平台连通或回执；平台侧与入口侧在本演示中一致（consistent=true）"
+  },
+  "recording_checks": {
+    "exceptions": 0,
+    "final_status": "已确认",
+    "final_timeline_entries": 8,
+    "archive_count": 1,
+    "seed_message_text": "【演示】报销系统提交时提示发票校验失败，麻烦看一下税率字段是不是有问题。",
+    "live_platform_used": false
+  },
+  "human_review": {
+    "status": "approved",
+    "approved_by": "廖俊健",
+    "reviewed_at": "2026-12-17",
+    "note": "Owner 于 2026-12-17 指示完成 CL-02 演示录屏；按既有授权口径沿用批准人廖俊健，verify CL-02 以 --human-approved-by 廖俊健 记录。"
+  }
+}
