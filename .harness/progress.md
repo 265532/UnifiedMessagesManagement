@@ -4,7 +4,19 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-17 文档同步完成：README 触发 16 项级联重验并恢复 35/38；G0–G4、G7 闭，G5 4/5、G6 2/4）
+## 当前交接（2026-12-17 傍晚：按设计稿 UI 第二轮打磨完成；12 项级联重验恢复 35/38，G0–G4、G7 闭，G5 4/5、G6 2/4）
+
+- **Owner 指示（2026-12-17 17:48）**：用户「接下来帮我完善UI吧，按照之前的设计图」。范围/签署确认问题等待 10 分钟超时未获回复；按该指示与上一轮明确口径（批准人沿用廖俊健）继续，人工项 QA-04、DP-02 与人工门禁 G4/G5/G7 均沿用廖俊健签署。**未 push**。
+- **设计依据与实现**：`docs/design/ui/duty-console-preview.html` / `preview-console-*.png`。改 `web/src/App.vue`、`styles.css`、8 个界面组件（MessageWorkbench、ConversationReply、StatusTimeline、TodoCenter、FailureCenter、StatsPanel、DemoControls、LoginView），新增 `web/src/components/UiIcon.vue`、`CommandPalette.vue`；未新增依赖、未改 `web/package.json`、未改契约/后端。
+- **UI 内容**：品牌顶栏 + Ctrl K 命令面板（消息/视图/主题，↑↓ Enter Esc）+ 连接药丸/未读铃/头像/主题/上下文/退出；rail 5 项带图标；统一工具栏（活跃/归档、搜索、状态、平台、排序、归档日期、重置 + 密度/动效/刷新，MessageWorkbench Teleport 到 `#console-toolbar`）；消息卡片（选中态、平台药丸、时间、三行截断、状态、会话、摘要）；会话步骤条/模板/字数/幂等键/回执确认/重试；点选消息时 GET 详情补 status_history；时间线 + 11 态图；待办 tab 卡片；异常 KPI；统计环/漏斗/建议；登录 hero；演示条上移；上下文 AI 面板（Teleport）。
+- **验证**：`npm run build` 0（29 modules）、`npm run lint` 0、`node --test` 52/52；headless Chrome/CDP 1280×720（隔离演示库 `.runtime/ui-demo-20261217.sqlite3`）：登录→注入 6 条→点选→待办/状态回流/异常/数据反馈→命令面板过滤→退出，`Runtime.exceptionThrown` 0、无横向溢出；check_web 8/8、check_enh_ui 8/8、check_prod_archive_view 8/8、check_prod_ai_provider 8/8、check_prod_desktop_notify 8/8、check_cl01 8/8。截图见 `docs/design/ui/implemented-*.png`（演示数据）。
+- **证据重绑**：`enh-ui.json` 更新 styles/app/workbench/reply/design 哈希与生成时间；报告 evidence sha → `b3280d93…`；`archive-view.json` component 哈希 → `e29caf8c…`；报告 sha → `dcfe4d6e…`；design.md/report/prod05-report 增补第二轮说明。
+- **级联（如实）**：`verify IM-05` 首跑失败 → 级联失效 9 个下游（IM-06、QA-03、ENH-01、DP-01、CL-01、QA-04、DP-02、DP-03、CL-03）→ 25/38；`verify PROD-05`、`verify PROD-06` 失败 → 23/38；`gate G3/G4/G5/G7` 失败归档后 validate 0。依序重验 12 项全部 exit 0：IM-05→IM-06→CL-01→DP-01→DP-02(human 廖俊健)→DP-03→CL-03→QA-03→QA-04(human)→PROD-05→PROD-06→ENH-01；重闭 G3、G4(human)、G5(human)、G7(human)。**35/38 不变**。
+- **验证与提交**：`validate` 0、`ci` 0（141s）；`pre-commit` 通过后本地提交（提交见 `git log -1`），未 push。
+
+**唯一推荐下一动作**：**CL-02 演示录屏**（5~8 分钟单一闭环，due **12-19**，`human_required=true`）→ **CL-04 模拟答辩与本地兜底**（due **12-20**，人工，依赖 CL-02+CL-03）。录屏前人工确认：PROD-03 通知权限弹窗、PROD-05 非空归档路径、PROD-06 摘要生成与真实供应商账号/选型评测（Owner 另行授权）。决赛硬截止 12-20；IM-07 可选不阻断。
+
+### 历史交接（2026-12-17 文档同步：README 触发 16 项级联重验并恢复 35/38；已由顶部 UI 打磨条目接续）
 
 - **Owner 授权（2026-12-17）**：用户回复「同步文档」，并在确认问题中选「完整同步，批准人沿用廖俊健」——授权改 README/PROJECT_CONTEXT/.harness README/决赛文档与报告，接受 README 的 IM-01 级联重验，人工任务与 G4/G5 重闭沿用批准人廖俊健。**未 push**。
 - **同步内容（事实基线 35/38）**：`README.md`「当前状态」改为 35/38 快照；`PROJECT_CONTEXT.md` §2/§3/§7/§8 刷新；`.harness/README.md` 状态导航改为 35/38；`docs/final/决赛完整文档.md` 升 **2.4**（版本头 2.0→2.4、34/38→35/38；门禁表述统一为 G0–G4、G7 闭 / G5 已过门 4/5；补记 10:35–10:48 真机只读联调、10:49 写请求日志与 2 处样式修复后的 ENH-01 重验）；6 页 / **12306 字符** / **535572 字节**，md sha256 `0afe9daa…`、pdf sha256 `b26d03d6…`、final-doc.json sha256 `4f172a6f…`。

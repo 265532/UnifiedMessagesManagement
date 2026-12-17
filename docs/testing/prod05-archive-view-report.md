@@ -13,6 +13,8 @@
 
 PROD-05 首轮实现只改 `web/src/components/MessageWorkbench.vue`、`web/src/archive/`、`web/src/styles.css` 与文档/证据，未触碰 IM-05 的文件证据清单。**2026-12-16 晚 PROD-06 按 ADR-0004 在同一组件挂载 AI 面板**，组件字节变化使本任务证据哈希漂移，已按治理归档失败记录并重新验证：归档判定、三类筛选与时间闭区间逻辑**零改动**，重算的四个场景命中数（活跃 3 / 归档 2 / 归档+平台 1 / 归档+关键词 1）与首轮完全一致，证据 JSON 已重新绑定当前字节。本次重验仍是离线单测，不是真机浏览器实测。
 
-证据 JSON SHA-256：c4ee0de91b2a654b20c2a78f24433d9b51fcf370325912870e36556002949466
+证据 JSON SHA-256：dcfe4d6e78be482e21744c1cf2daafd2a86caf06faacb407f6e8a3f0f9b41809
 
 验证器实跑：`python .harness/scripts/check_prod_archive_view.py` 退出码 0，8/8 项通过。
+
+2026-12-17 设计稿打磨复验：MessageWorkbench 外观与工具栏位置调整（工具栏 Teleport 至三栏之上），归档/活跃互斥、filterMessages 语义与 12 项离线单测未变；组件与证据 SHA-256 已重绑，检查器 8/8。

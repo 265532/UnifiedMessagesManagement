@@ -1,13 +1,17 @@
 <script setup>
-import { computed, ref } from "vue";
+// 消息流：工具栏按设计稿上移到三栏之上（Teleport 到 App 的统一工具栏），消息卡片 + 排序。
+// 归档逻辑复用 PROD-05 的 filterMessages（活跃/归档互斥、occurred_at 闭区间）。
+import { computed, onMounted, ref } from "vue";
 import { STATUS_LABELS } from "../store/state.js";
 import { ARCHIVE_STATUSES, filterMessages, isArchived } from "../archive/filter.js";
 import AiProviderPanel from "./AiProviderPanel.vue";
+import UiIcon from "./UiIcon.vue";
 
 const props = defineProps({
   messages: { type: Array, default: () => [] },
   loading: Boolean,
   client: Object,
+  selectedId: { type: [Number, String], default: null },
 });
 const emit = defineEmits(["select"]);
 const keyword = ref("");
@@ -17,15 +21,32 @@ const platformFilter = ref("all");
 const view = ref("active");
 const from = ref("");
 const to = ref("");
+const sort = ref("newest");
+const summaryTarget = ref(null);
+// Teleport 目标在 App 的稍后位置渲染；挂载完成后再传送，避免目标尚未存在。
+const ready = ref(false);
+onMounted(() => { ready.value = true; });
 
-const filtered = computed(() => filterMessages(props.messages, {
-  keyword: keyword.value,
-  status: statusFilter.value,
-  platform: platformFilter.value,
-  view: view.value,
-  from: from.value,
-  to: to.value,
-}));
+const PRIORITY = { send_failed: 0, dead: 1, parse_failed: 2, stored: 3, displayed: 4, processed: 5, replying: 6, replied: 7, confirmed: 8, ignored: 9 };
+
+const filtered = computed(() => {
+  const rows = filterMessages(props.messages, {
+    keyword: keyword.value,
+    status: statusFilter.value,
+    platform: platformFilter.value,
+    view: view.value,
+    from: from.value,
+    to: to.value,
+  });
+  if (sort.value === "priority") {
+    return [...rows].sort((a, b) => (PRIORITY[a.status] ?? 99) - (PRIORITY[b.status] ?? 99));
+  }
+  if (sort.value === "platform") {
+    return [...rows].sort((a, b) => String(a.platform).localeCompare(String(b.platform)));
+  }
+  const direction = sort.value === "oldest" ? 1 : -1;
+  return [...rows].sort((a, b) => String(a.occurred_at || "").localeCompare(String(b.occurred_at || "")) * direction);
+});
 const activeMessages = computed(() => (props.messages || []).filter((item) => item && !isArchived(item)));
 
 const metrics = computed(() => ({
@@ -39,59 +60,97 @@ const metrics = computed(() => ({
 function toggleView() {
   view.value = view.value === "archive" ? "active" : "archive";
 }
-
-// PROD-06：摘要目标消息，供 AI 面板按 message_id 生成并回溯原文。
-const summaryTarget = ref(null);
+function resetFilters() {
+  keyword.value = "";
+  statusFilter.value = "all";
+  platformFilter.value = "all";
+  sort.value = "newest";
+  from.value = "";
+  to.value = "";
+}
+function shortTime(raw) {
+  if (!raw) return "";
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return String(raw).slice(0, 16);
+  return date.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+function platformName(platform) { return platform === "feishu" ? "飞书" : platform === "dingtalk" ? "钉钉" : platform; }
 </script>
 
 <template>
-  <section class="card">
-    <h2>统一消息流</h2>
-    <div class="metrics">
-      <div class="metric"><span class="muted">未处理</span><strong>{{ metrics.unprocessed }}</strong></div>
-      <div class="metric"><span class="muted">活跃消息</span><strong>{{ metrics.today }}</strong></div>
-      <div class="metric"><span class="muted">待回执</span><strong>{{ metrics.pendingReceipt }}</strong></div>
-      <div class="metric"><span class="muted">异常</span><strong>{{ metrics.failures }}</strong></div>
-      <div class="metric"><span class="muted">归档</span><strong>{{ metrics.archived }}</strong></div>
+  <Teleport v-if="ready" to="#console-toolbar-slot">
+    <div class="tb-seg" role="group" aria-label="活跃与归档视图">
+      <button type="button" :class="{ on: view === 'active' }" :aria-pressed="view === 'active'" @click="view = 'active'">活跃</button>
+      <button type="button" :class="{ on: view === 'archive' }" :aria-pressed="view === 'archive'" :title="view === 'active' ? '查看归档' : '返回工作台'" @click="toggleView">归档</button>
     </div>
-    <div class="row">
-      <input v-model="keyword" placeholder="搜索消息内容" aria-label="搜索消息内容" />
-      <select v-model="statusFilter" aria-label="状态筛选">
-        <option value="all">全部状态</option>
-        <option v-for="(label, key) in STATUS_LABELS" :key="key" :value="key">{{ label }}</option>
-      </select>
-      <select v-model="platformFilter" aria-label="平台筛选">
-        <option value="all">全部平台</option>
-        <option value="feishu">飞书</option>
-        <option value="dingtalk">钉钉</option>
-      </select>
-      <button type="button" class="archive-toggle" @click="toggleView">
-        {{ view === "archive" ? "返回工作台" : "查看归档" }}
-      </button>
+    <div class="tb-search">
+      <UiIcon name="search" :size="14" />
+      <input v-model="keyword" aria-label="搜索消息内容" placeholder="搜索内容 / 发送人 / 会话" />
     </div>
-    <div v-if="view === 'archive'" class="row archive-range">
-      <label>起始日期 <input v-model="from" type="date" aria-label="归档起始日期" /></label>
-      <label>结束日期 <input v-model="to" type="date" aria-label="归档结束日期" /></label>
-      <span class="muted">归档状态：confirmed / dead（{{ ARCHIVE_STATUSES.length }} 类），时间为 occurred_at 闭区间</span>
-    </div>
-    <p v-if="loading" class="muted">正在加载…</p>
-    <p v-else-if="filtered.length === 0" class="muted">
-      {{ view === "archive" ? "该时间范围内没有归档消息（空态）" : "当前没有活跃消息（空态）" }}
-    </p>
-    <ul v-else class="list">
-      <li v-for="item in filtered" :key="item.message_id" @click="emit('select', item.message_id)">
-        <span class="tag">{{ item.platform }}</span>
+    <select v-model="statusFilter" class="tb-select" aria-label="状态筛选">
+      <option value="all">全部状态</option>
+      <option v-for="(label, key) in STATUS_LABELS" :key="key" :value="key">{{ label }}</option>
+    </select>
+    <select v-model="platformFilter" class="tb-select" aria-label="平台筛选">
+      <option value="all">全部平台</option>
+      <option value="feishu">飞书</option>
+      <option value="dingtalk">钉钉</option>
+    </select>
+    <select v-model="sort" class="tb-select" aria-label="排序">
+      <option value="newest">时间 ↓ 最新</option>
+      <option value="oldest">时间 ↑ 最早</option>
+      <option value="priority">按状态优先级</option>
+      <option value="platform">按平台</option>
+    </select>
+    <template v-if="view === 'archive'">
+      <input v-model="from" class="tb-date" type="date" aria-label="归档起始日期" />
+      <span class="tb-arrow">→</span>
+      <input v-model="to" class="tb-date" type="date" aria-label="归档结束日期" />
+    </template>
+    <button type="button" class="tb-btn ghost" @click="resetFilters">重置</button>
+  </Teleport>
+
+  <div class="stream-meta">
+    <span>未处理 <b>{{ metrics.unprocessed }}</b></span>
+    <span>待回执 <b>{{ metrics.pendingReceipt }}</b></span>
+    <span>异常 <b>{{ metrics.failures }}</b></span>
+    <span>归档 <b>{{ metrics.archived }}</b></span>
+    <span class="muted">{{ view === "archive" ? "归档：confirmed / dead" : "活跃消息" }}</span>
+  </div>
+
+  <p v-if="loading" class="muted loading-line">正在加载…</p>
+  <div v-else-if="filtered.length === 0" class="empty-state">
+    <UiIcon name="inbox" :size="28" />
+    <p class="muted">{{ view === "archive" ? "该时间范围内没有归档消息（空态）" : "当前没有活跃消息（空态）" }}</p>
+    <p class="muted small">尝试调整搜索或筛选条件</p>
+  </div>
+  <ul v-else class="msg-list">
+    <li
+      v-for="item in filtered"
+      :key="item.message_id"
+      :class="{ selected: props.selectedId === item.message_id }"
+      @click="emit('select', item.message_id)"
+    >
+      <div class="msg-top">
+        <span class="plat-tag" :class="item.platform">{{ platformName(item.platform) }}</span>
+        <strong class="msg-sender">{{ item.sender_name || "未知发送人" }}</strong>
+        <span class="msg-time">{{ shortTime(item.occurred_at) }}</span>
+      </div>
+      <p class="msg-text">{{ item.content_text }}</p>
+      <div class="msg-foot">
         <span class="tag" :class="item.status">{{ STATUS_LABELS[item.status] || item.status }}</span>
-        <span>{{ item.sender_name || item.sender_platform_user_id }}</span>
-        <span class="muted">{{ item.content_text }}</span>
-        <span v-if="view === 'archive'" class="muted">{{ item.occurred_at }}</span>
+        <span class="msg-conv muted">{{ (item.conversation && item.conversation.title) || "—" }}</span>
+        <span class="mono muted">#{{ item.message_id }}</span>
         <button type="button" class="link" @click.stop="summaryTarget = item.message_id">摘要</button>
-      </li>
-    </ul>
-  </section>
-  <AiProviderPanel
-    :client="client"
-    :message-id="summaryTarget"
-    @select="emit('select', $event)"
-  />
+      </div>
+    </li>
+  </ul>
+
+  <Teleport v-if="ready" to="#context-ai">
+    <AiProviderPanel
+      :client="client"
+      :message-id="summaryTarget"
+      @select="emit('select', $event)"
+    />
+  </Teleport>
 </template>

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-05",
-  "verified_at": "2026-12-16T12:19:50.600292+00:00",
-  "git_head": "fd475cddc41e14a901ca4a1fdcf53cf0b9061f4e",
+  "verified_at": "2026-12-17T10:12:00.221960+00:00",
+  "git_head": "cd08a3f917fd834b15a0694e2577b1c9814b01c8",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -24,15 +24,15 @@
     },
     {
       "path": "web/src/components/MessageWorkbench.vue",
-      "sha256": "ae9e7048eb98a2df2cdcd79db5494f5d48ee7733ddb3aaabaa352ad3b95b7a32"
+      "sha256": "e29caf8c2cd86898efb571255553a607fe31e09539fdcd24ae31bcca5151eeb2"
     },
     {
       "path": ".harness/evidence/PROD-05/archive-view.json",
-      "sha256": "c4ee0de91b2a654b20c2a78f24433d9b51fcf370325912870e36556002949466"
+      "sha256": "dcfe4d6e78be482e21744c1cf2daafd2a86caf06faacb407f6e8a3f0f9b41809"
     },
     {
       "path": "docs/testing/prod05-archive-view-report.md",
-      "sha256": "28f4881968c9bb26ba0e5fa59a560c14b87e9e1a87133a63d8e65798082d408a"
+      "sha256": "db9c337b071c285fd944f4d21b3e4b0787f0b010aa5547d4a45bbf1aed2ddf54"
     }
   ],
   "commands": [
@@ -54,17 +54,17 @@
     {
       "command": "node --test web/src/archive/filter.test.js",
       "exit_code": 0,
-      "output_tail": "鉁� ARCHIVE_STATUSES 绮剧‘涓� confirmed/dead (1.4379ms)\n鉁� isArchived 鍙�鎸� status 鍒ゅ畾锛屽紓甯告�佷粛灞炴椿璺� (0.8308ms)\n鉁� filterMessages 榛樿�� \"active\" 瑙嗗浘鍙�鏄剧ず娲昏穬娑堟伅 (0.2381ms)\n鉁� filterMessages \"archive\" 瑙嗗浘鍙�鏄剧ず confirmed/dead (0.1142ms)\n鉁� 娲昏穬涓庡綊妗ｄ簰鏂ヤ笖骞堕泦瑕嗙洊鍏ㄩ儴娑堟伅 (0.1362ms)\n鉁� occurred_at 鏃堕棿闂�鍖洪棿锛氬崟鏃ヨ竟鐣屽懡涓� (0.0972ms)\n鉁� 鏃堕棿鑼冨洿璺ㄥぉ鍛戒腑涓庣┖缁撴灉 (0.1021ms)\n鉁� 鏃堕棿杈圭晫鍙�璁句竴绔�涓庢湭鐭� occurred_at 鎺掗櫎 (0.1299ms)\n鉁� 鍏抽敭璇嶇瓫閫夊�嶇敤 content_text (0.2146ms)\n鉁� status/platform 涓庤�嗗浘缁勫悎绛涢�� (0.2634ms)\n鉁� 闈炴硶 view 涓庣┖鏁扮粍 / 缂哄瓧娈靛�归敊 (0.2964ms)\n鉁� inTimeRange 闂�鍖洪棿璇�涔夌嫭绔嬪彲娴� (0.1053ms)\n鈩� tests 12\n鈩� suites 0\n鈩� pass 12\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 130.3057"
+      "output_tail": "鉁� ARCHIVE_STATUSES 绮剧‘涓� confirmed/dead (1.0555ms)\n鉁� isArchived 鍙�鎸� status 鍒ゅ畾锛屽紓甯告�佷粛灞炴椿璺� (0.7659ms)\n鉁� filterMessages 榛樿�� \"active\" 瑙嗗浘鍙�鏄剧ず娲昏穬娑堟伅 (0.1924ms)\n鉁� filterMessages \"archive\" 瑙嗗浘鍙�鏄剧ず confirmed/dead (0.0898ms)\n鉁� 娲昏穬涓庡綊妗ｄ簰鏂ヤ笖骞堕泦瑕嗙洊鍏ㄩ儴娑堟伅 (0.1379ms)\n鉁� occurred_at 鏃堕棿闂�鍖洪棿锛氬崟鏃ヨ竟鐣屽懡涓� (0.0958ms)\n鉁� 鏃堕棿鑼冨洿璺ㄥぉ鍛戒腑涓庣┖缁撴灉 (0.0891ms)\n鉁� 鏃堕棿杈圭晫鍙�璁句竴绔�涓庢湭鐭� occurred_at 鎺掗櫎 (0.1007ms)\n鉁� 鍏抽敭璇嶇瓫閫夊�嶇敤 content_text (0.2055ms)\n鉁� status/platform 涓庤�嗗浘缁勫悎绛涢�� (0.2282ms)\n鉁� 闈炴硶 view 涓庣┖鏁扮粍 / 缂哄瓧娈靛�归敊 (0.1738ms)\n鉁� inTimeRange 闂�鍖洪棿璇�涔夌嫭绔嬪彲娴� (0.084ms)\n鈩� tests 12\n鈩� suites 0\n鈩� pass 12\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 131.9767"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-16 20:19:53,783 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:19:53,783 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-16 20:19:53,848 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:19:53,848 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 1.031s\n\nOK"
+      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-17 18:12:03,704 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-17 18:12:03,704 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-17 18:12:03,767 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-17 18:12:03,767 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 0.996s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 2.673s\n\nOK"
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.620s\n\nOK"
     }
   ],
   "errors": []

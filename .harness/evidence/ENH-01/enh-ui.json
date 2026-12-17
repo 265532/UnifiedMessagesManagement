@@ -1,16 +1,16 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-17T03:31:59.303Z",
+  "generated_at": "2026-12-17T10:07:31.439Z",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
-    "design": "914947b3bb4462f4ad080d509b3652272aa2d8e2fd2234261b6ee38c85fb3b76",
+    "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
     "adr": "7570835a2ab2ce5969a19d0b414ea65ec0b84cf1491510afcebaf08fb0a736e9",
-    "styles": "d66aec661003abd9a3f526da5babd1c33ebaf10dddd8593d9eeea79d4b335c42",
+    "styles": "54a1d909d94037a3848cece2aa8f236a50e1deb775f97f0edcb6f28e98d9ef91",
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
-    "app": "1c8944b1f1b01924806a785a76984ed5a919d99a14a11c8a1463cefe83abe226",
-    "workbench": "ae9e7048eb98a2df2cdcd79db5494f5d48ee7733ddb3aaabaa352ad3b95b7a32",
-    "reply": "0c9c0a4b13dc462e0fc25228a6d2fc53d19c7d2bca9b04b5cf088fb12d3f92f7",
+    "app": "64fd1c362cb2d2181cb4929cfa5a6f9c5084b49bb24e003f3cd5d93ea6aff3b9",
+    "workbench": "e29caf8c2cd86898efb571255553a607fe31e09539fdcd24ae31bcca5151eeb2",
+    "reply": "8bb0393dd3f1512e702ef3cecbbb3f2bd3943e3a3efeedebe32c1cccccd343c6",
     "panel": "39f2ba03d8c547031870f752755dc16d117bab281b0ad1722727297349e3588b",
     "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
     "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
@@ -123,5 +123,6 @@
       "exit_code": 0
     }
   ],
-  "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准"
+  "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准",
+  "iteration": "2026-12-17 设计稿打磨第二轮：顶栏品牌/命令面板/统一工具栏/消息卡片/会话步骤条/状态机/统计/待办/异常/登录页视觉重做（不改后端与契约）"
 }

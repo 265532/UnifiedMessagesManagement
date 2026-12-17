@@ -18,7 +18,7 @@
 | 证据 JSON | .harness/evidence/ENH-01/enh-ui.json |
 | 本报告 | docs/testing/enh01-ui-refactor-report.md |
 
-证据 JSON 自身 SHA-256：`84d44f8074088fb78eb3a36f5584d529c64113e15788c22f0834a73a3e388e34`
+证据 JSON 自身 SHA-256：`b3280d930549f52d5f52e0f3c73dc4bf389a9e0024f61c829061089f53f5d60a`
 
 ## 2. 命令与退出码（全部实跑）
 
@@ -60,3 +60,10 @@
 - 2026-12-17 10:35–10:48 已用本机 Chrome 有头窗口 + CDP 完成真机只读联调（登录、三栏、消息点选、状态时间线、归档空态、AI 面板只读、主题切换），并修复 2 处样式体验缺陷后重建重验；该时段未执行发送/处理/确认/重试/切换模型等写操作。10:49 服务器日志另见 message 7/8 confirm 200 与两次 PUT /api/v1/ai/active 200（来源未留名，不属只读联调）；窄屏抽屉、通知权限提示与真机写路径仍需人工复核。
 - 人工批准：2026-12-17 Owner 已明确批准「用廖俊健，接着把这串跑完」——QA-04、DP-02 以廖俊健签署重验，DP-03、CL-03 随其后重验；G4/G5 门禁经 Owner 批准重闭。
 - 回滚：若需回退，`App.vue`、`styles.css`、`StatsPanel.vue`、`DemoControls.vue` 四文件恢复至 `bb33ed9` 版本并删除 `web/src/ui/` 即可，但会再次触发 IM-05/CL-01 哈希失配。
+
+## 6. 第二轮设计稿打磨（2026-12-17）
+
+- 触发：Owner 指示「按之前的设计图完善 UI」；在 ENH-01 已通过（35/38）基础上做高保真视觉/交互打磨，仍属 ENH-01。
+- 改动：顶栏品牌/命令面板入口/连接药丸/图标按钮；新增 CommandPalette.vue 与 UiIcon.vue；MessageWorkbench 工具栏 Teleport 到三栏之上并支持排序/重置；消息卡片、会话步骤条与模板、时间线/11 态状态机图、待办/异常/统计整页、登录 hero、演示条。新增文件不新增依赖、不新增 API 路由。
+- 验证：`npm run build` 0（29 modules）、`npm run lint` 0、`node --test` 52/52；headless Chrome/CDP 1280×720 演示库演练：登录、注入 6 条演示消息、点选消息、待办/状态回流/异常与恢复/数据反馈、命令面板输入过滤、退出登录；`Runtime.exceptionThrown` 0、无横向溢出；`check_web` 8/8、`check_enh_ui` 8/8、`check_prod_archive_view` 8/8、`check_prod_ai_provider` 8/8、`check_prod_desktop_notify` 8/8、`check_cl01` 8/8。
+- 级联：改动 App.vue、styles.css、MessageWorkbench.vue、ConversationReply.vue、StatusTimeline.vue、TodoCenter.vue、FailureCenter.vue、StatsPanel.vue、DemoControls.vue、LoginView.vue；证据哈希更新后触发 IM-05/ENH-01/CL-01/PROD-05/PROD-06 及其依赖闭包重验（详见 progress.md 顶部）。

@@ -1,12 +1,12 @@
 {
   "task": "PROD-05",
-  "generated_at": "2026-12-16T20:19:30.317705+08:00",
+  "generated_at": "2026-12-17T10:06:03.823Z",
   "method": "离线单测 + 代码路径核实；未真机浏览器实测，未做真实发送",
-  "reverified_for": "PROD-06 在 MessageWorkbench.vue 挂载 AI 面板后重新绑定组件哈希；归档判定与筛选逻辑零改动",
+  "reverified_for": "2026-12-17 设计稿打磨：MessageWorkbench 视觉/工具栏重排（归档逻辑与筛选语义未变）",
   "sha256": {
     "design": "298f4f85bbe94f13f6740cd397ad8163e22d6676f5581a924f959d43f698f047",
     "module": "e46360b8abb7e404ad1697384be601b97e95fc5bd2a9717ad1134965fa0d1456",
-    "component": "ae9e7048eb98a2df2cdcd79db5494f5d48ee7733ddb3aaabaa352ad3b95b7a32",
+    "component": "e29caf8c2cd86898efb571255553a607fe31e09539fdcd24ae31bcca5151eeb2",
     "test": "72a8539947e1d7f0be6711fda35a33287a3f684fa687d4766ddd8fcfcea67989"
   },
   "archive_statuses": [

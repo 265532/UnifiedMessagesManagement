@@ -60,3 +60,18 @@
 - 构建：`npm run build`（Vite 5，30 modules，成功）——仅作本机构建证据，`web/dist` 为产物不入库。
 - **真实边界（不得夸大）**：本任务为**离线单测 + 静态结构校验 + Vite 构建 + headless（Chrome/DevTools Protocol）结构/像素验证**，审批时未做真机浏览器联调；**2026-12-17 10:35–10:48 补记：已完成本机 Chrome 有头窗口 + CDP 真机只读联调（登录/三栏/点选/状态时间线/归档空态/AI 面板只读/主题切换），并修复 2 处样式缺陷后重验**；该只读时段未执行写操作（10:49 服务器日志另见 message 7/8 confirm 200 与两次 PUT /api/v1/ai/active 200，来源未留名，不计作验收）；写路径未验证；`docs/design/ui/duty-console-preview.html` 是零级联静态样式稿，**不等于产品实现闭环**；未发起任何真实平台发送，未做真实发送。
 - ENH-01 的 `cascade` 证据要求 11 项任务均 `passes=true`；在 QA-04/DP-02 人工重验完成前该条件不可满足，验证器会如实 FAIL，不得手工改 `passes` 或降低阈值。**2026-12-17 已完成重验，cascade 11/11、check_enh_ui 8/8。**
+
+## 7. 第二轮设计稿完善（2026-12-17）
+
+依据 `docs/design/ui/duty-console-preview.html` 与 `preview-console-*.png` 做高保真打磨，仍属 ENH-01 范围：
+
+- 顶栏：品牌标记 + 双语标题、Ctrl K 命令面板入口、连接状态药丸、主题/未读/上下文/退出图标按钮、值班员 chip。
+- 命令面板（新增 `web/src/components/CommandPalette.vue` + `UiIcon.vue`）：本地搜索消息、跳转视图、切换主题；↑↓/Enter/Esc 键盘操作，不新增依赖、不发请求。
+- 统一工具栏：MessageWorkbench 通过 Teleport 把活跃/归档、搜索、状态、平台、排序、归档日期、重置放到三栏之上；时间最新/最早、状态优先级、平台排序；密度/动效/刷新保留在工具栏右端。
+- 消息流卡片：平台药丸、发送人、时间、正文三行截断、状态、会话、message_id、摘要；选中态高亮；空态/加载态保留。
+- 会话处理与回复：发送人头像/会话头、原消息气泡、5 步状态步骤条、回复模板、字数、幂等键、确认回执与重试；诚实语义不变。
+- 上下文：时间线（点选时调用 GET 消息详情补 status_history）、AI 供应商面板移入上下文栏、回执与元数据卡、通知设置、实时通道。
+- 待办中心筛选 tab + 卡片网格；状态回流 11 态状态机图 + 完整流转记录；异常与恢复 KPI + 连接 + 失败清单；数据反馈 KPI + 完成率环 + 平台分布 + 状态漏斗 + 建议；登录页 hero + 卡片；演示条上移到顶栏下方。
+- 约束：不改后端代码/契约/依赖/状态机语义；不新增 API 路由；不改 `web/package.json`；未做真实发送。
+
+验证（headless Chrome + CDP，1280×720，仅演示库 `.runtime/ui-demo-20261217.sqlite3`，未触碰真实库）：登录 → 注入 6 条演示消息 → 点选消息 → 四个整页视图 → 命令面板入口打开与输入过滤 → 退出登录；`Runtime.exceptionThrown` 0，1280 无横向溢出；`npm run build` 0（29 modules）、`npm run lint` 0、`node --test` 52/52。
