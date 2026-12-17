@@ -1,54 +1,13 @@
 {
   "schema_version": 1,
   "task_id": "DP-03",
-  "verified_at": "2026-12-16T12:27:36.608480+00:00",
-  "git_head": "fd475cddc41e14a901ca4a1fdcf53cf0b9061f4e",
-  "passed": true,
+  "verified_at": "2026-12-17T01:43:37.632295+00:00",
+  "git_head": "79b74fa19d18ab5ec733f181ad7a2ee1d70781a3",
+  "passed": false,
   "human_approved_by": null,
-  "files": [
-    {
-      "path": ".harness/scripts/check_deploy_guide.py",
-      "sha256": "0abf42ac93bdd7aa8f34bffe397a608ffe2039599083c274c39e2e2d4b57268d"
-    },
-    {
-      "path": "docs/deployment/deploy-guide.md",
-      "sha256": "0d709f131165f8099b1b27c7cd950e28e9d4f852185021a5ff94c7140cf8aa93"
-    },
-    {
-      "path": ".harness/evidence/DP-02/drill-1/drill.json",
-      "sha256": "579a5b5d83574450da7fd6209c2018dbf56511adbbcefbf8974d5130355e132d"
-    },
-    {
-      "path": ".harness/evidence/DP-02/drill-2/drill.json",
-      "sha256": "f11ae3d7491ba376a2c1159b1238c6f07995135aaa322f093d1484d078a4a08c"
-    }
-  ],
-  "commands": [
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
-      "exit_code": 0,
-      "output_tail": "Harness 缁撴瀯鏍￠獙閫氳繃"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
-      "exit_code": 0,
-      "output_tail": "瀵嗛挜鎵�鎻忛�氳繃"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_deploy_guide.py --min-chars 6000 --min-commands 30 --min-troubleshoot 5",
-      "exit_code": 0,
-      "output_tail": "[PASS] 鎸囧崡鏂囦欢涓庤�勬ā 1/1\n[PASS] 蹇呭�囩珷鑺� 8/8\n[PASS] 鍛戒护瑙勬ā 59/30\n[PASS] 鍏抽敭鍛戒护 7/7\n[PASS] 涓庡喕缁撻儴缃插寘涓�鑷� 4/4\n[PASS] 婕旂粌璇佹嵁缁戝畾 2/2\n[PASS] 鏁呴殰鎺掓煡 8/5 鏉′笖瑕嗙洊鍥涚被\n[PASS] 鍥炴粴涓庣孩绾� 3/3\nDP-03 deploy guide check: PASS (8/8 椤归�氳繃)"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
-      "exit_code": 0,
-      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-16 20:27:46,107 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:27:46,113 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-16 20:27:46,157 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:27:46,157 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 1.196s\n\nOK"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
-      "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 2.761s\n\nOK"
-    }
-  ],
-  "errors": []
+  "files": [],
+  "commands": [],
+  "errors": [
+    "上游依赖 DP-02 失效，需重新验证"
+  ]
 }

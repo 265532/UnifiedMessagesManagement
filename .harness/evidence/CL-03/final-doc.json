@@ -1,11 +1,11 @@
 {
   "task": "CL-03",
-  "generated_at": "2026-12-16T20:56:54.030497+08:00",
-  "revision": "2.0（2026-12-16）：PROD-01~06 全部实施后统一修订，基线 34/38、G7 6/6；作废 1.0 中回执查询/AI/文件发送未实现表述",
+  "generated_at": "2026-12-17T09:40:07.527537+08:00",
+  "revision": "2.1（2026-12-17）：ENH-01 重档重构后同步前端描述与测试基线，md/pdf 重渲染；Owner 已授权重构与规则冻结",
   "format_ruling": "Owner 2026-12-14：Markdown 源 + 渲染 PDF 双交付，实测 PDF 页数 <= 15",
   "sha256": {
-    "md": "41d0ef74112b4865d03d7415719f30401c5ccd62b9ea66266dc9993546214023",
-    "pdf": "cbdd8744b76cbbedb2ee09eb32fa4cb601c9105393b062c325a9a918efa9e18f"
+    "md": "f9357458ad9ddbfb6a21f2334c6fdb7c7f0a8837002c221a02db1bb4b88a4a28",
+    "pdf": "b6e1c3de41b7f8ea38c1358944a619153dbd4f5a0c81bf926728d433d8456c01"
   },
   "pages": 6,
   "method": "Pages /Count 与 /Type /Page 页对象数交叉核验一致",
@@ -19,8 +19,8 @@
     "产品化增强",
     "质量与治理证据"
   ],
-  "md_chars": 10369,
-  "pdf_bytes": 499690,
+  "md_chars": 10963,
+  "pdf_bytes": 517040,
   "renderer": "python scripts/render_final_doc.py --md docs/final/决赛完整文档.md --pdf docs/final/决赛完整文档.pdf",
   "renderer_toolchain": "Chrome headless --print-to-pdf（本机 Chrome，A4，@page margin 16mm/15mm，10.5pt）；MD→HTML 为纯标准库转换",
   "page_measurement": "check_final_doc.measure_pdf_pages：Pages /Count 与可见 /Type /Page 页对象数交叉核验",
@@ -29,7 +29,7 @@
     "contract_tables": 7,
     "product_tests": 273,
     "harness_tests": 33,
-    "tasks_passed": "34/38",
+    "tasks_passed": "34/38（ENH-01 授权实施中，验证通过后为 35/38）",
     "gates": "G0~G5 全闭 + G7 6/6，G6 2/4",
     "interpreter": "Python 3.12.10（与 python:3.12-slim 部署镜像对齐）"
   },
@@ -38,6 +38,7 @@
     "已回复不等于平台已确认：PROD-01 主动查询已真机实测，但飞书 message_read 事件未订阅、群 webhook 无 processQueryKey，属遗留缺口",
     "双平台不支持代用户标记已读（PROD-04 文档+代码路径核实，未真机）",
     "AI 为离线单测+Mock 供应商验证，非真实供应商实测；DeepSeek/豆包仅候选登记，未申请账号未评测",
-    "PROD-03/05/06 前端能力未真机浏览器实测；部署演练为 WSL2 且针对 PROD 增量前的包，PROD 完成后未重跑从零演练"
+    "PROD-03/05/06 前端能力未真机浏览器实测；部署演练为 WSL2 且针对 PROD 增量前的包，PROD 完成后未重跑从零演练",
+    "ENH-01 重档重构（双主题/三栏值班台）为离线单测 + Vite 生产构建 + headless 结构验证，未经真机浏览器联调；静态样式稿不是产品实现"
   ]
 }

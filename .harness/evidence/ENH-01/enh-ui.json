@@ -1,0 +1,126 @@
+{
+  "task": "ENH-01",
+  "generated_at": "2026-12-17T09:50:19.321804+08:00",
+  "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
+  "sha256": {
+    "design": "b2a858897ded968a376d00a5a12f983982b5c80b0f3106bee864225a32a28596",
+    "adr": "5df62abe3e4946b76a8089b6aa6b4b0a74a61fc213140af8ccc5562603d31b92",
+    "styles": "9e7dd9ce8c7f5b7583c18dfeaf9f2b20f4ed2522e4770eed9b746978bda193d8",
+    "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
+    "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
+    "app": "1c8944b1f1b01924806a785a76984ed5a919d99a14a11c8a1463cefe83abe226",
+    "workbench": "ae9e7048eb98a2df2cdcd79db5494f5d48ee7733ddb3aaabaa352ad3b95b7a32",
+    "reply": "0c9c0a4b13dc462e0fc25228a6d2fc53d19c7d2bca9b04b5cf088fb12d3f92f7",
+    "panel": "39f2ba03d8c547031870f752755dc16d117bab281b0ad1722727297349e3588b",
+    "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
+    "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
+    "client": "fb52a8670fdfbb16c4d3e2ce75a8170a92d69656b85241b2c581de20deead52e"
+  },
+  "scenarios": [
+    {
+      "kind": "dual_theme",
+      "pass": true,
+      "note": "prefs.test.js 14 用例 + styles.css data-theme 覆盖"
+    },
+    {
+      "kind": "three_pane",
+      "pass": true,
+      "note": "App.vue pane-stream/pane-conversation/pane-context"
+    },
+    {
+      "kind": "density_motion",
+      "pass": true,
+      "note": "data-density / data-motion 开关"
+    },
+    {
+      "kind": "vite_build",
+      "exit_code": 0,
+      "note": "npm run build 实跑成功（30 modules）"
+    }
+  ],
+  "cascade": [
+    {
+      "task": "IM-05",
+      "passes": true
+    },
+    {
+      "task": "IM-06",
+      "passes": true
+    },
+    {
+      "task": "QA-03",
+      "passes": true
+    },
+    {
+      "task": "CL-01",
+      "passes": true
+    },
+    {
+      "task": "DP-01",
+      "passes": true
+    },
+    {
+      "task": "QA-04",
+      "passes": false
+    },
+    {
+      "task": "DP-02",
+      "passes": false
+    },
+    {
+      "task": "DP-03",
+      "passes": false
+    },
+    {
+      "task": "CL-03",
+      "passes": false
+    },
+    {
+      "task": "PROD-05",
+      "passes": true
+    },
+    {
+      "task": "PROD-06",
+      "passes": true
+    }
+  ],
+  "regression": {
+    "routes": 17,
+    "unit_tests": 273,
+    "main_loop_exit_code": 0
+  },
+  "commands": [
+    {
+      "command": "python .harness/scripts/check_web.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0
+    },
+    {
+      "command": "node --test web/src/ui/prefs.test.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node --test web/src/ai/provider.test.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node --test web/src/archive/filter.test.js",
+      "exit_code": 0
+    },
+    {
+      "command": "node --test web/src/notify/desktop.test.js",
+      "exit_code": 0
+    }
+  ]
+}

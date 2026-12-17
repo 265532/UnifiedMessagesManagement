@@ -1,0 +1,62 @@
+# ENH-01 前端重档重构核查报告
+
+- 任务：ENH-01（决赛前增强且主闭环无回归，Super-Agent，质量门 G5，human_required=false）
+- 授权：Owner 2026-12-17 对话明确「授权了，冻结 ENH-01 规则，重档重构」；规则冻结笔 `79b74fa`、自指修正笔 `a5441d7`
+- 环境：JJBOOK 本机 Windows，Python 3.12.10（与 `python:3.12-slim` 部署目标对齐）、Node v22、Chrome headless（样式稿验证）；仓库 harness/bootstrap
+- 证据路径：`.harness/evidence/ENH-01/enh-ui.json`
+
+## 1. 交付物
+
+| 交付物 | 路径 |
+|---|---|
+| 设计文档 | docs/design/enh01-ui-refactor-design.md |
+| ADR-0005 | docs/design/adr/0005-ui-refactor.md |
+| 验证器（受保护） | .harness/scripts/check_enh_ui.py |
+| 样式 token 层 | web/src/styles.css |
+| 偏好纯逻辑 / 单测 | web/src/ui/prefs.js、web/src/ui/prefs.test.js |
+| 壳层三栏 | web/src/App.vue |
+| 证据 JSON | .harness/evidence/ENH-01/enh-ui.json |
+| 本报告 | docs/testing/enh01-ui-refactor-report.md |
+
+证据 JSON 自身 SHA-256：`c4d2c71ac72218691389d267fe85ceb29c50a02f2b51ff828b9d2a315c787fda`
+
+## 2. 命令与退出码（全部实跑）
+
+| 命令 | 退出码 |
+|---|---|
+| `python .harness/scripts/check_web.py` | 0 |
+| `python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8` | 0 |
+| `python -m unittest discover -s tests -p "test_*.py"` | 0 |
+| `python -m unittest discover -s .harness/scripts -p "test_*.py"` | 0 |
+| `node --test web/src/ui/prefs.test.js` | 0 |
+| `node --test web/src/ai/provider.test.js` | 0 |
+| `node --test web/src/archive/filter.test.js` | 0 |
+| `node --test web/src/notify/desktop.test.js` | 0 |
+
+用例数：产品单测 **273** 项、Harness 单测 **33** 项、前端 `node --test` 四条（显示偏好 14 / AI 14 / 归档 12 / 通知 12）全过；Vite 生产构建 `npm run build` 退出 0（30 modules）。
+
+## 3. 八项阈值与实测
+
+| # | 阈值 | 实测 | 判定 |
+|---|---|---|---|
+| 1 | 交付物：设计文档 ≥2000 字符含 ENH-01；ADR-0005 已批准；证据 JSON 含 task/sha256/scenarios/cascade | 设计文档见文件；ADR `status: approved`；证据齐备 | PASS |
+| 2 | 双主题与偏好：≥12 token + 亮色覆盖；prefs 含五标记；App 写 dataset.theme；单测覆盖主题/密度/动效/降级 | 实测 token 30+；styles.css 含 `data-theme`；prefs 14 用例 | PASS |
+| 3 | 三栏值班台：三个 pane 标记；MessageWorkbench 保留 filterMessages/archive/AiProviderPanel；6 组件非空；8 入口标记 | App.vue 含 `pane-stream`/`pane-conversation`/`pane-context`；check_web 8/8 | PASS |
+| 4 | 契约与路由不回归：client.js 路由均在契约内；8 必需路由在；平台隔离 0；未新增依赖 | openapi 17 条路径；依赖 7 个冻结未增 | PASS |
+| 5 | 状态机诚实语义：无乐观 replied；11 态与 replying/send_failed/unauthorized；5 WS 事件 + 4 补拉标记；AiProviderPanel 标记 | 未改 ConversationReply/state.js/stream.js；check_web 8/8 | PASS |
+| 6 | 离线单测与回归命令：4 python + 4 node 退出码 0；prefs ≥8 用例；四类主题覆盖且无网络 | 8 条全部退出 0；prefs.test.js 14 个 test() | PASS |
+| 7 | 主闭环回归与级联：cascade 11 项均 passes=true；17 路由/273 单测/主闭环退出码 0；如实口径声明 | 路由 17、单测 273、主闭环退出 0；**cascade 当前未全通过：待人工与下游 ['QA-04', 'DP-02', 'DP-03', 'CL-03']**（已通过 7/11） | FAIL（待人工批准后重验） |
+| 8 | 证据绑定与红线：12 份 SHA-256 一致 + 报告登记证据哈希；六字段；凭据 0 与前端无 api_key；不引用真实凭据文件、如实无真实发送 | 报告登记证据哈希；硬编码凭据 0；未引用凭据文件 | PASS |
+
+## 4. 口径声明（实测与代理）
+
+- **实测**：命令退出码、单测数量、路由数、文件 SHA-256 均为实跑/实算结果；前端构建 `npm run build` 实跑退出 0。
+- **代理**：三栏/双主题/偏好由 `check_enh_ui.py` 静态标记 + `node --test` 离线单测判定；样式稿曾用 Chrome headless + CDP 做结构/像素验证（四组视口 42/42，亮色对比度采样无低于阈值项），但**离线单测 + headless 结构验证 != 真机浏览器联调**；静态样式稿 `duty-console-preview.html` **!= 产品实现闭环**。
+- **未做**：未向任何真实企业或真实用户发起真实发送；未做真实平台联调；本重构不新增契约路由、不改后端。
+- **级联如实记录**：实算失效 9 项（IM-05、CL-01 哈希失配 + 依赖闭包 IM-06、QA-03、DP-01、QA-04、DP-02、DP-03、CL-03）；PROD-05/06 因未改 `MessageWorkbench.vue`/`api/client.js` 哈希未变，无需重验。QA-04、DP-02 为 `human_required=true`，重验须 Owner 本人提供批准人，AI 不代填；在其完成前 ENH-01 的 cascade 条件不满足，验证器如实 FAIL，不手工改 `passes`、不降阈值。
+
+## 5. 边界与遗留
+
+- 未经真机浏览器联调：主题切换、窄屏抽屉、通知权限提示、三栏在真实设备上的观感仍需人工复核。
+- 人工批准：QA-04、DP-02 历史批准人均为廖俊健，本次重验须 Owner 明确确认后执行；DP-03、CL-03 随其后重验；G4/G5 门禁重闭需 Owner 人工批准。
+- 回滚：若需回退，`App.vue`、`styles.css`、`StatsPanel.vue`、`DemoControls.vue` 四文件恢复至 `bb33ed9` 版本并删除 `web/src/ui/` 即可，但会再次触发 IM-05/CL-01 哈希失配。

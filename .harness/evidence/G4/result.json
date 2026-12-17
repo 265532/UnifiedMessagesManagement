@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "gate": "G4",
-  "verified_at": "2026-12-16T12:31:29.337776+00:00",
-  "passed": true,
-  "human_approved_by": "廖俊健",
+  "verified_at": "2026-12-17T01:45:18.122951+00:00",
+  "passed": false,
+  "human_approved_by": null,
   "required_features": [
     "QA-01",
     "QA-02",
@@ -11,5 +11,16 @@
     "QA-04"
   ],
   "commands": [],
-  "errors": []
+  "errors": [
+    "仓库结构校验失败: 门禁归档 .harness/evidence/G4/result.json: QA-03 当前未通过，归档不能作为通过凭据",
+    "仓库结构校验失败: 门禁归档 .harness/evidence/G4/result.json: QA-04 当前未通过，归档不能作为通过凭据",
+    "仓库结构校验失败: 门禁归档 .harness/evidence/G5/result.json: DP-01 当前未通过，归档不能作为通过凭据",
+    "仓库结构校验失败: 门禁归档 .harness/evidence/G5/result.json: DP-02 当前未通过，归档不能作为通过凭据",
+    "仓库结构校验失败: 门禁归档 .harness/evidence/G5/result.json: DP-03 当前未通过，归档不能作为通过凭据",
+    "G4 需要人工批准，使用 --human-approved-by",
+    "QA-01: 验证命令失败 (1): python .harness/scripts/harness.py validate; 门禁归档 .harness/evidence/G4/result.json: QA-03 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-04 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-01 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-02 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-03 当前未通过，归档不能作为通过凭据",
+    "QA-02: 验证命令失败 (1): python .harness/scripts/harness.py validate; 门禁归档 .harness/evidence/G4/result.json: QA-03 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G4/result.json: QA-04 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-01 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-02 当前未通过，归档不能作为通过凭据\n门禁归档 .harness/evidence/G5/result.json: DP-03 当前未通过，归档不能作为通过凭据",
+    "QA-03 尚未通过",
+    "QA-04 尚未通过"
+  ]
 }

@@ -1,82 +1,13 @@
 {
   "schema_version": 1,
   "task_id": "QA-04",
-  "verified_at": "2026-12-16T12:26:26.633688+00:00",
-  "git_head": "fd475cddc41e14a901ca4a1fdcf53cf0b9061f4e",
-  "passed": true,
-  "human_approved_by": "廖俊健",
-  "files": [
-    {
-      "path": ".harness/scripts/check_submission.py",
-      "sha256": "543faf6964540977206f22984f619eccc7aef0916f01f39586e63a0235490f4b"
-    },
-    {
-      "path": "docs/submissions/release/06_其他/设计文档精简版.docx",
-      "sha256": "952754670eb23e3e6a4332672b3636c0fd249d2cfaf35c247f0d6866ceeec739"
-    },
-    {
-      "path": "docs/submissions/release/06_其他/可行性分析.docx",
-      "sha256": "a93999e67509c0d3c5b3e11a86b6615a671af11155b40f708bf90a7d95524474"
-    },
-    {
-      "path": "docs/submissions/release/05_初步验证.docx",
-      "sha256": "9f226a23932f9ec8854d9b2f3fa6a2ffc72b2cc5638b5f2ca1456a22a649d184"
-    },
-    {
-      "path": "docs/submissions/release/06_其他/代码仓库与运行说明.md",
-      "sha256": "93f357a4704968a51bde4e3762cbebbc728ee37f00f52788bacd073138f0804e"
-    },
-    {
-      "path": "docs/submissions/release/00_提交清单.xlsx",
-      "sha256": "9d6e8f2606ddc25eb32d0220466a9ed1b3f888916bc3594fe7cc1864adfcfb8c"
-    },
-    {
-      "path": ".harness/evidence/PREP-03/manifest.json",
-      "sha256": "2ddd9071b23f8793b20ff58ae39e7754dab8364987bfe580ee50d4a3f099dea6"
-    },
-    {
-      "path": ".harness/evidence/QA-03/e2e-walkthrough.json",
-      "sha256": "360c5d40ee12f77f7619a18583a6f22fcb6f4f3ed6659595dcd2aa81b8c4c0c2"
-    },
-    {
-      "path": "docs/testing/e2e-walkthrough.md",
-      "sha256": "01dcfb2d4a377c504f3cc0503cced6642107c00263d2d014eddfb5fc90f310c6"
-    },
-    {
-      "path": ".harness/evidence/QA-04/submission-manifest.json",
-      "sha256": "60efe5170480fdc6952345ff5a96d95782517bff22809ec6691400ac38dc132d"
-    },
-    {
-      "path": "docs/testing/submission-check-report.md",
-      "sha256": "188477d4bbc86bafe8c4086e4d23d41a3f09222515f2e4719a5f355cb834fa5f"
-    }
-  ],
-  "commands": [
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
-      "exit_code": 0,
-      "output_tail": "Harness 缁撴瀯鏍￠獙閫氳繃"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
-      "exit_code": 0,
-      "output_tail": "瀵嗛挜鎵�鎻忛�氳繃"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_submission.py --min-items 4",
-      "exit_code": 0,
-      "output_tail": "[PASS] 鍥涢」浜や粯鐗� 4/4\n[PASS] 楠岃瘉璇佹嵁閾� 3/3\n[PASS] 婧愮爜鍙�杩愯�屽叆鍙� 4/4\n[PASS] 鎻愪氦娓呭崟涓庡搱甯岀粦瀹� 1/1\n[PASS] 杩滅▼浠撳簱浜哄伐澶嶆牳 1/1\n[PASS] 鏍告煡鎶ュ憡涓庣粦瀹� 1/1\n[PASS] 鎻愪氦鍖呭嚟鎹�鎵�鎻� 0 澶�\n       - 宸叉壂鎻� release/ 鏂囨湰鏂囦欢涓� submission-manifest.json\n[PASS] 鎻愪氦娓呭崟涓庤�存槑 2/2\nQA-04 submission check: PASS (8/8 椤归�氳繃)"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
-      "exit_code": 0,
-      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-16 20:26:50,797 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:26:50,797 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-16 20:26:50,846 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-16 20:26:50,846 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 1.018s\n\nOK"
-    },
-    {
-      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
-      "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 2.662s\n\nOK"
-    }
-  ],
-  "errors": []
+  "verified_at": "2026-12-17T01:43:37.524071+00:00",
+  "git_head": "79b74fa19d18ab5ec733f181ad7a2ee1d70781a3",
+  "passed": false,
+  "human_approved_by": null,
+  "files": [],
+  "commands": [],
+  "errors": [
+    "上游依赖 QA-03 失效，需重新验证"
+  ]
 }

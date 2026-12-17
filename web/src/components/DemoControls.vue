@@ -90,8 +90,8 @@ async function reset() {
   margin-left: 8px;
   padding: 2px 8px;
   border-radius: 10px;
-  background: #fff7e6;
-  color: #ad6800;
+  background: rgba(240, 179, 91, .16);
+  color: var(--amber);
   font-size: 12px;
   font-weight: normal;
 }

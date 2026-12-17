@@ -71,12 +71,12 @@ function pct(count) {
 .bar {
   flex: 1;
   height: 12px;
-  background: #f0f0f0;
+  background: var(--surface3);
   border-radius: 6px;
   overflow: hidden;
 }
 .bar-fill {
   height: 100%;
-  background: #409eff;
+  background: var(--primary);
 }
 </style>
