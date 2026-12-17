@@ -3566,10 +3566,75 @@
         "兜底环境实测可启动"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": true,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": ".harness/scripts/check_cl04_defense.py",
+            "contains": [
+              "CL-04",
+              "MIN_QUESTIONS",
+              "CATEGORIES"
+            ]
+          },
+          {
+            "path": ".harness/evidence/CL-04/defense.json",
+            "contains": [
+              "session",
+              "questions",
+              "sha256"
+            ]
+          },
+          {
+            "path": ".harness/evidence/CL-04/fallback-probe.json",
+            "contains": [
+              "started",
+              "health_status",
+              "cleanup"
+            ]
+          },
+          {
+            "path": "docs/testing/cl04-defense-qa.md",
+            "contains": [
+              "架构",
+              "部署",
+              "状态流转",
+              "证据"
+            ]
+          },
+          {
+            "path": "docs/testing/cl04-simulated-defense-report.md",
+            "contains": [
+              "模拟答辩",
+              "人工复核",
+              "证据路径"
+            ]
+          },
+          {
+            "path": "docs/testing/cl04-fallback-runbook.md",
+            "contains": [
+              "兜底",
+              "demo_serve",
+              "健康检查"
+            ]
+          },
+          {
+            "path": "scripts/cl04_fallback_probe.py",
+            "contains": [
+              "demo_serve",
+              "health",
+              "cleanup"
+            ]
+          }
+        ],
+        "commands": [
+          "python .harness/scripts/harness.py validate",
+          "python .harness/scripts/harness.py scan-secrets",
+          "python .harness/scripts/check_cl04_defense.py --min-questions 12",
+          "python scripts/cl04_fallback_probe.py --out .runtime/cl04-fallback-verify.json",
+          "python -m unittest discover -s tests -p \"test_*.py\"",
+          "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
+        ]
       },
       "last_verification": null
     },
