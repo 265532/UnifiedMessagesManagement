@@ -1,8 +1,8 @@
 # CL-03 决赛完整文档核查报告
 
 - 任务：CL-03（决赛完整文档，RA-Agent，human_required=false，质量门 G6）
-- 版本：2.4（2026-12-17）。2.0 在 PROD-01~06 全部实施并 verify 通过后重写文档，作废 1.0 中已过期表述；2.1 因 ENH-01 重档重构同步三栏值班台与双主题描述、测试基线与治理留痕；2.2 在 ENH-01 verify 通过（check_enh_ui 8/8）、G4/G5 经 Owner 批准重闭后同步任务状态 35/38 与留痕表述；2.3 文档同步修正版本头基线（2.0→2.3、34/38→35/38），补记 2026-12-17 真机 Chrome 只读联调与两处样式修复后的 ENH-01 重验（2.1/2.2 为报告修订号，当时 md 版本头未更新）；2.4 统一门禁表述（G0–G4、G7 闭；G5 已过门 4/5）并补记 10:49 服务器日志的 confirm/PUT ai/active 写请求，md/pdf 重渲染，页数仍为 6。
-- 环境：JJBOOK 本机 Windows，**Python 3.12.10**（与 `deploy/*.Dockerfile` 的 `python:3.12-slim` 部署目标对齐），Chrome headless `--print-to-pdf` 渲染；仓库 harness/bootstrap @ f50df96 起笔（2.3–2.4 文档同步）。
+- 版本：2.5（2026-12-17）。2.0 在 PROD-01~06 全部实施并 verify 通过后重写文档，作废 1.0 中已过期表述；2.1 因 ENH-01 重档重构同步三栏值班台与双主题描述、测试基线与治理留痕；2.2 在 ENH-01 verify 通过（check_enh_ui 8/8）、G4/G5 经 Owner 批准重闭后同步任务状态 35/38 与留痕表述；2.3 文档同步修正版本头基线（2.0→2.3、34/38→35/38），补记 2026-12-17 真机 Chrome 只读联调与两处样式修复后的 ENH-01 重验（2.1/2.2 为报告修订号，当时 md 版本头未更新）；2.4 统一门禁表述（G0–G4、G7 闭；G5 已过门 4/5）并补记 10:49 服务器日志的 confirm/PUT ai/active 写请求；2.5 同步 CL-02 演示录屏、CL-04 模拟答辩与本地兜底通过、G6 4/4 闭合、37/38 状态及答辩发现，md/pdf 重渲染为 7 页。
+- 环境：JJBOOK 本机 Windows，**Python 3.12.10**（与 `deploy/*.Dockerfile` 的 `python:3.12-slim` 部署目标对齐），Chrome headless `--print-to-pdf` 渲染；仓库 harness/bootstrap @ f50df96 起笔（2.3–2.5 文档同步）。
 - 格式裁决：Owner 2026-12-14 批准 Markdown 源 + 渲染 PDF 双交付，实测 PDF 页数 ≤15。
 - 修订时任务基线：35/38 通过，G0~G4 与 G7 全闭；G5 已过门（4/5，仅 IM-07 可选待验）；G6 2/4（CL-02/CL-04 待人工；本报告落盘后 CL-03 重验，见 §2 说明）。
 
@@ -16,11 +16,11 @@
 | 渲染脚本（可复现） | scripts/render_final_doc.py |
 | 本报告 | docs/testing/cl03-final-doc-report.md |
 
-证据 JSON 自身 SHA-256：`4f172a6f0d2b213b1c866773cf6ee51e78e4bdf55d96d6fc0ecb639b0ab40c02`
+证据 JSON 自身 SHA-256：`29c40b725bdcca8eb598b5ab462249c6088025531429efe18303467e31900695`
 
 文档哈希（与证据 JSON 内登记一致，按实际落盘字节计算，未做换行归一化）：
-- md：`0afe9daa4f3e68b36f889e075045ad7da013c08833182a54d74cc486afdb5b47`
-- pdf：`b26d03d626d9bb261cc7eb2ac803aa1e063739c354c70c653def784a3419f9e2`
+- md：`24311aa3fa39cf685862b84b9bfc5ec4c4cf8bc6665c978b6026644a77a22990`
+- pdf：`90b151669c4b0f97e6eed0f2d9573f394ce1a5bf4f930369ff70f38a6a907a9e`
 
 ## 2. 命令与退出码（全部实跑）
 
@@ -30,12 +30,14 @@
 | python .harness/scripts/harness.py scan-secrets | 0 | 密钥扫描通过 |
 | python -m unittest discover -s tests | 0 | Ran 273 tests, OK |
 | python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | Ran 33 tests, OK |
-| python scripts/render_final_doc.py --md docs/final/决赛完整文档.md --pdf docs/final/决赛完整文档.pdf | 0 | pages=6，交叉核验一致，PDF 535572 字节 |
+| python scripts/render_final_doc.py --md docs/final/决赛完整文档.md --pdf docs/final/决赛完整文档.pdf | 0 | pages=7，交叉核验一致，PDF 537242 字节 |
 | python .harness/scripts/check_final_doc.py --max-pages 15 --min-chars 6000 | 0 | PASS 8/8（本报告落盘后复跑，见 §4） |
 
 用例数：产品单测 **273** 项、Harness 单测 **33** 项、前端显示偏好 `node --test` **14** 项，均 OK；验证器 8 项阈值全过。
 
 治理留痕（如实）：修订 md/pdf/证据后，CL-03 自身登记的文件哈希发生漂移，首次 `verify CL-03` 因其 `validate` 命令返回 1 而**如实归档失败记录**（`.harness/evidence/CL-03/result.json`），`passes` 置 false；随后 `validate` 恢复 0，本表记录的是该状态下重跑的退出码。CL-03 的唯一下游 CL-04 本就 `passes=false`，G6 尚无通过归档，故该次修订**未触发已通过任务的级联失效**。2.2 同步的触发源是 ENH-01 重档重构：Owner 授权冻结 check_enh_ui 8 阈值并单独提交规则笔后实施壳层重构，实现采用最小级联接缝（未改 MessageWorkbench.vue 与 api/client.js），实算仅 IM-05 与 CL-01 两份证据哈希失配；本文档 md 与 PDF 同步修订后，CL-03 自身哈希亦漂移，按依赖顺序重验。
+
+2.5 文档状态同步留痕（2026-12-17 晚）：CL-02、CL-04 通过后同步 37/38 与 G6 4/4 闭合、登记答辩发现（cursor 未过滤、dead 运行时未闭环、DP-02 旧演练等）；CL-03 因 md/pdf/证据/报告哈希漂移先失败后重验，级联 CL-04 与 G6 同步重验/重闭（人工批准人廖俊健）。
 
 2.3–2.4 文档同步留痕（2026-12-17）：本次触发源是 README 文档修订——README 属 IM-01 文件证据，实算 16 个已通过任务失效（含 IM-03/IM-04/QA-04/DP-02 四项人工任务），先如实归档失败记录（含 G3/G4/G5 失败归档），再按依赖顺序重验 16 项、重闭 G3/G4/G5（人工批准人廖俊健）；CL-03 的 md/pdf/证据/报告同步更新后随序列重验；审阅补正（门禁表述、10:49 写请求日志）触发 CL-03 二次修订并重验。35/38 不变。
 
@@ -44,11 +46,11 @@
 
 | # | 阈值 | 实测 | 判定 |
 |---|---|---|---|
-| 1 | md ≥6000 字符且含 CL-03；PDF 魔数与 %%EOF 完整 | md 12306 字符；PDF 535572 字节，结构完整 | PASS |
-| 2 | 实测页数 1~15 | 6 页（Pages /Count=6 与可见 /Type /Page 页对象数=6 交叉核验一致） | PASS |
+| 1 | md ≥6000 字符且含 CL-03；PDF 魔数与 %%EOF 完整 | md 12767 字符；PDF 537242 字节，结构完整 | PASS |
+| 2 | 实测页数 1~15 | 7 页（Pages /Count=7 与可见 /Type /Page 页对象数=7 交叉核验一致） | PASS |
 | 3 | 6 必备章节标题齐全且各节正文 ≥200 字符 | 闭环/架构交互/接口/表结构/部署指南/AI 集成 全部命中；另含产品化增强、质量与治理证据共 8 节 | PASS |
-| 4 | 总字符 ≤30000；重复段落占比 ≤10%（代理口径） | 12306 ≤30000；重复段落 0% | PASS |
-| 5 | 证据 JSON 哈希与实测页数绑定 | md/pdf SHA-256 与落盘字节一致；pages=6 与实测一致；method/sections 齐全 | PASS |
+| 4 | 总字符 ≤30000；重复段落占比 ≤10%（代理口径） | 12767 ≤30000；重复段落 0% | PASS |
+| 5 | 证据 JSON 哈希与实测页数绑定 | md/pdf SHA-256 与落盘字节一致；pages=7 与实测一致；method/sections 齐全 | PASS |
 | 6 | 如实边界：SQLite 未切换；已回复不等于平台已确认 | §2/§4 声明 SQLite WAL、MySQL/Redis 尚未切换接入；§1 声明飞书 message_read 未订阅、群 webhook 无 processQueryKey，属遗留缺口，须人工确认 | PASS |
 | 7 | AI 章节含切换/降级/如实状态 | §6 含 3 供应商 4 模型运行时切换（`restarted=false`）、四类降级规则式兜底、PROD-06 已实施但仅 Mock 离线验证的边界 | PASS |
 | 8 | 报告六字段 + 证据哈希登记 + 凭据 0 命中 + 口径声明 | 本报告含命令/退出码/用例数/环境/证据路径/阈值；硬编码凭据 0 处 | PASS |
@@ -58,7 +60,7 @@
 - **实测**：PDF 页数由 `check_final_doc.measure_pdf_pages` 纯标准库实测（Pages /Count 与可见页对象交叉核验），非字符数估算；单测数量、命令退出码、文件哈希均为实跑/实算结果。
 - **代理**：「无冗余堆叠」以总字符上限与重复段落占比为量化代理口径，最终判断属人工评审；章节正文长度同为代理指标。
 - 渲染可复现：`python scripts/render_final_doc.py`（标准库 MD→HTML + Chrome headless `--print-to-pdf`，A4，`@page` margin 16mm/15mm，10.5pt）。PDF 为文档源的渲染件，内容以 Markdown 源为准；证据哈希按渲染后实际字节计算，报告落盘后不再重渲染。
-- 历史基线：规则冻结阶段（a544d25）首跑如实 FAIL 1/8（仅凭据项过），夹具自测 9/9；1.0 版（2026-12-14）为 4 页 / 6543 字符 / 226 单测；2.0 为 6 页 / 10369 字符；本报告记录的是 2.4 修订后交付物齐备的复跑结果（6 页 / 12306 字符 / 535572 字节）。
+- 历史基线：规则冻结阶段（a544d25）首跑如实 FAIL 1/8（仅凭据项过），夹具自测 9/9；1.0 版（2026-12-14）为 4 页 / 6543 字符 / 226 单测；2.0 为 6 页 / 10369 字符；本报告记录的是 2.5 修订后交付物齐备的复跑结果（7 页 / 12767 字符 / 537242 字节）。
 - 文档事实基线已逐项对照仓库源文件核实：**17 条路由 / 32 个 schema**（`contracts/openapi.json`，含 ADR-0004 新增四条 AI 路由）、**11 态**（`contracts/schema.sql` CHECK 约束）、**7 张冻结表**（schema.sql）、`ai_calls` 为 `src/runtime/ai/service.py` 建的运行时增量表（不在冻结 schema.sql 内）、WS 事件类型与 cursor 语义（`src/runtime/ingress.py`、`outbox.py`、`app.py`、`hub.py`）、环境变量名（`.env.example`、`src/runtime/auth.py`、`src/runtime/ai/registry.py`）、会话策略（`SESSION_IDLE_MINUTES` 缺省 30、`SESSION_TTL=8h` 常量）、任务与门禁计数（`harness.py status`）。
 
 ## 5. 边界与遗留风险（如实，不得在答辩中夸大）
@@ -70,4 +72,4 @@
 - **前端**：2026-12-17 10:35–10:48 真机 Chrome 有头窗口 + CDP 只读联调已确认登录、三栏布局、消息点选、状态时间线、归档空态、AI 面板只读与主题切换；该时段未执行写操作。**10:49 服务器日志另见**：message 8 的 process/reply/retry 均 409 → confirm 200，message 7 的 process 409 → confirm 200，随后两次 PUT /api/v1/ai/active 200；真实库 #7/#8 于 10:49 转为 confirmed（reason manual-confirm-7/8），ai_calls 仍 0。这些请求来源未留名，不计作只读联调或验收结论；PROD-03 通知权限弹窗、PROD-05 非空归档筛选、PROD-06 摘要生成等写路径仍需人工复核；ENH-01 重档重构另有离线单测 + Vite 生产构建 + headless 结构/像素验证，静态样式稿不等于产品实现闭环。
 - **部署**：DP-02 两次演练在 WSL2 完成，不等于比赛指定服务器；且演练针对 PROD 增量前的提交包，**PROD 完成后未重跑从零演练**（本轮 Owner 授权范围明确为沿用既有证据重验）。
 - **发送**：本轮修订未向任何真实企业或真实用户发消息；真机收发证据沿用 2026-12-07 三条链路（IM-03/IM-04 归档）。
-- **待办**：CL-02 演示录屏（due 12-19，人工）、CL-04 模拟答辩（due 12-20，人工）尚未完成，G6 因此未闭；决赛硬截止 2026-12-20。
+- **交付状态**：CL-02 演示视频（350.1 秒 demo 模式，SHA-256 `1242133a…`）与 CL-04（15 题模拟答辩 + 本地兜底探针）均已通过；G6 4/4 闭合，全仓 37/38（仅 IM-07 可选待验）；决赛硬截止 2026-12-20。

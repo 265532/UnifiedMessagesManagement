@@ -749,10 +749,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T03:07:09.789758+00:00",
+        "verified_at": "2026-12-17T13:57:43.743881+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-01/result.json",
-        "record_sha256": "9278728600585aa5db1abe0e7d48c03fec6d334de45593eb0431eb316d45561d",
+        "record_sha256": "98efda40870648b639d884e37e531905821d8559c6cededc9cdecb0feb6e25aa",
         "files": [
           {
             "path": ".harness/scripts/check_scaffold.py",
@@ -764,7 +764,7 @@
           },
           {
             "path": "README.md",
-            "sha256": "6ae5f81207075902a0183e13a11ead6bd301c9acb42b12e6d8ad81d4ff4821c0"
+            "sha256": "e34e06baa413e3b57f1ee0d372cdd3460ef3c68728dde01773b0bfa6e0bfa502"
           },
           {
             "path": ".env.example",
@@ -925,10 +925,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T03:07:27.048912+00:00",
+        "verified_at": "2026-12-17T13:58:01.351603+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-02/result.json",
-        "record_sha256": "81ed70e6e094b76e5d4e3bc961b18084093d8ccaab541e312f4aa9a744856c71",
+        "record_sha256": "05abd0c51ce50f443e83759bd66358b2b7c995827076f0c7ea9ffa659043765c",
         "files": [
           {
             "path": ".harness/scripts/check_core.py",
@@ -1085,10 +1085,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T03:07:48.725673+00:00",
+        "verified_at": "2026-12-17T13:58:26.987409+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/IM-03/result.json",
-        "record_sha256": "3accbb821fdea5c2293fe13c48628352a987471193bbec5d4ba718a9dc281b31",
+        "record_sha256": "4d556934a838cadf5892bd802af746e1f9252e7624b929655edbba40252fed2d",
         "files": [
           {
             "path": ".harness/scripts/check_connector.py",
@@ -1229,10 +1229,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T03:08:09.508084+00:00",
+        "verified_at": "2026-12-17T13:58:43.477159+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/IM-04/result.json",
-        "record_sha256": "8ba4988cead5e11d84e2fd6de12fcfbcf253cd718169a500e68bbd32ee5e236f",
+        "record_sha256": "9c45e766eae00d008e97c6e42257227a24a5b5a650f4395a8912c1360d11c415",
         "files": [
           {
             "path": ".harness/scripts/check_connector.py",
@@ -1402,10 +1402,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:11:12.307411+00:00",
+        "verified_at": "2026-12-17T13:59:21.634518+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-05/result.json",
-        "record_sha256": "c8c3910bde2fb97ed4e703a6b5b1cb760e1375ad0ecb98d710478504d287e58e",
+        "record_sha256": "76771ecfd2687396a32fe46a4995a444003663528a1b9fe918cece39cd0c24a3",
         "files": [
           {
             "path": ".harness/scripts/check_web.py",
@@ -1576,10 +1576,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:11:32.305804+00:00",
+        "verified_at": "2026-12-17T13:59:51.658291+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-06/result.json",
-        "record_sha256": "52c999166f73f0f4dc4c29a0ef5205ad8a860ac80e11375f16e6bb91f1a737d6",
+        "record_sha256": "b64ccd9aae89eb46372fc44b3e95d768445949dabfdf4325eac8d0df8a9f45e9",
         "files": [
           {
             "path": ".harness/scripts/check_feedback.py",
@@ -1779,10 +1779,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T03:11:50.163965+00:00",
+        "verified_at": "2026-12-17T14:02:13.034877+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-01/result.json",
-        "record_sha256": "843a0277ed12a9908e27bbca95ba4bb7205bc295ef388d6b35360b3b68d4fde3",
+        "record_sha256": "f80790ff7ec3d301a623663fb086e8f96620e6b8b7a8953cd56fac34c91e4444",
         "files": [
           {
             "path": ".harness/scripts/check_qa_core.py",
@@ -1978,10 +1978,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T03:12:08.648852+00:00",
+        "verified_at": "2026-12-17T14:02:32.464632+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-02/result.json",
-        "record_sha256": "dd241b38dbe8ce19da74d8f520ed2af27a2012a618a419b0ce2a55157d2e3270",
+        "record_sha256": "71f6c7491307630bcb1beb994c847e91a05675e5e15bc39f3e538a8e02f807c0",
         "files": [
           {
             "path": ".harness/scripts/check_qa_boundaries.py",
@@ -2162,10 +2162,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:13:27.957967+00:00",
+        "verified_at": "2026-12-17T14:02:58.641909+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-03/result.json",
-        "record_sha256": "2f53af61d1266e7aaa097ad603712417dfc10f94b19e1c64c9576949d1cd4c4c",
+        "record_sha256": "ad68818714f629570f8b975cbba1ba724c6da76f745bdcf02f19d6a3e8cdb933",
         "files": [
           {
             "path": ".harness/scripts/check_qa_e2e.py",
@@ -2330,10 +2330,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:13:40.878049+00:00",
+        "verified_at": "2026-12-17T14:03:16.768342+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/QA-04/result.json",
-        "record_sha256": "c368e55a1ac4035b0761457d8db59594270d3bb262bdd164f525266263b8f390",
+        "record_sha256": "7e1c4330fb41abf123dff306e03f73918b17f26bb7567302d2b12ef5f8b23c03",
         "files": [
           {
             "path": ".harness/scripts/check_submission.py",
@@ -2568,10 +2568,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:14:08.188446+00:00",
+        "verified_at": "2026-12-17T14:04:48.619237+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/ENH-01/result.json",
-        "record_sha256": "054ca749184e95e29b99530cb722f1618186abf2af95dae9a28cb59a3f023798",
+        "record_sha256": "84661584af896e74db78625a0c1061302ca9544c3e970d6527eace820f3a89b1",
         "files": [
           {
             "path": ".harness/scripts/check_enh_ui.py",
@@ -2782,10 +2782,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:12:24.887858+00:00",
+        "verified_at": "2026-12-17T14:00:59.504001+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/DP-01/result.json",
-        "record_sha256": "7ac9f3a73b41be82db196c926205a9f794dcf0a30e91138917fcc673cb5e52b0",
+        "record_sha256": "69a840f5b1ce88b8182a1a1e32c39ea404fd55b2a9896bbb2964358785ba4107",
         "files": [
           {
             "path": ".harness/scripts/check_deploy.py",
@@ -2921,10 +2921,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:12:43.804488+00:00",
+        "verified_at": "2026-12-17T14:01:17.405021+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/DP-02/result.json",
-        "record_sha256": "df38413c87d2d35f313ea297690a8c48b7e662461bb8580b3211b69870ab5275",
+        "record_sha256": "2941ddb10ba5e9916e9d7b8675cb81f12bce3b6f395fbdc90d60ac7205e726c9",
         "files": [
           {
             "path": ".harness/scripts/check_deploy_drill.py",
@@ -3039,10 +3039,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:13:01.600464+00:00",
+        "verified_at": "2026-12-17T14:01:36.707469+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/DP-03/result.json",
-        "record_sha256": "3b2a097227cbfe5e6805a5acb8caeaa2ce1995830880fa76ce36cdd348127da0",
+        "record_sha256": "446c0f6abc61bc5a72dc3f6f3cc2b6be472e0010f4e95a9c4f7121e8852d8b02",
         "files": [
           {
             "path": ".harness/scripts/check_deploy_guide.py",
@@ -3236,10 +3236,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:12:06.768108+00:00",
+        "verified_at": "2026-12-17T14:00:36.123078+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/CL-01/result.json",
-        "record_sha256": "d927d09f5672f19321e45e3ac126439f1b467d11d242b2e569c16533cc045a00",
+        "record_sha256": "35bde50b448d5d3f4b05aabee429169b71f41c7d4c4f021de1d4ec7ba792ed78",
         "files": [
           {
             "path": ".harness/scripts/check_cl01.py",
@@ -3383,10 +3383,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:36:55.536956+00:00",
+        "verified_at": "2026-12-17T14:03:53.630686+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/CL-02/result.json",
-        "record_sha256": "b7079bbead13e74b806985f050ec62e23beac89f3a568c0decdfba9c9e5e6491",
+        "record_sha256": "7f3f810873e15a573b56d154a7ccf449450f514080099e0513ad21de47f37a0e",
         "files": [
           {
             "path": ".harness/scripts/check_demo_video.py",
@@ -3500,10 +3500,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T11:13:15.155899+00:00",
+        "verified_at": "2026-12-17T14:01:54.329112+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/CL-03/result.json",
-        "record_sha256": "3dbe9c6dde20610b5ce3d58fdee57f8d4b62bb0ee76cb0dbe9cbe26e94a0f7f9",
+        "record_sha256": "54b41dd5076ba6e759865faf0321f11da9b7c0958ac08cf52f08a1d3215732cc",
         "files": [
           {
             "path": ".harness/scripts/check_final_doc.py",
@@ -3511,15 +3511,15 @@
           },
           {
             "path": "docs/final/决赛完整文档.md",
-            "sha256": "0afe9daa4f3e68b36f889e075045ad7da013c08833182a54d74cc486afdb5b47"
+            "sha256": "24311aa3fa39cf685862b84b9bfc5ec4c4cf8bc6665c978b6026644a77a22990"
           },
           {
             "path": ".harness/evidence/CL-03/final-doc.json",
-            "sha256": "4f172a6f0d2b213b1c866773cf6ee51e78e4bdf55d96d6fc0ecb639b0ab40c02"
+            "sha256": "29c40b725bdcca8eb598b5ab462249c6088025531429efe18303467e31900695"
           },
           {
             "path": "docs/testing/cl03-final-doc-report.md",
-            "sha256": "da41bf4cf4090194c1978093711a9dbed974bd83fc11554534b47bcd83797a2f"
+            "sha256": "e8aecdd0a7d2c26a0e0a7f42fc49ceba0729d32d44b3ec87dc6dc8291e8ab88f"
           }
         ],
         "commands": [
@@ -3637,10 +3637,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T12:21:51.739200+00:00",
+        "verified_at": "2026-12-17T14:04:20.444187+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/CL-04/result.json",
-        "record_sha256": "2d57e9ca864464186fe47c506d566c52ced99a104a8362e2ba4026380b7b07af",
+        "record_sha256": "ec8c564ab6fb29de0492107e5569d0e5089269ba9313c220ca95d8762a892d17",
         "files": [
           {
             "path": ".harness/scripts/check_cl04_defense.py",

@@ -1,13 +1,13 @@
 {
   "task": "CL-03",
-  "generated_at": "2026-12-17T03:31:50.207Z",
-  "revision": "2.4（2026-12-17）：统一门禁表述（G0–G4、G7 闭；G5 已过门 4/5）；补记 10:49 服务器日志 confirm/PUT ai/active 与真实库 2 条 confirmed；md/pdf 重渲染",
+  "generated_at": "2026-12-17T13:54:00.114Z",
+  "revision": "2.5（2026-12-17）：同步 CL-02/CL-04 通过、G6 4/4 闭合与 Harness 37/38 状态，登记模拟答辩发现的缺口；md/pdf 重渲染",
   "format_ruling": "Owner 2026-12-14：Markdown 源 + 渲染 PDF 双交付，实测 PDF 页数 <= 15",
   "sha256": {
-    "md": "0afe9daa4f3e68b36f889e075045ad7da013c08833182a54d74cc486afdb5b47",
-    "pdf": "b26d03d626d9bb261cc7eb2ac803aa1e063739c354c70c653def784a3419f9e2"
+    "md": "24311aa3fa39cf685862b84b9bfc5ec4c4cf8bc6665c978b6026644a77a22990",
+    "pdf": "90b151669c4b0f97e6eed0f2d9573f394ce1a5bf4f930369ff70f38a6a907a9e"
   },
-  "pages": 6,
+  "pages": 7,
   "method": "Pages /Count 与 /Type /Page 页对象数交叉核验一致",
   "sections": [
     "闭环",
@@ -19,8 +19,8 @@
     "产品化增强",
     "质量与治理证据"
   ],
-  "md_chars": 12306,
-  "pdf_bytes": 535572,
+  "md_chars": 12767,
+  "pdf_bytes": 537242,
   "renderer": "python scripts/render_final_doc.py --md docs/final/决赛完整文档.md --pdf docs/final/决赛完整文档.pdf",
   "renderer_toolchain": "Chrome headless --print-to-pdf（本机 Chrome，A4，@page margin 16mm/15mm，10.5pt）；MD→HTML 为纯标准库转换",
   "page_measurement": "check_final_doc.measure_pdf_pages：Pages /Count 与可见 /Type /Page 页对象数交叉核验",
@@ -29,8 +29,8 @@
     "contract_tables": 7,
     "product_tests": 273,
     "harness_tests": 33,
-    "tasks_passed": "35/38",
-    "gates": "G0~G4 与 G7 全闭；G5 已过门（4/5，仅 IM-07 可选待验）；G6 2/4",
+    "tasks_passed": "37/38",
+    "gates": "G0~G7 全闭（G5 4/5 仅 IM-07 可选待验；G6 4/4）",
     "interpreter": "Python 3.12.10（与 python:3.12-slim 部署镜像对齐）"
   },
   "boundary_notes": [
@@ -39,6 +39,7 @@
     "双平台不支持代用户标记已读（PROD-04 文档+代码路径核实，未真机）",
     "AI 为离线单测+Mock 供应商验证，非真实供应商实测；DeepSeek/豆包仅候选登记，未申请账号未评测",
     "2026-12-17 10:35–10:48 真机 Chrome 有头窗口 + CDP 只读联调已确认登录、三栏、消息点选、状态时间线、归档空态、AI 面板只读与主题切换；10:49 服务器日志另见 message 7/8 confirm 200 与两次 PUT /api/v1/ai/active 200（真实库 2 条 confirmed、ai_calls 0；来源未留名，不计作只读联调或验收）；通知权限弹窗、非空归档筛选、AI 面板切换/摘要生成等写路径未留验收记录；部署演练为 WSL2 且针对 PROD 增量前的包，PROD 完成后未重跑从零演练",
-    "ENH-01 重档重构（双主题/三栏值班台）为离线单测 + Vite 生产构建 + headless 结构验证 + 2026-12-17 10:35–10:48 真机 Chrome 只读联调（修 2 处样式缺陷后重验）；静态样式稿不是产品实现；该只读时段未执行写操作，10:49 日志另有 confirm/PUT ai/active 请求（来源未留名）"
+    "ENH-01 重档重构（双主题/三栏值班台）为离线单测 + Vite 生产构建 + headless 结构验证 + 2026-12-17 10:35–10:48 真机 Chrome 只读联调（修 2 处样式缺陷后重验）；静态样式稿不是产品实现；该只读时段未执行写操作，10:49 日志另有 confirm/PUT ai/active 请求（来源未留名）",
+    "CL-04 模拟答辩（2026-12-17）：15 题 + 3 追问，发现 cursor 未过滤/backfill 结构不匹配、dead 运行时未闭环、DP-02 旧演练等 8 类口径缺口，详见 docs/testing/cl04-simulated-defense-report.md；这些不改变 37/38 与门禁结论"
   ]
 }
