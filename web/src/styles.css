@@ -82,6 +82,11 @@ a { color: var(--primary); }
 
 /* ---------- 壳层：顶栏 + 导航 rail + 三栏 ---------- */
 .layout { display: flex; min-height: 100vh; }
+/* 值班台固定视口高度，三栏各自独立滚动；登录页仍用 .layout 的流式页面滚动 */
+.shell { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+.shell > .layout { flex: 1; min-height: 0; }
+.shell .rail { overflow-y: auto; }
+.shell .workspace { min-height: 0; }
 .topbar { height: var(--top-h); display: flex; align-items: center; gap: var(--sp3);
   padding: 0 var(--sp4); background: var(--surface); border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 20; }
@@ -127,9 +132,18 @@ a { color: var(--primary); }
 .metric { min-width: 92px; }
 .metric strong { display: block; font-size: 22px; color: var(--text); }
 .list { list-style: none; margin: 0; padding: 0; }
-.list li { display: flex; gap: var(--sp3); align-items: center; padding: var(--row-pad) var(--sp3);
-  border-bottom: 1px solid var(--line); cursor: pointer; }
+/* 消息流 300px 窄栏：多行卡片而非单行挤压（真机联调 2026-12-17 修复） */
+.list li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center;
+  padding: var(--row-pad) var(--sp3); border-bottom: 1px solid var(--line); cursor: pointer; }
 .list li:hover { background: var(--surface2); }
+.list li > .tag { flex: none; }
+.list li > span:not(.tag):not(.muted) { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 650;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list li > span.muted { flex: 1 0 100%; order: 2; min-width: 0; font-size: 13px; line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.list li > button.link { flex: none; order: 1; margin-left: auto; }
+.pane-stream .row { flex-wrap: wrap; }
+.pane-stream .tag { font-size: 11px; padding: 1px 6px; }
 .tag { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--surface3);
   color: var(--text2); border: 1px solid var(--line2); white-space: nowrap; }
 .tag.replying { background: rgba(240, 179, 91, .16); color: var(--amber); }

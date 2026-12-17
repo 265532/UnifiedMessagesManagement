@@ -2568,10 +2568,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T02:06:04.428731+00:00",
+        "verified_at": "2026-12-17T02:39:54.933385+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/ENH-01/result.json",
-        "record_sha256": "3ac0d168ba1606245eabfe093ba585269552765749c197b77faa867740ac0bc3",
+        "record_sha256": "4866c557840f549368643fb197e0187ba2d3dd539968e0ee180784635a2b39ca",
         "files": [
           {
             "path": ".harness/scripts/check_enh_ui.py",
@@ -2587,7 +2587,7 @@
           },
           {
             "path": "web/src/styles.css",
-            "sha256": "9e7dd9ce8c7f5b7583c18dfeaf9f2b20f4ed2522e4770eed9b746978bda193d8"
+            "sha256": "d66aec661003abd9a3f526da5babd1c33ebaf10dddd8593d9eeea79d4b335c42"
           },
           {
             "path": "web/src/ui/prefs.js",
@@ -2631,11 +2631,11 @@
           },
           {
             "path": ".harness/evidence/ENH-01/enh-ui.json",
-            "sha256": "9c3be819b872a30b4c8a08070a0f8be2bdda9d6c97d0b422330c38498426b525"
+            "sha256": "98cb7140a35207c4b0b26664615c1bffa24236a8a96ac40b5165365fde93eee9"
           },
           {
             "path": "docs/testing/enh01-ui-refactor-report.md",
-            "sha256": "606a9f746a3710944a1884170cf0ed2e2e71651641b50da2df15cffb64bbead0"
+            "sha256": "cd0f2456c622f8c16641658dfe80321f9e9157e07cd39d7670ac9fff10d7e836"
           }
         ],
         "commands": [
