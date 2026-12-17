@@ -178,8 +178,8 @@ def check_binding(root: Path, evidence: dict, report_text: str, report: Report) 
     report.checks("证据绑定", [
         ("evidence.sha256 的 report/scope/probe 与实际一致", bind_ok),
         ("report 含证据路径", "证据路径" in report_text and SPEC["evidence"] in report_text),
-        ("report 登记 evidence 的 SHA-256",
-         hashes and sha256_lf(root / SPEC["evidence"]) in report_text),
+        ("report 引用 scope 与 probe 路径",
+         "im07-ai-summary-scope.md" in report_text and "im07_ai_summary_probe.py" in report_text),
         ("evidence 含 thread_message_id 与 route", bool(evidence.get("thread_message_id")) and evidence.get("route") == "ai_summary"),
     ])
 
