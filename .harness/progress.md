@@ -4,7 +4,18 @@
 
 > 本文件只记录导航信息。唯一任务状态见 `feature_list.json`；唯一验收结论见验证命令与 evidence。
 
-## 当前交接（2026-12-17 晚：CL-02 演示录屏完成并 verify 通过（human 廖俊健）→ 36/38；G6=3/4，CL-04 待补规则）
+## 当前交接（2026-12-17 深夜：CL-04 模拟答辩 + 本地兜底完成，G6 4/4 闭合 → 37/38；仅可选 IM-07 待验）
+
+- **Owner 指示（19:52）**：「进行CL-04 模拟答辩与本地兜底」。按 AGENTS.md §4 先单独提交规则冻结（`a685cd3`）→ 实施 → verify → gate G6。**未 push**。
+- **规则冻结（a685cd3）**：新增 `.harness/scripts/check_cl04_defense.py`（8 项阈值，7 files / 6 commands，`--min-questions 12`）；首跑如实 FAIL 0/8。
+- **模拟答辩（文本，两轮）**：模拟评委 defense-panel（子 Agent，只读）出 15 题（架构/部署/状态流转各 5）→ 答辩人 lead 逐题作答 → 3 条尖锐追问；评委复核结论：**通过（附整改项）**。交付：`docs/testing/cl04-defense-qa.md`（16010 字符，36 个去重证据路径）、`docs/testing/cl04-simulated-defense-report.md`、`.harness/evidence/CL-04/defense.json`。
+- **评委发现并如实登记的缺口（不扩范围修，答辩按此口径）**：① cursor 未传入 repo.list_messages，且 backfill {data:item} ≠ upsertFromEvent 期望 data.message → 回填/轮询不生效，撤回「补拉不丢不重」；② dead 运行时未闭环（outbox 不累计 attempts，/retry 可无限重试）；③ DP-02 演练是 12-14 d2f6dd6 / WSL2 / 226 单测，PROD/ENH 后未重跑；④ health 常量 database=ok、worker 无 healthcheck；⑤ 长连接不做逐事件验签（仅 /webhooks）；⑥ env_file 注入整个 .env；⑦ schema.sql 回复幂等键与运行时不同；⑧ 最终文档/README 状态仍滞后（待同步）。
+- **本地兜底实测**：`scripts/cl04_fallback_probe.py --out .harness/evidence/CL-04/fallback-probe.json` → PASS；自动空闲端口 1967，health=200 / login_ok / demo_mode=true / injected_message_id=1 / messages_after_inject=1 / status_after_process=processed / root=200 / cleanup=true / ok（~1.2s）；demo_serve + 隔离 `.runtime/cl04-fallback.sqlite3` + MockTransport，未触真实库/平台。Runbook：`docs/testing/cl04-fallback-runbook.md`。
+- **验证与门禁**：`check_cl04_defense.py --min-questions 12` **8/8**；`verify CL-04 --human-approved-by 廖俊健` exit 0；`gate G6 --human-approved-by 廖俊健` exit 0 → **G6 4/4 闭合**；`validate` 0；`ci` 0（193s）；status **37/38**，G0–G4、G6、G7 闭，G5 4/5（仅可选 IM-07 待验）。人工复核沿用批准人廖俊健口径（Owner 指示；询问超时未回复）。
+- **提交**：规则冻结 `a685cd3`；CL-04 实施/验证收尾提交见 `git log -1`；**未 push**。
+- **唯一推荐下一动作**：必做项已全部通过（37/38）、G6 已闭；剩余可选 IM-07（ready=false，需先冻结规则）或文档状态同步（README/决赛文档仍是 35/38、G6 2/4 旧口径；改 README 会触发 16+ 项级联）。先由 Owner 决定是否冲 IM-07 或只做文档同步。
+
+### 历史交接（2026-12-17 晚：CL-02 演示录屏完成并 verify 通过（human 廖俊健）→ 36/38；已由顶部 CL-04 条目接续）
 
 - **Owner 指示（19:05）**：用户「你能调用相关工具帮我完成CL-02 演示录屏吗？」据此用 CDP 脚本化录制 + 本地 TTS 旁白完成。**未 push**。
 - **产物**：`docs/testing/cl02-demo.mp4`（350.1s / 5:50 / 3,767,490 字节 / 3.59MB / H.264+AAC 1280×720 10fps）；SHA-256 `1242133a0046aca72ef124f23202837dc33f74867473b19471eddb64413cd005`；`docs/testing/cl02-demo-video-report.md`；`.harness/evidence/CL-02/demo-video.json` + `result.json`。

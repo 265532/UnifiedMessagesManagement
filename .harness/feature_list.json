@@ -3559,7 +3559,7 @@
         "CL-02",
         "CL-03"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "完成一次模拟答辩",
         "架构、部署、状态流转问题有证据化回答",
@@ -3636,7 +3636,68 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-17T12:21:51.739200+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/CL-04/result.json",
+        "record_sha256": "2d57e9ca864464186fe47c506d566c52ced99a104a8362e2ba4026380b7b07af",
+        "files": [
+          {
+            "path": ".harness/scripts/check_cl04_defense.py",
+            "sha256": "9ad77afc8d60f7fb752f5a241fc177a4bc0a1e8d828e257328b65b37c758234b"
+          },
+          {
+            "path": ".harness/evidence/CL-04/defense.json",
+            "sha256": "10ee57ef613bb473975dd53c63a3e1a71764ec4deb8c88562534e12e0bc91fc7"
+          },
+          {
+            "path": ".harness/evidence/CL-04/fallback-probe.json",
+            "sha256": "ce662a914329e3a8dc7c95a43f3bc0eb8e944ec77e1a5e48d9b3a6c55ccb786c"
+          },
+          {
+            "path": "docs/testing/cl04-defense-qa.md",
+            "sha256": "45944762e7f9c3d1dc528a43d7fc6b50353546804c4cbb239f49666bcba56053"
+          },
+          {
+            "path": "docs/testing/cl04-simulated-defense-report.md",
+            "sha256": "83be3ef90a3426713da53433c113a680b97febba9d8516e1e459b9775a9804e6"
+          },
+          {
+            "path": "docs/testing/cl04-fallback-runbook.md",
+            "sha256": "0929f90c2255a79831a9933c2ff144e2beb7210b787666c1ba407777e02ad7d1"
+          },
+          {
+            "path": "scripts/cl04_fallback_probe.py",
+            "sha256": "a6bbb69bf20e1ed81c531aa4286fd6a772e548245fd96b2386ec55d7bd89553c"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_cl04_defense.py --min-questions 12",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" scripts/cl04_fallback_probe.py --out .runtime/cl04-fallback-verify.json",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "PROD-01",

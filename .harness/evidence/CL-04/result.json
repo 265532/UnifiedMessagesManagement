@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "task_id": "CL-04",
+  "verified_at": "2026-12-17T12:21:51.739200+00:00",
+  "git_head": "a685cd3d6154429bf6cebd84ed5d2a5901964d47",
+  "passed": true,
+  "human_approved_by": "廖俊健",
+  "files": [
+    {
+      "path": ".harness/scripts/check_cl04_defense.py",
+      "sha256": "9ad77afc8d60f7fb752f5a241fc177a4bc0a1e8d828e257328b65b37c758234b"
+    },
+    {
+      "path": ".harness/evidence/CL-04/defense.json",
+      "sha256": "10ee57ef613bb473975dd53c63a3e1a71764ec4deb8c88562534e12e0bc91fc7"
+    },
+    {
+      "path": ".harness/evidence/CL-04/fallback-probe.json",
+      "sha256": "ce662a914329e3a8dc7c95a43f3bc0eb8e944ec77e1a5e48d9b3a6c55ccb786c"
+    },
+    {
+      "path": "docs/testing/cl04-defense-qa.md",
+      "sha256": "45944762e7f9c3d1dc528a43d7fc6b50353546804c4cbb239f49666bcba56053"
+    },
+    {
+      "path": "docs/testing/cl04-simulated-defense-report.md",
+      "sha256": "83be3ef90a3426713da53433c113a680b97febba9d8516e1e459b9775a9804e6"
+    },
+    {
+      "path": "docs/testing/cl04-fallback-runbook.md",
+      "sha256": "0929f90c2255a79831a9933c2ff144e2beb7210b787666c1ba407777e02ad7d1"
+    },
+    {
+      "path": "scripts/cl04_fallback_probe.py",
+      "sha256": "a6bbb69bf20e1ed81c531aa4286fd6a772e548245fd96b2386ec55d7bd89553c"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 缁撴瀯鏍￠獙閫氳繃"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "瀵嗛挜鎵�鎻忛�氳繃"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_cl04_defense.py --min-questions 12",
+      "exit_code": 0,
+      "output_tail": "[PASS] 浜や粯鐗� 6/6\n[PASS] 妯℃嫙绛旇京 4/4\n[PASS] 涓夊煙瑕嗙洊 4/4\n[PASS] 璇佹嵁鍖栧洖绛� 4/4\n[PASS] 濡傚疄杈圭晫 4/4\n[PASS] 鍏滃簳瀹炴祴 4/4\n[PASS] 鍏滃簳鍙�澶嶈窇 4/4\n[PASS] 璇佹嵁缁戝畾 4/4\ncl04 defense check: PASS (8/8 椤归�氳繃)"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" scripts/cl04_fallback_probe.py --out .runtime/cl04-fallback-verify.json",
+      "exit_code": 0,
+      "output_tail": "CL-04 fallback probe: PASS port=3425 health=200 login=True demo=True message=1 cleanup=True"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-17 20:22:10,335 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-17 20:22:10,335 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-17 20:22:10,371 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-17 20:22:10,371 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 0.945s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.101s\n\nOK"
+    }
+  ],
+  "errors": []
+}

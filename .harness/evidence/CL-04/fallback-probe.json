@@ -1,0 +1,58 @@
+{
+  "task": "CL-04",
+  "kind": "local-fallback-probe",
+  "generated_at": "2026-12-17T19:56:43+08:00",
+  "command": "python scripts/cl04_fallback_probe.py --out .harness/evidence/CL-04/fallback-probe.json",
+  "python": "3.12.10",
+  "host": "127.0.0.1",
+  "port": 1967,
+  "db": ".runtime/cl04-fallback.sqlite3",
+  "static_dir": "web/dist",
+  "started": true,
+  "health_status": 200,
+  "root_status": 200,
+  "login_ok": true,
+  "me_ok": true,
+  "demo_mode": true,
+  "injected_message_id": 1,
+  "messages_after_inject": 1,
+  "status_after_process": "processed",
+  "cleanup": true,
+  "ok": true,
+  "steps": [
+    {
+      "name": "login",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "demo_mode",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "inject",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "process",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "root_static",
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "boundary": "demo 演示模式：隔离演示库 + MockTransport，不连接真实平台",
+  "health_checks": {
+    "database": "ok",
+    "adapters": "dingtalk,feishu",
+    "websocket_clients": "0"
+  },
+  "message_text": "【演示】CL-04 本地兜底环境实测消息",
+  "root_has_app": true,
+  "duration_seconds": 1.23
+}
