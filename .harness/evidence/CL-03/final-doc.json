@@ -1,11 +1,11 @@
 {
   "task": "CL-03",
-  "generated_at": "2026-12-17T09:40:07.527537+08:00",
-  "revision": "2.1（2026-12-17）：ENH-01 重档重构后同步前端描述与测试基线，md/pdf 重渲染；Owner 已授权重构与规则冻结",
+  "generated_at": "2026-12-17T10:12:56.841032+08:00",
+  "revision": "2.2（2026-12-17）：ENH-01 重档重构 verify 通过、G4/G5 重闭后同步任务状态（35/38）与治理留痕表述；md/pdf 重渲染",
   "format_ruling": "Owner 2026-12-14：Markdown 源 + 渲染 PDF 双交付，实测 PDF 页数 <= 15",
   "sha256": {
-    "md": "f9357458ad9ddbfb6a21f2334c6fdb7c7f0a8837002c221a02db1bb4b88a4a28",
-    "pdf": "b6e1c3de41b7f8ea38c1358944a619153dbd4f5a0c81bf926728d433d8456c01"
+    "md": "9ce546c32bf52d25ad481b70e983d484a2a494b25950a23c35a8b55d3a412aba",
+    "pdf": "f5353fc3c787a05f59fa992c6c5cdc36f434f3cd0a50f2195398c62cecd1ba4c"
   },
   "pages": 6,
   "method": "Pages /Count 与 /Type /Page 页对象数交叉核验一致",
@@ -19,8 +19,8 @@
     "产品化增强",
     "质量与治理证据"
   ],
-  "md_chars": 10963,
-  "pdf_bytes": 517040,
+  "md_chars": 11098,
+  "pdf_bytes": 518745,
   "renderer": "python scripts/render_final_doc.py --md docs/final/决赛完整文档.md --pdf docs/final/决赛完整文档.pdf",
   "renderer_toolchain": "Chrome headless --print-to-pdf（本机 Chrome，A4，@page margin 16mm/15mm，10.5pt）；MD→HTML 为纯标准库转换",
   "page_measurement": "check_final_doc.measure_pdf_pages：Pages /Count 与可见 /Type /Page 页对象数交叉核验",
@@ -29,8 +29,8 @@
     "contract_tables": 7,
     "product_tests": 273,
     "harness_tests": 33,
-    "tasks_passed": "34/38（ENH-01 授权实施中，验证通过后为 35/38）",
-    "gates": "G0~G5 全闭 + G7 6/6，G6 2/4",
+    "tasks_passed": "35/38",
+    "gates": "G0~G5 全闭（G5 4/5 仅 IM-07 可选任务待验）+ G7 6/6，G6 2/4",
     "interpreter": "Python 3.12.10（与 python:3.12-slim 部署镜像对齐）"
   },
   "boundary_notes": [

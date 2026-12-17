@@ -1,13 +1,82 @@
 {
   "schema_version": 1,
   "task_id": "QA-04",
-  "verified_at": "2026-12-17T01:43:37.524071+00:00",
-  "git_head": "79b74fa19d18ab5ec733f181ad7a2ee1d70781a3",
-  "passed": false,
-  "human_approved_by": null,
-  "files": [],
-  "commands": [],
-  "errors": [
-    "上游依赖 QA-03 失效，需重新验证"
-  ]
+  "verified_at": "2026-12-17T02:03:51.022536+00:00",
+  "git_head": "819ee00f5c0c46f14f1b9459ecd40dc183e254d8",
+  "passed": true,
+  "human_approved_by": "廖俊健",
+  "files": [
+    {
+      "path": ".harness/scripts/check_submission.py",
+      "sha256": "543faf6964540977206f22984f619eccc7aef0916f01f39586e63a0235490f4b"
+    },
+    {
+      "path": "docs/submissions/release/06_其他/设计文档精简版.docx",
+      "sha256": "952754670eb23e3e6a4332672b3636c0fd249d2cfaf35c247f0d6866ceeec739"
+    },
+    {
+      "path": "docs/submissions/release/06_其他/可行性分析.docx",
+      "sha256": "a93999e67509c0d3c5b3e11a86b6615a671af11155b40f708bf90a7d95524474"
+    },
+    {
+      "path": "docs/submissions/release/05_初步验证.docx",
+      "sha256": "9f226a23932f9ec8854d9b2f3fa6a2ffc72b2cc5638b5f2ca1456a22a649d184"
+    },
+    {
+      "path": "docs/submissions/release/06_其他/代码仓库与运行说明.md",
+      "sha256": "93f357a4704968a51bde4e3762cbebbc728ee37f00f52788bacd073138f0804e"
+    },
+    {
+      "path": "docs/submissions/release/00_提交清单.xlsx",
+      "sha256": "9d6e8f2606ddc25eb32d0220466a9ed1b3f888916bc3594fe7cc1864adfcfb8c"
+    },
+    {
+      "path": ".harness/evidence/PREP-03/manifest.json",
+      "sha256": "2ddd9071b23f8793b20ff58ae39e7754dab8364987bfe580ee50d4a3f099dea6"
+    },
+    {
+      "path": ".harness/evidence/QA-03/e2e-walkthrough.json",
+      "sha256": "360c5d40ee12f77f7619a18583a6f22fcb6f4f3ed6659595dcd2aa81b8c4c0c2"
+    },
+    {
+      "path": "docs/testing/e2e-walkthrough.md",
+      "sha256": "01dcfb2d4a377c504f3cc0503cced6642107c00263d2d014eddfb5fc90f310c6"
+    },
+    {
+      "path": ".harness/evidence/QA-04/submission-manifest.json",
+      "sha256": "60efe5170480fdc6952345ff5a96d95782517bff22809ec6691400ac38dc132d"
+    },
+    {
+      "path": "docs/testing/submission-check-report.md",
+      "sha256": "188477d4bbc86bafe8c4086e4d23d41a3f09222515f2e4719a5f355cb834fa5f"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
+      "exit_code": 0,
+      "output_tail": "Harness 结构校验通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
+      "exit_code": 0,
+      "output_tail": "密钥扫描通过"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_submission.py --min-items 4",
+      "exit_code": 0,
+      "output_tail": "[PASS] 四项交付物 4/4\n[PASS] 验证证据链 3/3\n[PASS] 源码可运行入口 4/4\n[PASS] 提交清单与哈希绑定 1/1\n[PASS] 远程仓库人工复核 1/1\n[PASS] 核查报告与绑定 1/1\n[PASS] 提交包凭据扫描 0 处\n       - 已扫描 release/ 文本文件与 submission-manifest.json\n[PASS] 提交清单与说明 2/2\nQA-04 submission check: PASS (8/8 项通过)"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".......................................................................................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-17 10:04:31,297 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-17 10:04:31,297 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-17 10:04:31,361 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-17 10:04:31,361 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 1.428s\n\nOK"
+    },
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+      "exit_code": 0,
+      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 5.373s\n\nOK"
+    }
+  ],
+  "errors": []
 }

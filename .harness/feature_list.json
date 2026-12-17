@@ -2246,7 +2246,7 @@
         "QA-02",
         "QA-03"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "设计文档、可行性、验证证据、可运行源码四项齐备",
         "远程仓库链接与提交历史由人工复核"
@@ -2329,7 +2329,80 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-17T02:03:51.022536+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/QA-04/result.json",
+        "record_sha256": "2b8f8f399bb7a8be29f1e7831dc4ffedddd9293b41025afce26cfbeb369fa7f1",
+        "files": [
+          {
+            "path": ".harness/scripts/check_submission.py",
+            "sha256": "543faf6964540977206f22984f619eccc7aef0916f01f39586e63a0235490f4b"
+          },
+          {
+            "path": "docs/submissions/release/06_其他/设计文档精简版.docx",
+            "sha256": "952754670eb23e3e6a4332672b3636c0fd249d2cfaf35c247f0d6866ceeec739"
+          },
+          {
+            "path": "docs/submissions/release/06_其他/可行性分析.docx",
+            "sha256": "a93999e67509c0d3c5b3e11a86b6615a671af11155b40f708bf90a7d95524474"
+          },
+          {
+            "path": "docs/submissions/release/05_初步验证.docx",
+            "sha256": "9f226a23932f9ec8854d9b2f3fa6a2ffc72b2cc5638b5f2ca1456a22a649d184"
+          },
+          {
+            "path": "docs/submissions/release/06_其他/代码仓库与运行说明.md",
+            "sha256": "93f357a4704968a51bde4e3762cbebbc728ee37f00f52788bacd073138f0804e"
+          },
+          {
+            "path": "docs/submissions/release/00_提交清单.xlsx",
+            "sha256": "9d6e8f2606ddc25eb32d0220466a9ed1b3f888916bc3594fe7cc1864adfcfb8c"
+          },
+          {
+            "path": ".harness/evidence/PREP-03/manifest.json",
+            "sha256": "2ddd9071b23f8793b20ff58ae39e7754dab8364987bfe580ee50d4a3f099dea6"
+          },
+          {
+            "path": ".harness/evidence/QA-03/e2e-walkthrough.json",
+            "sha256": "360c5d40ee12f77f7619a18583a6f22fcb6f4f3ed6659595dcd2aa81b8c4c0c2"
+          },
+          {
+            "path": "docs/testing/e2e-walkthrough.md",
+            "sha256": "01dcfb2d4a377c504f3cc0503cced6642107c00263d2d014eddfb5fc90f310c6"
+          },
+          {
+            "path": ".harness/evidence/QA-04/submission-manifest.json",
+            "sha256": "60efe5170480fdc6952345ff5a96d95782517bff22809ec6691400ac38dc132d"
+          },
+          {
+            "path": "docs/testing/submission-check-report.md",
+            "sha256": "188477d4bbc86bafe8c4086e4d23d41a3f09222515f2e4719a5f355cb834fa5f"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_submission.py --min-items 4",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "ENH-01",
@@ -2343,7 +2416,7 @@
       "depends_on": [
         "IM-06"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "替代原 index.md 中重复编号的 IM-07*",
         "只承接经批准的 Could 项",
@@ -2494,7 +2567,120 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-17T02:06:04.428731+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/ENH-01/result.json",
+        "record_sha256": "3ac0d168ba1606245eabfe093ba585269552765749c197b77faa867740ac0bc3",
+        "files": [
+          {
+            "path": ".harness/scripts/check_enh_ui.py",
+            "sha256": "e82279a1d5c1037c89e483ca678d9838c472906cd6dbd4926b146f479e8c5404"
+          },
+          {
+            "path": "docs/design/enh01-ui-refactor-design.md",
+            "sha256": "b2a858897ded968a376d00a5a12f983982b5c80b0f3106bee864225a32a28596"
+          },
+          {
+            "path": "docs/design/adr/0005-ui-refactor.md",
+            "sha256": "5df62abe3e4946b76a8089b6aa6b4b0a74a61fc213140af8ccc5562603d31b92"
+          },
+          {
+            "path": "web/src/styles.css",
+            "sha256": "9e7dd9ce8c7f5b7583c18dfeaf9f2b20f4ed2522e4770eed9b746978bda193d8"
+          },
+          {
+            "path": "web/src/ui/prefs.js",
+            "sha256": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718"
+          },
+          {
+            "path": "web/src/ui/prefs.test.js",
+            "sha256": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e"
+          },
+          {
+            "path": "web/src/App.vue",
+            "sha256": "1c8944b1f1b01924806a785a76984ed5a919d99a14a11c8a1463cefe83abe226"
+          },
+          {
+            "path": "web/src/components/MessageWorkbench.vue",
+            "sha256": "ae9e7048eb98a2df2cdcd79db5494f5d48ee7733ddb3aaabaa352ad3b95b7a32"
+          },
+          {
+            "path": "web/src/components/ConversationReply.vue",
+            "sha256": "0c9c0a4b13dc462e0fc25228a6d2fc53d19c7d2bca9b04b5cf088fb12d3f92f7"
+          },
+          {
+            "path": "web/src/components/AiProviderPanel.vue",
+            "sha256": "39f2ba03d8c547031870f752755dc16d117bab281b0ad1722727297349e3588b"
+          },
+          {
+            "path": "web/src/api/client.js",
+            "sha256": "fb52a8670fdfbb16c4d3e2ce75a8170a92d69656b85241b2c581de20deead52e"
+          },
+          {
+            "path": "web/src/store/state.js",
+            "sha256": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb"
+          },
+          {
+            "path": "contracts/openapi.json",
+            "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
+          },
+          {
+            "path": "web/package.json",
+            "sha256": "fcbb2bcecc941fda997e582e5fb2e13e7a3e15adc15636b3337ce129598d29b2"
+          },
+          {
+            "path": ".harness/evidence/ENH-01/enh-ui.json",
+            "sha256": "9c3be819b872a30b4c8a08070a0f8be2bdda9d6c97d0b422330c38498426b525"
+          },
+          {
+            "path": "docs/testing/enh01-ui-refactor-report.md",
+            "sha256": "606a9f746a3710944a1884170cf0ed2e2e71651641b50da2df15cffb64bbead0"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_enh_ui.py",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_web.py",
+            "exit_code": 0
+          },
+          {
+            "command": "node --test web/src/ui/prefs.test.js",
+            "exit_code": 0
+          },
+          {
+            "command": "node --test web/src/ai/provider.test.js",
+            "exit_code": 0
+          },
+          {
+            "command": "node --test web/src/archive/filter.test.js",
+            "exit_code": 0
+          },
+          {
+            "command": "node --test web/src/notify/desktop.test.js",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "DP-01",
@@ -2674,7 +2860,7 @@
       "depends_on": [
         "DP-01"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "两次使用独立干净环境",
         "命令、日志、健康检查和时间记录完整",
@@ -2734,7 +2920,60 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-17T02:04:37.639846+00:00",
+        "human_approved_by": "廖俊健",
+        "record_path": ".harness/evidence/DP-02/result.json",
+        "record_sha256": "4455027da69f7e471c996c8ae6bf8a588e66a4d0029cc2f66ae490bb19b53fff",
+        "files": [
+          {
+            "path": ".harness/scripts/check_deploy_drill.py",
+            "sha256": "adf2f0dc61d3483c059224aca0cee18916cbc4af16d9f9d70cf28cc695440d14"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/drill.json",
+            "sha256": "579a5b5d83574450da7fd6209c2018dbf56511adbbcefbf8974d5130355e132d"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/session.log",
+            "sha256": "fe74c08d26a1674d9c17de0509e99585e1b7f8b0b570064b58da132fa6bada28"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/drill.json",
+            "sha256": "f11ae3d7491ba376a2c1159b1238c6f07995135aaa322f093d1484d078a4a08c"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/session.log",
+            "sha256": "eb458d99ffae7229a7fd6d8cdc19cc608b980a215741c1afbe90d65bf6fd185e"
+          },
+          {
+            "path": "docs/testing/deploy-drill-report.md",
+            "sha256": "8c399eba443274231d3b590c6626ac879d98b5b6177ef84b81811310489400f0"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_deploy_drill.py --min-drills 2",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "DP-03",
@@ -2748,7 +2987,7 @@
       "depends_on": [
         "DP-02"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "精确到每条命令",
         "新环境仅按文档即可复现",
@@ -2799,7 +3038,52 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-17T02:04:59.848664+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/DP-03/result.json",
+        "record_sha256": "49978d6aad08f774a70167b6dcd360247631a019d9ee17b8494231396b49ee44",
+        "files": [
+          {
+            "path": ".harness/scripts/check_deploy_guide.py",
+            "sha256": "0abf42ac93bdd7aa8f34bffe397a608ffe2039599083c274c39e2e2d4b57268d"
+          },
+          {
+            "path": "docs/deployment/deploy-guide.md",
+            "sha256": "0d709f131165f8099b1b27c7cd950e28e9d4f852185021a5ff94c7140cf8aa93"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-1/drill.json",
+            "sha256": "579a5b5d83574450da7fd6209c2018dbf56511adbbcefbf8974d5130355e132d"
+          },
+          {
+            "path": ".harness/evidence/DP-02/drill-2/drill.json",
+            "sha256": "f11ae3d7491ba376a2c1159b1238c6f07995135aaa322f093d1484d078a4a08c"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_deploy_guide.py --min-chars 6000 --min-commands 30 --min-troubleshoot 5",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "CL-01",
@@ -3112,7 +3396,7 @@
       "depends_on": [
         "DP-03"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "不超过 15 页",
         "含闭环、架构交互、接口、表结构、部署指南与 AI 集成说明",
@@ -3174,7 +3458,52 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-17T02:13:15.939112+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/CL-03/result.json",
+        "record_sha256": "baddb7bb4aa32c6a7c03e102dc8299fa4068ecf48c1d0e29b0a1ba25f5876404",
+        "files": [
+          {
+            "path": ".harness/scripts/check_final_doc.py",
+            "sha256": "844f7889c548c3be7f842af1c06ef980dd958dc2502b37b36dd38ba1ff95d521"
+          },
+          {
+            "path": "docs/final/决赛完整文档.md",
+            "sha256": "9ce546c32bf52d25ad481b70e983d484a2a494b25950a23c35a8b55d3a412aba"
+          },
+          {
+            "path": ".harness/evidence/CL-03/final-doc.json",
+            "sha256": "c3c60aa17ecbab27aed1cdf66a96c6883b88d83885b7a3d2f272545049621731"
+          },
+          {
+            "path": "docs/testing/cl03-final-doc-report.md",
+            "sha256": "ea5fe23b5104f8a7b5664a4f5724243d94a52176628ba3a04d1212369b96b8b6"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_final_doc.py --max-pages 15 --min-chars 6000",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "CL-04",

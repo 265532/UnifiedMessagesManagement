@@ -1,6 +1,6 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-17T09:50:19.321804+08:00",
+  "generated_at": "2026-12-17T10:05:59.417961+08:00",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
     "design": "b2a858897ded968a376d00a5a12f983982b5c80b0f3106bee864225a32a28596",
@@ -61,19 +61,19 @@
     },
     {
       "task": "QA-04",
-      "passes": false
+      "passes": true
     },
     {
       "task": "DP-02",
-      "passes": false
+      "passes": true
     },
     {
       "task": "DP-03",
-      "passes": false
+      "passes": true
     },
     {
       "task": "CL-03",
-      "passes": false
+      "passes": true
     },
     {
       "task": "PROD-05",

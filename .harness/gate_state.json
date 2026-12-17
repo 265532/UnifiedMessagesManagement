@@ -28,15 +28,15 @@
     },
     "G4": {
       "record_path": ".harness/evidence/G4/result.json",
-      "record_sha256": "03a33a448cffd061c1e0317db94d10eadac02c4c2cb1b210a26515c6538156c0",
-      "passed": false,
-      "verified_at": "2026-12-17T01:45:18.122951+00:00"
+      "record_sha256": "5ffaf904840cb3c574cfec4b48171d9a29c0a128be29176fdd8493e924428836",
+      "passed": true,
+      "verified_at": "2026-12-17T02:07:11.544694+00:00"
     },
     "G5": {
       "record_path": ".harness/evidence/G5/result.json",
-      "record_sha256": "eb4310baeca03d9ae017ef7c406d95ec0de8b86f60af5d0a543861c176974be2",
-      "passed": false,
-      "verified_at": "2026-12-17T01:45:18.493109+00:00"
+      "record_sha256": "eedc9091f6f47fd0f58d1c444857ec518ca9cc7efcdcb9b77ec4ae48b404ae68",
+      "passed": true,
+      "verified_at": "2026-12-17T02:07:46.701389+00:00"
     },
     "G7": {
       "record_path": ".harness/evidence/G7/result.json",
