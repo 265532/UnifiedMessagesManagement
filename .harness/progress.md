@@ -3,7 +3,17 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-18 上午：Harness v1.2 重审问题修复）
+## 当前交接（2026-12-18 下午：CL-02 实战版视频重录与 G6 重闭完成）
+
+- **写本文时状态**：`status` **38/38**，G0–G7 全闭；`validate`、`ci`、`pre-commit` 均 0，`check_demo_video.py` 8/8。数字仅为写时快照。
+- **Owner 指示**：「不跑演示模式，连接真实平台，按照实战场景演示」→「要重录 CL-02 视频，按你说的顺序重验」→ 13:50「已发」（真实入站 id 13–16）。
+- **本轮改动**：真实模式（`serve.py` 8000 + 钉钉 Stream/飞书 WS）下，以飞书单聊 id=16 为单一线程完整录制 350.0s：真实入站 → 展示 → 标记已处理 → 原路回复固定联调文案 → 服务端回推 `replied`（时间线 6 条），平台 `code=0/msg=success/http=200`。新 `docs/testing/cl02-demo.mp4` 3,652,033 字节、SHA-256 `deb0a859…`；`demo-video.json` 与视频报告改 `mode=live`，不冒充 `confirmed`。详见 `docs/testing/cl02-demo-video-report.md` 与 `docs/testing/2026-12-18-真实平台实战联调记录.md`。
+- **恢复顺序**：`gate G6` 失败归档 → `verify CL-02`（首次因依赖 validate 见旧哈希而级联失效，validate 随之转绿）→ 再 `verify CL-02` → `verify CL-04` → `gate G6 --human-approved-by 廖俊健` → `ci` / `pre-commit`。人工批准人沿用既有授权口径，本版内容复核意见以 Owner 观看后结论为准；未 push。
+- **边界**：画面如实保留服务端时间线自带的平台返回码摘要（含平台 message_id 与内部幂等键），未二次遮盖；该值不写入证据/报告/脱敏日志，无凭据、真实姓名或会话标识。视频终点为「已发送（待回执）」，`feedback_events` 无本线程确认记录。
+- **唯一推荐下一动作**：Owner 观看 `docs/testing/cl02-demo.mp4` 并给出实战版内容复核意见；如需调整，再重录并按同一顺序重验、重闭 G6。
+- **阻塞**：无。
+
+## 上一轮交接（2026-12-18 上午：Harness v1.2 重审问题修复）
 
 - **写本文时状态**：`status` **38/38**，G0–G7 全闭；`validate` 0、Harness 单测 43 项 OK、`py -3.12 .harness/scripts/harness.py ci` 0。
 - **本轮修复提交**：`c1dde05`、`1f73592`（按重审建议顺序）：

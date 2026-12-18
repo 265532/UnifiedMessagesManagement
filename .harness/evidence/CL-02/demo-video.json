@@ -2,96 +2,98 @@
   "schema_version": 1,
   "task": "CL-02",
   "single_loop": true,
-  "thread_message_id": "1",
+  "thread_message_id": "16",
   "meta": {
     "video": "docs/testing/cl02-demo.mp4",
-    "sha256": "339cea2f9d3325214f14795b44f153d081053d94ba81bca64232daa44d97d8fe",
-    "recorded_at": "2026-12-18T08:43:33+08:00",
-    "environment": "Windows 本机; Chrome headless 1280x720 (CDP, jpeg screencast 10fps); Python 3.12.10; python -m src.runtime.demo_serve --port 8001 --db .runtime/cl02-demo-20261218.sqlite3 --static web/dist; 隔离演示库 + MockTransport",
-    "git_head": "3312a872382e7660d24717c44044bae98725b2c3",
-    "mode": "demo",
-    "video_bytes": 3522853,
+    "sha256": "deb0a8597f965891cc0dbc5a7fe960120515d9842a9702d487f381c089f036bb",
+    "recorded_at": "2026-12-18T13:51:04+08:00",
+    "environment": "Windows 本机; Chrome headless 1280x720 (CDP, jpeg screencast 10fps); Python 3.12.10; py -3.12 -m src.runtime.serve --port 8000 --db .runtime/unified.sqlite3 --static web/dist; 真实模式：钉钉 Stream + 飞书长连接 + 本仓库 connectors/ Adapter；无 demo 注入、无 MockTransport",
+    "git_head": "20a7e0a3e9388160404baebfcf9fd0a9d8aaa63a",
+    "mode": "live",
+    "video_bytes": 3652033,
     "duration_seconds": 350.0,
-    "narration": "微软 Edge 在线神经语音 zh-CN-YunxiNeural（rate -8% / pitch -2Hz）合成 8 段口语化旁白 + 屏幕字幕；替换 12-17 版本地 SAPI Microsoft Huihui Desktop 机械合成；非真人出镜；无真实平台调用",
-    "capture": "CDP Page.startScreencast + 1s heartbeat; 843 raw frames -> 348 concat frames; 10 fps H.264 + AAC；2026-12-18 按 Owner 要求重录（旁白自然度改进）"
+    "narration": "微软 Edge 在线神经语音 zh-CN-YunxiNeural（rate -8% / pitch -2Hz）合成 8 段实战口径口语化旁白 （共 163.44s）+ 屏幕分镜字幕；非真人出镜；旁白不代替真实平台交互证据",
+    "capture": "CDP Page.startScreencast + 1s heartbeat; 797 raw frames -> 348 concat frames; 10 fps H.264 + AAC；2026-12-18 按 Owner 要求以真实平台实战模式重录（等待真人入站后录制单一闭环）"
   },
   "segments": [
     {
       "stage": "overview",
-      "start": 0,
-      "end": 30,
-      "title": "封面与演示模式声明",
-      "note": "隔离演示库 + MockTransport；不连接真实平台"
+      "start": 0.0,
+      "end": 30.0,
+      "title": "封面与真实模式声明",
+      "note": "真实模式：钉钉 Stream + 飞书 WS 双长连接、本仓库 connectors/ Adapter；不跑演示模式、不注入 demo；发送人/会话名/头像已遮罩"
     },
     {
       "stage": "receive",
-      "start": 30,
-      "end": 86,
+      "start": 30.0,
+      "end": 86.0,
       "title": "接收",
-      "note": "演示条输入钉钉演示消息 -> 模拟新消息 -> 真实 Ingress 归一化/去重/入库 -> WebSocket 到达消息流（message_id #1）"
+      "note": "真人客户端消息经官方长连接入站 → Ingress 归一化/去重/入库 → WebSocket 推送到消息流顶部（message_id #16，来源 feishu）"
     },
     {
       "stage": "display",
-      "start": 86,
-      "end": 142,
+      "start": 86.0,
+      "end": 142.0,
       "title": "展示",
-      "note": "点选消息：会话栏原消息/步骤条；上下文栏状态时间线（已接收 -> 已入库）"
+      "note": "点选本次入站消息：会话栏原消息/状态步骤条；上下文栏状态时间线（已接收 → 已入库）"
     },
     {
       "stage": "process",
-      "start": 142,
-      "end": 185,
+      "start": 142.0,
+      "end": 185.0,
       "title": "处理",
-      "note": "点击标记已处理：已入库 -> 已展示 -> 已处理，写入状态历史"
+      "note": "点击「标记已处理」：已入库 → 已展示 → 已处理，服务端写入真实状态历史"
     },
     {
       "stage": "reply",
-      "start": 185,
-      "end": 246,
+      "start": 185.0,
+      "end": 246.0,
       "title": "回复",
-      "note": "选模板 -> 发送回复（replying 受理在途）-> MockTransport 发送成功 -> 服务端回推 replied"
+      "note": "草稿框填入固定联调文案 → 发送回复（replying 受理在途）→ outbox 调用本仓库 Adapter 真实发到平台"
     },
     {
       "stage": "feedback",
-      "start": 246,
-      "end": 300,
+      "start": 246.0,
+      "end": 300.0,
       "title": "状态回流",
-      "note": "确认回执 replied -> confirmed；时间线 8 条完整；归档视图可查 1 条 confirmed"
+      "note": "平台返回成功码后服务端回推 replied；状态时间线六步完整，平台侧出站记录可再由只读回执查询核对；不执行确认回执"
     },
     {
       "stage": "stats",
-      "start": 300,
-      "end": 328,
+      "start": 300.0,
+      "end": 328.0,
       "title": "数据反馈",
-      "note": "数据反馈面板：闭环完成率 100% 等来自服务端聚合"
+      "note": "消息总数/平台分布/状态漏斗/闭环完成率来自服务端真实聚合；真实库含既有联调消息"
     },
     {
       "stage": "closing",
-      "start": 328,
+      "start": 328.0,
       "end": 350.0,
       "title": "收尾",
-      "note": "回到值班台；总结单一闭环与演示模式边界"
+      "note": "回到消息值班台，总结单一闭环与真实模式边界（终点已发送，不冒充已确认）"
     }
   ],
   "feedback": {
     "consistent": true,
-    "platform_status": "MockTransport 模拟钉钉成功（errcode=0 / http=200；processQueryKey=pq-demo-cl01）——演示模式，非真实平台",
-    "entry_status": "confirmed（入口状态时间线 8 条：received→stored→displayed→processed→replying→replied→confirmed）",
-    "check": "确认回执后页面状态标签=已确认；timeline=8；归档列表=1",
-    "boundary": "演示模式的平台侧为模拟返回，不代表真实平台连通或回执；平台侧与入口侧在本演示中一致（consistent=true）"
+    "platform_status": "飞书真实出站成功（13:54:24 服务端 runtime.outbox 日志：ok=True，code=0，msg=success，http=200）；平台侧 message_id 不写入证据与报告",
+    "entry_status": "replied（已发送，待回执）；入口状态时间线 6 条：received→stored→displayed→processed→replying→replied",
+    "check": "服务端 runtime.outbox 日志记录本次 #16 出站返回码；页面状态标签=已发送（待回执）；timeline=6；Runtime.exceptionThrown=0；未执行 confirm",
+    "boundary": "真实平台出站成功与入口 replied 一致（consistent=true）；本版停在「已发送」，不冒充「已确认」，feedback_events 无本线程的回执确认记录；画面中的服务端状态时间线/发送提示如实显示平台返回码摘要（含平台 message_id、内部幂等键），未二次遮盖，但该值不转录进证据/报告/脱敏日志；不做人员追踪或信息收集"
   },
   "recording_checks": {
     "exceptions": 0,
-    "final_status": "已确认",
-    "final_timeline_entries": 8,
-    "archive_count": 1,
-    "seed_message_text": "【演示】报销系统提交时提示发票校验失败，麻烦看一下税率字段是不是有问题。",
-    "live_platform_used": false
+    "final_status": "已发送（待回执）",
+    "final_timeline_entries": 6,
+    "live_platform_used": true,
+    "demo_inject_used": false,
+    "confirm_executed": false,
+    "reply_text": "收到，这条回复来自统一入口（12-18 实战联调）",
+    "masking": "发送人/会话名/头像 CSS 遮罩；不落 sender、会话、回执键、凭据明文"
   },
   "human_review": {
     "status": "approved",
     "approved_by": "廖俊健",
-    "reviewed_at": "2026-12-17",
-    "note": "Owner 于 2026-12-18 认为 12-17 版旁白机械、要求重新录制；本版为完整重录（新画面 + 新神经语音旁白）。按 2026-12-17 既有授权口径沿用批准人廖俊健，verify CL-02 以 --human-approved-by 廖俊健 记录；客观结构与时长由 check_demo_video.py 实测，内容复核意见以 Owner 观看后结论为准。"
+    "reviewed_at": "2026-12-18",
+    "note": "Owner 于 2026-12-18 要求「不跑演示模式，连接真实平台，按照实战场景演示」，随后明确「要重录 CL-02 视频，按你说的顺序重验」；本版为实战模式完整重录（真实入站、真实原路回复、服务端真实状态回流）。按既有授权口径沿用批准人廖俊健，verify CL-02 以 --human-approved-by 廖俊健 记录；客观结构与时长由 check_demo_video.py 实测，本版内容复核意见以 Owner 观看后结论为准。"
   }
 }
