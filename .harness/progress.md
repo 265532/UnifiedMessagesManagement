@@ -6,12 +6,12 @@
 ## 当前交接（2026-12-18 上午：Harness v1.2 重审问题修复）
 
 - **写本文时状态**：`status` **38/38**，G0–G7 全闭；`validate` 0、Harness 单测 43 项 OK、`py -3.12 .harness/scripts/harness.py ci` 0。
-- **本轮改动（按重审建议顺序）**：
+- **本轮修复提交**：`c1dde05`、`1f73592`（按重审建议顺序）：
   1. 修复 `history` 在无任务 `false→true` 跃迁时提前返回、导致“只有门禁通过”的提交不做门禁历史锚定的漏洞；新增 gate-only 篡改回归测试（提交 `c1dde05`）。
   2. 固定环境：GitHub Actions 改 Python 3.12 并安装 `deploy/requirements.txt`；`doctor` 检查 Python 3.12+ 与 fastapi/uvicorn/dingtalk_stream/lark_oapi；pre-commit 钩子先跑 doctor；README/AGENTS/Harness README 同步。PATH 的 `python`（Anaconda 3.14）缺 fastapi，`python harness.py ci` 仍会红，请用装好依赖的 3.12 环境（本机 `py -3.12`）。
   3. 经 Owner 明确批准解耦：`README.md`、`.github/workflows/harness.yml` 移出 IM-01 的哈希证据清单（`check_scaffold.py` 仍检查两者存在与关键内容）；`verify IM-01` 已按新规则通过并更新归档，未触发级联。
   4. 跨平台哈希输入：`.gitattributes` 增加 `*.md text eol=lf`，避免 Windows 检出 CRLF 导致 4 个原始字节哈希检查器（CL-03/PROD-01/PROD-02/PROD-04）失败；未改检查器文件、未触发人工任务重验。
-- **验证**：`validate` 0；Harness 单测 43 OK；`py -3.12 harness.py ci` 0（本次约 34 秒）；`status` 38/38；`history` 待提交后复跑。未 push。
+- **验证**：`validate` 0；Harness 单测 43 OK；`py -3.12 harness.py ci` 0（约 34 秒）；`status` 38/38；`history 06fcbce..HEAD` 0。新克隆（含 Windows `core.autocrlf=true`）下 4 个原始字节哈希检查器均 8/8 通过；仅安装 `deploy/requirements.txt` 的干净 Python 3.12 venv 下 doctor、单测、ci 均通过（ci 约 41 秒）。未 push。
 - **下一步**：复核本提交后由 Owner 决定是否 push；其余可选的 WP6–WP8 结构减法（派生数据、检查器合并）仍未做。
 
 ## 上一轮交接（2026-12-18 上午：CL-02 演示视频重录完成）
