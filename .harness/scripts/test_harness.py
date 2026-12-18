@@ -355,6 +355,35 @@ class HarnessTestCase(unittest.TestCase):
         errors = self.harness.history(base, "HEAD")
         self.assertTrue(any("门禁历史 G1" in error and "git_head" in error for error in errors), errors)
 
+    def test_history_anchors_gate_only_change_without_task_transition(self):
+        git = ["git", "-c", "user.name=Harness Test", "-c", "user.email=test@example.invalid"]
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        subprocess.run(["git", "config", "core.autocrlf", "false"], cwd=self.root, check=True)
+        subprocess.run(git + ["add", "-A"], cwd=self.root, check=True)
+        subprocess.run(git + ["commit", "-qm", "base"], cwd=self.root, check=True)
+        self.assertTrue(self.harness.verify("RA-01")[0])
+        subprocess.run(git + ["add", "-A"], cwd=self.root, check=True)
+        subprocess.run(git + ["commit", "-qm", "task-verified"], cwd=self.root, check=True)
+        task_base = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=self.root, check=True, capture_output=True, text=True
+        ).stdout.strip()
+        ok, messages = self.harness.gate("G1")
+        self.assertTrue(ok, messages)
+        subprocess.run(git + ["add", "-A"], cwd=self.root, check=True)
+        subprocess.run(git + ["commit", "-qm", "gate-only"], cwd=self.root, check=True)
+        record_path = self.root / ".harness" / "evidence" / "G1" / "result.json"
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        self.assertEqual(task_base, record.get("git_head"))
+        record["git_head"] = "0" * 40
+        record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        state = self.harness.load(".harness/gate_state.json")
+        state["gates"]["G1"]["record_sha256"] = self.harness.sha256(record_path)
+        self.write_json(".harness/gate_state.json", state)
+        subprocess.run(git + ["add", "-A"], cwd=self.root, check=True)
+        subprocess.run(git + ["commit", "-qm", "tampered-gate-only"], cwd=self.root, check=True)
+        errors = self.harness.history(task_base, "HEAD")
+        self.assertTrue(any("门禁历史 G1" in error and "git_head" in error for error in errors), errors)
+
     def test_non_completed_stop_reason_cannot_claim_completion(self):
         report = {
             "schema_version": 1, "task_id": "RA-01", "agent": "RA-Agent",

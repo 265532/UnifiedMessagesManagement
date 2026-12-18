@@ -829,8 +829,6 @@ class Harness:
             item for item in after.get("features", [])
             if item.get("passes") is True and not before_by_id.get(item.get("id"), {}).get("passes")
         ]
-        if not transitions:
-            return []
         commits = git(["rev-list", "--reverse", f"{base_commit}..{head_commit}"])
         allowed_heads = {base_commit} | set(commits.stdout.splitlines())
         errors = []
