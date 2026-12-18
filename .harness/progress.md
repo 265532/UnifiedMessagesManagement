@@ -14,6 +14,13 @@
 - **验证**：`validate` 0；Harness 单测 43 OK；`py -3.12 harness.py ci` 0（约 34 秒）；`status` 38/38；`history 06fcbce..HEAD` 0。新克隆（含 Windows `core.autocrlf=true`）下 4 个原始字节哈希检查器均 8/8 通过；仅安装 `deploy/requirements.txt` 的干净 Python 3.12 venv 下 doctor、单测、ci 均通过（ci 约 41 秒）。未 push。
 - **下一步**：复核本提交后由 Owner 决定是否 push；其余可选的 WP6–WP8 结构减法（派生数据、检查器合并）仍未做。
 
+## 非 Harness 事项（2026-12-18 11:47：真实平台实战联调完成）
+
+- 应 Owner 要求「不跑演示模式，连接真实平台，按实战场景演示」，以真实模式（`serve.py` + 钉钉 Stream / 飞书长连接）完成 4 条真实链路：飞书单聊/群 @、钉钉单聊/群 @，Owner 本人在客户端触发，系统各原路回复一条固定联调文案。
+- 结果：4 条均 `replied` / outbox `sent`；平台返回飞书 `code=0,msg=success,http=200`、钉钉 `errcode=0,http=200`；只读回执查询 3 条 `ok=true,http=200`，钉钉 `send_status=SUCCESS`。长连接断连后自动重连实测。
+- 详见 `docs/testing/2026-12-18-真实平台实战联调记录.md`。**该记录不是 Harness 验收证据**，不改变任何任务 `passes`、验证规则或门禁；`status` 仍 38/38、G0–G7 全闭。局限：终点 `replied` 而非 `confirmed`、钉钉群无回执键、CL-02 视频仍为演示模式证据。
+- 唯一推荐下一动作：由 Owner 决定是否要「重录实战版 CL-02 视频」——若改 `mode=live` 会牵动 `demo-video.json`、报告、CL-02/CL-04 重验与 G6 重闭，需明确指令后再动；本轮未动。
+
 ## 上一轮交接（2026-12-18 上午：CL-02 演示视频重录完成）
 
 - **写本文时状态**：`status` **38/38**，G0–G7 门禁全闭；`ci` 0、`pre-commit` 0。数字仅为写时快照。
