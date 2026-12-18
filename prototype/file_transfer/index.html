@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>文件传输 · 双向闭环独立原型</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">UM</span>
+    <div>
+      <h1>文件传输 · 双向闭环</h1>
+      <p>统一消息管理平台 / 独立原型</p>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge warn">离线原型</span>
+    <span class="badge warn">平台调用为 mock</span>
+    <span class="badge">非 Harness 验收证据</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel list-panel">
+    <div class="panel-head">
+      <h2>消息与附件</h2>
+      <button id="refresh" class="link-btn" type="button">刷新</button>
+    </div>
+    <div id="message-list" class="message-list"></div>
+    <div class="panel-foot">
+      <span id="health" class="mono">检查中…</span>
+    </div>
+  </section>
+
+  <section class="panel detail-panel">
+    <div class="panel-head"><h2>闭环操作</h2><span class="mono dim" id="current-id">未选择</span></div>
+
+    <div class="block">
+      <h3>① 模拟平台入站文件消息</h3>
+      <p class="hint">离线注入事件，文件字节落地并计算 SHA-256；不产生任何真实平台回调。</p>
+      <div class="row">
+        <label>平台
+          <select id="in-platform">
+            <option value="feishu">飞书</option>
+            <option value="dingtalk">钉钉</option>
+          </select>
+        </label>
+        <label>事件 ID <input id="in-event" class="mono" placeholder="自动生成" /></label>
+        <label class="grow">文件 <input id="in-file" type="file" /></label>
+        <button id="in-submit" class="btn primary" type="button">注入入站</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>② 展示 → 处理 → 上传并原路回复</h3>
+      <p class="hint">上传会复用仓库既有 Adapter 的媒体上传与发送编排，transport 为离线 mock。</p>
+      <div class="row wrap">
+        <button id="op-displayed" class="btn" type="button">标记已展示</button>
+        <button id="op-process" class="btn" type="button">标记已处理</button>
+        <button id="op-download" class="btn" type="button">下载附件</button>
+        <button id="op-confirm" class="btn" type="button">回执确认</button>
+      </div>
+      <div class="row">
+        <label class="grow">回复文件 <input id="out-file" type="file" /></label>
+        <label>幂等键 <input id="out-request" class="mono" placeholder="自动生成" /></label>
+        <button id="op-reply" class="btn primary" type="button">上传并回复</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>③ 状态时间线</h3>
+      <div id="timeline" class="timeline"><p class="hint">选择左侧消息查看。</p></div>
+    </div>
+
+    <div id="result" class="result" hidden></div>
+  </section>
+</main>
+
+<footer class="foot">
+  边界：独立新增目录，不改 <span class="mono">contracts/</span>（G2 冻结）、<span class="mono">src/runtime/app.py</span>、
+  <span class="mono">web/src/</span> 或任何已绑定证据；平台 <span class="mono">errcode=0 / code=0</span> 均为 mock，
+  不代表平台连通、真机验收或产品上线。
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

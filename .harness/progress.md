@@ -34,6 +34,13 @@
 - **验证**：`validate` 0；Harness 单测 43 OK；`py -3.12 harness.py ci` 0（约 34 秒）；`status` 38/38；`history 06fcbce..HEAD` 0。新克隆（含 Windows `core.autocrlf=true`）下 4 个原始字节哈希检查器均 8/8 通过；仅安装 `deploy/requirements.txt` 的干净 Python 3.12 venv 下 doctor、单测、ci 均通过（ci 约 41 秒）。未 push。
 - **下一步**：复核本提交后由 Owner 决定是否 push；其余可选的 WP6–WP8 结构减法（派生数据、检查器合并）仍未做。
 
+## 非 Harness 事项（2026-12-18 傍晚：文件传输功能独立原型）
+
+- 用户新需求「加入传输文件功能」，三项澄清后裁定：双向完整闭环 + 独立原型优先 + 不赶 12-20 截止。
+- 产物为纯新增目录 `prototype/file_transfer/`（`server.py`、静态前端、21 项离线单测、`demo.py`、`README.md`、本目录 `.gitignore`）；离线 MockTransport 复用既有 Adapter 的 `upload_media`/`build_send_payload`/`send`，不连真实平台、不读凭据。详见 `prototype/file_transfer/README.md`。
+- 治理实测：已通过任务绑定 169 个文件，根 `.gitignore` 属 IM-01 证据故未改（改用原型目录内 `.gitignore` 排除 `.storage/`）；`validate`/`ci`/`pre-commit` 全 0，`status` 仍 38/38、G0–G7 全闭，无级联失效。**非正式立项、非验收证据**，不改变任何 `passes`。
+- 顶部「当前交接」的唯一推荐下一动作不变（Owner 复核专业版 CL-02 视频）。文件传输原型若决定正式立项，须另定范围并走 ADR + 新增任务规则冻结 + 级联重验，需 Owner 明确指令。
+
 ## 非 Harness 事项（2026-12-18 11:47：真实平台实战联调完成）
 
 - 应 Owner 要求「不跑演示模式，连接真实平台，按实战场景演示」，以真实模式（`serve.py` + 钉钉 Stream / 飞书长连接）完成 4 条真实链路：飞书单聊/群 @、钉钉单聊/群 @，Owner 本人在客户端触发，系统各原路回复一条固定联调文案。
