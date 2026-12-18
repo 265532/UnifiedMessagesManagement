@@ -3,7 +3,7 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-17 深夜五：Harness 工程化迭代 v1.1 完成）
+## 当前交接（2026-12-17 深夜五：Harness 工程化迭代 v1.1 完成；2026-12-18 上午已 push）
 
 - **写本文时状态**：`status` **38/38**，G0–G7 门禁全闭（G5 5/5 含可选 IM-07、G6 4/4）。全部任务已通过，无剩余产品任务；数字仅为写时快照，实时以 `status` 与 `gate_state.json` 为准。
 - **Owner 指示**：「项目AI harness工程化迭代」→ 只加固 Harness 自身，不改任何任务的 `passes`、`verification`、阈值、证据文件或产品代码。
@@ -14,8 +14,8 @@
   - **WP4 交接瘦身 + 测试隔离**：历史交接原文归档到 `.harness/history/progress-archive-2026-12-17.md`；`AGENTS.md` 与 `.harness/README.md` 改为引导看实时 status；`docs/harness-design.md` 升 v1.1（§10 迭代记录）；Harness 单测 `setUp` 清理 hook 注入的 `GIT_*` 变量，避免临时 Git 仓库误写真实仓库。
   - 单测 33 → 41；新增回归覆盖 G7 归档篡改、悬空指针、未知门禁、门禁历史 git_head、导出扫描缓存/二进制、只读命令缓存与关闭开关、hook 环境隔离。
 - **本轮验证（实跑，Python 3.12.10 解释器）**：`unittest discover .harness/scripts` 41 OK；`validate` 0；`scan-secrets` 0；`ci` 0（32.8s）；`history <root>..HEAD` 与 `history f50df96..HEAD` 均 0；`status` 38/38。复跑入口：`C:/Users/15113/AppData/Local/Programs/Python/Python312/python.exe .harness/scripts/harness.py ci`（PATH 上的 Anaconda 3.14 无 fastapi，两个 demo 探针依赖 3.12）。
-- **边界**：本轮未 `verify`/`gate` 写入任务或门禁状态（`gate_state.json`/evidence 未变）；未改 `feature_list.json`；未 push（需 Owner 明确批准）。`chore/harness-wp14` 分支及其 worktree 保留（其 4 个提交是 WP1–WP4 的原始版本，未 merge，改动已整合到主线）。
-- **唯一推荐下一动作**：发布需 Owner 批准 `git push`（本轮 1 笔本地提交）。若继续工程工作，可选（需 Owner 另定范围）：CL-04 答辩登记的产品缺口（cursor 回填、dead 重试、health 常量、worker healthcheck 等）或 Harness 第二批（哈希口径统一、schema/角色说明收尾）；当前无待办产品任务。
+- **边界**：本轮未 `verify`/`gate` 写入任务或门禁状态（`gate_state.json`/evidence 未变）；未改 `feature_list.json`。Harness v1.1 提交 `428465a` 已按 Owner 2026-12-18「push」指示推送到 `origin/harness/bootstrap`，`git ls-remote` 与 GitHub API 复核远端为 `428465a`（Push 时 Git 自带 curl 的 DNS 落到不可达 IP；临时用 `-c http.sslBackend=schannel -c http.curloptResolve=github.com:443:140.82.114.3` 成功，未改全局/仓库配置；本交接补记随后单独提交）。`chore/harness-wp14` 分支及其 worktree 保留（其 4 个提交是 WP1–WP4 的原始版本，未 merge，改动已整合到主线）。
+- **唯一推荐下一动作**：无必须动作（Harness v1.1 已推送远端）。若继续工程工作，可选（需 Owner 另定范围）：CL-04 答辩登记的产品缺口（cursor 回填、dead 重试、health 常量、worker healthcheck 等）或 Harness 第二批（哈希口径统一、schema/角色说明收尾）；当前无待办产品任务。
 - **阻塞**：无。真实平台发送、真实供应商账号等外部事项仍需 Owner 单独授权。
 
 ## 会话结束检查单
