@@ -5,15 +5,15 @@
   "thread_message_id": "1",
   "meta": {
     "video": "docs/testing/cl02-demo.mp4",
-    "sha256": "1242133a0046aca72ef124f23202837dc33f74867473b19471eddb64413cd005",
-    "recorded_at": "2026-12-17T19:22:22+08:00",
-    "environment": "Windows 本机; Chrome headless 1280x720 (CDP, jpeg screencast 10fps); Python 3.12.10; python -m src.runtime.demo_serve --port 8001 --db .runtime/cl02-demo-20261217.sqlite3 --static web/dist; 隔离演示库 + MockTransport",
-    "git_head": "fa6319c7cc9f78e8b5fffec6acf107e2bfd17433",
+    "sha256": "339cea2f9d3325214f14795b44f153d081053d94ba81bca64232daa44d97d8fe",
+    "recorded_at": "2026-12-18T08:43:33+08:00",
+    "environment": "Windows 本机; Chrome headless 1280x720 (CDP, jpeg screencast 10fps); Python 3.12.10; python -m src.runtime.demo_serve --port 8001 --db .runtime/cl02-demo-20261218.sqlite3 --static web/dist; 隔离演示库 + MockTransport",
+    "git_head": "3312a872382e7660d24717c44044bae98725b2c3",
     "mode": "demo",
-    "video_bytes": 3767490,
-    "duration_seconds": 350.1,
-    "narration": "本地 TTS（Microsoft Huihui Desktop, zh-CN）合成旁白 + 屏幕字幕；非真人出镜；无真实平台调用",
-    "capture": "CDP Page.startScreencast + 1s heartbeat; 841 raw frames; 10 fps H.264 + AAC"
+    "video_bytes": 3522853,
+    "duration_seconds": 350.0,
+    "narration": "微软 Edge 在线神经语音 zh-CN-YunxiNeural（rate -8% / pitch -2Hz）合成 8 段口语化旁白 + 屏幕字幕；替换 12-17 版本地 SAPI Microsoft Huihui Desktop 机械合成；非真人出镜；无真实平台调用",
+    "capture": "CDP Page.startScreencast + 1s heartbeat; 843 raw frames -> 348 concat frames; 10 fps H.264 + AAC；2026-12-18 按 Owner 要求重录（旁白自然度改进）"
   },
   "segments": [
     {
@@ -68,7 +68,7 @@
     {
       "stage": "closing",
       "start": 328,
-      "end": 350.1,
+      "end": 350.0,
       "title": "收尾",
       "note": "回到值班台；总结单一闭环与演示模式边界"
     }
@@ -92,6 +92,6 @@
     "status": "approved",
     "approved_by": "廖俊健",
     "reviewed_at": "2026-12-17",
-    "note": "Owner 于 2026-12-17 指示完成 CL-02 演示录屏；按既有授权口径沿用批准人廖俊健，verify CL-02 以 --human-approved-by 廖俊健 记录。"
+    "note": "Owner 于 2026-12-18 认为 12-17 版旁白机械、要求重新录制；本版为完整重录（新画面 + 新神经语音旁白）。按 2026-12-17 既有授权口径沿用批准人廖俊健，verify CL-02 以 --human-approved-by 廖俊健 记录；客观结构与时长由 check_demo_video.py 实测，内容复核意见以 Owner 观看后结论为准。"
   }
 }

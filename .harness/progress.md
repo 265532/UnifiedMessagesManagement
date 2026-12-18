@@ -3,7 +3,16 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-17 深夜五：Harness 工程化迭代 v1.1 完成；2026-12-18 上午已 push）
+## 当前交接（2026-12-18 上午：CL-02 演示视频重录完成）
+
+- **写本文时状态**：`status` **38/38**，G0–G7 门禁全闭；`ci` 0、`pre-commit` 0。数字仅为写时快照。
+- **Owner 指示**：12-17 版 CL-02 视频「旁白太过机器人」，要求重新调用相关工具录制。
+- **本轮改动**：完整重跑 CDP 录制工具链（350.0s / 843 原始帧 / exceptions 0），旁白改为在线神经语音 `zh-CN-YunxiNeural` + 口语化文稿（8 段，替换本地 SAPI Huihui）；新 `docs/testing/cl02-demo.mp4` 3,522,853 字节、SHA-256 `339cea2f…`；同步 `demo-video.json` 与视频报告，`check_demo_video.py` 8/8。治理按 `gate G6` 失败归档 → `verify CL-02`（廖俊健）→ `verify CL-04`（廖俊健）→ `gate G6`（廖俊健）→ `ci 0` 恢复级联。
+- **边界**：人工批准人沿用 12-17 既有授权口径（廖俊健）；**新版视频内容复核意见以 Owner 观看后结论为准**；演示模式（隔离库 + MockTransport），未连真实平台；Harness v1.1 的 G6 通过归档曾与回退任务冲突，故先写失败归档再重闭，非绕过门禁。未 push。
+- **唯一推荐下一动作**：Owner 观看 `docs/testing/cl02-demo.mp4` 并给出旁白/内容复核意见；如仍需调整，再重录并按同顺序重验、重闭 G6。
+- **阻塞**：无。
+
+## 上一轮交接（2026-12-17 深夜五：Harness 工程化迭代 v1.1 完成；2026-12-18 上午已 push）
 
 - **写本文时状态**：`status` **38/38**，G0–G7 门禁全闭（G5 5/5 含可选 IM-07、G6 4/4）。全部任务已通过，无剩余产品任务；数字仅为写时快照，实时以 `status` 与 `gate_state.json` 为准。
 - **Owner 指示**：「项目AI harness工程化迭代」→ 只加固 Harness 自身，不改任何任务的 `passes`、`verification`、阈值、证据文件或产品代码。
