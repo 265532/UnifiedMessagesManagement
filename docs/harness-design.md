@@ -117,3 +117,10 @@ DSH 负责提供模型、Subagent、Skill 和工具运行环境，但不持有�
 - **只读验证命令进程内缓存**：同一次 CLI 进程内，`validate`、`scan-secrets`、两套 unittest 四条全局只读命令的重复调用复用首次结果；不跨进程、不写缓存文件，`--no-cache` 可关闭。`ci` 因此显著提速。
 - **测试与 Git hook 隔离**：单元测试在 `setUp` 中移除继承的 `GIT_DIR`/`GIT_INDEX_FILE` 等变量，避免 hook 环境下临时 Git 仓库误操作真实仓库。
 - **交接瘦身**：2026-12-17 之前的完整会话交接移入 `.harness/history/progress-archive-2026-12-17.md`，`.harness/progress.md` 只保留当前交接与会话结束检查单；AGENTS.md 与 `.harness/README.md` 的状态导航改为引导看实时 `status`。
+
+## 11. v1.2 修复记录（2026-12-18，重审问题闭环）
+
+- **门禁历史锚点补漏**：`history` 不再在“当前区间没有任务 `false→true` 跃迁”时提前返回；仅门禁通过（任务状态不变）的提交也会核对归档、指针与 `git_head`。新增对应的篡改负向回归测试。
+- **固定可复现环境**：GitHub Actions 使用 Python 3.12 并安装 `deploy/requirements.txt`；`doctor` 检查 Python 3.12+ 与 `fastapi`、`uvicorn`、`dingtalk_stream`、`lark_oapi` 关键依赖，pre-commit 钩子先运行 `doctor`。README、AGENTS、`.harness/README.md` 同步说明需使用已安装依赖的 3.12 解释器。
+- **收窄证据范围（Owner 2026-12-18 明确批准）**：`README.md` 与 `.github/workflows/harness.yml` 移出 IM-01 的哈希证据清单，避免普通文档/CI 维护触发 19 项级联重验；`check_scaffold.py` 仍检查两者存在和关键内容，IM-01 已按新规则 `verify` 更新独立归档。
+- **跨平台文本哈希输入稳定**：`.gitattributes` 对所有 `*.md` 强制 LF 检出，使仍按原始字节计算文本哈希的 4 个任务检查器（CL-03、PROD-01、PROD-02、PROD-04）在 Windows 新检出时也读取与 Linux 相同的字节；不改检查器文件，因此不触发人工任务重验。

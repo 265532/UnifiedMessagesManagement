@@ -4,6 +4,7 @@
 import argparse
 import fnmatch
 import hashlib
+from importlib.util import find_spec
 import json
 import os
 from datetime import datetime, timezone
@@ -34,6 +35,8 @@ SECRET_SCAN_IGNORED_DIRS = {".git", "__pycache__", ".pytest_cache", "node_module
 SECRET_SCAN_IGNORED_SUFFIXES = {".pyc", ".pyo"}
 PLACEHOLDER_MARKERS = ("替换", "TODO", "REPLACE", "<待")
 SHA256_PATTERN = re.compile(r"^[a-f0-9]{64}$")
+MIN_PYTHON = (3, 12)
+REQUIRED_RUNTIME_MODULES = ("fastapi", "uvicorn", "dingtalk_stream", "lark_oapi")
 CACHEABLE_COMMANDS = frozenset({
     "python .harness/scripts/harness.py validate",
     "python .harness/scripts/harness.py scan-secrets",
@@ -942,8 +945,8 @@ class Harness:
     def doctor(self):
         messages = [f"Python: {sys.version.split()[0]}", f"仓库根目录: {self.root}"]
         errors = []
-        if sys.version_info < (3, 10):
-            errors.append("需要 Python 3.10+")
+        if sys.version_info < MIN_PYTHON:
+            errors.append("需要 Python 3.12+（见 pyproject.toml requires-python）")
         try:
             result = subprocess.run(["git", "--version"], capture_output=True, text=True)
             if result.returncode != 0:
@@ -955,6 +958,14 @@ class Harness:
         for relative in REQUIRED_CONFIGS:
             if not self.path(relative).is_file():
                 errors.append(f"缺少 {relative}")
+        missing_modules = [name for name in REQUIRED_RUNTIME_MODULES if find_spec(name) is None]
+        if missing_modules:
+            errors.append(
+                "缺少运行依赖: " + ", ".join(missing_modules)
+                + "；请使用 Python 3.12 并运行 python -m pip install -r deploy/requirements.txt"
+            )
+        else:
+            messages.append("运行依赖: 齐全")
         try:
             docker = subprocess.run(["docker", "--version"], capture_output=True, text=True)
             messages.append(docker.stdout.strip() if docker.returncode == 0 else "Docker: 不可用（仅部署任务需要）")

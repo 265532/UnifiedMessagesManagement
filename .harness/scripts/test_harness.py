@@ -512,10 +512,20 @@ class HarnessTestCase(unittest.TestCase):
                 raise FileNotFoundError("docker")
             return real_run(command, *args, **kwargs)
 
-        with patch("subprocess.run", side_effect=fake_run):
+        with patch("subprocess.run", side_effect=fake_run), patch("harness.find_spec", return_value=object()):
             ok, messages = self.harness.doctor()
         self.assertTrue(ok, messages)
         self.assertTrue(any("Docker: 未安装" in message for message in messages))
+
+    def test_doctor_requires_python_312_and_runtime_dependencies(self):
+        with patch("harness.find_spec", side_effect=lambda name: None if name == "fastapi" else object()):
+            ok, messages = self.harness.doctor()
+        self.assertFalse(ok)
+        self.assertTrue(any("fastapi" in message for message in messages))
+        with patch("harness.find_spec", return_value=object()), patch("harness.sys.version_info", (3, 11, 0)):
+            ok, messages = self.harness.doctor()
+        self.assertFalse(ok)
+        self.assertTrue(any("3.12" in message for message in messages))
 
     def test_python_verification_command_uses_current_interpreter(self):
         from unittest.mock import patch

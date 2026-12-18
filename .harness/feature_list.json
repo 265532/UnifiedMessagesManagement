@@ -694,13 +694,6 @@
             ]
           },
           {
-            "path": "README.md",
-            "contains": [
-              "docker compose up",
-              ".env.example"
-            ]
-          },
-          {
             "path": ".env.example",
             "contains": [
               "FEISHU_APP_ID="
@@ -733,12 +726,6 @@
             "contains": [
               "FastAPI"
             ]
-          },
-          {
-            "path": ".github/workflows/harness.yml",
-            "contains": [
-              "harness.py ci"
-            ]
           }
         ],
         "commands": [
@@ -749,10 +736,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T14:31:21.224190+00:00",
+        "verified_at": "2026-12-18T02:50:17.210311+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-01/result.json",
-        "record_sha256": "9494d5ada91b5fece8dcfe143ce7dee524ae2df22a2af98f422064a41ea717e8",
+        "record_sha256": "749d667f959f9ebfac0b66874b154f4d58d87a6d790f2de4343cc247b43ea676",
         "files": [
           {
             "path": ".harness/scripts/check_scaffold.py",
@@ -761,10 +748,6 @@
           {
             "path": "docker-compose.yml",
             "sha256": "870bf6b398f778f4f90a8b722592c7cdeddcdccd30b5b1e8257091f06cc6068b"
-          },
-          {
-            "path": "README.md",
-            "sha256": "4b4e178f740af82051b6a7e3ab2129621a020df93e38bf73ac3f6e10b35fba8e"
           },
           {
             "path": ".env.example",
@@ -785,10 +768,6 @@
           {
             "path": "src/main.py",
             "sha256": "abd51e5d64dda117c11e9ed1f7c5c840e5e40598fa0cf68ece8db4853941bf7c"
-          },
-          {
-            "path": ".github/workflows/harness.yml",
-            "sha256": "47a49bc6439bcd3b177089c1aa9001d1097579b4cef465dccc30e59921260351"
           }
         ],
         "commands": [

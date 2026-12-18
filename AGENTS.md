@@ -22,6 +22,8 @@
 
 ## 3. 每次会话的启动仪式
 
+环境要求：Python 3.12+（以 `pyproject.toml` 为准），并先安装运行依赖 `python -m pip install -r deploy/requirements.txt`。下面命令中的 `python` 指这个已激活的解释器；`doctor` 会检查版本与关键依赖（fastapi、uvicorn、dingtalk_stream、lark_oapi）。
+
 ```bash
 python .harness/scripts/harness.py doctor
 python .harness/scripts/harness.py validate

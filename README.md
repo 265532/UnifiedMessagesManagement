@@ -8,6 +8,12 @@
 
 ### 初始化
 
+需要 Python 3.12+。先激活符合要求的虚拟环境并安装运行依赖；`python .harness/scripts/harness.py doctor` 会检查解释器版本与关键依赖。
+
+```bash
+python -m pip install -r deploy/requirements.txt
+```
+
 ```bash
 # Linux / macOS / Git Bash
 ./init.sh
@@ -32,6 +38,8 @@ python .harness/scripts/harness.py status
 5. 更新交接并小步提交；未经明确批准不 push、不发布、不向真实用户发消息。
 
 ### 常用命令
+
+以下命令中的 `python` 指已激活且装好 `deploy/requirements.txt` 的 Python 3.12+ 环境。
 
 ```bash
 python .harness/scripts/harness.py status
