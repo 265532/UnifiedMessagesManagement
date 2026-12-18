@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "CL-02",
-  "verified_at": "2026-12-18T08:21:32.624061+00:00",
-  "git_head": "474055b51ba395ee8f7b0b91b09699423379cb06",
+  "verified_at": "2026-12-18T12:37:23.962859+00:00",
+  "git_head": "b55490de3ef7cc3b35b5e1d2923f5caa338b5cb5",
   "passed": true,
   "human_approved_by": "廖俊健",
   "files": [
@@ -38,12 +38,12 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".......................................................................................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-18 16:21:37,523 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-18 16:21:37,523 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-18 16:21:37,586 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-18 16:21:37,586 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 1.300s\n\nOK"
+      "output_tail": "..........................................................................................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-18 20:37:29,199 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-18 20:37:29,199 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-18 20:37:29,244 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-18 20:37:29,244 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 276 tests in 1.373s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 14.746s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 20.787s\n\nOK"
     }
   ],
   "errors": []

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-06",
-  "verified_at": "2026-12-17T10:12:08.532300+00:00",
-  "git_head": "cd08a3f917fd834b15a0694e2577b1c9814b01c8",
+  "verified_at": "2026-12-18T12:36:13.792457+00:00",
+  "git_head": "b55490de3ef7cc3b35b5e1d2923f5caa338b5cb5",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -32,7 +32,7 @@
     },
     {
       "path": "src/runtime/app.py",
-      "sha256": "8aa8ec17df4a2337c21ba7217413cf1035333ccddfbadf85428eb28abd12af09"
+      "sha256": "52c870bd036c1eb7ec08c8c599897d9fa08f005577fac9b182996e6f53d5557f"
     },
     {
       "path": "tests/test_ai_provider.py",
@@ -71,37 +71,37 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
-      "output_tail": "Harness 缁撴瀯鏍￠獙閫氳繃"
+      "output_tail": "Harness 结构校验通过"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
-      "output_tail": "瀵嗛挜鎵�鎻忛�氳繃"
+      "output_tail": "密钥扫描通过"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_prod_ai_provider.py",
       "exit_code": 0,
-      "output_tail": "[PASS] 浜や粯鐗� 3/3\n[PASS] 濂戠害澧為噺鍚堣�� 4/4\n[PASS] 渚涘簲鍟嗘敞鍐屼笌杩愯�屾椂鍒囨崲 3/3\n[PASS] 鎽樿�佸彲鍥炴函 2/2\n[PASS] 寮傚父闄嶇骇涓嶉樆鏂� 3/3\n[PASS] 鎸囨爣鍏ュ簱涓庨�勭畻鎶ゆ爮 3/3\n[PASS] 绂荤嚎鍗曟祴 4/4\n[PASS] 璇佹嵁缁戝畾涓庣孩绾� 4/4\nprod06 ai provider check: PASS (8/8 椤归�氳繃)"
+      "output_tail": "[PASS] 交付物 3/3\n[PASS] 契约增量合规 4/4\n[PASS] 供应商注册与运行时切换 3/3\n[PASS] 摘要可回溯 2/2\n[PASS] 异常降级不阻断 3/3\n[PASS] 指标入库与预算护栏 3/3\n[PASS] 离线单测 4/4\n[PASS] 证据绑定与红线 4/4\nprod06 ai provider check: PASS (8/8 项通过)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_ai_provider.py\"",
       "exit_code": 0,
-      "output_tail": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 0.100s\n\nOK"
+      "output_tail": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 0.189s\n\nOK"
     },
     {
       "command": "node --test web/src/ai/provider.test.js",
       "exit_code": 0,
-      "output_tail": "鉁� providers 灞曞紑涓烘ā鍨嬮�夐」 (0.6651ms)\n鉁� providers 缂虹渷瀹归敊涓虹┖鍒楄〃 (0.3876ms)\n鉁� providers 鐨� key_present 鏄犲皠涓� ready (0.0937ms)\n鉁� active 妯″瀷瑙ｆ瀽涓哄彲璇绘爣绛� (0.0939ms)\n鉁� active 鏈�鐭ユā鍨嬪洖閫�涓哄師濮� id (0.0994ms)\n鉁� active 鍒囨崲杞借嵎榛樿�ゅ満鏅�涓� summary (0.1582ms)\n鉁� active 鍒囨崲杞借嵎淇濈暀鏄惧紡鍦烘櫙 (0.0757ms)\n鉁� active 鍒囨崲缂轰緵搴斿晢鏃舵嫆缁� (0.297ms)\n鉁� active 鍒囨崲缂烘ā鍨嬫椂鎷掔粷 (0.1706ms)\n鉁� degraded 涓虹湡鏃舵爣娉ㄨ�勫垯寮忛檷绾� (0.1729ms)\n鉁� degraded 涓哄亣鏃舵爣娉� AI 鎽樿�� (0.102ms)\n鉁� 鍥涚被闄嶇骇鍘熷洜鍧囨湁鍙�璇绘枃妗� (0.0751ms)\n鉁� 鎸囨爣鏍煎紡鍖栦负鐧惧垎姣斾笌姣�绉� (0.1555ms)\n鉁� 闆惰皟鐢ㄦ椂鎸囨爣涓嶄骇鐢� NaN (0.1062ms)\n鈩� tests 14\n鈩� suites 0\n鈩� pass 14\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 110.9526"
+      "output_tail": "2.4503\n  type: 'test'\n  ...\n# Subtest: providers 缺省容错为空列表\nok 2 - providers 缺省容错为空列表\n  ---\n  duration_ms: 0.6163\n  type: 'test'\n  ...\n# Subtest: providers 的 key_present 映射为 ready\nok 3 - providers 的 key_present 映射为 ready\n  ---\n  duration_ms: 0.1981\n  type: 'test'\n  ...\n# Subtest: active 模型解析为可读标签\nok 4 - active 模型解析为可读标签\n  ---\n  duration_ms: 0.2433\n  type: 'test'\n  ...\n# Subtest: active 未知模型回退为原始 id\nok 5 - active 未知模型回退为原始 id\n  ---\n  duration_ms: 0.1522\n  type: 'test'\n  ...\n# Subtest: active 切换载荷默认场景为 summary\nok 6 - active 切换载荷默认场景为 summary\n  ---\n  duration_ms: 0.244\n  type: 'test'\n  ...\n# Subtest: active 切换载荷保留显式场景\nok 7 - active 切换载荷保留显式场景\n  ---\n  duration_ms: 0.1942\n  type: 'test'\n  ...\n# Subtest: active 切换缺供应商时拒绝\nok 8 - active 切换缺供应商时拒绝\n  ---\n  duration_ms: 0.3997\n  type: 'test'\n  ...\n# Subtest: active 切换缺模型时拒绝\nok 9 - active 切换缺模型时拒绝\n  ---\n  duration_ms: 0.3336\n  type: 'test'\n  ...\n# Subtest: degraded 为真时标注规则式降级\nok 10 - degraded 为真时标注规则式降级\n  ---\n  duration_ms: 0.3291\n  type: 'test'\n  ...\n# Subtest: degraded 为假时标注 AI 摘要\nok 11 - degraded 为假时标注 AI 摘要\n  ---\n  duration_ms: 0.1548\n  type: 'test'\n  ...\n# Subtest: 四类降级原因均有可读文案\nok 12 - 四类降级原因均有可读文案\n  ---\n  duration_ms: 0.1099\n  type: 'test'\n  ...\n# Subtest: 指标格式化为百分比与毫秒\nok 13 - 指标格式化为百分比与毫秒\n  ---\n  duration_ms: 0.144\n  type: 'test'\n  ...\n# Subtest: 零调用时指标不产生 NaN\nok 14 - 零调用时指标不产生 NaN\n  ---\n  duration_ms: 0.0886\n  type: 'test'\n  ...\n1..14\n# tests 14\n# suites 0\n# pass 14\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 195.3228"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".......................................................................................................................................................................鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-17 18:12:12,050 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-17 18:12:12,050 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-17 18:12:12,078 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-17 18:12:12,078 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 0.833s\n\nOK"
+      "output_tail": "..........................................................................................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-18 20:36:19,794 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-18 20:36:19,794 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-18 20:36:19,848 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-18 20:36:19,848 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 276 tests in 1.375s\n\nOK"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 2.880s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 20.976s\n\nOK"
     }
   ],
   "errors": []

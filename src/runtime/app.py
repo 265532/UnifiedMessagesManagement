@@ -14,6 +14,10 @@ PROD-06（ADR-0004，Owner 2026-12-16 批准）新增四条契约内 AI 路由�
 运行时切换激活模型、按 message_id 生成摘要（异常降级为规则式）、AI 指标。摘要只读消息，
 不改状态与版本、不向平台发送，主闭环不阻断。
 
+DEF-01（2026-12-18 登记并修复，见 docs/testing/defect-register.md）：login / process /
+reply / confirm / ai-active 五个写端点对合法 JSON 但非对象的请求体统一返回 422；
+retry 设计上容忍非对象体，不受影响。
+
 认证判定（会话时效、受保护范围、验签、口令校验）在纯 ASGI 的 ``auth.py`` 中实现并在
 这里装配：``create_app`` 返回被 ``SessionAuthMiddleware`` 包裹的 ASGI 应用。
 """
@@ -103,6 +107,8 @@ def create_app(
             body = await request.json()
         except json.JSONDecodeError:
             return _error(422, "validation_error", "请求体不是合法 JSON")
+        if not isinstance(body, dict):
+            return _error(422, "validation_error", "请求体必须是 JSON 对象")
         username = str(body.get("username") or "")
         password = str(body.get("password") or "")
         if not (username and password):
@@ -156,6 +162,8 @@ def create_app(
             body = await request.json()
         except json.JSONDecodeError:
             return _error(422, "validation_error", "请求体不是合法 JSON")
+        if not isinstance(body, dict):
+            return _error(422, "validation_error", "请求体必须是 JSON 对象")
         version = body.get("version")
         if not isinstance(version, int) or version < 0:
             return _error(422, "validation_error", "version 必须是非负整数")
@@ -179,6 +187,8 @@ def create_app(
             body = await request.json()
         except json.JSONDecodeError:
             return _error(422, "validation_error", "请求体不是合法 JSON")
+        if not isinstance(body, dict):
+            return _error(422, "validation_error", "请求体必须是 JSON 对象")
         text = body.get("text")
         request_id = str(body.get("client_request_id") or "")
         if not isinstance(text, str) or not text.strip():
@@ -245,6 +255,8 @@ def create_app(
             body = await request.json()
         except json.JSONDecodeError:
             return _error(422, "validation_error", "请求体不是合法 JSON")
+        if not isinstance(body, dict):
+            return _error(422, "validation_error", "请求体必须是 JSON 对象")
         receipt = body.get("receipt")
         if not isinstance(receipt, dict):
             return _error(422, "validation_error", "receipt 必须是对象")
@@ -305,6 +317,8 @@ def create_app(
             body = await request.json()
         except json.JSONDecodeError:
             return _error(422, "validation_error", "请求体不是合法 JSON")
+        if not isinstance(body, dict):
+            return _error(422, "validation_error", "请求体必须是 JSON 对象")
         model_id = str(body.get("model") or "")
         provider_id = str(body.get("provider") or "")
         scene = str(body.get("scene") or "summary")

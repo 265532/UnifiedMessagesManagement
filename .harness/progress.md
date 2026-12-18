@@ -3,7 +3,18 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-18 傍晚：真实 AI 供应商接入与文档同步、G6 重闭完成）
+## 当前交接（2026-12-18 晚：DEF-01 登记修复、级联重验与四阶段复跑）
+
+- **写本文时状态**：`status` **38/38**，G0–G7 全闭；`validate`、`ci` 0。数字仅为写时快照。
+- **Owner 指示**：「请先登记并修复 DEF-01，改完再跑一遍」。
+- **本轮改动**：① 新增 `docs/testing/defect-register.md` 正式登记 DEF-01（合法 JSON 非对象请求体 500→422）与 4 条关联观察项；② `src/runtime/app.py` 五个写端点（login/process/reply/confirm/ai-active）JSON 解析成功后增加 `isinstance(body, dict)` 校验，非对象返回 422 `validation_error`，retry/webhook 口径不受影响；③ 新增 `tests/test_def01_non_object_body.py` 回归（25 非对象组合 + 非法 JSON 基线 + retry 容忍）。
+- **恢复顺序**：validate 报 QA-02/CL-01/PROD-06 哈希变化 → `gate G4/G6/G7` 失败归档 → 首轮 verify 失败并级联 QA-04/CL-02/CL-04 → validate 转绿 → 二轮 verify 三绑定任务通过 → `verify QA-04/CL-02/CL-04`（廖俊健）→ `gate G4/G6/G7`（廖俊健）→ `ci` 0。人工批准人沿用既有授权口径；未 push。
+- **复跑结果**（8000 真实服务重启加载修复，`--db .runtime/unified.sqlite3`）：**boundary 55/55**（25 个 DEF-01 用例全转绿）；loop 27/35（#15 飞书群、#13 钉钉单聊完整 7 态链 confirmed；#14 钉钉群平台拒绝 `errcode=300001 session 不存在` → send_failed，连带 5 项断言 FAIL；另 3 项 version 断言口径差）；ai 11/14（3 项 `source_message_id` 字段口径差）；overview 7/7（confirmed 13 / total 20，完成率 0.65）。FAIL 全部归属登记台账观察项，无新增产品缺陷，未改脚本断言。
+- **边界**：复跑为非 Harness 验收证据，不改验证规则/阈值；loop 3 条真实发送在 Owner 已批准的测试企业范围内；凭据未打印未入库；#14 保留 send_failed（会话过期，retry 无法恢复，需新入站）。服务以原命令重启，AI 注册表保持 `mock/fast`、deepseek/doubao `key_present=False`。
+- **唯一推荐下一动作**：Owner 复核 `docs/testing/defect-register.md` 与复跑证据；决定是否更正脚本断言口径（观察项 1/2），以及是否 push 既有未推送提交与本轮提交（须明确批准）。
+- **阻塞**：无。
+
+## 上一轮交接（2026-12-18 傍晚：真实 AI 供应商接入与文档同步、G6 重闭完成）
 
 - **写本文时状态**：`status` **38/38**，G0–G7 全闭；`validate`、`ci`、`pre-commit`、`scan-secrets`、`check_final_doc.py`（8/8）、`check_cl04_defense.py`（8/8）均 0。数字仅为写时快照。
 - **Owner 指示**：选择「A 真实接入」路线并提供 AI 供应商凭据（只落本地 `.env` / 进程环境变量），要求「先只接入，继续执行序列」。

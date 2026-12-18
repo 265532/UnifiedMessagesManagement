@@ -2058,10 +2058,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T14:35:00.876215+00:00",
+        "verified_at": "2026-12-18T12:35:19.132646+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-02/result.json",
-        "record_sha256": "c9a0643db98a933b0bc5c853fa7f478451b8df23eca978749b6f741108ae8ba4",
+        "record_sha256": "1dee47cc769bbd2879bd4c7a32940695afdd14361db93bcea86ff159193f4989",
         "files": [
           {
             "path": ".harness/scripts/check_qa_boundaries.py",
@@ -2085,7 +2085,7 @@
           },
           {
             "path": "src/runtime/app.py",
-            "sha256": "8aa8ec17df4a2337c21ba7217413cf1035333ccddfbadf85428eb28abd12af09"
+            "sha256": "52c870bd036c1eb7ec08c8c599897d9fa08f005577fac9b182996e6f53d5557f"
           },
           {
             "path": "src/runtime/ingress.py",
@@ -2410,10 +2410,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T14:35:44.269790+00:00",
+        "verified_at": "2026-12-18T12:36:52.729168+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/QA-04/result.json",
-        "record_sha256": "51022bfee8543c50aaee17102978538ae5f0da54ed05bd1e4fb74a285f1d934e",
+        "record_sha256": "f9b024decdea13fc16112c08c420a200c18ab71421794ccce3ba740fa85909f8",
         "files": [
           {
             "path": ".harness/scripts/check_submission.py",
@@ -3316,10 +3316,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T14:33:15.927869+00:00",
+        "verified_at": "2026-12-18T12:35:46.850505+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/CL-01/result.json",
-        "record_sha256": "21fbede4152e9ba204ad8cf408238e0c20ad642e396b7681d576fe69e7bb8c2d",
+        "record_sha256": "49da5955670f00115d2e1aef21b667a296cf77a3b25eb3a1c779aa78b959bf94",
         "files": [
           {
             "path": ".harness/scripts/check_cl01.py",
@@ -3339,7 +3339,7 @@
           },
           {
             "path": "src/runtime/app.py",
-            "sha256": "8aa8ec17df4a2337c21ba7217413cf1035333ccddfbadf85428eb28abd12af09"
+            "sha256": "52c870bd036c1eb7ec08c8c599897d9fa08f005577fac9b182996e6f53d5557f"
           },
           {
             "path": "web/src/components/DemoControls.vue",
@@ -3463,10 +3463,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-18T08:21:32.624061+00:00",
+        "verified_at": "2026-12-18T12:37:23.962859+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/CL-02/result.json",
-        "record_sha256": "18a4614b25e788b67606de53d6680998e3ec2f07ae0c12cd5f9f1b2b376cccd5",
+        "record_sha256": "8204d8712c681858b6543f8f6058465cbb40262b4e831be804dc897a6506e070",
         "files": [
           {
             "path": ".harness/scripts/check_demo_video.py",
@@ -3717,10 +3717,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-18T09:07:49.940340+00:00",
+        "verified_at": "2026-12-18T12:37:51.575512+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/CL-04/result.json",
-        "record_sha256": "7484859f2a372e1d5518f00ef705f2bdc03458cb521678d32c691a7e7dd73a0a",
+        "record_sha256": "7f491b071e28a208901a4dbd921a4da610775a81b2b9be1988c069fbc1764d2b",
         "files": [
           {
             "path": ".harness/scripts/check_cl04_defense.py",
@@ -4621,10 +4621,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T10:12:08.532300+00:00",
+        "verified_at": "2026-12-18T12:36:13.792457+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/PROD-06/result.json",
-        "record_sha256": "cfdd7f5e885b5a3c6cb69f85f8f27b31752582ee27244d841f083f69b5cb24c8",
+        "record_sha256": "3bd0a16760dd23089f106de484429a77ff1ae3aad67cb36c6cc0bafcfca8a7f4",
         "files": [
           {
             "path": ".harness/scripts/check_prod_ai_provider.py",
@@ -4652,7 +4652,7 @@
           },
           {
             "path": "src/runtime/app.py",
-            "sha256": "8aa8ec17df4a2337c21ba7217413cf1035333ccddfbadf85428eb28abd12af09"
+            "sha256": "52c870bd036c1eb7ec08c8c599897d9fa08f005577fac9b182996e6f53d5557f"
           },
           {
             "path": "tests/test_ai_provider.py",
