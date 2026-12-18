@@ -291,8 +291,8 @@
     "模拟答辩为子 Agent 文本评审，不是赛事官方答辩"
   ],
   "sha256": {
-    "qa": "45944762e7f9c3d1dc528a43d7fc6b50353546804c4cbb239f49666bcba56053",
-    "report": "83be3ef90a3426713da53433c113a680b97febba9d8516e1e459b9775a9804e6",
+    "qa": "bb4e2112d2fa35c930a26ec8f312b3df1848dbfbe3ce5c566f39cbd6a847c761",
+    "report": "8a82c154c892fcdfdf2b46020ada4031ba922d9b6089d73e26d29cb3bced1c2a",
     "runbook": "0929f90c2255a79831a9933c2ff144e2beb7210b787666c1ba407777e02ad7d1",
     "fallback": "ce662a914329e3a8dc7c95a43f3bc0eb8e944ec77e1a5e48d9b3a6c55ccb786c"
   },

@@ -46,9 +46,9 @@
     },
     "G6": {
       "record_path": ".harness/evidence/G6/result.json",
-      "record_sha256": "e6fc06c96b80812a7eaa91029619c4f588be0666359112953c3a7a9829ee719a",
+      "record_sha256": "60514bf2d81b5f89b8353c25e69788f81892ee80d250db783af8f834e10bafba",
       "passed": true,
-      "verified_at": "2026-12-18T08:22:44.090148+00:00"
+      "verified_at": "2026-12-18T09:08:29.768280+00:00"
     }
   }
 }

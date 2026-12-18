@@ -3,7 +3,17 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-18 傍晚：CL-02 专业版场景演示重录与 G6 重闭完成）
+## 当前交接（2026-12-18 傍晚：真实 AI 供应商接入与文档同步、G6 重闭完成）
+
+- **写本文时状态**：`status` **38/38**，G0–G7 全闭；`validate`、`ci`、`pre-commit`、`scan-secrets`、`check_final_doc.py`（8/8）、`check_cl04_defense.py`（8/8）均 0。数字仅为写时快照。
+- **Owner 指示**：选择「A 真实接入」路线并提供 AI 供应商凭据（只落本地 `.env` / 进程环境变量），要求「先只接入，继续执行序列」。
+- **本轮改动**：不改产品代码、契约、验证规则与任务 passes。① 新增 `scripts/ai_live_probe.py` 端点级真实调用探针，实测 DeepSeek `deepseek-chat` 真实 HTTP 调用 `source=ai` / `degraded=false` / 610 ms，运行时切换 `restarted=false`，缺密钥 `doubao/doubao-pro` 得 `missing_key` 规则式降级对照，`ai_calls` 实算 `calls=2 / degraded_calls=1 / avg_latency_ms=305.0`，摘要前后 status/version/outbox 不变、激活项恢复 `mock/fast`；证据 `docs/testing/ai-live-probe-2026-12-18.json`、记录 `docs/testing/2026-12-18-AI真实供应商接入记录.md`。② 决赛文档升 2.7：§6 补齐所用服务、调用方式、集成位置与分层边界，重渲染 PDF 仍 7 页 / 567136 字节；`cl03-final-doc-report.md` 与 `CL-03/final-doc.json` 哈希同步。③ 答辩 Q&A 第 53 题、统一口径段与模拟答辩报告 §7 加 12-18 补记，`CL-04/defense.json` 的 qa/report 哈希刷新。
+- **恢复顺序**：`verify CL-03`（首次因 validate 见旧哈希失败并级联 CL-04，如实归档）→ `gate G6` 失败归档（清除过期通过归档）→ `validate` 转绿 → `verify CL-03` 通过 → `verify CL-04 --human-approved-by 廖俊健`（首次因 defense.json 哈希未刷新失败，刷新后通过）→ `gate G6 --human-approved-by 廖俊健` → `ci` / `pre-commit` 0。人工批准人沿用既有授权口径；未 push。
+- **边界**：PROD-06 任务验收仍为「离线单测 + Mock 供应商」，验证器第 8 项口径声明保持原样、历史证据不改写；真实调用载体是隔离 `demo_serve`（独立演示库 + MockTransport）+ 合成文本，不连接真实平台、不读平台凭据、未向真实企业或用户发消息，不是平台真机闭环、容器内调用或供应商选型评测。本记录为非 Harness 独立接入证据。README 属 IM-01 文件证据，本轮不改动。
+- **唯一推荐下一动作**：Owner 复核 `docs/testing/2026-12-18-AI真实供应商接入记录.md` 与决赛文档 §6 的分层口径；若认可，再决定是否 push 那 8 笔既有未推送提交与本轮提交（须明确批准）。
+- **阻塞**：无。
+
+## 上一轮交接（2026-12-18 傍晚：CL-02 专业版场景演示重录与 G6 重闭完成）
 
 - **写本文时状态**：`status` **38/38**，G0–G7 全闭；`validate`、`ci`、`pre-commit` 均 0，`check_demo_video.py` 8/8。数字仅为写时快照。
 - **Owner 指示**：认可实战版画面后要求「需要专业点，去掉多余的 AI 味太浓的字（改掉开屏的『CL-02D·单一闭环测试』改成项目名或者别的更合适更符合真实演示场景的词句），按照真实的介绍演示场景去路，重新编排脚本」；16:13「发好了，开始录吧」。

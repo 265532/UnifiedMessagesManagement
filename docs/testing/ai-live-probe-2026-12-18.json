@@ -1,0 +1,86 @@
+{
+  "task": "AI live provider integration (non-Harness evidence)",
+  "generated_at": "2026-12-18T17:00:04+08:00",
+  "command": "python scripts/ai_live_probe.py --out docs/testing/ai-live-probe-2026-12-18.json",
+  "python": "3.12.10",
+  "service": {
+    "name": "DeepSeek",
+    "model": "deepseek/deepseek-chat",
+    "api_style": "OpenAI-compatible chat completions",
+    "endpoint_host": "api.deepseek.com",
+    "key_env": "DEEPSEEK_API_KEY",
+    "key_present": true,
+    "call_method": "HTTP POST with Bearer key, 8s provider timeout",
+    "integration": [
+      "src/runtime/ai/transport.py (OpenAI-compatible HTTP POST, Bearer key, 8s timeout)",
+      "src/runtime/ai/registry.py (provider/model registry, runtime active switch)",
+      "src/runtime/ai/service.py (degrade matrix, ai_calls metrics)",
+      "POST /api/v1/messages/{messageId}/summary",
+      "web/src/components/AiProviderPanel.vue"
+    ]
+  },
+  "boundaries": [
+    "隔离 demo_serve：独立演示库 + MockTransport，不连接真实平台、不读取平台凭据",
+    "消息为探针注入的合成文本，非真实用户消息；未向任何真实企业或用户发送消息",
+    "本记录不是 Harness 验收证据，不改变任何任务 passes、验证规则或门禁",
+    "密钥只存在于本地 .env / 进程环境变量，不入库、不打印、不写入证据或日志"
+  ],
+  "live_probe": {
+    "ok": true,
+    "provider_registry": {
+      "active_before": "mock/fast",
+      "deepseek_key_present": true
+    },
+    "runtime_switch": {
+      "http_status": 200,
+      "active": "deepseek/deepseek-chat",
+      "restarted": false
+    },
+    "real_call": {
+      "http_status": 200,
+      "message_id": 1,
+      "summary_len": 35,
+      "summary_is_rule_prefix": false,
+      "summary_is_mock_prefix": false,
+      "degraded": false,
+      "source": "ai",
+      "provider": "deepseek",
+      "model": "deepseek/deepseek-chat",
+      "error_kind": "",
+      "latency_ms": 610
+    },
+    "degrade_control": {
+      "http_status": 200,
+      "message_id": 1,
+      "summary_len": 50,
+      "summary_is_rule_prefix": true,
+      "summary_is_mock_prefix": false,
+      "degraded": true,
+      "source": "rule",
+      "provider": "doubao",
+      "model": "doubao/doubao-pro",
+      "error_kind": "missing_key",
+      "latency_ms": 0,
+      "switch_http_status": 200
+    },
+    "read_only": {
+      "status_before": "stored",
+      "status_after": "stored",
+      "version_before": 1,
+      "version_after": 1,
+      "outbox_before": 0,
+      "outbox_after": 0
+    },
+    "metrics": {
+      "calls": 2,
+      "degraded_calls": 1,
+      "success_rate": 0.5,
+      "avg_latency_ms": 305.0,
+      "degrade_rate": 0.5
+    },
+    "restored_active": "mock/fast",
+    "demo_mode": true
+  },
+  "synthetic_message_id": "1",
+  "cleanup": true
+}

@@ -3580,10 +3580,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-17T14:34:24.965074+00:00",
+        "verified_at": "2026-12-18T09:06:10.487836+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/CL-03/result.json",
-        "record_sha256": "09191489c1bd4d84b0e156c72b07e006f8bbf53a7f0510f30f7ca412fdc8c7d5",
+        "record_sha256": "ca7035fcf605ac0721b670150966c2f73790597b28d97d04c16a8479a9ddbee1",
         "files": [
           {
             "path": ".harness/scripts/check_final_doc.py",
@@ -3591,15 +3591,15 @@
           },
           {
             "path": "docs/final/决赛完整文档.md",
-            "sha256": "eee8e8c725bb272bdd4430f7944f42ed900c3c1ed9a038ba0cbb1eb0401e4286"
+            "sha256": "0cd95d4b11cac97008980d6138784a9b574719e6f03df6c9e490268967817520"
           },
           {
             "path": ".harness/evidence/CL-03/final-doc.json",
-            "sha256": "662e557b7628b925c2d54f0e80ca77657517277c3209a077fcade62af201c38a"
+            "sha256": "57c853e8759bb4aab9dbad044468da99f9f230b26dcca85789d99d18aa6f950e"
           },
           {
             "path": "docs/testing/cl03-final-doc-report.md",
-            "sha256": "e1d64d5d2227a1be0ffba9bb8bb6d2292f9e8127fc8de4c040387af0cc7fd36c"
+            "sha256": "96a23906419031c1f3202ebbfd4d40d58599d9cf1f13a077ea358f2246339921"
           }
         ],
         "commands": [
@@ -3717,10 +3717,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-18T08:21:58.137235+00:00",
+        "verified_at": "2026-12-18T09:07:49.940340+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/CL-04/result.json",
-        "record_sha256": "d8fec23baa551534277a63e99e49e3427ad4c81121063f8721affba3080565e0",
+        "record_sha256": "7484859f2a372e1d5518f00ef705f2bdc03458cb521678d32c691a7e7dd73a0a",
         "files": [
           {
             "path": ".harness/scripts/check_cl04_defense.py",
@@ -3728,7 +3728,7 @@
           },
           {
             "path": ".harness/evidence/CL-04/defense.json",
-            "sha256": "10ee57ef613bb473975dd53c63a3e1a71764ec4deb8c88562534e12e0bc91fc7"
+            "sha256": "09e69b427d5936a541e0f3343d2e568fba3bbe0e8ed5a9a8c96b68ca01cf99f0"
           },
           {
             "path": ".harness/evidence/CL-04/fallback-probe.json",
@@ -3736,11 +3736,11 @@
           },
           {
             "path": "docs/testing/cl04-defense-qa.md",
-            "sha256": "45944762e7f9c3d1dc528a43d7fc6b50353546804c4cbb239f49666bcba56053"
+            "sha256": "bb4e2112d2fa35c930a26ec8f312b3df1848dbfbe3ce5c566f39cbd6a847c761"
           },
           {
             "path": "docs/testing/cl04-simulated-defense-report.md",
-            "sha256": "83be3ef90a3426713da53433c113a680b97febba9d8516e1e459b9775a9804e6"
+            "sha256": "8a82c154c892fcdfdf2b46020ada4031ba922d9b6089d73e26d29cb3bced1c2a"
           },
           {
             "path": "docs/testing/cl04-fallback-runbook.md",

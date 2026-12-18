@@ -1,11 +1,11 @@
 {
   "task": "CL-03",
-  "generated_at": "2026-12-17T14:30:42.524Z",
-  "revision": "2.6（2026-12-17 深夜）：IM-07 可选 AI 摘要通过（38/38、G5 5/5）；同步文档并重渲染",
+  "generated_at": "2026-12-18T09:03:35.845Z",
+  "revision": "2.7（2026-12-18）：完成一次真实 AI 服务接入与端点级验收，§6 同步所用服务/调用方式/集成位置与分层边界；产品代码、契约与任务状态未改",
   "format_ruling": "Owner 2026-12-14：Markdown 源 + 渲染 PDF 双交付，实测 PDF 页数 <= 15",
   "sha256": {
-    "md": "eee8e8c725bb272bdd4430f7944f42ed900c3c1ed9a038ba0cbb1eb0401e4286",
-    "pdf": "30bd0ab55d04c71980c105c6dd8b0050e280647d1d19e1fc16b19958aab71327"
+    "md": "0cd95d4b11cac97008980d6138784a9b574719e6f03df6c9e490268967817520",
+    "pdf": "4209d54c0653e8da98f986b58c8dfeeb78b6471c192808bfee35d2c8afa9e2cc"
   },
   "pages": 7,
   "method": "Pages /Count 与 /Type /Page 页对象数交叉核验一致",
@@ -19,8 +19,8 @@
     "产品化增强",
     "质量与治理证据"
   ],
-  "md_chars": 13211,
-  "pdf_bytes": 540727,
+  "md_chars": 14386,
+  "pdf_bytes": 567136,
   "renderer": "python scripts/render_final_doc.py --md docs/final/决赛完整文档.md --pdf docs/final/决赛完整文档.pdf",
   "renderer_toolchain": "Chrome headless --print-to-pdf（本机 Chrome，A4，@page margin 16mm/15mm，10.5pt）；MD→HTML 为纯标准库转换",
   "page_measurement": "check_final_doc.measure_pdf_pages：Pages /Count 与可见 /Type /Page 页对象数交叉核验",
@@ -37,7 +37,7 @@
     "存储为 SQLite WAL，MySQL/Redis 容器随包运行但应用尚未切换接入；ai_calls 为运行时增量表，不在冻结 schema.sql",
     "已回复不等于平台已确认：PROD-01 主动查询已真机实测，但飞书 message_read 事件未订阅、群 webhook 无 processQueryKey，属遗留缺口",
     "双平台不支持代用户标记已读（PROD-04 文档+代码路径核实，未真机）",
-    "AI 为离线单测+Mock 供应商验证，非真实供应商实测；DeepSeek/豆包仅候选登记，未申请账号未评测",
+    "AI 分层口径：PROD-06 任务验收仍为离线单测+Mock 供应商（历史结论不改写）；2026-12-18 另完成一次独立真实 DeepSeek 调用（隔离演示库+合成文本，端点级证据 docs/testing/ai-live-probe-2026-12-18.json），豆包仍为候选登记，未做选型评测、容器内真实调用或平台真机闭环",
     "2026-12-17 10:35–10:48 真机 Chrome 有头窗口 + CDP 只读联调已确认登录、三栏、消息点选、状态时间线、归档空态、AI 面板只读与主题切换；10:49 服务器日志另见 message 7/8 confirm 200 与两次 PUT /api/v1/ai/active 200（真实库 2 条 confirmed、ai_calls 0；来源未留名，不计作只读联调或验收）；通知权限弹窗、非空归档筛选、AI 面板切换/摘要生成等写路径未留验收记录；部署演练为 WSL2 且针对 PROD 增量前的包，PROD 完成后未重跑从零演练",
     "ENH-01 重档重构（双主题/三栏值班台）为离线单测 + Vite 生产构建 + headless 结构验证 + 2026-12-17 10:35–10:48 真机 Chrome 只读联调（修 2 处样式缺陷后重验）；静态样式稿不是产品实现；该只读时段未执行写操作，10:49 日志另有 confirm/PUT ai/active 请求（来源未留名）",
     "CL-04 模拟答辩（2026-12-17）：15 题 + 3 追问，发现 cursor 未过滤/backfill 结构不匹配、dead 运行时未闭环、DP-02 旧演练等 8 类口径缺口，详见 docs/testing/cl04-simulated-defense-report.md；这些不改变 37/38 与门禁结论",

@@ -4,7 +4,7 @@
 - 答辩日期：2026-12-17（+08:00）；形式：文本模拟答辩（评委会子 Agent 出题 → 答辩人作答 → 3 条尖锐追问）
 - 评委：defense-panel（模拟评委子 Agent）；答辩人：lead（Super-Agent）；记录：lead
 - 规模：15 题（架构 5 / 部署 5 / 状态流转 5）+ 3 条追问；每题附证据；如实边界与整改项见 `docs/testing/cl04-simulated-defense-report.md`。
-- 说明：这是模拟答辩，不是赛事官方答辩；评委由子 Agent 扮演。回答以仓库事实源为准，**不夸大**：演示模式 ≠ 真实平台、SQLite 未切换 MySQL/Redis、AI 为 Mock、DP-02 演练早于 PROD 增量。本手册保留已发现缺口并给出如实口径。
+- 说明：这是模拟答辩，不是赛事官方答辩；评委由子 Agent 扮演。回答以仓库事实源为准，**不夸大**：演示模式 ≠ 真实平台、SQLite 未切换 MySQL/Redis、PROD-06 任务验收为 Mock 离线验证（2026-12-18 另有一次独立真实供应商接入，见补记）、DP-02 演练早于 PROD 增量。本手册保留已发现缺口并给出如实口径。
 
 ## 一、架构类（architecture，5 题）
 
@@ -54,9 +54,9 @@
 
 **评委追问**：真实供应商调用用 urllib 同步等最多 8 秒，却放在 async def 路由里——这 8 秒会阻塞整个事件循环吗？「主闭环不阻断」是指消息状态不被改，还是其他请求也不被拖慢？
 
-**回答**：3 供应商 4 模型，默认 mock/fast；deepseek、doubao 仅候选登记（OpenAI-compatible + 环境变量 key），未申请账号、未评测、未真实调用。missing_key / timeout / provider_error / budget_exceeded 四类都会 degraded=true 并回规则式摘要（正文前 80 字），响应带 message_id、degraded、source、provider、model、error_kind、latency_ms；只读消息，不改 status/version，不触发发送，每次调用（含降级）写 ai_calls；metrics 由 SQL 聚合。风险如实说：BUDGET_LIMIT=200 是进程内计数，重启归零、多实例不共享；async 路由里同步 urllib 最长 8 秒会占住事件循环，所以「主闭环不阻断」只证明摘要失败不改消息状态与主流程，不能证明不拖慢其他请求。
+**回答**：3 供应商 4 模型，默认 mock/fast（OpenAI-compatible + 环境变量 key）。**2026-12-18 补记**：DeepSeek `deepseek-chat` 已完成一次真实 HTTP 调用（端点级探针实测 `source=ai`、`degraded=false`、610 ms），所用服务、调用方式、Bearer 凭据来源与集成位置见决赛文档 §6；豆包仍为候选登记，并在同次探针中作 `missing_key` 降级对照。注意 PROD-06 的**任务验收**仍是离线单测 + Mock 供应商，这条历史结论不改写；真实调用是新增的独立接入事实，载体为隔离 demo_serve（独立演示库 + MockTransport）、消息为合成文本，不是平台真机闭环。missing_key / timeout / provider_error / budget_exceeded 四类都会 degraded=true 并回规则式摘要（正文前 80 字），响应带 message_id、degraded、source、provider、model、error_kind、latency_ms；只读消息，不改 status/version，不触发发送，每次调用（含降级）写 ai_calls；metrics 由 SQL 聚合。风险如实说：BUDGET_LIMIT=200 是进程内计数，重启归零、多实例不共享；async 路由里同步 urllib 最长 8 秒会占住事件循环，所以「主闭环不阻断」只证明摘要失败不改消息状态与主流程，不能证明不拖慢其他请求；尚未做多供应商评测与容器内真实调用。
 
-**证据**：`src/runtime/ai/service.py`、`src/runtime/ai/registry.py`、`src/runtime/ai/transport.py`、`docs/design/ai-provider-design.md`
+**证据**：`src/runtime/ai/service.py`、`src/runtime/ai/registry.py`、`src/runtime/ai/transport.py`、`docs/design/ai-provider-design.md`、`docs/testing/2026-12-18-AI真实供应商接入记录.md`、`docs/testing/ai-live-probe-2026-12-18.json`
 
 ## 二、部署类（deployment，5 题）
 
@@ -229,4 +229,4 @@
 - `web/src/api/stream.js`
 - `web/src/components/ConversationReply.vue`
 
-**统一口径**：对外介绍时，演示模式必须标注 MockTransport（不连接真实平台）；应用运行时数据保存在 SQLite WAL，MySQL/Redis 容器随包启动但尚未切换接入；AI 模块为 Mock 供应商离线验证，不是真实供应商实测；DP-02 的两次纯净 Linux 演练是 2026-12-14 的历史证据（当时 226 单测），之后 PROD/ENH 增量未重跑从零部署；PROD-03/05/06 与 ENH-01 的真机验证只到 Chrome 只读联调，写操作与真实供应商调用未验证。
+**统一口径**：对外介绍时，演示模式必须标注 MockTransport（不连接真实平台）；应用运行时数据保存在 SQLite WAL，MySQL/Redis 容器随包启动但尚未切换接入；AI 分层表述——PROD-06 任务验收为 Mock 供应商离线验证，2026-12-18 另有一次独立真实 DeepSeek 调用（隔离演示库 + 合成文本，非平台真机闭环、非容器内调用、非选型评测）；DP-02 的两次纯净 Linux 演练是 2026-12-14 的历史证据（当时 226 单测），之后 PROD/ENH 增量未重跑从零部署；PROD-03/05/06 与 ENH-01 的真机验证只到 Chrome 只读联调，前端写路径仍待复核。
