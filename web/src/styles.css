@@ -266,6 +266,8 @@ a { color: var(--primary); }
 .tpl-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
 .tpl-chip { font-size: var(--fs-caption); padding: 3px 10px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line); color: var(--text2); }
 .tpl-chip:hover { border-color: var(--primary); color: var(--primary); }
+.tpl-select { font-size: var(--fs-caption); padding: 4px 10px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line); color: var(--text2); max-width: 100%; }
+.tpl-select:hover, .tpl-select:focus { border-color: var(--primary); color: var(--primary); }
 .composer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; }
 .composer-foot .mono { font-size: var(--fs-caption); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .receipt-action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }

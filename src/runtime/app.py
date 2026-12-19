@@ -28,6 +28,11 @@ PROD-09（ADR-0007）新增用户管理路由（``GET/POST /api/v1/users``、``P
 PROD-10（ADR-0007）接入追加式 ``audit_log``：登录/登出、消息处理/回复/重试/确认、模型切换、
 用户变更各写一条审计（时间/操作者/动作/对象 id/结果，不含消息正文与口令）；审计查询
 ``GET /api/v1/audit`` 仅 admin 可读，支持按动作与日期过滤。
+
+PROD-12（ADR-0007）新增回复模板库路由 ``GET/POST /api/v1/reply-templates``、
+``PUT /api/v1/reply-templates/order``、``PATCH /api/v1/reply-templates/{templateId}``：
+读取任意已登录用户可读，写操作仅 admin；回复框下拉改用服务端模板（含 ``{sender}`` /
+``{message_id}`` 占位符渲染，前端纯逻辑在 ``web/src/reply/templates.js``）。
 """
 
 from __future__ import annotations
@@ -54,6 +59,9 @@ from .audit import (
     ACTION_MESSAGE_PROCESS,
     ACTION_MESSAGE_REPLY,
     ACTION_MESSAGE_RETRY,
+    ACTION_TEMPLATE_CREATE,
+    ACTION_TEMPLATE_REORDER,
+    ACTION_TEMPLATE_UPDATE,
     ACTION_USER_CREATE,
     ACTION_USER_UPDATE,
     ACTIONS,
@@ -74,6 +82,7 @@ from .demo import register_demo_routes
 from .heartbeat import heartbeat_path, read_worker_heartbeat
 from .repo import RuntimeRepo, flatten
 from .stats import build_stats
+from .templates import TemplateError, TemplateNotFound, TemplateStore
 from .users import UserConflict, UserError, UserNotFound, UserStore, hash_password
 
 __all__ = ["SESSION_COOKIE", "SessionStore", "create_app"]
@@ -118,6 +127,7 @@ def create_app(
     ai = ai if ai is not None else AiService(repo)
     users = UserStore(repo.store.conn, lock=getattr(repo, "lock", None))
     audit = AuditLog(repo.store.conn, lock=getattr(repo, "lock", None))
+    templates = TemplateStore(repo.store.conn, lock=getattr(repo, "lock", None))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -268,6 +278,76 @@ def create_app(
             sessions.drop_user(user_id)
         audit.record(actor=actor["username"], action=ACTION_USER_UPDATE,
                      object_id=user_id, result="updated")
+        return updated
+
+    # --- Reply templates（PROD-12 / ADR-0007 增量路由：读=登录用户，写=admin） ---
+    @app.get("/api/v1/reply-templates")
+    async def list_reply_templates(request: Request):
+        require(request)
+        items = templates.list_templates()
+        return {"items": items, "total": len(items)}
+
+    @app.post("/api/v1/reply-templates")
+    async def create_reply_template(request: Request):
+        actor = require_admin(request)
+        payload, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(payload) - {"title", "body", "position", "active"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            created = templates.create_template(
+                title=payload.get("title"),
+                body=payload.get("body"),
+                position=payload.get("position"),
+                active=payload.get("active", True),
+            )
+        except TemplateError as exc:
+            return _error(422, "validation_error", str(exc))
+        audit.record(actor=actor["username"], action=ACTION_TEMPLATE_CREATE,
+                     object_id=created["id"], result="created")
+        return JSONResponse(status_code=201, content=created)
+
+    @app.put("/api/v1/reply-templates/order")
+    async def reorder_reply_templates(request: Request):
+        actor = require_admin(request)
+        payload, error = await _json_object(request)
+        if error is not None:
+            return error
+        if set(payload) - {"ids"}:
+            return _error(422, "validation_error", "只接受 ids 字段")
+        try:
+            items = templates.reorder(payload.get("ids"))
+        except TemplateError as exc:
+            return _error(422, "validation_error", str(exc))
+        audit.record(actor=actor["username"], action=ACTION_TEMPLATE_REORDER,
+                     object_id=None, result="ok")
+        return {"items": items, "total": len(items)}
+
+    @app.patch("/api/v1/reply-templates/{template_id}")
+    async def update_reply_template(request: Request, template_id: int):
+        actor = require_admin(request)
+        payload, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(payload) - {"title", "body", "position", "active"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            updated = templates.update_template(
+                template_id,
+                title=payload.get("title"),
+                body=payload.get("body"),
+                position=payload.get("position"),
+                active=payload.get("active"),
+            )
+        except TemplateNotFound:
+            return _error(404, "not_found", "模板不存在")
+        except TemplateError as exc:
+            return _error(422, "validation_error", str(exc))
+        audit.record(actor=actor["username"], action=ACTION_TEMPLATE_UPDATE,
+                     object_id=template_id, result="updated")
         return updated
 
     # --- Audit（PROD-10 / ADR-0007 增量路由；仅 admin 可读） ----------------

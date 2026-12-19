@@ -19,6 +19,9 @@ export const API_ROUTES = {
   aiSummary: "/api/v1/messages/{messageId}/summary",
   aiMetrics: "/api/v1/ai/metrics",
   health: "/api/v1/health",
+  replyTemplates: "/api/v1/reply-templates",
+  replyTemplate: "/api/v1/reply-templates/{templateId}",
+  replyTemplatesOrder: "/api/v1/reply-templates/order",
 };
 
 export class ApiError extends Error {
@@ -28,15 +31,16 @@ export class ApiError extends Error {
   }
 }
 
-function expand(route, messageId) {
-  return messageId === undefined
-    ? route
-    : route.replace("{messageId}", encodeURIComponent(messageId));
+function expand(route, messageId, templateId) {
+  let expanded = route;
+  if (messageId !== undefined) expanded = expanded.replace("{messageId}", encodeURIComponent(messageId));
+  if (templateId !== undefined) expanded = expanded.replace("{templateId}", encodeURIComponent(templateId));
+  return expanded;
 }
 
 export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = {}) {
-  async function request(route, { method = "GET", body, messageId, query = "" } = {}) {
-    const url = expand(route, messageId) + query;
+  async function request(route, { method = "GET", body, messageId, templateId, query = "" } = {}) {
+    const url = expand(route, messageId, templateId) + query;
     if (!url.startsWith(API_BASE)) {
       throw new ApiError("契约外路由", 400);
     }
@@ -102,5 +106,14 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
     summarize: (messageId) => request(API_ROUTES.aiSummary, { method: "POST", messageId }),
     aiMetrics: () => request(API_ROUTES.aiMetrics),
     health: () => request(API_ROUTES.health),
+    // PROD-12（ADR-0007）：回复模板库。列表任意登录用户可读（回复框下拉），
+    // 新增/编辑（含停用、position 排序）/批量排序仅 admin。
+    listTemplates: () => request(API_ROUTES.replyTemplates),
+    createTemplate: ({ title, body, position, active } = {}) =>
+      request(API_ROUTES.replyTemplates, { method: "POST", body: { title, body, position, active } }),
+    updateTemplate: (templateId, patch = {}) =>
+      request(API_ROUTES.replyTemplate, { method: "PATCH", templateId, body: patch }),
+    reorderTemplates: (ids) =>
+      request(API_ROUTES.replyTemplatesOrder, { method: "PUT", body: { ids } }),
   };
 }

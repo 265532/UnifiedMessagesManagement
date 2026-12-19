@@ -37,6 +37,9 @@
     },
     {
       "name": "Audit"
+    },
+    {
+      "name": "Templates"
     }
   ],
   "paths": {
@@ -1033,6 +1036,161 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/reply-templates": {
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "回复模板列表（登录用户可读；按 position,id 升序）",
+        "operationId": "listReplyTemplates",
+        "responses": {
+          "200": {
+            "description": "全部模板（含停用，前端只展示 active）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyTemplateList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "新增回复模板（仅 admin）",
+        "operationId": "createReplyTemplate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyTemplateCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "已创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyTemplate"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/reply-templates/order": {
+      "put": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "批量调整模板顺序（仅 admin；ids 为全部模板 id 的排列）",
+        "operationId": "reorderReplyTemplates",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyTemplateOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "重排后的完整模板列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyTemplateList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/reply-templates/{templateId}": {
+      "patch": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "编辑 / 停用 / 调整顺序回复模板（仅 admin；停用即软删）",
+        "operationId": "updateReplyTemplate",
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyTemplateUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已更新",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyTemplate"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
@@ -2176,7 +2334,10 @@
               "message.confirm",
               "ai.active",
               "user.create",
-              "user.update"
+              "user.update",
+              "template.create",
+              "template.update",
+              "template.reorder"
             ]
           },
           "object_id": {
@@ -2210,6 +2371,141 @@
           "total": {
             "type": "integer",
             "minimum": 0
+          }
+        }
+      },
+      "ReplyTemplate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "body",
+          "position",
+          "active",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "回复框下拉里的短标签"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "模板正文；支持 {sender} 与 {message_id}（兼容 {messageId}）占位符"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "排序，越小越靠前"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "false=停用（软删，不再出现在回复框下拉）"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReplyTemplateList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplyTemplate"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ReplyTemplateCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "body"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "省略时追加到末尾"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "ReplyTemplateUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "description": "至少一个字段：编辑标题/正文、停用(active=false)、排序(position)；停用即软删。"
+      },
+      "ReplyTemplateOrderRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "必须恰好是当前全部模板 id 的一个排列；按数组顺序写入 position=0..n-1"
           }
         }
       }

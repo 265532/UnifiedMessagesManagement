@@ -120,3 +120,21 @@ PROD-08 服务端搜索与分页（ADR-0007）改动了本任务绑定的 `web/s
 | 隔离演示库 + headless Chrome/CDP 实机验证（.runtime/p08_ui_verify.mjs，临时脚本） | 0 | 8/8 通过，6 张截图 |
 
 口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。
+## PROD-12 重验登记（2026-12-19）
+
+PROD-12 回复模板库（ADR-0007）改动了本任务绑定的 `web/src/components/ConversationReply.vue`（硬编码 `TEMPLATES`/`TEMPLATE_LABELS` 删除，改为 `onMounted` 拉 `listTemplates()` + `<select>` 下拉 + `renderTemplate` 占位符填充）、`web/src/api/client.js`（新增模板 CRUD 方法与三条契约路由）与 `web/src/styles.css`（新增 `.tpl-select`，复用既有令牌）。交付物字节变化后按 LF 规范化重算 SHA-256 并重绑定本证据；ENH-01 的三栏/令牌/状态机诚实语义/无乐观成功等口径与阈值均未改动。
+
+本轮实测：产品单测 **443** 项 OK（10 跳过=MySQL 环境门）；Harness 单测 **43** 项 OK；前端 6 文件 `node --test` **64/64**（原 56 + 新增 reply/templates 8）；`npm run build` 退出 0；`check_web.py` 8/8、`check_cl01.py` 8/8 通过。前端模板渲染由 `web/src/reply/templates.test.js` 8 项 node 单测覆盖（未做真机浏览器联调，模板下拉的实机验证口径仍沿用既有 headless 边界声明）。
+
+证据 JSON SHA-256（LF 规范化）：`d67124977372958ee787301857ffd44cd0b860bc5864798f29a861352b81d66b`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 443 用例 OK（10 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（6 文件） | 0 | 64/64 通过 |
+| npm run build | 0 | 构建成功 |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。

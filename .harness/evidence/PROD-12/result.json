@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-12",
+  "verified_at": "2026-12-19T11:25:01.088771+00:00",
+  "git_head": "1e04a25d11acbdbf8015b70e86ed463a2f03b50b",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "src/runtime/templates.py",
+      "sha256": "ef3fda95e98c5ff0b4cabe75444ee525fb76cfc0bc80702d81fc9334e7068ad5"
+    },
+    {
+      "path": "web/src/api/client.js",
+      "sha256": "c92633f5ba928356672fbac6f5f1479f34bd3c35e9e0baf3eeb351f4621cb269"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod12_templates -v",
+      "exit_code": 0,
+      "output_tail": "tes.TemplateStoreUnitTests.test_create_validates_title_body_position_and_active) ... ok\ntest_only_soft_delete_no_hard_delete_and_inactive_rows_remain_listed (tests.test_prod12_templates.TemplateStoreUnitTests.test_only_soft_delete_no_hard_delete_and_inactive_rows_remain_listed) ... ok\ntest_render_template_replaces_known_placeholders (tests.test_prod12_templates.TemplateStoreUnitTests.test_render_template_replaces_known_placeholders) ... ok\ntest_reorder_rejects_invalid_permutations (tests.test_prod12_templates.TemplateStoreUnitTests.test_reorder_rejects_invalid_permutations) ... ok\ntest_reorder_sets_positions_and_returns_ordered_list (tests.test_prod12_templates.TemplateStoreUnitTests.test_reorder_sets_positions_and_returns_ordered_list) ... ok\ntest_schema_seeds_three_default_templates_in_order (tests.test_prod12_templates.TemplateStoreUnitTests.test_schema_seeds_three_default_templates_in_order) ... ok\ntest_seeding_is_idempotent_and_respects_existing_rows (tests.test_prod12_templates.TemplateStoreUnitTests.test_seeding_is_idempotent_and_respects_existing_rows) ... ok\ntest_update_edits_title_body_position_and_active (tests.test_prod12_templates.TemplateStoreUnitTests.test_update_edits_title_body_position_and_active) ... ok\ntest_update_unknown_template_and_validation (tests.test_prod12_templates.TemplateStoreUnitTests.test_update_unknown_template_and_validation) ... ok\n\n----------------------------------------------------------------------\nRan 28 tests in 0.740s\n\nOK (skipped=1)"
+    }
+  ],
+  "errors": []
+}

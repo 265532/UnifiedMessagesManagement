@@ -1,9 +1,10 @@
 <script setup>
 // 会话处理与回复：原消息、状态步骤条、回复草稿与模板、回执确认、失败重试。
 // 诚实语义：回复受理后保持 replying，最终状态由服务端 WS 回流，不乐观假报成功。
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { STATUS_LABELS } from "../store/state.js";
 import { formatTime, fullTime } from "../ui/time.js";
+import { activeTemplates, renderTemplate } from "../reply/templates.js";
 import UiIcon from "./UiIcon.vue";
 
 const props = defineProps({ message: Object, client: Object });
@@ -30,16 +31,27 @@ const STAGES = [
 const RANK = { received: 0, stored: 1, displayed: 2, processed: 3, replying: 4, replied: 5, confirmed: 6 };
 const stageRank = computed(() => RANK[currentStatus.value] ?? 0);
 
-const TEMPLATES = [
-  "已收到，正在核实处理中，稍后回复您。",
-  "已定位问题，正在处理，预计 10 分钟内反馈。",
-  "已处理完成，请确认，谢谢。",
-];
-// P1：模板只显示短标签，点击填充完整句子（TEMPLATES 数据不动）。
-const TEMPLATE_LABELS = ["已收到", "处理中", "已完成"];
+// PROD-12：模板改由服务端 reply_templates 提供（不再前端硬编码）；只展示启用项。
+const templates = ref([]);
+const templatePick = ref("");
+const visibleTemplates = computed(() => activeTemplates(templates.value));
+onMounted(async () => {
+  if (!props.client) return;
+  try {
+    const page = await props.client.listTemplates();
+    templates.value = (page && page.items) || [];
+  } catch {
+    templates.value = [];
+  }
+});
+function applyPickedTemplate() {
+  const picked = templatePick.value;
+  templatePick.value = "";
+  const tpl = visibleTemplates.value.find((item) => String(item.id) === String(picked));
+  if (tpl) text.value = renderTemplate(tpl.body, props.message || {});
+}
 // P1：状态机驱动唯一主按钮——可回复/回复中时主按钮是发送回复，其余状态降为 ghost。
 const submitPrimary = computed(() => canReply.value || phase.value === "replying");
-function useTemplate(value) { text.value = value; }
 function clearDraft() { text.value = ""; error.value = ""; }
 
 async function markProcessed() {
@@ -140,7 +152,17 @@ async function confirmReceipt() {
         <span class="muted">{{ text.length }} 字</span>
       </div>
       <div class="tpl-row" aria-label="回复模板">
-        <button v-for="(tpl, index) in TEMPLATES" :key="index" type="button" class="tpl-chip" :title="tpl" @click="useTemplate(tpl)">{{ TEMPLATE_LABELS[index] }}</button>
+        <select
+          v-if="visibleTemplates.length"
+          v-model="templatePick"
+          class="tpl-select"
+          aria-label="套用回复模板"
+          @change="applyPickedTemplate"
+        >
+          <option value="">套用模板…</option>
+          <option v-for="tpl in visibleTemplates" :key="tpl.id" :value="String(tpl.id)">{{ tpl.title }}</option>
+        </select>
+        <span v-else class="muted small">暂无可用模板</span>
       </div>
       <textarea v-model="text" placeholder="输入回复内容…" aria-label="回复内容"></textarea>
       <div class="composer-foot">

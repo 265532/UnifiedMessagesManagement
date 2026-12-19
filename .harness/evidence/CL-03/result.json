@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "CL-03",
-  "verified_at": "2026-12-19T10:58:31.813719+00:00",
-  "git_head": "80872c1b710275b1a09b8fb24a26b4147936dcd0",
+  "verified_at": "2026-12-19T11:21:56.533177+00:00",
+  "git_head": "1e04a25d11acbdbf8015b70e86ed463a2f03b50b",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -42,12 +42,12 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "..................................................s.........................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 18:58:36,546 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp631vw48n\\unified.sqlite3)\n2026-12-19 18:58:36,547 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 18:58:36,548 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 18:58:36,587 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp557oey2y\\unified.sqlite3)\n2026-12-19 18:58:36,589 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 18:58:36,589 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 415 tests in 2.648s\n\nOK (skipped=9)"
+      "output_tail": ".....................ss....................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 19:22:04,101 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmprgets48g\\unified.sqlite3)\n2026-12-19 19:22:04,102 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 19:22:04,103 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 19:22:04,159 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp8bc196m4\\unified.sqlite3)\n2026-12-19 19:22:04,160 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 19:22:04,160 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 443 tests in 4.999s\n\nOK (skipped=10)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 13.273s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 17.924s\n\nOK"
     }
   ],
   "errors": []

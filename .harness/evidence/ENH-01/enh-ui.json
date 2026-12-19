@@ -1,20 +1,20 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-19T10:03:56.042Z",
+  "generated_at": "2026-12-19T11:11:10.637Z",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
     "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
     "adr": "7570835a2ab2ce5969a19d0b414ea65ec0b84cf1491510afcebaf08fb0a736e9",
-    "styles": "59ae82d1bdce98a98060984386d2532c6322b5e339f5519f34a2c4e259acb4da",
+    "styles": "64751c42bb10d38bdbd451c5c0274c87b051185931f4dc828acb31306f33de80",
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
     "app": "0fbb7be514b8d4658cd4310bd9c4ec3229f483042c864ae9cbe4700e22c95582",
     "workbench": "4d64dccdb4d56e8e5d22cd7b570c1dabaedb58422f40bf3967f8c697b911b79a",
-    "reply": "44cb359cf7df5fbb6036a37820b10592c21bc648edf8f82b313fae100dabbfd9",
+    "reply": "4509d8369aced6b025931c8c56d2cb326903a072741fffa13190e4b472f9b267",
     "panel": "907dae6d4ae8f1955938bf45e713f68db1785ac9a38dab237c2b91ee04641ec5",
     "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
     "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
-    "client": "2d37b7435eca44a18b4755c4bac7f6d3b0548439e673120fea359ec2289cbefd"
+    "client": "c92633f5ba928356672fbac6f5f1479f34bd3c35e9e0baf3eeb351f4621cb269"
   },
   "scenarios": [
     {
@@ -143,5 +143,5 @@
     }
   ],
   "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准",
-  "iteration": "2026-12-19 PROD-08 服务端搜索与分页（ADR-0007）：MessageWorkbench 接入 searchMessages 与「加载更多」分页、client.js 新增 searchMessages，交付物字节变化后按 LF 规范化重绑哈希；归档/筛选语义与功能断言、阈值均未改动"
+  "iteration": "2026-12-19 PROD-12 回复模板库（ADR-0007）：ConversationReply 改用服务端模板下拉与 renderTemplate 占位符、client.js 新增 listTemplates（模板 CRUD 方法）、styles.css 新增 .tpl-select 样式；交付物字节变化后按 LF 规范化重绑哈希，三栏/令牌/状态机诚实语义与功能断言、阈值均未改动"
 }

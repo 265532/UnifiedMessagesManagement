@@ -3,7 +3,18 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-19：PROD-10 操作审计日志落地并收口，42/57、G0–G7 全闭；G8=4/19）
+## 当前交接（2026-12-19：PROD-12 自定义回复模板库落地并收口，43/57、G0–G7 全闭；G8=5/19）
+
+- **写本文时状态**：`status` **43/57**；`validate` / `ci` 绿；**G0–G7 全闭**（G0–G7 均 `passed=true`）；G8=5/19（PROD-07~10、PROD-12）。
+- **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续接手 Qoder 未完成的任务」，审批策略 never ask）。
+- **完成 PROD-12（ADR-0007 回复模板 CRUD）**：① 新增 `src/runtime/templates.py`——`reply_templates` 双后端 DDL（position,id 索引），空表种入原 3 条前端硬编码模板（前两条带 `{sender}` / `{message_id}`），create（position 省略=追加）/update（title/body/position/active；停用=软删，无硬删）/reorder（ids 须为全部模板 id 排列，写 position=0..n-1），`render_template` 单次扫描替换（`{sender}`、`{message_id}`，兼容 `{messageId}`，未知原样）；② `app.py` 路由：`GET /api/v1/reply-templates`（登录用户可读）、`POST /api/v1/reply-templates`、`PATCH /api/v1/reply-templates/{templateId}`、`PUT /api/v1/reply-templates/order`（写仅 admin，agent 403）；写操作入审计（新增 `template.create/update/reorder` 三动作并同步 AuditLogEntry 枚举，PROD-10 重验通过）；③ `contracts/openapi.json` 登记 Templates tag + 5 schema + 3 路径；④ `client.js` 新增 `listTemplates/createTemplate/updateTemplate/reorderTemplates` 与三条契约路由，`expand()` 支持 `{templateId}`；⑤ `ConversationReply.vue` 删除硬编码 `TEMPLATES`/`TEMPLATE_LABELS` → `onMounted` 拉 `listTemplates()`、`activeTemplates()` 过滤/排序、`<select>` 下拉 + `renderTemplate` 占位符填充；`styles.css` 新增 `.tpl-select`；新增 `web/src/reply/templates.js` + `templates.test.js`（8 项 node:test）；⑥ `tests/test_prod12_templates.py` 28 项（1 MySQL 环境门跳过）；设计说明 `docs/design/reply-templates-design.md`。
+- 回归：产品单测 **443** 项 OK（10 跳过=MySQL 环境门）；Harness 单测 **43** OK；前端 `node --test` 6 文件 **64/64**；`npm run build` 通过；真实进程冒烟（`demo_serve` + uvicorn + httpx，隔离演示库）**11/11**：3 条种子、agent 读 200/写 403、新增 201、停用软删、批量排序与非法 422、模板变更入审计（`.runtime/p12-live-smoke.json`）；ENH-01 证据 3 键（styles/reply/client）LF 重绑 + 报告「PROD-12 重验登记」（`check_enh_ui` 8/8）。
+- 收口：级联闭包 **23** 项（含 PROD-09/PROD-10）：DS-05 → IM-03/04 → PROD-06 → PROD-07 → DS-06 → PROD-08 → PROD-09 → QA-02 → IM-05 → PROD-10 → IM-06 → QA-03 → QA-04 → **gate G4** → IM-07 → CL-01 → DP-01 → ENH-01 → DP-02 → CL-02 → DP-03 → CL-03 → CL-04；round2 一次通过；G2/G3 与 G5–G7（廖俊健）重闭。
+- 提交：PROD-12 一笔提交并 push（harness/bootstrap）。
+- **唯一推荐下一动作**：**PROD-11 统一设置中心**（第 1 波 F-04，ready；账号/模板管理界面与设置 Tab 可一并落位，依赖 PROD-09 已过）。
+- 边界：模板管理界面归 PROD-11；无硬删；未改消息/状态机/WS 契约；未做真机浏览器联调（沿用 headless 边界声明）；会话仍进程内存。
+
+## 上一轮交接（2026-12-19：PROD-10 操作审计日志落地并收口，42/57、G0–G7 全闭；G8=4/19）
 
 - **写本文时状态**：`status` **42/57**；`validate` / `ci` 绿；**G0–G7 全闭**（G0–G7 均 `passed=true`）；G8=4/19（PROD-07~10）。
 - **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续接手 Qoder 未完成的任务」，审批策略 never ask）。
