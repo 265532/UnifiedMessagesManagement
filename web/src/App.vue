@@ -14,10 +14,12 @@ import UiIcon from "./components/UiIcon.vue";
 import CommandPalette from "./components/CommandPalette.vue";
 import SettingsCenter from "./components/SettingsCenter.vue";
 import OpsPanel from "./components/OpsPanel.vue";
+import NotificationCenter from "./components/NotificationCenter.vue";
 import { createClient } from "./api/client.js";
 import { createStream } from "./api/stream.js";
 import { createInitialState, reduce, CONNECTION_LABELS, STATUS_LABELS } from "./store/state.js";
 import { NOTIFY_LABELS, loadPrefs as loadNotifyPrefs, savePrefs as saveNotifyPrefs, notifyFromEvent, updateBadge, requestNotificationPermission } from "./notify/desktop.js";
+import { createNotificationCenter } from "./notify/center.js";
 import { loadPrefs, savePrefs, applyPrefs, nextTheme, DENSITIES } from "./ui/prefs.js";
 import { fullTime } from "./ui/time.js";
 
@@ -30,6 +32,10 @@ const client = createClient({ onUnauthorized: () => { if (state.authenticated) O
 let stream = null;
 const notifyPrefs = reactive(loadNotifyPrefs());
 const notifyLabels = NOTIFY_LABELS;
+// PROD-18：站内通知中心与桌面通知共用 WS 事件源，但不受桌面开关与通知权限影响。
+const notifyCenter = createNotificationCenter();
+const notifications = ref([]);
+const notifyRead = ref([]);
 const unread = ref(0);
 // PROD-11：会话身份（契约 UserSession）只存在壳层，设置中心据此判定 admin 可写 / agent 只读。
 const session = ref(null);
@@ -49,7 +55,10 @@ const ctxTabs = [
   { key: "meta", label: "详情" },
 ];
 const pop = ref("");
-function togglePop(key) { pop.value = pop.value === key ? "" : key; }
+function togglePop(key) {
+  pop.value = pop.value === key ? "" : key;
+  if (pop.value === "notify") syncOverdue();
+}
 function closePops() { pop.value = ""; }
 
 function flash(text) {
@@ -98,21 +107,43 @@ const counts = computed(() => ({
 function apply(action) { Object.assign(state, reduce(state, action)); }
 
 // PROD-03：WS 事件触发三类可配置提醒；权限不可用时降级为标题角标，不阻断入库。
+// PROD-18：同一事件同时进站内通知中心，桌面通知关闭或被拒权限时站内仍有提醒与未读数。
 function handleNotifyEvent(event) {
   const result = notifyFromEvent(event, notifyPrefs);
-  if (result.kind === "new_message" && result.reason !== "disabled" && result.reason !== "unmapped_event") {
-    unread.value += 1;
-    updateBadge(unread.value);
-  }
+  notifyCenter.onEvent(event);
+  syncNotifyCenter();
   return result;
 }
 
-function clearBadge() { unread.value = 0; updateBadge(0); }
+function syncNotifyCenter() {
+  notifications.value = notifyCenter.getEntries();
+  notifyRead.value = notifyCenter.getReadKeys();
+  unread.value = notifyCenter.getUnread();
+  updateBadge(unread.value);
+}
+
+// 超期来自服务端统计的 receipt_follow_up 建议（replied + 回执超时），不在前端自造截止时间。
+async function syncOverdue() {
+  try {
+    notifyCenter.syncStats(await client.stats());
+    syncNotifyCenter();
+  } catch (error) {
+    // 统计不可用只影响超期类提醒，WS 三类通知与主闭环不受影响。
+  }
+}
+
+function openNotification(item) {
+  notifyCenter.markRead(item.key);
+  syncNotifyCenter();
+  closePops();
+  selectMessage(item.messageId);
+}
+
+function clearBadge() { notifyCenter.markAllRead(); syncNotifyCenter(); }
 function toggleNotify(kind) { notifyPrefs[kind] = !notifyPrefs[kind]; saveNotifyPrefs(notifyPrefs); }
 function askNotifyPermission() { return requestNotificationPermission(); }
 function selectView(view) {
   apply({ type: "view", view: view.key });
-  if (view.key === "inbox") clearBadge();
   if (window.innerWidth < 1024) railOpen.value = false;
 }
 
@@ -165,6 +196,7 @@ async function refresh() {
     apply({ type: "messages.set", messages: page.items || [] });
     apply({ type: "todos.set", todos: todos.items || [] });
     if (state.selectedId !== null && state.selectedId !== undefined) hydrateSelected(state.selectedId);
+    await syncOverdue();
   } catch (error) {
     apply({ type: "load.error", error: String(error) });
   }
@@ -202,7 +234,8 @@ async function onLogout() {
   await client.logout();
   Object.assign(state, createInitialState());
   session.value = null;
-  clearBadge();
+  notifyCenter.reset();
+  syncNotifyCenter();
   paletteOpen.value = false;
 }
 
@@ -290,17 +323,18 @@ onUnmounted(() => {
         </div>
       </span>
       <span class="pop-wrap">
-        <button class="icon-btn bell-btn" type="button" @click.stop="togglePop('notify')" title="通知设置与未读" aria-label="通知设置与未读" :aria-expanded="pop === 'notify'">
+        <button class="icon-btn bell-btn" type="button" @click.stop="togglePop('notify')" title="通知中心与未读" aria-label="通知中心与未读" :aria-expanded="pop === 'notify'">
           <UiIcon name="bell" /><span v-if="unread" class="badge-n">{{ unread }}</span>
         </button>
-        <div v-if="pop === 'notify'" class="pop" @click.stop>
-          <p class="pop-title">桌面通知</p>
+        <div v-if="pop === 'notify'" class="pop pop-notify" @click.stop>
+          <NotificationCenter :entries="notifications" :read-keys="notifyRead" :unread="unread"
+            @select="openNotification" @read-all="clearBadge" />
+          <p class="pop-title nc-set-title">桌面通知</p>
           <label v-for="(label, kind) in notifyLabels" :key="kind" class="pop-check">
             <input type="checkbox" :checked="notifyPrefs[kind]" @change="toggleNotify(kind)" /> {{ label }}
           </label>
           <div class="pop-foot">
             <button type="button" class="tb-btn" @click="askNotifyPermission">启用通知权限</button>
-            <button type="button" class="tb-btn ghost" @click="clearBadge">清除未读</button>
           </div>
         </div>
       </span>

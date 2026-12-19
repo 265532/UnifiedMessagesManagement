@@ -206,3 +206,28 @@ ENH-01 的三栏值班台、双主题令牌、状态机诚实语义与八项阈�
 | npm run build（cwd=web） | 0 | 构建成功（36 modules） |
 
 口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。
+
+## PROD-18 重验登记（2026-12-19）
+
+PROD-18 站内通知中心与未读计数改动了本任务绑定的两份交付物：`web/src/App.vue`（铃铛弹出层改为挂载 `NotificationCenter`，`handleNotifyEvent` 在同一 WS 入口同时喂桌面通知与站内通知中心，新增 `syncNotifyCenter` / `syncOverdue` / `openNotification`，`clearBadge` 改为「全部已读」语义，退出登录清空通知与已读）与 `web/src/styles.css`（新增 `.pop-notify` / `.nc-*` 一组样式，全部复用既有令牌，含 ≤620px 收窄规则）。新增 `web/src/notify/center.js` 纯逻辑模块、`web/src/notify/center.test.js`（15 项 node 单测）、`web/src/components/NotificationCenter.vue` 与 `tests/test_prod18_notifications.py`（21 项）。
+
+未改动：`contracts/openapi.json`（路由仍 24 条，本轮零新增）、`web/src/api/client.js`、`api/stream.js`、`store/state.js`、`ui/prefs.js`、`ui/prefs.test.js`、`MessageWorkbench.vue`、`ConversationReply.vue`、`AiProviderPanel.vue`。超期提醒复用既有只读 `GET /api/v1/stats` 的 `receipt_follow_up` 建议，不新增路由、不改消息 schema、不动冻结状态机。ENH-01 的三栏值班台、双主题令牌、状态机诚实语义与八项阈值均未改动。
+
+本轮实测：产品单测 **510** 项 OK（10 跳过=MySQL 环境门）；Harness 单测 **43** 项 OK；前端 10 个纯逻辑测试文件合并跑 **125/125**；`npm run build` 退出 0（38 modules）；`npm run lint` 无告警；`check_web.py` 8/8。通知中心自身另有 PROD-18 报告登记 21 项 Python 单测、15 项 node 单测与 18/18 隔离演示环境实机验证（10 张截图）。
+
+`regression` 字段保留 ENH-01 验收当时冻结的 17 路由 / 273 单测基线口径不变；本轮真实数字另记于证据的 `regression_current`（24 路由 / 510 单测 / 主闭环退出 0），两者不混淆。
+
+证据 JSON SHA-256（LF 规范化）：`76bb714066bfa4f01d3646075c19a600ac147e9173a21d4f50a6f74989d42eba`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 510 用例 OK（10 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（prefs / provider / filter / desktop 各 1 条） | 0 | 全部通过（14 / 14 / 12 / 12） |
+| node --test（前端 10 个纯逻辑测试文件） | 0 | 125/125 通过 |
+| npm run build（cwd=web） | 0 | 构建成功（38 modules） |
+| npm run lint（cwd=web） | 0 | 无告警 |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。

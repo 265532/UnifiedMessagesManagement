@@ -516,3 +516,36 @@ a { color: var(--primary); }
   .demo-strip input { width: 110px; }
   .chips-hint { display: none; }
 }
+
+/* PROD-18 站内通知中心：复用既有令牌与弹出层骨架，不引入新色值 */
+.pop.pop-notify { width: 340px; }
+.nc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nc-head .pop-title { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.nc-unread { color: var(--primary); font-weight: 600; }
+.nc-all { flex: none; }
+.nc-tabs { display: flex; gap: 2px; flex-wrap: wrap; margin: 8px 0; border-bottom: 1px solid var(--line); }
+.nc-tabs button { display: inline-flex; align-items: center; gap: 4px; background: transparent; border: none; border-radius: 0;
+  padding: 5px 7px; font-size: var(--fs-caption); color: var(--text3); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.nc-tabs button.on { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+.nc-list { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.nc-item { display: flex; align-items: flex-start; gap: 7px; width: 100%; text-align: left; padding: 7px 8px;
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); }
+.nc-item:hover { background: var(--surface2); border-color: var(--line2); }
+.nc-item.unread { background: var(--surface2); }
+.nc-kind { flex: none; font-size: var(--fs-caption); padding: 1px 7px; border-radius: 999px; background: var(--surface3); color: var(--text2); }
+.nc-kind.new_message { color: var(--primary); background: var(--primary-soft); }
+.nc-kind.send_failed { color: var(--rose); background: var(--rose-soft); }
+.nc-kind.receipt_overdue { color: var(--amber); }
+.nc-kind.receipt_pending { color: var(--green); }
+.nc-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.nc-title { font-size: var(--fs-body); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-item.unread .nc-title { font-weight: 600; }
+.nc-text { font-size: var(--fs-caption); color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-meta { font-size: var(--fs-caption); color: var(--text3); }
+.nc-dot { flex: none; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--primary); }
+.nc-empty { margin: 10px 0; font-size: var(--fs-body); }
+.nc-set-title { margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+@media (max-width: 620px) {
+  .pop.pop-notify { width: min(340px, calc(100vw - 24px)); }
+  .nc-list { max-height: 220px; }
+}
