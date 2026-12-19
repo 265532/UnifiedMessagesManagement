@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "gate": "G3",
-  "verified_at": "2026-12-19T12:10:17.369427+00:00",
-  "git_head": "44e44c28a7e39e83f9cb55c0a2f628fa03eecb11",
+  "verified_at": "2026-12-19T12:32:01.559625+00:00",
+  "git_head": "a5d50a97370397dcb507846e4110d8693dfa240c",
   "passed": true,
-  "human_approved_by": "廖俊健",
+  "human_approved_by": null,
   "required_features": [
     "IM-01",
     "IM-02",

@@ -3,7 +3,18 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-19：PROD-11 统一设置中心落地并收口，44/57、G0–G7 全闭；G8=6/19）
+## 当前交接（2026-12-19：PROD-17 深度健康检查与运维面板落地并收口，45/57、G0–G7 全闭；G8=7/19）
+
+- **写本文时状态**：`status` **45/57**；`validate` / `ci` 绿；**G0–G7 全闭**（`gate_state.json` 均 `passed=true`）；G8=7/19（PROD-07~12、PROD-17）。
+- **owner 本轮裁决**：人工批准沿用廖俊健（本会话明确选择「沿用廖俊健」）；**本轮只提交、未 push**——ADR-0007 要求 push 另行明确批准，此前轮次的 push 授权不延伸到本轮。
+- **完成 PROD-17（F-10 运维面板，纯前端只读，后端零改动）**：① 新增 `web/src/ops/health.js`——`CHECK_LABELS` 固定八项探测（数据库探测 / 存储后端 / 已装配平台 / WebSocket 连接 / Worker 心跳 / 待发送队列 / 发送失败 / 已转人工）、`heartbeatLabel` 三态（ok 正常 / stale 心跳过期 / absent 未部署 Worker，缺失为「未知」）、`opsStatus` 直读服务端 `health.status`、`backlog`/`wsClients`/`failureCount` 计数（NaN/负数/非数字按 0）、`recentFailures(stats, limit=8)` 只取 `retry`/`manual`/`receipt_follow_up` 三类并按 `message_id` 倒序截断、不改入参；② 新增 `web/src/components/OpsPanel.vue`——数据仅 `props.client.health()` + `props.client.stats()`（`Promise.all`），KPI 四项 + 健康探测表（复用 `.set-table`）+ 最近失败与跟进列表；无 form/submit/input/select，唯一按钮「刷新」；明确声明重试与处理仍在值班台/异常中心，避免绕过状态机；③ `App.vue` 新增「运维 · 运维面板」导航与渲染分支（分组切片 值班 0–3 / 运维 3–6 / 配置 6+）；④ `styles.css` 新增 `.ops-grid`/`.ops-verdict`/`.ops-failures`（复用既有令牌，<1240px 单列）；⑤ 新增 `web/src/ops/health.test.js` 15 项、`tests/test_prod17_ops.py` 10 项；报告 `docs/testing/prod17-ops-report.md`。
+- 回归：产品单测 **464** 项 OK（10 跳过=MySQL 环境门）；Harness 单测 **43** OK；`node --test` 运维逻辑 **15/15**、前端 8 文件合计 **97/97**；`npm run build`（35 modules）与 `npm run lint` 均 0；`check_web` 8/8、`check_enh_ui` 8/8；隔离演示库（10 条播种：2 stored / 4 send_failed / 1 dead / 2 replying / 1 replied）+ 无头 Chrome/CDP 真实鼠标键盘实机 **13/13**、8 张截图（临时产物已清理不入库）、0 意外控制台报错。心跳三态用隔离心跳文件 `UM_WORKER_HEARTBEAT_FILE` 实测 absent→ok→stale 全分支。
+- **本轮实机发现并修复两处视觉问题**（修后重跑 13/13）：卡片标题与导航同名重复 → 卡片改为「深度健康检查」、可见文案保留「只读运维视图」；更新时间原样输出 ISO → 改 `formatTime` 显示、`fullTime` 收进 title。两条断言已写入 `tests/test_prod17_ops.py` 防回归。
+- 收口：ENH-01 证据 12 键 LF 重绑（本轮实变 styles/app 两键）+ 10 条登记命令全部重跑退出 0 + 报告「PROD-17 重验登记」（证据 SHA `3b96a3b2…`）；级联实算失效 **12** 项后按序重验：PROD-17 先过 → IM-05/ENH-01 首轮失败归档（validate 哈希漂移，属预期）→ G3–G6 失败归档 → validate 转绿 → IM-05 → IM-06 → QA-03 → QA-04（廖俊健）→ **gate G4** → IM-07 → gate G3 → DP-01 → DP-02（廖俊健）→ DP-03 → gate G5 → CL-01 → CL-02（廖俊健）→ CL-03 → CL-04（廖俊健）→ gate G6 → ENH-01。**顺序教训沿用：IM-07 的检查器要求 G4 `passed=true`，必须排在 gate G4 之后；ENH-01 的 cascade 11 项须全 true，故排在最后。** G7 所需 PROD-01~06 本轮字节未变，保持通过无需重闭。
+- **唯一推荐下一动作**：**PROD-14 批量操作与多选**（G8 ready，Dev-FE，due 2027-01-06 为剩余任务中最早；与本轮同属 web 绑定面，可复用本轮级联路径）。若 Owner 更看重编号顺序，则取 PROD-13 待办增强（Dev-Core）。
+- 边界与遗留：**模板管理界面缺口**仍未决（`reply-templates-design.md` 划归设置中心，PROD-11 冻结 DoD 只列五 Tab，已登记在 PROD-11 报告第 5 节，需 Owner 决定扩范围或另开任务）；outbox 积压与失败计数的在线清理归 PROD-16；未改后端、未新增依赖与契约路由、未新增写路径；未做真实平台联调、未向真实企业/用户发送消息；根目录两个 .miora 会话文件仍未纳入版本控制。
+
+## 上一轮交接（2026-12-19：PROD-11 统一设置中心落地并收口，44/57、G0–G7 全闭；G8=6/19）
 
 - **写本文时状态**：`status` **44/57**；`validate` 绿；**G0–G7 全闭**（`gate_state.json` 均 `passed=true`）；G8=6/19（PROD-07~12）。
 - **owner 本轮裁决**：人工批准沿用廖俊健（本会话明确选择「沿用廖俊健」）；**本轮只提交、未 push**——ADR-0007 要求 push 另行明确批准，PROD-08 轮的 push 授权不延伸到本轮。

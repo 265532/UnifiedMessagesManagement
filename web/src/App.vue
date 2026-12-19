@@ -13,6 +13,7 @@ import StatsPanel from "./components/StatsPanel.vue";
 import UiIcon from "./components/UiIcon.vue";
 import CommandPalette from "./components/CommandPalette.vue";
 import SettingsCenter from "./components/SettingsCenter.vue";
+import OpsPanel from "./components/OpsPanel.vue";
 import { createClient } from "./api/client.js";
 import { createStream } from "./api/stream.js";
 import { createInitialState, reduce, CONNECTION_LABELS, STATUS_LABELS } from "./store/state.js";
@@ -76,6 +77,7 @@ const views = [
   { key: "status", label: "状态回流", icon: "status" },
   { key: "failures", label: "异常与恢复", icon: "alert" },
   { key: "stats", label: "数据反馈", icon: "chart" },
+  { key: "ops", label: "运维面板", icon: "shield" },
   { key: "settings", label: "设置中心", icon: "sliders" },
 ];
 const consoleMode = computed(() => state.activeView === "inbox" || state.activeView === "reply");
@@ -320,12 +322,12 @@ onUnmounted(() => {
           <span v-if="view.key in counts" class="n">{{ counts[view.key] }}</span>
         </button>
         <div class="group">运维</div>
-        <button v-for="view in views.slice(3, 5)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
+        <button v-for="view in views.slice(3, 6)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
           <span class="nav-label"><UiIcon :name="view.icon" :size="15" />{{ view.label }}</span>
           <span v-if="view.key in counts" class="n">{{ counts[view.key] }}</span>
         </button>
         <div class="group">配置</div>
-        <button v-for="view in views.slice(5)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
+        <button v-for="view in views.slice(6)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
           <span class="nav-label"><UiIcon :name="view.icon" :size="15" />{{ view.label }}</span>
           <span v-if="view.key in counts" class="n">{{ counts[view.key] }}</span>
         </button>
@@ -381,6 +383,7 @@ onUnmounted(() => {
         <StatusTimeline v-else-if="state.activeView === 'status'" :message="selected" :show-graph="true" />
         <SettingsCenter v-else-if="state.activeView === 'settings'" :client="client" :session="session" :notify-prefs="notifyPrefs"
           @toggle-notify="toggleNotify" @notify-permission="askNotifyPermission" @session-refresh="refreshSession" />
+        <OpsPanel v-else-if="state.activeView === 'ops'" :client="client" />
       </section>
     </div>
 

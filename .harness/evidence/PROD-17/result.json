@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-17",
+  "verified_at": "2026-12-19T12:27:58.706509+00:00",
+  "git_head": "a5d50a97370397dcb507846e4110d8693dfa240c",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "web/src/components/OpsPanel.vue",
+      "sha256": "9d1bad84f8c37c8c30e3b8693372986d37033d95d0e0b475b9ffe78d2ff1e89e"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod17_ops -v",
+      "exit_code": 0,
+      "output_tail": "ds_heartbeat (tests.test_prod17_ops.OpsPanelStructureTests.test_backend_health_really_probes_database_and_reads_heartbeat) ... ok\ntest_component_declares_ops_panel_and_readonly_notice (tests.test_prod17_ops.OpsPanelStructureTests.test_component_declares_ops_panel_and_readonly_notice) ... ok\ntest_logic_covers_eight_probe_faces (tests.test_prod17_ops.OpsPanelStructureTests.test_logic_covers_eight_probe_faces) ... ok\ntest_logic_test_covers_degraded_and_missing_input_branches (tests.test_prod17_ops.OpsPanelStructureTests.test_logic_test_covers_degraded_and_missing_input_branches) ... ok\ntest_no_new_routes_or_dependencies (tests.test_prod17_ops.OpsPanelStructureTests.test_no_new_routes_or_dependencies) ... ok\ntest_node_helper_tests_pass (tests.test_prod17_ops.OpsPanelStructureTests.test_node_helper_tests_pass) ... ok\ntest_panel_only_reads_health_and_stats (tests.test_prod17_ops.OpsPanelStructureTests.test_panel_only_reads_health_and_stats) ... ok\ntest_recent_failures_come_from_stats_suggestions_and_are_bounded (tests.test_prod17_ops.OpsPanelStructureTests.test_recent_failures_come_from_stats_suggestions_and_are_bounded) ... ok\ntest_shell_wires_ops_view (tests.test_prod17_ops.OpsPanelStructureTests.test_shell_wires_ops_view) ... ok\ntest_worker_heartbeat_absent_is_not_reported_as_ok (tests.test_prod17_ops.OpsPanelStructureTests.test_worker_heartbeat_absent_is_not_reported_as_ok) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.337s\n\nOK"
+    }
+  ],
+  "errors": []
+}

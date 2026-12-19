@@ -475,6 +475,18 @@ a { color: var(--primary); }
 .set-form { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .set-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .set-grid label { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-caption); color: var(--text3); }
+.ops-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.ops-grid .card { margin-bottom: 0; }
+.ops-verdict { font-size: var(--fs-page); }
+.ops-verdict.ok { color: var(--green); }
+.ops-verdict.degraded { color: var(--rose); }
+.ops-verdict.unknown { color: var(--text3); }
+.ops-failures { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.ops-failures li { display: flex; gap: 6px; align-items: flex-start; font-size: var(--fs-body); }
+.ops-failures .tag { flex: none; font-size: var(--fs-caption); }
+@media (max-width: 1239px) {
+  .ops-grid { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 620px) {
   .set-grid { grid-template-columns: minmax(0, 1fr); }
 }
