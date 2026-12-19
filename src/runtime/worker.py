@@ -7,8 +7,9 @@
 - 不碰 ``replying``：发送线程运行在 API 进程内，两个进程之间没有共享锁。工作进程若在
   发送进行期间把 ``replying`` 改成 ``send_failed``，会与稍后返回的发送结果冲突。
   进程崩溃遗留的 ``replying`` 由 API 启动时的 ``recover_interrupted`` 处理。
-- 与 API 共用同一个 SQLite 文件（compose 中两个服务挂同一个 api-data 卷，WAL 模式）。
-  API 进程内的事件推送不会包含本进程写入的记录，前端按 cursor 轮询时补拉。
+- 与 API 共用同一个数据库（MySQL，compose 中两个服务各自连接 mysql 服务；本机未配置
+  数据库时回退 SQLite 文件）。API 进程内的事件推送不会包含本进程写入的记录，
+  前端按 cursor 轮询时补拉。
 
 边界：本模块只做只读回执查询（PROD-01），不做任何平台发送；凭据仅用于查询鉴权，
 缺凭据的平台查询通道缺席并降级为超时登记。
@@ -24,6 +25,7 @@ import threading
 import time
 from pathlib import Path
 
+from ..core.db import OperationalError as DatabaseOperationalError, resolve_database_url
 from .credentials import load_credentials
 from .receipt_query import make_query
 from .repo import RuntimeRepo
@@ -43,19 +45,26 @@ def run_once(repo: RuntimeRepo, now=None) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="统一消息后台工作进程（回执超时补偿）")
-    parser.add_argument("--db", default=DEFAULT_DB, help="与 API 共用的 SQLite 文件")
+    parser.add_argument("--db", default=DEFAULT_DB, help="未配置 MySQL 时使用的 SQLite 文件")
+    parser.add_argument("--database-url", default=None, help="MySQL 连接地址；缺省读 UM_DATABASE_URL / UM_DB_BACKEND")
     parser.add_argument("--interval", type=float, default=15.0, help="两轮补偿之间的间隔秒数")
     parser.add_argument("--once", action="store_true", help="只执行一轮后退出")
     args = parser.parse_args(argv)
 
     if args.interval <= 0:
         parser.error("--interval 必须大于 0")
-    Path(args.db).parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
-    repo = RuntimeRepo(args.db)
+    database_url = resolve_database_url(args.database_url)
+    if database_url:
+        repo = RuntimeRepo(database_url=database_url)
+        logger.info("数据库后端: mysql")
+    else:
+        Path(args.db).parent.mkdir(parents=True, exist_ok=True)
+        repo = RuntimeRepo(args.db)
+        logger.info("数据库后端: sqlite (%s)", args.db)
     adapters = build_adapters(load_credentials())
     repo.feedback.query = make_query(repo, adapters)
     logger.info("回执查询通道装配: platforms=%s", ",".join(sorted(adapters)) or "none（降级为超时登记）")
@@ -74,8 +83,8 @@ def main(argv: list[str] | None = None) -> int:
         started = time.monotonic()
         try:
             report = run_once(repo)
-        except sqlite3.OperationalError as exc:
-            # 与 API 进程同时写入时会遇到数据库忙；放弃本轮，下一轮再试，不让工作进程退出
+        except (sqlite3.OperationalError, DatabaseOperationalError) as exc:
+            # 数据库暂时不可用（忙碌/断连）时放弃本轮，下一轮再试，不让工作进程退出
             logger.warning("本轮补偿跳过（数据库忙）: %s", exc)
         else:
             logger.info(

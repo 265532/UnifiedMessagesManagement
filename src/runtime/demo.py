@@ -116,10 +116,14 @@ class DemoRuntime:
             cleared = self.repo.store.count_messages()
             for table in DEMO_TABLES:
                 conn.execute(f"DELETE FROM {table}")
-            conn.execute(
-                "DELETE FROM sqlite_sequence WHERE name IN (%s)" % ",".join("?" for _ in DEMO_TABLES),
-                DEMO_TABLES,
-            )
+            if conn.is_mysql:
+                for table in DEMO_TABLES:
+                    conn.execute(f"ALTER TABLE {table} AUTO_INCREMENT = 1")
+            else:
+                conn.execute(
+                    "DELETE FROM sqlite_sequence WHERE name IN (%s)" % ",".join("?" for _ in DEMO_TABLES),
+                    DEMO_TABLES,
+                )
             conn.commit()
         self._last_raw.clear()
         return {"ok": True, "demo_db": self.demo_db, "cleared_messages": cleared}

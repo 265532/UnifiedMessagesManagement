@@ -19,7 +19,7 @@
 
 - 前端：Vue 3 + TypeScript + Vite + Element Plus
 - 后端：Python 3.12 + FastAPI + SQLAlchemy 2 + Alembic
-- 存储：契约目标 MySQL 8 + Redis 7；当前应用运行时使用 SQLite WAL 文件，MySQL/Redis 容器虽随部署包启动并通过健康检查，但应用尚未切换接入。
+- 存储：运行时数据库为 MySQL 8.0（2026-12-19 切换接入，ADR-0006；compose 的 api/worker 默认连接 mysql 服务，`src/core/db.py` 统一封装 SQLite/MySQL）；SQLite 仅保留用于离线单测与独立演示入口 demo_serve；Redis 7 容器随部署包启动并通过健康检查，应用尚未使用 Redis。
 - 接口：REST / OpenAPI 3.1 + WebSocket；部署：Docker Compose + Nginx（6 服务：web/api/worker/mysql/redis/nginx）
 - 平台接入：钉钉 Stream 长连接（免公网）+ 群机器人 Webhook 加签 / 单聊 batchSend；飞书官方 lark-oapi 长连接 + reply 原路回复。
 

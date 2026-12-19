@@ -1,8 +1,9 @@
-"""实时运行仓储：串行化 SQLite 访问 + 回复上下文（原路回复所需）。
+"""实时运行仓储：串行化数据库访问 + 回复上下文（原路回复所需）。
 
 核心消息/状态/outbox 仍由 ``src/core/store.py`` 与 ``src/core/service.py``
 承担；本文件只加两件事：
-1. 一把可重入锁：API 线程、Stream 入口线程、发送线程共用一个 sqlite 连接；
+1. 一把可重入锁：API 线程、Stream 入口线程、发送线程共用一个数据库连接；
+   连接后端由 ``src/core/db.py`` 决定（MySQL 为正式运行时，SQLite 为离线/演示）；
 2. ``reply_contexts`` 表：保存``sessionWebhook``、真实 userId、openConversationId
    等**平台回复定位信息**。这些字段不属于统一消息契约，因此单独存表，不塞进
    ``payload_json``，也不对外返回。
@@ -17,6 +18,25 @@ from datetime import datetime, timezone
 from ..core.feedback import FeedbackTracker
 from ..core.service import MessageService
 from ..core.store import DuplicateReply, MessageStore, VersionConflict
+
+MYSQL_DDL = """
+CREATE TABLE IF NOT EXISTS reply_contexts (
+  message_id BIGINT UNSIGNED NOT NULL,
+  platform VARCHAR(32) NOT NULL,
+  payload_json LONGTEXT NOT NULL,
+  created_at VARCHAR(40) NOT NULL,
+  PRIMARY KEY (message_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+"""
+
+SQLITE_DDL = """
+CREATE TABLE IF NOT EXISTS reply_contexts (
+  message_id INTEGER PRIMARY KEY,
+  platform TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  created_at TEXT NOT NULL
+)
+"""
 
 
 def _now_iso() -> str:
@@ -44,22 +64,20 @@ def flatten(message: dict) -> dict:
 
 
 class RuntimeRepo:
-    def __init__(self, path: str):
-        self.store = MessageStore(path)
+    def __init__(self, path: str = ":memory:", database_url: str | None = None):
+        if database_url is None and isinstance(path, str) and path.startswith(
+            ("mysql://", "mysql+pymysql://")
+        ):
+            database_url, path = path, ":memory:"
+        self.store = MessageStore(path, database_url=database_url)
         self.service = MessageService(self.store)
         self.feedback = FeedbackTracker(self.store)
         self.lock = threading.RLock()
         with self.lock:
-            self.store.conn.execute("PRAGMA journal_mode=WAL")
+            if not self.store.conn.is_mysql:
+                self.store.conn.execute("PRAGMA journal_mode=WAL")
             self.store.conn.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS reply_contexts (
-                  message_id INTEGER PRIMARY KEY,
-                  platform TEXT NOT NULL,
-                  payload_json TEXT NOT NULL,
-                  created_at TEXT NOT NULL
-                );
-                """
+                MYSQL_DDL if self.store.conn.is_mysql else SQLITE_DDL
             )
             self.store.conn.commit()
 
@@ -71,7 +89,7 @@ class RuntimeRepo:
     def save_context(self, message_id: int, platform: str, context: dict) -> None:
         with self.lock:
             self.store.conn.execute(
-                "INSERT OR REPLACE INTO reply_contexts (message_id, platform, payload_json, created_at) "
+                "REPLACE INTO reply_contexts (message_id, platform, payload_json, created_at) "
                 "VALUES (?, ?, ?, ?)",
                 (message_id, platform, json.dumps(context, ensure_ascii=False), _now_iso()),
             )
@@ -256,7 +274,7 @@ class RuntimeRepo:
     def merge_content_json(self, message_id: int, patch: dict) -> dict:
         """合并写入消息 payload_json.content（PROD-01 receipt_key 结构化留存）。
 
-        运行时 SQLite 以 payload_json 承载统一消息体（无独立 content_json 列），
+        运行时（SQLite / MySQL 同构）以 payload_json 承载统一消息体（无独立 content_json 列），
         本方法只合并 content 子对象，不改冻结契约表结构、不动状态与版本。
         """
         with self.lock:

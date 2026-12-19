@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.core.db import resolve_database_url  # noqa: E402
 from src.runtime.credentials import DEFAULT_CREDENTIALS_FILE, load_credentials, presence  # noqa: E402
 from src.runtime.evidence import EvidenceRecorder  # noqa: E402
 from src.runtime.hub import EventHub  # noqa: E402
@@ -76,7 +77,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="统一消息管理 · 实时运行入口")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--db", default=str(ROOT / ".runtime" / "unified.sqlite3"))
+    parser.add_argument("--db", default=str(ROOT / ".runtime" / "unified.sqlite3"),
+                        help="未配置 MySQL 时使用的 SQLite 文件")
+    parser.add_argument("--database-url", default=None,
+                        help="MySQL 连接地址；缺省读 UM_DATABASE_URL / UM_DB_BACKEND=mysql + MYSQL_*")
     parser.add_argument("--evidence-dir", default=str(ROOT / ".runtime" / "evidence"))
     parser.add_argument("--static", default=str(ROOT / "web" / "dist"))
     parser.add_argument("--credentials-file", default=str(DEFAULT_CREDENTIALS_FILE))
@@ -85,7 +89,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="只检查凭证与依赖，不启动服务")
     args = parser.parse_args(argv)
 
-    Path(args.db).parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
@@ -102,7 +105,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ADAPTERS={','.join(sorted(adapters)) or 'none'}")
         return 0
 
-    repo = RuntimeRepo(args.db)
+    database_url = resolve_database_url(args.database_url)
+    if database_url:
+        repo = RuntimeRepo(database_url=database_url)
+        logger.info("数据库后端: mysql")
+    else:
+        Path(args.db).parent.mkdir(parents=True, exist_ok=True)
+        repo = RuntimeRepo(args.db)
+        logger.info("数据库后端: sqlite (%s)", args.db)
     recovered = repo.recover_interrupted()
     if recovered:
         logger.warning("启动恢复：%s 条 replying 消息因上次进程中断转为 send_failed", recovered)

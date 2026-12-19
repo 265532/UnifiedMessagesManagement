@@ -1,11 +1,11 @@
 {
   "task": "CL-03",
-  "generated_at": "2026-12-18T09:03:35.845Z",
-  "revision": "2.7（2026-12-18）：完成一次真实 AI 服务接入与端点级验收，§6 同步所用服务/调用方式/集成位置与分层边界；产品代码、契约与任务状态未改",
+  "generated_at": "2026-12-19T02:31:58.073Z",
+  "revision": "2.8（2026-12-19）：运行时数据库切换为 MySQL 8.0（ADR-0006），§2/§4/§5/§8 同步存储现状、运行时表、环境变量与测试基线（282 产品单测 / 43 Harness 单测）；冻结契约未改",
   "format_ruling": "Owner 2026-12-14：Markdown 源 + 渲染 PDF 双交付，实测 PDF 页数 <= 15",
   "sha256": {
-    "md": "0cd95d4b11cac97008980d6138784a9b574719e6f03df6c9e490268967817520",
-    "pdf": "4209d54c0653e8da98f986b58c8dfeeb78b6471c192808bfee35d2c8afa9e2cc"
+    "md": "90c61f115c43e3ba724c47e2f08c0fb54810be9a14bf3bfa65e92749d2f712ff",
+    "pdf": "b08efb2a9d8af28e8a393e7408a1df511dd77a62ee0ad821a7a879edefe4a393"
   },
   "pages": 7,
   "method": "Pages /Count 与 /Type /Page 页对象数交叉核验一致",
@@ -19,22 +19,22 @@
     "产品化增强",
     "质量与治理证据"
   ],
-  "md_chars": 14386,
-  "pdf_bytes": 567136,
+  "md_chars": 15535,
+  "pdf_bytes": 580493,
   "renderer": "python scripts/render_final_doc.py --md docs/final/决赛完整文档.md --pdf docs/final/决赛完整文档.pdf",
   "renderer_toolchain": "Chrome headless --print-to-pdf（本机 Chrome，A4，@page margin 16mm/15mm，10.5pt）；MD→HTML 为纯标准库转换",
   "page_measurement": "check_final_doc.measure_pdf_pages：Pages /Count 与可见 /Type /Page 页对象数交叉核验",
   "facts_verified": {
     "routes": 17,
     "contract_tables": 7,
-    "product_tests": 273,
-    "harness_tests": 33,
+    "product_tests": 282,
+    "harness_tests": 43,
     "tasks_passed": "38/38",
     "gates": "G0~G7 全闭（G5 5/5 含 IM-07；G6 4/4）",
     "interpreter": "Python 3.12.10（与 python:3.12-slim 部署镜像对齐）"
   },
   "boundary_notes": [
-    "存储为 SQLite WAL，MySQL/Redis 容器随包运行但应用尚未切换接入；ai_calls 为运行时增量表，不在冻结 schema.sql",
+    "运行时数据库为 MySQL 8.0（2026-12-19 切换接入，compose 的 api/worker 以 UM_DB_BACKEND=mysql 连接 mysql 服务，运行时表启动自动创建）；SQLite 仅保留用于离线单测与独立演示入口 demo_serve；Redis 容器随包启动并通过健康检查，应用尚未使用 Redis；ai_calls 为运行时增量表，不在冻结 schema.sql",
     "已回复不等于平台已确认：PROD-01 主动查询已真机实测，但飞书 message_read 事件未订阅、群 webhook 无 processQueryKey，属遗留缺口",
     "双平台不支持代用户标记已读（PROD-04 文档+代码路径核实，未真机）",
     "AI 分层口径：PROD-06 任务验收仍为离线单测+Mock 供应商（历史结论不改写）；2026-12-18 另完成一次独立真实 DeepSeek 调用（隔离演示库+合成文本，端点级证据 docs/testing/ai-live-probe-2026-12-18.json），豆包仍为候选登记，未做选型评测、容器内真实调用或平台真机闭环",

@@ -7,11 +7,12 @@
 from __future__ import annotations
 
 import time
+from datetime import datetime, timezone
 
 from .registry import MODELS, Registry
 from .transport import make_client
 
-CREATE_TABLE = """CREATE TABLE IF NOT EXISTS ai_calls (
+CREATE_TABLE_SQLITE = """CREATE TABLE IF NOT EXISTS ai_calls (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   message_id INTEGER NOT NULL,
   provider TEXT NOT NULL,
@@ -21,6 +22,23 @@ CREATE_TABLE = """CREATE TABLE IF NOT EXISTS ai_calls (
   error_kind TEXT NOT NULL,
   created_at TEXT NOT NULL
 )"""
+
+CREATE_TABLE_MYSQL = """CREATE TABLE IF NOT EXISTS ai_calls (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  message_id BIGINT UNSIGNED NOT NULL,
+  provider VARCHAR(64) NOT NULL,
+  model VARCHAR(128) NOT NULL,
+  latency_ms INT NOT NULL,
+  degraded TINYINT NOT NULL,
+  error_kind VARCHAR(64) NOT NULL,
+  created_at VARCHAR(40) NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+
+
+def _utc_now_ms() -> str:
+    now = datetime.now(timezone.utc)
+    return now.strftime("%Y-%m-%dT%H:%M:%S.") + f"{now.microsecond // 1000:03d}Z"
 
 
 def rule_based(message: dict) -> str:
@@ -35,7 +53,9 @@ class AiService:
         self.registry = registry or Registry()
         self.client = client if client is not None else make_client(self.registry)
         with repo.lock:
-            repo.store.conn.execute(CREATE_TABLE)
+            repo.store.conn.execute(
+                CREATE_TABLE_MYSQL if repo.store.conn.is_mysql else CREATE_TABLE_SQLITE
+            )
             repo.store.conn.commit()
 
     def summarize(self, message_id: int) -> dict:
@@ -62,8 +82,8 @@ class AiService:
         with self.repo.lock:
             self.repo.store.conn.execute(
                 "INSERT INTO ai_calls (message_id, provider, model, latency_ms, degraded, error_kind, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, datetime('now'))",
-                (message_id, provider, model_id, latency_ms, int(degraded), error_kind),
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (message_id, provider, model_id, latency_ms, int(degraded), error_kind, _utc_now_ms()),
             )
             self.repo.store.conn.commit()
         return {

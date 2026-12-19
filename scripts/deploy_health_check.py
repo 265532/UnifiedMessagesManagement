@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_FILE = ROOT / ".harness" / "evidence" / "DP-01" / "build-health.json"
 SERVICES = ("web", "api", "worker", "mysql", "redis", "nginx")
 REQUIRED_HEALTHY = ("api", "mysql", "redis", "nginx")
-BASE_IMAGES = ("python:3.12-slim", "node:22-alpine", "nginx:alpine", "nginx:stable", "mysql:8", "redis:7")
+BASE_IMAGES = ("python:3.12-slim", "node:22-alpine", "nginx:alpine", "nginx:stable", "mysql:8.0", "redis:7")
 REQUIRED_ENV = ("MYSQL_DATABASE", "MYSQL_USER", "MYSQL_PASSWORD", "MYSQL_ROOT_PASSWORD")
 BASE_URL = "http://127.0.0.1"  # nginx 的 80 端口发布在宿主机
 BUILD_TIMEOUT = 1800
@@ -174,8 +174,14 @@ def smoke_checks(env: dict[str, str]) -> list[dict]:
     checks: list[tuple[str, dict, int]] = []
 
     health = http("GET", "/api/v1/health", env)
-    health["ok"] = health.get("status") == 200 and '"status":"ok"' in health.get("body", "").replace(" ", "")
-    checks.append(("边缘代理可达应用健康端点", health, 200))
+    health_body = health.get("body", "").replace(" ", "")
+    health["ok"] = (
+        health.get("status") == 200
+        and '"status":"ok"' in health_body
+        and '"database":"ok"' in health_body
+        and '"database_backend":"mysql"' in health_body
+    )
+    checks.append(("边缘代理可达应用健康端点（database=ok，backend=mysql）", health, 200))
 
     index = http("GET", "/", env)
     index["body"] = "<html 省略>" if index.get("status") == 200 else index.get("body", "")
@@ -229,6 +235,7 @@ def image_unit_tests(env: dict[str, str]) -> dict:
         f"{ROOT / 'tests'}:/app/tests:ro",
         f"{ROOT / 'web' / 'src'}:/app/web/src:ro",
         f"{ROOT / 'contracts'}:/app/contracts:ro",
+        f"{ROOT / '.harness' / 'evidence' / 'QA-03'}:/app/.harness/evidence/QA-03:ro",
     ]
     command = ["docker", "compose", "run", "--rm", "--no-deps"]
     for volume in volumes:
@@ -241,10 +248,14 @@ def image_unit_tests(env: dict[str, str]) -> dict:
     tail = result.get("tail") or ""
     ran = re.search(r"Ran (\d+) tests?", tail)
     result["tests"] = int(ran.group(1)) if ran else 0
-    result["ok"] = result.get("exit_code") == 0 and bool(ran) and tail.rstrip().endswith("OK")
+    result["ok"] = (
+        result.get("exit_code") == 0
+        and bool(ran)
+        and re.search(r"OK(?: \(skipped=\d+\))?\s*$", tail) is not None
+    )
     result["note"] = (
         "在 api 镜像内（Linux / Python 3.12 / 镜像内依赖）运行 tests/ 产品单测；"
-        "tests、web/src、contracts 为只读挂载"
+        "tests、web/src、contracts 与 QA-03 证据为只读挂载；真实 MySQL 集成用例需 UM_TEST_MYSQL_URL，镜像内默认跳过"
     )
     return result
 
@@ -280,7 +291,7 @@ def main(argv: list[str] | None = None) -> int:
         "base_images": {},
         "limitations": [
             "本机构建与启动通过不等于纯净 Linux 从零部署演练（DP-02 承担）",
-            "应用数据仍保存在 api-data 卷中的 SQLite 文件，MySQL 与 Redis 仅启动并通过健康检查，应用尚未接入",
+            "运行时数据库为 MySQL（api 健康端点回报 database_backend=mysql，运行时表由应用启动时自动创建）；SQLite 仅用于离线单测与独立演示入口；Redis 随包启动并通过健康检查，应用尚未使用 Redis",
             "未连接飞书或钉钉：容器内未配置平台凭据，平台收发链路不在本次验证范围内",
         ],
     }

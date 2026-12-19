@@ -9,3 +9,6 @@ pydantic==2.13.4
 uvicorn[standard]==0.47.0
 dingtalk-stream==0.24.3
 lark-oapi==1.9.0
+# 运行时 MySQL 驱动与 caching_sha2_password 认证依赖（MySQL 8 默认认证插件）
+PyMySQL==1.1.1
+cryptography==46.0.5

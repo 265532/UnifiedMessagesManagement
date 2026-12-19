@@ -3,7 +3,18 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-18 晚：DEF-01 登记修复、级联重验与四阶段复跑）
+## 当前交接（2026-12-19：运行时数据库由 SQLite 切换到 MySQL 8.0）
+
+- **写本文时状态**：`status` **38/38**，G0–G7 全闭；`validate`、`ci`、`pre-commit` 均 0；产品单测 282 项（默认 `OK (skipped=2)`，带真实 MySQL 环境变量时 282 项全过）、Harness 单测 43 项 OK。数字仅为写时快照。
+- **Owner 指示**：「现在项目用的还是 SQLite，我想用正式的数据库如 MySQL」。
+- **本轮改动**：① 新增 `docs/design/adr/0006-mysql-runtime-storage.md` 记录架构决策与级联预算；② 新增 `src/core/db.py` 统一封装 SQLite/MySQL（`?`→`%s` 占位符翻译、`Row` 兼容行列取值、`IntegrityError`/`OperationalError` 归一、PyMySQL `autocommit=True` 与 2006/2013 断线重试一次，支持 `mysql://` 与 `mysql+pymysql://`）；③ `store.py`/`feedback.py`/`repo.py`/`ai/service.py`/`demo.py`/`worker.py`/`serve.py`/`app.py` 接入双后端（`--database-url`、`UM_DATABASE_URL`、`UM_DB_BACKEND=mysql` + `MYSQL_*`，优先级依次递减；`/api/v1/health` 改为真实 `SELECT 1` 并返回 `database_backend`）；④ `docker-compose.yml` 固定 `mysql:8.0` 并为 api/worker 注入 `UM_DB_BACKEND=mysql` 与 `MYSQL_*`；`deploy/requirements.txt` 增加 `PyMySQL==1.1.1`、`cryptography==46.0.5`；⑤ 新增 `tests/test_mysql_backend.py`（4 项配置/方言用例 + 2 项默认跳过的 MySQL 集成用例，由 `UM_TEST_MYSQL_URL` 显式开启）；⑥ 文档与证据同步：决赛完整文档升 2.8（重渲染 PDF 7 页 / 580493 字节）、`deploy-guide.md`、`build-health-report.md`、`cl03-final-doc-report.md`、`prod06-ai-provider-report.md`、`submission-check-report.md`、`README.md`、`PROJECT_CONTEXT.md`，刷新 `CL-03/final-doc.json`、`DP-01/build-health.json`、`PROD-06/ai-provider.json`、`QA-04/submission-manifest.json`；`check_final_doc.py` 存储边界口径更新为「运行时 MySQL + SQLite 仅离线单测/demo + Redis 尚未接入」。
+- **真实验证**：本机 Docker 临时起 `mysql:8.0` 容器（库 `umm_test`，端口 13306），`UM_TEST_MYSQL_URL=... python -m unittest tests.test_mysql_backend` 6/6 通过、全量 282 项全过；`serve --database-url` 连真实 MySQL 后 `/api/v1/health` 返回 `database=ok`、`database_backend=mysql`；`worker --once` 日志 `数据库后端: mysql`；`docker compose` 演练（`scripts/deploy_health_check.py`）：build/up/down 均 exit 0，4/4 健康检查、7/7 冒烟（含 health 断言 MySQL 后端）、worker 两轮补偿完成、镜像内单测 282 项 `OK (skipped=2)`，新证据 `DP-01/build-health.json` SHA-256 `dc72451a…`，`check_deploy.py`、`check_deploy_guide.py` 均 8/8。临时容器与临时脚本已清理，本机 `.env` 原字节未改（无 `UM_*`/`MYSQL_*` 行）。
+- **恢复顺序**：改动导致 11 个直接绑定任务哈希失配、反向依赖闭包 20 项及 G3–G7 失效 → 先失败归档 G4–G7、首轮 verify 级联、`gate G3` 失败归档使 validate 转绿 → 二轮按依赖重验：IM-01…IM-06、QA-01…QA-04、ENH-01、DP-01…DP-03、CL-01…CL-04、PROD-06 均通过（其中人工任务 IM-03/IM-04/QA-04/DP-02/CL-02/CL-04 与人工门禁 G4/G5/G6/G7 沿用既有授权口径，人工批准人 `廖俊健`）→ `gate G4` 重闭后 `verify IM-07` 通过（该验证器要求 `gate_state.json` 中 G4 `passed=true`，必须先闭 G4 再验 IM-07）→ `gate G3/G5/G6/G7` 重闭 → `validate`/`ci`/`pre-commit` 0。未 push。
+- **边界**：运行时（compose api/worker、`serve --database-url`、`worker --database-url`）走 MySQL 8.0；SQLite 仅保留给离线单测与 `demo_serve` 演示；Redis 仍未接入业务（compose 仅占位）；本机 `.env` 未写入任何 `MYSQL_*` 凭据，compose 演练使用临时净化 `.env` 并已恢复；真实验证使用合成的联调数据，未连接真实平台账号。为释放 8000 端口做 compose 演练，停止了此前遗留的本地 `serve` 进程（PID 29432）。
+- **唯一推荐下一动作**：Owner 复核 `docs/design/adr/0006-mysql-runtime-storage.md` 与决赛文档 2.8 的存储口径；需要本机直连 MySQL 时用 `UM_DATABASE_URL=mysql://...` 或 `--database-url` 启动 `src.runtime.serve`/`src.runtime.worker`；是否 push 既有与本轮提交须明确批准。
+- **阻塞**：无。
+
+## 上一轮交接（2026-12-18 晚：DEF-01 登记修复、级联重验与四阶段复跑）
 
 - **写本文时状态**：`status` **38/38**，G0–G7 全闭；`validate`、`ci` 0。数字仅为写时快照。
 - **Owner 指示**：「请先登记并修复 DEF-01，改完再跑一遍」。

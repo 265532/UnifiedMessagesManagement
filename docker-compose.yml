@@ -7,8 +7,9 @@
 #
 # 启动：先执行 cp .env.example .env 并填写 .env，再执行 docker compose up -d --wait
 # 配置外部化：凭据只从同目录的 .env（已被 .gitignore 排除）或环境变量读取，镜像内不含凭据。
-# 存储说明：MySQL 与 Redis 随包启动并纳入健康检查，但当前应用数据仍保存在 api-data 卷中的
-# SQLite 文件里，尚未切换到 MySQL / Redis；切换存储是后续任务，本文件不代表已经完成。
+# 存储说明：api 与 worker 通过 UM_DB_BACKEND=mysql 连接随包启动的 MySQL 8.0 服务
+# （运行时表由应用首次连接时自动创建）；SQLite 仅保留给离线单测与独立演示入口
+# demo_serve 使用。Redis 随包启动并纳入健康检查，应用尚未使用 Redis。
 services:
   web:
     build:
@@ -26,6 +27,13 @@ services:
       dockerfile: deploy/api.Dockerfile
     command: ["python", "-m", "src.runtime.serve", "--host", "0.0.0.0", "--port", "8000"]
     env_file: .env
+    environment:
+      UM_DB_BACKEND: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
       - "8000:8000"
     volumes:
@@ -43,6 +51,13 @@ services:
       dockerfile: deploy/worker.Dockerfile
     command: ["python", "-m", "src.runtime.worker", "--interval", "15"]
     env_file: .env
+    environment:
+      UM_DB_BACKEND: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - api-data:/app/.runtime
     restart: unless-stopped
@@ -55,7 +70,7 @@ services:
         condition: service_healthy
 
   mysql:
-    image: mysql:8
+    image: mysql:8.0
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}

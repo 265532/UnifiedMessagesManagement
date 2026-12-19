@@ -2,7 +2,7 @@
 
 > 任务：DP-03（G5 / DevOps-Agent）｜ 编写日期：2026-12-14
 > 命令来源：DP-02 两次独立干净环境演练的实际执行记录（drill-1 = UMDrill-1C，drill-2 = UMDrill-2B，2026-12-14，部署包提交 d2f6dd6），逐条对应 `.harness/evidence/DP-02/drill-*/steps.tsv`，证据哈希绑定见第 9 节。
-> **边界：演练环境为本机全新导入的 WSL2 发行版（Ubuntu 22.04.5 LTS），不等于比赛指定服务器实测；「在指定纯净服务器零依赖启动」的最终确认属决赛现场演示与人工批准范围，本指南不冒充。** 未进行「仅按本文档」的第三次独立演练，复现性由两次演练证据支撑。容器内未配置平台凭据、未连接飞书/钉钉；应用数据仍为 api-data 卷中的 SQLite（MySQL/Redis 随包启动并通过健康检查，未冒充已切换）。
+> **边界：演练环境为本机全新导入的 WSL2 发行版（Ubuntu 22.04.5 LTS），不等于比赛指定服务器实测；「在指定纯净服务器零依赖启动」的最终确认属决赛现场演示与人工批准范围，本指南不冒充。** 未进行「仅按本文档」的第三次独立演练，复现性由两次演练证据支撑。容器内未配置平台凭据、未连接飞书/钉钉。**2026-12-19 更新（ADR-0006）**：部署包运行时数据库已切换为 MySQL 8.0（compose 的 api/worker 默认连接 mysql 服务，运行时表启动自动创建；SQLite 仅保留用于离线单测与独立演示入口）；两次历史演练针对的是运行时为 SQLite 的提交 d2f6dd6，切换 MySQL 后未重跑纯净 Linux 从零演练；Redis 随包启动并通过健康检查，应用尚未使用 Redis。
 
 ## 1. 前置条件
 
@@ -100,6 +100,8 @@ tr -dc 'a-f0-9' </dev/urandom | head -c 24
 | UM_ADMIN_USERNAME | 入口管理员账号，演练用 admin |
 | UM_ADMIN_PASSWORD | 入口管理员口令，必填（正式部署不得使用代码演示口令） |
 
+MySQL 说明：compose 已为 api 与 worker 内置 `UM_DB_BACKEND=mysql`、`MYSQL_HOST=mysql`、`MYSQL_PORT=3306`，并从 `.env` 注入 `MYSQL_DATABASE / MYSQL_USER / MYSQL_PASSWORD`，不需要另填 `UM_DATABASE_URL`。本机直接运行 serve/worker 时，可用 `UM_DATABASE_URL=mysql://用户:口令@主机:端口/库名`，或设置 `UM_DB_BACKEND=mysql` 并填写 `MYSQL_*`；两者都留空才回退 SQLite 文件（只用于离线单测与演示入口）。
+
 平台凭据（DINGTALK_APP_KEY / DINGTALK_APP_SECRET / DINGTALK_CORP_ID / DINGTALK_AGENT_ID / DINGTALK_WEBHOOK_SECRET / FEISHU_APP_ID / FEISHU_APP_SECRET 等）按需填写：某平台留空即不接入该平台，其余功能照常运行。部署演练不配置平台凭据。
 
 ## 5. 构建与启动
@@ -192,7 +194,7 @@ docker compose run --rm --no-deps --volume "$PWD/tests:/app/tests:ro" --volume "
 
 ## 8. 回滚与清理
 
-**警示：`docker compose down -v` 会删除数据卷（api-data 与 mysql-data），数据丢失不可恢复；执行前必须先备份。** 应用数据当前在 api-data 卷的 SQLite（挂载于容器 `/app/.runtime`），MySQL 数据在 mysql-data 卷。
+**警示：`docker compose down -v` 会删除数据卷（api-data 与 mysql-data），数据丢失不可恢复；执行前必须先备份。** 2026-12-19 起应用数据保存在 mysql-data 卷的 MySQL 8.0 中（运行时表由应用启动自动创建）；api-data 卷（挂载于容器 `/app/.runtime`）只保存运行期文件与未启用 MySQL 时的 SQLite 回退文件。
 
 停止服务（保留数据卷，数据不丢）：
 
@@ -238,5 +240,5 @@ docker compose ps -a
 - 演练环境为本机 WSL2 全新发行版，内核与比赛指定服务器不同，**不等于**比赛指定服务器实测；最终确认以决赛现场演示与人工批准为准。
 - 包来源 local-direct 为当时推送未就绪的如实偏差；GitHub 推送恢复后建议复跑消除。
 - 容器未配置平台凭据，飞书/钉钉收发不在部署演练范围。
-- 应用数据仍为 SQLite（api-data 卷），MySQL/Redis 随包启动并通过健康检查，未冒充已切换存储。
+- 应用运行时数据库：2026-12-19 起为 MySQL 8.0（compose 的 api/worker 默认连接 mysql 服务，`/api/v1/health` 健康端点回报 `database_backend=mysql`）；SQLite 仅保留用于离线单测与独立演示入口 demo_serve；Redis 随包启动并通过健康检查，应用尚未使用 Redis；按最新包未重跑纯净 Linux 从零演练，历史演练证据仍对应运行时为 SQLite 的 d2f6dd6。
 - 验证器：`python .harness/scripts/check_deploy_guide.py --min-chars 6000 --min-commands 30 --min-troubleshoot 5`（8 项量化阈值，含本节的哈希绑定核对）。

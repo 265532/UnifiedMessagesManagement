@@ -349,10 +349,17 @@ def create_app(
     # --- System -------------------------------------------------------
     @app.get("/api/v1/health")
     async def health():
+        backend = "mysql" if repo.store.conn.is_mysql else "sqlite"
+        try:
+            repo.store.conn.execute("SELECT 1").fetchone()
+            database = "ok"
+        except Exception:  # noqa: BLE001 - 健康检查如实报告数据库不可用
+            database = "error"
         return {
-            "status": "ok",
+            "status": "ok" if database == "ok" else "degraded",
             "checks": {
-                "database": "ok",
+                "database": database,
+                "database_backend": backend,
                 "adapters": ",".join(sorted(adapters)) or "none",
                 "websocket_clients": str(hub.client_count()),
             },

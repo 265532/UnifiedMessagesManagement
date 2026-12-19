@@ -7,7 +7,7 @@
     "design": "e22bf07acaf65cac75b9309f9ed94d168a13196757986a61e76b0da3e4ad3ab5",
     "adr": "e022d65290e7129f59e951556907442709b184aa359a52a940bfeb5b212f552b",
     "registry": "5a1e5e9e2fabc8f9982b10288b55d2e4e6f5c4d5234e2f87fe47bef12886b9ea",
-    "service": "c857203749242978696a617b724cc55cb68f94273c34208dd165302ad6cd6972",
+    "service": "d8833b2bf06c32b324ce96d91763d34fa4b080e5579c83813d86853ea131fbaa",
     "panel": "39f2ba03d8c547031870f752755dc16d117bab281b0ad1722727297349e3588b",
     "fe_module": "9ed7559f95d66e0df4a97510c4580f53459dc8b8ec13d2d75896594c98bb178a",
     "test": "fb8384f5cc0f9a8c3154df216e36eba9029d7ca0c6fd0848bee829f5b9143a23",
@@ -271,6 +271,7 @@
     "未向任何真实企业或真实用户做真实发送；摘要只读消息，不改状态与版本",
     "密钥只从环境变量读取，接口只回 key_present 布尔，前端不出现凭据字段",
     "budget_exceeded 场景把产品预算阈值压到已用量以触发护栏，属故障注入，未改验证器阈值",
-    "每个降级场景后实跑 process + accept_reply，主闭环照常推进（main_loop_blocked=false）"
+    "每个降级场景后实跑 process + accept_reply，主闭环照常推进（main_loop_blocked=false）",
+    "2026-12-19 MySQL 运行时切换（ADR-0006）：service.py 仅把 ai_calls 建表与时间戳改为 SQLite/MySQL 双后端同构，离线 25 用例复跑通过并重绑 service SHA-256；原 Mock 供应商场景与指标证据不变"
   ]
 }

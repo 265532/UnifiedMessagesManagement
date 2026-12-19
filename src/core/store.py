@@ -1,19 +1,98 @@
-"""消息持久化：幂等去重、乐观锁、状态历史与 outbox（标准库 sqlite3）。
+"""消息持久化：幂等去重、乐观锁、状态历史与 outbox。
 
 对齐 contracts/schema.sql 的两组唯一约束：
 - uk_inbound_event (platform, platform_event_id)：入站事件去重；
-- uk_reply_request (platform, conversation_id, client_request_id)：回复幂等。
-本轮用 SQLite 承载可重跑单测；MySQL 8 部署形态由后续 DP 任务承担。
+- uk_reply_request (message_id, client_request_id)：回复幂等。
+连接层由 ``src/core/db.py`` 统一封装：离线单测与演示用 SQLite，实时运行与
+docker-compose 部署用 MySQL（同一套 SQL 语义与约束）。
 """
 
 from __future__ import annotations
 
 import json
-import sqlite3
+from datetime import datetime, timezone
 from typing import Any
 
+from .db import Database, IntegrityError
 from .schema import validate_message
 from .state_machine import can_transition, TransitionError
+
+_SQLITE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  platform TEXT NOT NULL,
+  platform_event_id TEXT NOT NULL,
+  direction TEXT NOT NULL,
+  message_type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 0,
+  payload_json TEXT NOT NULL,
+  CONSTRAINT uk_inbound_event UNIQUE (platform, platform_event_id)
+);
+CREATE TABLE IF NOT EXISTS message_status_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id INTEGER NOT NULL,
+  from_status TEXT,
+  to_status TEXT NOT NULL,
+  reason TEXT,
+  actor TEXT NOT NULL,
+  occurred_at TEXT NOT NULL,
+  FOREIGN KEY (message_id) REFERENCES messages (id)
+);
+CREATE TABLE IF NOT EXISTS outbox_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id INTEGER NOT NULL,
+  client_request_id TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  CONSTRAINT uk_reply_request UNIQUE (message_id, client_request_id)
+);
+"""
+
+# MySQL 运行时表：与 SQLite 运行时表同列同约束；时间列沿用 ISO-8601 UTC 文本，
+# 不改写冻结契约 contracts/schema.sql。
+_MYSQL_SCHEMA = """
+CREATE TABLE IF NOT EXISTS messages (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  platform VARCHAR(32) NOT NULL,
+  platform_event_id VARCHAR(191) NOT NULL,
+  direction VARCHAR(16) NOT NULL,
+  message_type VARCHAR(16) NOT NULL,
+  status VARCHAR(24) NOT NULL,
+  version INT UNSIGNED NOT NULL DEFAULT 0,
+  payload_json LONGTEXT NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_inbound_event (platform, platform_event_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS message_status_history (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  message_id BIGINT UNSIGNED NOT NULL,
+  from_status VARCHAR(24) NULL,
+  to_status VARCHAR(24) NOT NULL,
+  reason TEXT NULL,
+  actor VARCHAR(64) NOT NULL,
+  occurred_at VARCHAR(40) NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_history_message (message_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS outbox_events (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  message_id BIGINT UNSIGNED NOT NULL,
+  client_request_id VARCHAR(191) NOT NULL,
+  payload_json LONGTEXT NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'pending',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_reply_request (message_id, client_request_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+"""
+
+
+def _utc_now_ms() -> str:
+    """UTC ISO-8601 毫秒时间戳（与 SQLite strftime('%Y-%m-%dT%H:%M:%fZ') 同格式）。"""
+    now = datetime.now(timezone.utc)
+    return now.strftime("%Y-%m-%dT%H:%M:%S.") + f"{now.microsecond // 1000:03d}Z"
 
 
 class VersionConflict(RuntimeError):
@@ -25,45 +104,12 @@ class DuplicateReply(RuntimeError):
 
 
 class MessageStore:
-    def __init__(self, path: str = ":memory:"):
-        self.conn = sqlite3.connect(path, check_same_thread=False)
-        self.conn.row_factory = sqlite3.Row
+    def __init__(self, path: str = ":memory:", database_url: str | None = None):
+        self.conn = Database(path=path, database_url=database_url)
         self._init_schema()
 
     def _init_schema(self) -> None:
-        self.conn.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS messages (
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              platform TEXT NOT NULL,
-              platform_event_id TEXT NOT NULL,
-              direction TEXT NOT NULL,
-              message_type TEXT NOT NULL,
-              status TEXT NOT NULL,
-              version INTEGER NOT NULL DEFAULT 0,
-              payload_json TEXT NOT NULL,
-              CONSTRAINT uk_inbound_event UNIQUE (platform, platform_event_id)
-            );
-            CREATE TABLE IF NOT EXISTS message_status_history (
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              message_id INTEGER NOT NULL,
-              from_status TEXT,
-              to_status TEXT NOT NULL,
-              reason TEXT,
-              actor TEXT NOT NULL,
-              occurred_at TEXT NOT NULL,
-              FOREIGN KEY (message_id) REFERENCES messages (id)
-            );
-            CREATE TABLE IF NOT EXISTS outbox_events (
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              message_id INTEGER NOT NULL,
-              client_request_id TEXT NOT NULL,
-              payload_json TEXT NOT NULL,
-              status TEXT NOT NULL DEFAULT 'pending',
-              CONSTRAINT uk_reply_request UNIQUE (message_id, client_request_id)
-            );
-            """
-        )
+        self.conn.executescript(_MYSQL_SCHEMA if self.conn.is_mysql else _SQLITE_SCHEMA)
         self.conn.commit()
 
     def _append_history(
@@ -73,8 +119,8 @@ class MessageStore:
         self.conn.execute(
             "INSERT INTO message_status_history "
             "(message_id, from_status, to_status, reason, actor, occurred_at) "
-            "VALUES (?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))",
-            (message_id, from_status, to_status, reason, actor),
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (message_id, from_status, to_status, reason, actor, _utc_now_ms()),
         )
         self.conn.commit()
 
@@ -96,7 +142,7 @@ class MessageStore:
                 ),
             )
             self.conn.commit()
-        except sqlite3.IntegrityError:
+        except IntegrityError:
             row = self.conn.execute(
                 "SELECT id FROM messages WHERE platform = ? AND platform_event_id = ?",
                 (message["platform"], event_id),
@@ -115,7 +161,7 @@ class MessageStore:
             )
             self.conn.commit()
             return cursor.lastrowid
-        except sqlite3.IntegrityError as exc:
+        except IntegrityError as exc:
             raise DuplicateReply(f"回复请求重复: {client_request_id}") from exc
 
     def update_status(

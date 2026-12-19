@@ -56,12 +56,23 @@ class FeedbackTracker:
         self.query = query
         self.now = now or (lambda: datetime.now(timezone.utc))
         self.contract_statuses = tuple(SCHEMA_ENUMS["status"])
-        store.conn.execute(
-            "CREATE TABLE IF NOT EXISTS feedback_events ("
-            "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-            "message_id INTEGER NOT NULL, kind TEXT NOT NULL, "
-            "status TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL)"
-        )
+        if store.conn.is_mysql:
+            store.conn.execute(
+                "CREATE TABLE IF NOT EXISTS feedback_events ("
+                "id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, "
+                "message_id BIGINT UNSIGNED NOT NULL, kind VARCHAR(32) NOT NULL, "
+                "status VARCHAR(24) NOT NULL, payload_json LONGTEXT NOT NULL, "
+                "created_at VARCHAR(40) NOT NULL, "
+                "KEY idx_feedback_message (message_id)"
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            )
+        else:
+            store.conn.execute(
+                "CREATE TABLE IF NOT EXISTS feedback_events ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                "message_id INTEGER NOT NULL, kind TEXT NOT NULL, "
+                "status TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL)"
+            )
         store.conn.commit()
 
     # --- 内部 -----------------------------------------------------------

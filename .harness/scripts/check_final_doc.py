@@ -21,8 +21,8 @@
   5. 证据绑定           3/3：.harness/evidence/CL-03/final-doc.json 可解析；
                              登记的 md/pdf SHA-256 与实际文件字节一致；
                              pages/method/sections 齐全且 pages 与本验证器实测一致
-  6. 如实边界           2/2：文档含存储边界（SQLite 且「未切换/未接入/尚未」之一）
-                             与回执边界（「已回复」不等于「平台已确认」语义：
+  6. 如实边界           2/2：文档含存储边界（运行时 MySQL 已切换、SQLite 仅离线/演示、
+                             Redis 尚未接入）与回执边界（「已回复」不等于「平台已确认」语义：
                              主动查询未实现/人工确认/遗留缺口之一）
   7. AI 集成说明        3/3：AI 章节含供应商/模型「切换」、异常「降级」、
                              以及如实状态（未实现/规划/PROD-06 之一，不得冒充已实现）
@@ -258,12 +258,19 @@ def check_evidence(root: Path, md: str, report: Report) -> None:
 
 
 def check_boundaries(md: str, report: Report) -> None:
-    storage = "SQLite" in md and any(token in md for token in ("未切换", "未接入", "尚未"))
+    # 2026-12-19 ADR-0006：运行时切换 MySQL，SQLite 仅保留离线单测与演示；Redis 仍未接入
+    storage = (
+        "MySQL" in md
+        and "SQLite" in md
+        and any(token in md for token in ("运行时数据库为 MySQL", "已切换接入", "MySQL 运行时切换"))
+        and any(token in md for token in ("SQLite 仅", "仅保留用于离线单测", "仅用于离线单测"))
+        and any(token in md for token in ("尚未使用 Redis", "Redis 尚未接入"))
+    )
     receipt = any(token in md for token in ("主动查询", "人工确认", "遗留缺口")) and any(
         token in md for token in ("不等于", "未实现", "半自动", "不代表")
     )
     checks = [
-        ("存储边界（SQLite 未切换 MySQL 如实声明）", storage),
+        ("存储边界（运行时 MySQL 已切换、SQLite 仅离线/演示、Redis 尚未接入 如实声明）", storage),
         ("回执边界（已回复不等于平台已确认）", receipt),
     ]
     report.checks("如实边界", checks)
