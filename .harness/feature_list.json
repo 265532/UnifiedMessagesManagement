@@ -1633,7 +1633,7 @@
       "depends_on": [
         "IM-06"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "不阻塞 G4",
         "主闭环自动化回归无失败",
@@ -1693,7 +1693,60 @@
           "python -m unittest discover -s .harness/scripts -p \"test_*.py\""
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-19T05:01:03.305559+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/IM-07/result.json",
+        "record_sha256": "e92f36325220f00cc5c3359f302a90d08186347ba88337e561115c1a91bd90ea",
+        "files": [
+          {
+            "path": ".harness/scripts/check_im07_optional.py",
+            "sha256": "474920443ec63234b88960101f4391e8fcaace5d8230553395ca10af38f1d892"
+          },
+          {
+            "path": ".harness/evidence/IM-07/ai-summary.json",
+            "sha256": "388d5816d3dcc94967215a4cc4189028d9d7670ca40194f9f32bc1f6f89ba638"
+          },
+          {
+            "path": "docs/testing/im07-ai-summary-report.md",
+            "sha256": "ea7cbf3c676918fe09dea1da13ad4390cc29a28ad207bd8dfaa344bfc5fc82f9"
+          },
+          {
+            "path": "docs/design/im07-ai-summary-scope.md",
+            "sha256": "4e691a30915703519e4c6d1f2a09b34d6fc8a46f42e61004003f654c8e3a439b"
+          },
+          {
+            "path": "scripts/im07_ai_summary_probe.py",
+            "sha256": "f1ada053c21e81080796a25be86fe59d72c47103c763f7dace741784f1490f9a"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_im07_optional.py --min-cases 4",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" scripts/im07_ai_summary_probe.py --out .runtime/im07-ai-summary-verify.json",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
+            "exit_code": 0
+          },
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "QA-01",
@@ -4719,10 +4772,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T03:19:56.375549+00:00",
+        "verified_at": "2026-12-19T05:05:26.953122+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/PROD-07/result.json",
-        "record_sha256": "56d7d3f5f91cfd3f72fec25cf52e235cef30fa773d603535058866053c575f2c",
+        "record_sha256": "55055b020afccb33e439f15b247f9232d9ae76f4eb89b90a2450f1b60f59fd40",
         "files": [
           {
             "path": "src/runtime/repo.py",

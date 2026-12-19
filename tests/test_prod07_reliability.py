@@ -129,7 +129,6 @@ class ReplyVersionHttpTests(unittest.TestCase):
     def setUp(self):
         from src.runtime.app import create_app
         from src.runtime.hub import EventHub
-        from src.runtime.outbox import OutboxSender
 
         self.repo = RuntimeRepo(":memory:")
         self.addCleanup(self.repo.store.close)
@@ -137,7 +136,15 @@ class ReplyVersionHttpTests(unittest.TestCase):
         self.env = patch.dict(os.environ, {"UM_ADMIN_USERNAME": "p07-admin", "UM_ADMIN_PASSWORD": "placeholder-password"})
         self.env.start()
         self.addCleanup(self.env.stop)
-        app = create_app(self.repo, hub, outbox=OutboxSender(self.repo, {}, hub), adapters={})
+
+        # 受理用例只验证 version 校验与 202 受理，不验证发送本身（发送链路由 pipeline 用例覆盖）。
+        # 用 no-op outbox：reply 会起守护线程调 outbox.send，若用真实 OutboxSender 会在
+        # 内存库连接 teardown 后仍访问该连接，诱发原生访问违规（0xC0000005）竞态崩溃。
+        class _NoopOutbox:
+            def send(self, message_id):
+                return {"ok": True, "reason": "noop"}
+
+        app = create_app(self.repo, hub, outbox=_NoopOutbox(), adapters={})
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
         login = self.client.post("/api/v1/auth/login", json={"username": "p07-admin", "password": "placeholder-password"})

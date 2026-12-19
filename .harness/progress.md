@@ -3,7 +3,15 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-19：UI 降噪 P1 落地；owner 已批准人工任务并授权 commit+push，全链收口完毕）
+## 当前交接（2026-12-19：IM-07 可选任务收口，G0–G7 全闭 39/57；下一步 PROD-08）
+
+- **写本文时状态（13:0x 实测）**：`status` **39/57**；`validate` 绿；**G0–G7 全闭**（G5 由 4/5 补到 5/5）；G8=1/19（PROD-07）。
+- **背景核对**：owner 在本会话授权「沿用廖俊健重验 4 个人工任务 → 重闭 G4/G5/G6 → UI 与 PROD-07 分两笔提交」。核对 git 历史发现该收口已由 Qoder 会话在 owner 批准下完成：PROD-07 独立提交 `973da47`、UI P0 `a4be24a`、人工批准重登记与 G4–G7 重闭 `f66435f`、UI P1 `c6f45ad`，且已 push（HEAD=origin/harness/bootstrap）。故本会话不重复重验人工任务、不重复提交 UI/PROD-07。
+- **本会话本轮改动**：① 补齐唯一遗留可选任务 **IM-07**（其检查器依赖 G4 通过，G4 重闭后 8/8 通过）→ `verify IM-07` 通过 → `gate G5`（廖俊健）重闭 5/5。② 修复 PROD-07 HTTP 受理用例的原生竞态崩溃：`tests/test_prod07_reliability.py` 的 `ReplyVersionHttpTests` 改用 no-op outbox（原真实 OutboxSender 的守护发送线程会在内存库连接 teardown 后访问该连接，诱发 0xC0000005，pre-commit 全量 discover 间歇崩溃）；改后 prod07 模块 5/5、全量 discover 3/3 稳定，`verify PROD-07` 重验通过。产品代码无改动。
+- **唯一推荐下一动作**：实施 **PROD-08 服务端搜索与分页（含 cursor 补拉修复）**（G8 已解锁；契约增量按 ADR-0007，触碰 openapi 须实算级联闭包）。
+- **边界**：本轮 IM-07 收口提交仅本地，未 push（push 须另行批准）；根目录两个 .miora 会话文件仍未纳入版本控制。
+
+## 上一轮交接（2026-12-19：UI 降噪 P1 落地；owner 已批准人工任务并授权 commit+push，全链收口完毕）
 
 - **owner 本轮裁决**：「批准并commit push，继续下一步p1」——即对 11:47 追问的回复：沿用既有授权口径（廖俊健）收口人工任务，并批准提交与推送。
 - 完成：P1 按已批准设计文档第四节落地——消息卡两行化 + 悬停「摘要」+ 快捷筛选 chip（归档数进 seg 角标）；中栏状态机唯一主按钮（标记已处理降 ghost，终态 0 primary）；模板短标签；右栏三 Tab（v-show 保持 #context-ai teleport 常驻）；通知/显示设置 popover；连接胶囊去 cursor；「实时通道」卡删除；演示条单行 28px、解释进 tooltip；KPI 副注进 tooltip；步骤条三态配色。设计文档决策记录 11–16 已补。
