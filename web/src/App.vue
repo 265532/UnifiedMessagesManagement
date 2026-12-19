@@ -17,6 +17,7 @@ import { createStream } from "./api/stream.js";
 import { createInitialState, reduce, CONNECTION_LABELS, STATUS_LABELS } from "./store/state.js";
 import { NOTIFY_LABELS, loadPrefs as loadNotifyPrefs, savePrefs as saveNotifyPrefs, notifyFromEvent, updateBadge, requestNotificationPermission } from "./notify/desktop.js";
 import { loadPrefs, savePrefs, applyPrefs, nextTheme, DENSITIES } from "./ui/prefs.js";
+import { fullTime } from "./ui/time.js";
 
 // 密度选项显示中文；存储值仍为 prefs.js 的英文枚举，不改逻辑层。
 const DENSITY_LABELS = { compact: "紧凑", standard: "标准", comfortable: "宽松" };
@@ -35,6 +36,16 @@ let toastTimer = null;
 const prefs = reactive(loadPrefs());
 const railOpen = ref(false);
 const ctxOpen = ref(false);
+// P1：右栏 Tab 化（时间线 / AI 摘要 / 详情）；顶栏弹出层（通知 / 显示设置）互斥打开。
+const ctxTab = ref("timeline");
+const ctxTabs = [
+  { key: "timeline", label: "时间线" },
+  { key: "ai", label: "AI 摘要" },
+  { key: "meta", label: "详情" },
+];
+const pop = ref("");
+function togglePop(key) { pop.value = pop.value === key ? "" : key; }
+function closePops() { pop.value = ""; }
 
 function flash(text) {
   toast.value = text;
@@ -126,8 +137,9 @@ function onKeydown(event) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     paletteOpen.value = !paletteOpen.value;
-  } else if (event.key === "Escape" && paletteOpen.value) {
-    paletteOpen.value = false;
+  } else if (event.key === "Escape") {
+    if (paletteOpen.value) paletteOpen.value = false;
+    closePops();
   }
 }
 
@@ -181,6 +193,7 @@ onMounted(async () => {
   applyDisplayPrefs();
   window.addEventListener("resize", onResize);
   window.addEventListener("keydown", onKeydown);
+  window.addEventListener("click", closePops);
   try {
     await client.me();
     apply({ type: "auth.ok" });
@@ -201,6 +214,7 @@ onUnmounted(() => {
   if (toastTimer) clearTimeout(toastTimer);
   window.removeEventListener("resize", onResize);
   window.removeEventListener("keydown", onKeydown);
+  window.removeEventListener("click", closePops);
 });
 </script>
 
@@ -237,14 +251,45 @@ onUnmounted(() => {
       <button class="palette-trigger" type="button" @click="paletteOpen = true" aria-label="打开命令面板">
         <UiIcon name="search" :size="15" /><span>搜索消息、跳转视图、执行动作…</span><kbd>Ctrl K</kbd>
       </button>
-      <span class="conn-pill" :class="bannerClass"><i class="dot"></i>{{ CONNECTION_LABELS[state.connection] }}<span class="cursor">#{{ state.cursor }}</span></span>
+      <span class="conn-pill" :class="bannerClass" :title="`断线按游标补拉，去重后入库 · 当前游标 #${state.cursor}`"><i class="dot"></i>{{ CONNECTION_LABELS[state.connection] }}</span>
       <span class="grow"></span>
-      <button class="icon-btn" type="button" @click="toggleTheme" :title="prefs.theme === 'dark' ? '切换为浅色主题' : '切换为深色主题'" :aria-label="prefs.theme === 'dark' ? '切换为浅色主题' : '切换为深色主题'">
-        <UiIcon :name="prefs.theme === 'dark' ? 'sun' : 'moon'" />
-      </button>
-      <button class="icon-btn bell-btn" type="button" @click="clearBadge" title="未读提醒" aria-label="未读提醒">
-        <UiIcon name="bell" /><span v-if="unread" class="badge-n">{{ unread }}</span>
-      </button>
+      <span class="pop-wrap">
+        <button class="icon-btn" type="button" @click.stop="togglePop('display')" title="显示设置" aria-label="显示设置" :aria-expanded="pop === 'display'">
+          <UiIcon name="sliders" />
+        </button>
+        <div v-if="pop === 'display'" class="pop" @click.stop>
+          <p class="pop-title">显示设置</p>
+          <div class="pop-row">
+            <span>主题</span>
+            <button type="button" class="tb-btn" @click="toggleTheme"><UiIcon :name="prefs.theme === 'dark' ? 'sun' : 'moon'" :size="14" />{{ prefs.theme === 'dark' ? '深色' : '浅色' }}</button>
+          </div>
+          <div class="pop-row">
+            <span>密度</span>
+            <select :value="prefs.density" @change="changeDensity" aria-label="界面密度">
+              <option v-for="option in DENSITIES" :key="option" :value="option">{{ DENSITY_LABELS[option] }}</option>
+            </select>
+          </div>
+          <div class="pop-row">
+            <span>动效</span>
+            <button type="button" class="tb-btn" :aria-pressed="prefs.motion" @click="toggleMotion">{{ prefs.motion ? '开' : '关' }}</button>
+          </div>
+        </div>
+      </span>
+      <span class="pop-wrap">
+        <button class="icon-btn bell-btn" type="button" @click.stop="togglePop('notify')" title="通知设置与未读" aria-label="通知设置与未读" :aria-expanded="pop === 'notify'">
+          <UiIcon name="bell" /><span v-if="unread" class="badge-n">{{ unread }}</span>
+        </button>
+        <div v-if="pop === 'notify'" class="pop" @click.stop>
+          <p class="pop-title">桌面通知</p>
+          <label v-for="(label, kind) in notifyLabels" :key="kind" class="pop-check">
+            <input type="checkbox" :checked="notifyPrefs[kind]" @change="toggleNotify(kind)" /> {{ label }}
+          </label>
+          <div class="pop-foot">
+            <button type="button" class="tb-btn" @click="askNotifyPermission">启用通知权限</button>
+            <button type="button" class="tb-btn ghost" @click="clearBadge">清除未读</button>
+          </div>
+        </div>
+      </span>
       <button class="icon-btn ctx-toggle" type="button" @click="ctxOpen = !ctxOpen" title="上下文" aria-label="切换上下文"><UiIcon name="clock" /></button>
       <span class="user-chip"><span class="avatar">值</span><span class="user-name">值班员</span></span>
       <button class="icon-btn" type="button" title="退出登录" aria-label="退出登录" @click="onLogout"><UiIcon name="logout" /></button>
@@ -270,12 +315,6 @@ onUnmounted(() => {
         <div class="console-toolbar" id="console-toolbar">
           <div id="console-toolbar-slot"></div>
           <span class="tb-sep"></span>
-          <label class="tb-field"><span class="muted">密度</span>
-            <select :value="prefs.density" @change="changeDensity" aria-label="界面密度">
-              <option v-for="option in DENSITIES" :key="option" :value="option">{{ DENSITY_LABELS[option] }}</option>
-            </select>
-          </label>
-          <button class="tb-btn" type="button" :aria-pressed="prefs.motion" @click="toggleMotion">动效 {{ prefs.motion ? '开' : '关' }}</button>
           <button class="tb-btn" type="button" @click="refresh"><UiIcon name="refresh" :size="14" />刷新</button>
         </div>
         <div class="workspace">
@@ -290,30 +329,25 @@ onUnmounted(() => {
           </section>
           <aside class="pane-context" :class="{ on: ctxOpen }">
             <div class="pane-h"><h2>上下文</h2><span class="grow"></span><button class="ctx-toggle" type="button" @click="ctxOpen = false" aria-label="关闭上下文">关闭</button></div>
-            <StatusTimeline :message="selected" />
-            <div id="context-ai"></div>
-            <section class="card meta-card">
+            <div class="ctx-tabs" role="tablist" aria-label="上下文视图">
+              <button v-for="tab in ctxTabs" :key="tab.key" type="button" role="tab" :class="{ on: ctxTab === tab.key }" :aria-selected="ctxTab === tab.key" @click="ctxTab = tab.key">{{ tab.label }}</button>
+            </div>
+            <div v-show="ctxTab === 'timeline'">
+              <StatusTimeline :message="selected" />
+            </div>
+            <div v-show="ctxTab === 'ai'" id="context-ai"></div>
+            <section v-show="ctxTab === 'meta'" class="card meta-card">
               <h3><UiIcon name="shield" :size="15" />回执与元数据</h3>
               <template v-if="selected">
                 <p class="meta-row"><span>消息编号</span><span class="mono">#{{ selected.message_id }}</span></p>
                 <p class="meta-row"><span>平台 / 会话</span><span>{{ selected.platform }} · {{ (selected.conversation && selected.conversation.title) || "—" }}</span></p>
-                <p class="meta-row"><span>当前状态</span><span class="tag" :class="selected.status">{{ STATUS_LABELS[selected.status] || selected.status }}</span></p>
-                <p class="meta-row"><span>版本 / 时间</span><span class="mono">v{{ selected.version }} · {{ selected.occurred_at }}</span></p>
-                <p class="meta-note muted">「已回复」不等于「平台已确认」：确认回执前仍需核验平台回执。</p>
+                <p class="meta-row"><span>当前状态</span><span class="tag" :class="selected.status" :title="selected.status === 'replied' ? '已回复不等于平台已确认，以回执为准' : undefined">{{ STATUS_LABELS[selected.status] || selected.status }}</span></p>
+                <p class="meta-row"><span>版本</span><span class="mono">v{{ selected.version }}</span></p>
+                <p class="meta-row"><span>发生时间</span><span class="mono">{{ fullTime(selected.occurred_at) }}</span></p>
+                <p v-if="selected.receipt && selected.receipt.platform_message_id" class="meta-row"><span>平台回执</span><span class="mono">{{ selected.receipt.platform_message_id }}</span></p>
               </template>
               <p v-else class="muted">选择消息后显示元数据</p>
             </section>
-            <div class="card muted notify-settings">
-              <p>桌面通知设置</p>
-              <label v-for="(label, kind) in notifyLabels" :key="kind">
-                <input type="checkbox" :checked="notifyPrefs[kind]" @change="toggleNotify(kind)" /> {{ label }}
-              </label>
-              <button type="button" @click="askNotifyPermission">启用桌面通知权限</button>
-            </div>
-            <div class="card">
-              <h3>实时通道</h3>
-              <p class="muted">{{ CONNECTION_LABELS[state.connection] }} · 游标 #{{ state.cursor }}</p>
-            </div>
           </aside>
         </div>
       </template>

@@ -6,7 +6,7 @@
   "sha256": {
     "design": "298f4f85bbe94f13f6740cd397ad8163e22d6676f5581a924f959d43f698f047",
     "module": "e46360b8abb7e404ad1697384be601b97e95fc5bd2a9717ad1134965fa0d1456",
-    "component": "badfba8f15f24571132e473ffe929a55be9815825a9193d73bd100c2e13fde99",
+    "component": "de4fe313b1088fbeac4eb979d17e3c53d9be38c8fee08cd953220228f7179a5c",
     "test": "72a8539947e1d7f0be6711fda35a33287a3f684fa687d4766ddd8fcfcea67989"
   },
   "archive_statuses": [
@@ -104,6 +104,15 @@
       "command": "npm run build --prefix web",
       "exit_code": 0,
       "output_tail": "rmed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m 0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.32 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-DzFaE5JZ.css  \u001b[39m\u001b[1m\u001b[2m 3.11 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  1.09 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-BGzYjh42.js   \u001b[39m\u001b[1m\u001b[2m97.62 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 38.01 kB\u001b[22m\n\u001b[32m✓ built in 728ms\u001b[39m\n"
+    },
+    {
+      "command": "node --test web/src/ui/time.test.js web/src/ui/prefs.test.js web/src/archive/filter.test.js web/src/notify/desktop.test.js web/src/ai/provider.test.js",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "cwd": "web"
     }
   ],
   "boundaries": [

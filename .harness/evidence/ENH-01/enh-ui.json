@@ -5,12 +5,12 @@
   "sha256": {
     "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
     "adr": "7570835a2ab2ce5969a19d0b414ea65ec0b84cf1491510afcebaf08fb0a736e9",
-    "styles": "3e50e7a23fd3786bd685f5a60dd9c2d8d2fb5e2c964c2310970323e89478a476",
+    "styles": "65333c8b5387dca8de6e6e6ae00cd1e1434d7ab4294ff7ae1297a809e07b565d",
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
-    "app": "fab509bffaef9bfa72e345092d3415e1ade9b133d688efcbe86fc00141731193",
-    "workbench": "badfba8f15f24571132e473ffe929a55be9815825a9193d73bd100c2e13fde99",
-    "reply": "0a285e913b2b0aac901370d28b6a0f067c562790eae6c595aa78adebbede644e",
+    "app": "e2c5fae82b0e254a97bfa430f9ce0dbfac200fa347f2ddce0063baefde375bc7",
+    "workbench": "de4fe313b1088fbeac4eb979d17e3c53d9be38c8fee08cd953220228f7179a5c",
+    "reply": "44cb359cf7df5fbb6036a37820b10592c21bc648edf8f82b313fae100dabbfd9",
     "panel": "907dae6d4ae8f1955938bf45e713f68db1785ac9a38dab237c2b91ee04641ec5",
     "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
     "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
@@ -121,6 +121,15 @@
     {
       "command": "node --test web/src/notify/desktop.test.js",
       "exit_code": 0
+    },
+    {
+      "command": "node --test web/src/ui/time.test.js web/src/ui/prefs.test.js web/src/archive/filter.test.js web/src/notify/desktop.test.js web/src/ai/provider.test.js",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "cwd": "web"
     }
   ],
   "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准",

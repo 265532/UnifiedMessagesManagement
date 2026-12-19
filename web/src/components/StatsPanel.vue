@@ -48,10 +48,10 @@ const statusRows = computed(() => Object.entries((stats.value && stats.value.by_
 
     <template v-if="stats">
       <div class="kpi-row kpi-row-4">
-        <div class="card kpi"><span class="kpi-label">消息总数</span><strong>{{ stats.total }}</strong><small>全部记录</small></div>
-        <div class="card kpi"><span class="kpi-label">闭环完成率</span><strong>{{ completionPct }}%</strong><small>已确认 / 总数</small></div>
-        <div class="card kpi"><span class="kpi-label">待处理 · 待回执</span><strong>{{ stats.pending_todos }} · {{ stats.awaiting_receipt }}</strong><small>需要跟进</small></div>
-        <div class="card kpi"><span class="kpi-label">异常</span><strong>{{ stats.failure_count }}</strong><small>失败与回执超时</small></div>
+        <div class="card kpi" title="全部记录"><span class="kpi-label">消息总数</span><strong>{{ stats.total }}</strong></div>
+        <div class="card kpi" title="已确认 / 总数"><span class="kpi-label">闭环完成率</span><strong>{{ completionPct }}%</strong></div>
+        <div class="card kpi" title="需要跟进"><span class="kpi-label">待处理 · 待回执</span><strong>{{ stats.pending_todos }} · {{ stats.awaiting_receipt }}</strong></div>
+        <div class="card kpi" title="失败与回执超时"><span class="kpi-label">异常</span><strong>{{ stats.failure_count }}</strong></div>
       </div>
 
       <div class="stats-grid">

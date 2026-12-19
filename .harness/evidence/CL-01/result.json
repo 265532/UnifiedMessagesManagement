@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "CL-01",
-  "verified_at": "2026-12-19T03:58:01.415478+00:00",
-  "git_head": "4ef415f8435ff642b3edc9a4553088a7c0933036",
+  "verified_at": "2026-12-19T04:21:12.179236+00:00",
+  "git_head": "f66435fcfe050ef7dfcc29ea18a480f7512af671",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -28,15 +28,15 @@
     },
     {
       "path": "web/src/components/DemoControls.vue",
-      "sha256": "8caaec2a2c23e55719b0d42869f4945948c23b0924746caba3fbb0943cceb158"
+      "sha256": "e83ffc68d8067ca787baa48e306d2676ebe6d07d9c53b8a31b62ae1ca05edec3"
     },
     {
       "path": "web/src/components/StatsPanel.vue",
-      "sha256": "0dc42f5af7bfac744ceb19e55801192f5aba8fd09d2e51e8ee598e1d6d436b44"
+      "sha256": "bf2473f1f86b07f75ad3fbe883e748b372e67232ca0afb6115957e400651ac81"
     },
     {
       "path": "web/src/components/ConversationReply.vue",
-      "sha256": "0a285e913b2b0aac901370d28b6a0f067c562790eae6c595aa78adebbede644e"
+      "sha256": "44cb359cf7df5fbb6036a37820b10592c21bc648edf8f82b313fae100dabbfd9"
     },
     {
       "path": "docs/design/websocket-events.md",
@@ -86,12 +86,12 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................ss...............................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 11:58:05,422 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp4jmz60u4\\unified.sqlite3)\n2026-12-19 11:58:05,423 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 11:58:05,423 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 11:58:05,467 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpew5c4pm3\\unified.sqlite3)\n2026-12-19 11:58:05,468 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 11:58:05,468 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 304 tests in 1.292s\n\nOK (skipped=2)"
+      "output_tail": "...........................ss...............................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 12:21:15,457 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp_20h06c5\\unified.sqlite3)\n2026-12-19 12:21:15,458 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 12:21:15,459 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 12:21:15,495 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpf0molwx_\\unified.sqlite3)\n2026-12-19 12:21:15,496 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 12:21:15,496 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 304 tests in 1.081s\n\nOK (skipped=2)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 12.773s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 10.452s\n\nOK"
     }
   ],
   "errors": []

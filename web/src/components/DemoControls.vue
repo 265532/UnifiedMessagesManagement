@@ -66,9 +66,7 @@ async function reset() {
 
 <template>
   <section v-if="demo" class="demo-strip">
-    <span class="demo-tag"><UiIcon name="bolt" :size="13" />演示模式</span>
-    <span class="demo-sub">合成事件 · MockTransport · 不连接真实平台</span>
-    <span class="grow"></span>
+    <span class="demo-tag" title="合成事件经真实管线入库 · 回复走 MockTransport · 不连接真实平台"><UiIcon name="bolt" :size="13" />演示模式</span>
     <select v-model="platform" aria-label="演示平台">
       <option value="dingtalk">钉钉</option>
       <option value="feishu">飞书</option>

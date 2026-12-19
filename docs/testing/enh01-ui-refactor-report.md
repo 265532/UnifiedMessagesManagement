@@ -18,7 +18,7 @@
 | 证据 JSON | .harness/evidence/ENH-01/enh-ui.json |
 | 本报告 | docs/testing/enh01-ui-refactor-report.md |
 
-证据 JSON 自身 SHA-256：`a9df0372c2bc321972058780bca0a28f07e6c4d9f9f7add6aff538a2d8783497`
+证据 JSON 自身 SHA-256：`32446905c2716657580c5aa1c6cf68c4254c2716deafe6efbb6017c289f0b7f4`
 
 ## 2. 命令与退出码（全部实跑）
 
@@ -78,3 +78,15 @@
 | node --test（time/prefs/filter/desktop/provider 5 文件） | 0 | 56/56 通过 |
 | npm run build | 0 | 构建成功 |
 | python -m unittest discover -s tests -p "test_*.py" | 0 | 304 用例，0 失败（test_web_state 空态断言随批准文案更新为「暂无待处理消息」） |
+
+
+## UI 降噪 P1 重验登记（2026-12-19）
+
+按已批准设计文档第四节 P1 清单实施：消息卡两行化 + 悬停摘要 + 快捷筛选 chip、中栏状态机唯一主按钮、右栏三 Tab（v-show 保持 teleport 目标）、通知/显示设置 popover、演示条 28px 压缩、KPI 副注进 tooltip。交付物字节变化，按 LF 规范化重算 SHA-256 并重绑定本证据；功能断言与阈值未改动。
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| node --test（time/prefs/filter/desktop/provider 5 文件） | 0 | 56/56 通过 |
+| npm run build | 0 | 构建成功 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 304 用例 0 失败（2 跳过为 MySQL 环境门） |
+| 隔离演示环境实机截图（demo_serve + headless Chromium） | 0 | 暗/亮双主题、弹出层、Tab 默认时间线，0 控制台报错 |

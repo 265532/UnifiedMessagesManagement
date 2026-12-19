@@ -203,6 +203,12 @@
 8. 待办卡片的 `message_type` 英文值（text 等）映射为中文；`occurred_at` 统一走新增 `web/src/ui/time.js` 的 `formatTime`（今天 HH:mm / 昨天 HH:mm / MM-DD HH:mm），完整 ISO 放 `title` 与元数据详情。
 9. P0 回归方式：`node --test`（现有纯逻辑单测）+ `vite build`；不改任何 store / api / 契约代码。
 10. **测试断言随批准文案更新**：`tests/test_web_state.py::test_empty_and_loading_states_declared` 原断言工程标注「空态」，更新为净化后的用户文案「暂无待处理消息」；用例意图（空态/加载态必须声明）不变，未删除用例、未降低阈值。ENH-01/PROD-05/PROD-06 证据 JSON 哈希按 LF 规范化重绑定（12/4/8 键），三份测试报告登记「UI 降噪 P0 重验登记」。
+11. **P1 快捷筛选 chip**（2026-12-19 P1 落地）：chip 是 `statusFilter` 之上的本地分组 overlay（未处理=stored+displayed / 待回执=replied / 异常=send_failed+dead+parse_failed），与原型基线交互一致；基础筛选仍复用 `filterMessages`，不新增筛选引擎；点状态下拉清除 chip，归档数并入「归档」seg 角标。
+12. **P1 唯一主按钮映射**：可回复/回复中→「发送回复」（回复中禁用并显示「等待平台确认…」）；replied→「确认已送达」；send_failed→「重试」；「标记已处理」降为 ghost。终态（confirmed/dead/ignored 等）无可执行动作，不设 primary——验收口径为「可执行状态下 primary 恰好 1 个，终态 0 个」。
+13. **P1 右栏 Tab 化**：时间线（默认）/ AI 摘要 / 详情三 Tab，用 `v-show` 保持 `#context-ai` teleport 目标常驻；通知设置移入顶栏铃铛 popover，主题/密度/动效合并为「显示设置」popover（互斥打开、外部点击与 Escape 关闭）；「实时通道」卡删除，cursor 与补拉说明收进连接胶囊 tooltip。
+14. **P1 演示条**：采用文档允许的单行 28px 浅色条变体，「合成事件 · MockTransport · 不连接真实平台」解释移入 demo-tag tooltip；平台标识沿用决策 1 的中性字标（原型基线），不采用 4.1 表中的彩色圆点。
+15. **P1 步骤条**：当前步 accent、已完成 ink-3 + 对勾、未到达 opacity .55（4.2 口径）；模板只显示短标签「已收到 / 处理中 / 已完成」，点击填充完整句子，TEMPLATES 数据不动。
+16. **P1 统计页**：KPI 公式副注（已确认 / 总数 等）移入卡片 title tooltip，KPI 只留标签 + 28px 数字。
 
 ## 八、参考
 

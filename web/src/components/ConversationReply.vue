@@ -16,7 +16,6 @@ const currentStatus = computed(() => (props.message && props.message.status) || 
 const canProcess = computed(() => ["stored", "displayed"].includes(currentStatus.value));
 const canReply = computed(() => ["stored", "displayed", "processed"].includes(currentStatus.value));
 const isFailure = computed(() => phase.value === "send_failed" || currentStatus.value === "send_failed");
-const canConfirm = computed(() => currentStatus.value === "replied");
 const senderInitial = computed(() => ((props.message && props.message.sender_name) || "?").slice(0, 1));
 const conversationTitle = computed(() => (props.message && props.message.conversation && props.message.conversation.title) || "会话");
 const platformName = computed(() => (props.message && props.message.platform === "feishu" ? "飞书" : "钉钉"));
@@ -36,6 +35,10 @@ const TEMPLATES = [
   "已定位问题，正在处理，预计 10 分钟内反馈。",
   "已处理完成，请确认，谢谢。",
 ];
+// P1：模板只显示短标签，点击填充完整句子（TEMPLATES 数据不动）。
+const TEMPLATE_LABELS = ["已收到", "处理中", "已完成"];
+// P1：状态机驱动唯一主按钮——可回复/回复中时主按钮是发送回复，其余状态降为 ghost。
+const submitPrimary = computed(() => canReply.value || phase.value === "replying");
 function useTemplate(value) { text.value = value; }
 function clearDraft() { text.value = ""; error.value = ""; }
 
@@ -98,7 +101,7 @@ async function confirmReceipt() {
   <div v-if="!message" class="card empty-state">
     <UiIcon name="inbox" :size="28" />
     <h2>选择一个会话开始处理</h2>
-    <p class="muted">在左侧消息流点选任意消息后，回复、回执确认与状态回流都会在此栏展开；消息流与上下文栏保持常驻。</p>
+    <p class="muted">点选左侧消息后，在此回复、确认回执并查看状态回流。</p>
   </div>
   <template v-else>
     <section class="card conv-card">
@@ -109,7 +112,7 @@ async function confirmReceipt() {
           <p class="muted">{{ conversationTitle }} · {{ platformName }} · #{{ message.message_id }}</p>
         </div>
         <span class="grow"></span>
-        <span class="tag" :class="message.status">{{ STATUS_LABELS[currentStatus] || currentStatus }}</span>
+        <span class="tag" :class="message.status" :title="message.status === 'replied' ? '已回复不等于平台已确认，以回执为准' : undefined">{{ STATUS_LABELS[currentStatus] || currentStatus }}</span>
       </header>
 
       <div class="conv-original">
@@ -125,11 +128,9 @@ async function confirmReceipt() {
       </ol>
 
       <div class="conv-actions">
-        <button v-if="canProcess" type="button" class="primary" :disabled="phase === 'replying'" @click="markProcessed">
+        <button v-if="canProcess" type="button" class="ghost" :disabled="phase === 'replying'" @click="markProcessed">
           <UiIcon name="check" :size="14" />标记已处理
         </button>
-        <span v-if="!canProcess && canReply" class="muted">消息已处理，可直接回复。</span>
-        <span v-if="canConfirm" class="muted">平台已送达后确认回执，消息进入「已确认」。</span>
       </div>
     </section>
 
@@ -139,12 +140,12 @@ async function confirmReceipt() {
         <span class="muted">{{ text.length }} 字</span>
       </div>
       <div class="tpl-row" aria-label="回复模板">
-        <button v-for="(tpl, index) in TEMPLATES" :key="index" type="button" class="tpl-chip" @click="useTemplate(tpl)">{{ tpl }}</button>
+        <button v-for="(tpl, index) in TEMPLATES" :key="index" type="button" class="tpl-chip" :title="tpl" @click="useTemplate(tpl)">{{ TEMPLATE_LABELS[index] }}</button>
       </div>
       <textarea v-model="text" placeholder="输入回复内容…" aria-label="回复内容"></textarea>
       <div class="composer-foot">
-        <button type="button" class="primary" :disabled="phase === 'replying' || !text.trim() || !canReply" @click="submit">
-          <UiIcon name="send" :size="14" />发送回复
+        <button type="button" :class="submitPrimary ? 'primary' : 'ghost'" :disabled="phase === 'replying' || !text.trim() || !canReply" @click="submit">
+          <UiIcon :name="phase === 'replying' ? 'clock' : 'send'" :size="14" />{{ phase === 'replying' ? '等待平台确认…' : '发送回复' }}
         </button>
         <button type="button" class="ghost" @click="clearDraft">清空草稿</button>
         <span class="grow"></span>
@@ -152,12 +153,11 @@ async function confirmReceipt() {
       <p v-if="phase === 'replying'" class="banner warn">回复已提交，等待平台送达确认。</p>
       <p v-if="isFailure" class="banner error">
         发送失败：{{ error || "平台发送未成功，可在异常与恢复中重试" }}
-        <button type="button" @click="retry">重试</button>
+        <button type="button" class="primary" @click="retry">重试</button>
       </p>
       <p v-if="currentStatus === 'dead'" class="banner error">自动重试已耗尽，已转人工处理。</p>
       <div v-if="currentStatus === 'replied'" class="receipt-action">
-        <button type="button" class="primary" @click="confirmReceipt"><UiIcon name="check" :size="14" />确认已送达</button>
-        <span class="muted">确认平台已送达后，消息进入「已确认」。</span>
+        <button type="button" class="primary" title="确认平台已送达后，消息进入「已确认」" @click="confirmReceipt"><UiIcon name="check" :size="14" />确认已送达</button>
       </div>
       <p v-if="error && !isFailure" class="banner error">{{ error }}</p>
     </section>
