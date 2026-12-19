@@ -3,6 +3,7 @@
 // 诚实语义：回复受理后保持 replying，最终状态由服务端 WS 回流，不乐观假报成功。
 import { computed, ref } from "vue";
 import { STATUS_LABELS } from "../store/state.js";
+import { formatTime, fullTime } from "../ui/time.js";
 import UiIcon from "./UiIcon.vue";
 
 const props = defineProps({ message: Object, client: Object });
@@ -112,7 +113,7 @@ async function confirmReceipt() {
       </header>
 
       <div class="conv-original">
-        <p class="conv-label">原消息 <span class="mono muted">v{{ message.version }} · {{ message.occurred_at }}</span></p>
+        <p class="conv-label">原消息 <span class="muted" :title="fullTime(message.occurred_at)">{{ formatTime(message.occurred_at) }}</span></p>
         <p class="conv-text">{{ message.content_text }}</p>
       </div>
 
@@ -128,7 +129,7 @@ async function confirmReceipt() {
           <UiIcon name="check" :size="14" />标记已处理
         </button>
         <span v-if="!canProcess && canReply" class="muted">消息已处理，可直接回复。</span>
-        <span v-if="canConfirm" class="muted">平台已送达后确认回执，状态由服务端推进为 confirmed。</span>
+        <span v-if="canConfirm" class="muted">平台已送达后确认回执，消息进入「已确认」。</span>
       </div>
     </section>
 
@@ -140,25 +141,23 @@ async function confirmReceipt() {
       <div class="tpl-row" aria-label="回复模板">
         <button v-for="(tpl, index) in TEMPLATES" :key="index" type="button" class="tpl-chip" @click="useTemplate(tpl)">{{ tpl }}</button>
       </div>
-      <textarea v-model="text" placeholder="输入回复内容，发送后进入「回复中」，最终状态由服务端推送回流…" aria-label="回复内容"></textarea>
+      <textarea v-model="text" placeholder="输入回复内容…" aria-label="回复内容"></textarea>
       <div class="composer-foot">
         <button type="button" class="primary" :disabled="phase === 'replying' || !text.trim() || !canReply" @click="submit">
           <UiIcon name="send" :size="14" />发送回复
         </button>
         <button type="button" class="ghost" @click="clearDraft">清空草稿</button>
         <span class="grow"></span>
-        <span v-if="requestId" class="mono muted">幂等键 {{ requestId }}</span>
-        <span v-else class="muted">发送时生成幂等键，避免重复提交</span>
       </div>
-      <p v-if="phase === 'replying'" class="banner warn">回复已受理（replying），等待平台发送结果，不代表已送达。</p>
+      <p v-if="phase === 'replying'" class="banner warn">回复已提交，等待平台送达确认。</p>
       <p v-if="isFailure" class="banner error">
-        发送失败（send_failed）：{{ error || "平台发送未成功，可在异常与恢复中重试" }}
-        <button type="button" @click="retry">重试 retry</button>
+        发送失败：{{ error || "平台发送未成功，可在异常与恢复中重试" }}
+        <button type="button" @click="retry">重试</button>
       </p>
-      <p v-if="currentStatus === 'dead'" class="banner error">重试耗尽，已转人工处理（dead）。</p>
+      <p v-if="currentStatus === 'dead'" class="banner error">自动重试已耗尽，已转人工处理。</p>
       <div v-if="currentStatus === 'replied'" class="receipt-action">
-        <button type="button" class="primary" @click="confirmReceipt"><UiIcon name="check" :size="14" />确认回执 confirm</button>
-        <span class="muted">平台已送达时点击确认，状态由服务端推进为 confirmed（重复确认幂等）。</span>
+        <button type="button" class="primary" @click="confirmReceipt"><UiIcon name="check" :size="14" />确认已送达</button>
+        <span class="muted">确认平台已送达后，消息进入「已确认」。</span>
       </div>
       <p v-if="error && !isFailure" class="banner error">{{ error }}</p>
     </section>

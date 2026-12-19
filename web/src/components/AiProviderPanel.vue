@@ -74,7 +74,7 @@ onMounted(load);
     <p v-if="error" class="banner error">{{ error }}</p>
     <p v-if="!registry" class="muted">注册表加载中…</p>
     <template v-else>
-      <p class="muted">当前激活：{{ currentLabel }}（切换运行时生效，无需重部署）</p>
+      <p class="muted">当前激活：{{ currentLabel }}</p>
       <div class="row">
         <select v-model="selected" aria-label="选择模型">
           <option v-for="option in options" :key="option.value" :value="option.value">
@@ -98,7 +98,7 @@ onMounted(load);
         </p>
         <p>{{ summary.summary }}</p>
         <button type="button" class="link" @click="emit('select', summary.message_id)">
-          回溯原文 message_id={{ summary.message_id }}
+          查看原文 #{{ summary.message_id }}
         </button>
       </div>
       <p class="muted">

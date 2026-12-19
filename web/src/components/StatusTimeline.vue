@@ -2,6 +2,7 @@
 // 状态回流时间线 + 11 态状态机示意图（showGraph 仅用于“状态回流”整页视图）。
 import { computed } from "vue";
 import { STATUS_LABELS } from "../store/state.js";
+import { formatTime, fullTime } from "../ui/time.js";
 import UiIcon from "./UiIcon.vue";
 
 const props = defineProps({ message: Object, showGraph: Boolean });
@@ -29,7 +30,7 @@ const visited = computed(() => {
         <div class="sm-flow">
           <template v-for="(node, index) in MAIN_FLOW" :key="node">
             <span class="sm-node" :class="{ visited: visited.has(node), current: message && message.status === node }">
-              <strong>{{ STATUS_LABELS[node] || node }}</strong><small>{{ node }}</small>
+              <strong :title="node">{{ STATUS_LABELS[node] || node }}</strong>
             </span>
             <span v-if="index < MAIN_FLOW.length - 1" class="sm-edge">→</span>
           </template>
@@ -37,17 +38,17 @@ const visited = computed(() => {
         <div class="sm-branch">
           <span class="muted">异常分支：</span>
           <span v-for="node in EXCEPTIONS" :key="node" class="sm-node sm-ex" :class="{ visited: visited.has(node) }">
-            <strong>{{ STATUS_LABELS[node] || node }}</strong><small>{{ node }}</small>
+            <strong :title="node">{{ STATUS_LABELS[node] || node }}</strong>
           </span>
         </div>
       </div>
       <h3 class="sm-sub">完整流转记录</h3>
     </template>
 
-    <p v-if="!message" class="muted">请先选择一条消息（空态）</p>
+    <p v-if="!message" class="muted">请先选择一条消息</p>
     <template v-else>
       <p class="muted">消息 #{{ message.message_id }} · 当前 {{ STATUS_LABELS[message.status] || message.status }}</p>
-      <p v-if="history.length === 0" class="muted">尚无状态流转记录（空态）</p>
+      <p v-if="history.length === 0" class="muted">尚无状态流转记录</p>
       <ol v-else class="timeline-list">
         <li v-for="(row, index) in history" :key="index">
           <span class="tl-dot" :class="row.to_status"></span>
@@ -57,11 +58,10 @@ const visited = computed(() => {
               <span class="muted">{{ STATUS_LABELS[row.from_status] || row.from_status || "—" }} → {{ STATUS_LABELS[row.to_status] || row.to_status }}</span>
             </p>
             <p class="muted tl-reason">{{ row.reason || "" }}</p>
-            <p class="mono muted">{{ row.occurred_at }}</p>
+            <p class="mono muted" :title="fullTime(row.occurred_at)">{{ formatTime(row.occurred_at) }}</p>
           </div>
         </li>
       </ol>
-      <p v-if="!showGraph" class="muted">失败节点以 send_failed / dead 标记，回执确认以 confirmed 为准。</p>
     </template>
   </section>
 </template>

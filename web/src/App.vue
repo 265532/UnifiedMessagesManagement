@@ -18,6 +18,9 @@ import { createInitialState, reduce, CONNECTION_LABELS, STATUS_LABELS } from "./
 import { NOTIFY_LABELS, loadPrefs as loadNotifyPrefs, savePrefs as saveNotifyPrefs, notifyFromEvent, updateBadge, requestNotificationPermission } from "./notify/desktop.js";
 import { loadPrefs, savePrefs, applyPrefs, nextTheme, DENSITIES } from "./ui/prefs.js";
 
+// 密度选项显示中文；存储值仍为 prefs.js 的英文枚举，不改逻辑层。
+const DENSITY_LABELS = { compact: "紧凑", standard: "标准", comfortable: "宽松" };
+
 const state = reactive(createInitialState());
 const client = createClient({ onUnauthorized: () => Object.assign(state, reduce(state, { type: "auth.unauthorized" })) });
 let stream = null;
@@ -229,7 +232,7 @@ onUnmounted(() => {
       <button class="icon-btn rail-toggle" type="button" @click="railOpen = !railOpen" aria-label="切换导航"><UiIcon name="menu" /></button>
       <div class="brand">
         <span class="brand-mark"><UiIcon name="inbox" :size="18" /></span>
-        <span class="brand-text"><strong>统一消息管理</strong><small>DUTY CONSOLE · 值班台</small></span>
+        <span class="brand-text"><strong>统一消息管理</strong></span>
       </div>
       <button class="palette-trigger" type="button" @click="paletteOpen = true" aria-label="打开命令面板">
         <UiIcon name="search" :size="15" /><span>搜索消息、跳转视图、执行动作…</span><kbd>Ctrl K</kbd>
@@ -261,9 +264,6 @@ onUnmounted(() => {
           <span class="nav-label"><UiIcon :name="view.icon" :size="15" />{{ view.label }}</span>
           <span class="n">{{ counts[view.key] || 0 }}</span>
         </button>
-        <div class="rail-foot">
-          <p class="rail-note">状态以服务端为准<br />{{ STATUS_LABELS.replying }} ≠ 已送达</p>
-        </div>
       </nav>
 
       <template v-if="consoleMode">
@@ -272,7 +272,7 @@ onUnmounted(() => {
           <span class="tb-sep"></span>
           <label class="tb-field"><span class="muted">密度</span>
             <select :value="prefs.density" @change="changeDensity" aria-label="界面密度">
-              <option v-for="option in DENSITIES" :key="option" :value="option">{{ option }}</option>
+              <option v-for="option in DENSITIES" :key="option" :value="option">{{ DENSITY_LABELS[option] }}</option>
             </select>
           </label>
           <button class="tb-btn" type="button" :aria-pressed="prefs.motion" @click="toggleMotion">动效 {{ prefs.motion ? '开' : '关' }}</button>
@@ -285,7 +285,7 @@ onUnmounted(() => {
             <MessageWorkbench :messages="state.messages" :loading="state.loading" :client="client" :selected-id="state.selectedId" @select="selectMessage" />
           </section>
           <section class="pane-conversation">
-            <div class="pane-h"><h2>会话处理与回复</h2><span class="grow"></span><span class="cnt">状态以服务端为准</span></div>
+            <div class="pane-h"><h2>会话处理与回复</h2></div>
             <ConversationReply :message="selected" :client="client" @refresh="refresh" />
           </section>
           <aside class="pane-context" :class="{ on: ctxOpen }">
@@ -313,14 +313,13 @@ onUnmounted(() => {
             <div class="card">
               <h3>实时通道</h3>
               <p class="muted">{{ CONNECTION_LABELS[state.connection] }} · 游标 #{{ state.cursor }}</p>
-              <p class="muted">断线按 cursor 补拉，去重后入库；主题与密度偏好仅存本地。</p>
             </div>
           </aside>
         </div>
       </template>
       <section v-else class="view-page">
         <header class="view-head">
-          <div><p class="eyebrow">DUTY CONSOLE</p><h2>{{ viewTitle }}</h2></div>
+          <div><h2>{{ viewTitle }}</h2></div>
         </header>
         <TodoCenter v-if="state.activeView === 'todos'" :todos="state.todos" />
         <StatsPanel v-else-if="state.activeView === 'stats'" :client="client" />

@@ -1,7 +1,10 @@
 <script setup>
 // 待办中心：由消息派生的跟进事项；状态以服务端为准，前端只做本地筛选展示。
 import { computed, ref } from "vue";
+import { formatTime, fullTime } from "../ui/time.js";
 import UiIcon from "./UiIcon.vue";
+
+const TYPE_LABELS = { text: "文本", image: "图片", file: "文件", post: "富文本" };
 
 const props = defineProps({ todos: { type: Array, default: () => [] } });
 const filter = ref("all");
@@ -30,7 +33,7 @@ function platformName(platform) { return platform === "feishu" ? "飞书" : plat
       <p class="muted">由消息派生的跟进事项，完成状态以服务端为准</p>
     </div>
     <p v-if="shown.length === 0" class="card empty-state">
-      <UiIcon name="todo" :size="26" /><span class="muted">暂无待办（空态）</span>
+      <UiIcon name="todo" :size="26" /><span class="muted">暂无待办</span>
     </p>
     <div v-else class="todo-grid">
       <article v-for="todo in shown" :key="todo.message_id || todo.title" class="card todo-card" :class="'st-' + todo.status">
@@ -42,11 +45,10 @@ function platformName(platform) { return platform === "feishu" ? "飞书" : plat
         </header>
         <h3>{{ todo.title }}</h3>
         <footer class="muted">
-          <span>{{ todo.message_type || "text" }}</span>
-          <span>{{ todo.occurred_at }}</span>
+          <span>{{ TYPE_LABELS[todo.message_type] || "消息" }}</span>
+          <span :title="fullTime(todo.occurred_at)">{{ formatTime(todo.occurred_at) }}</span>
         </footer>
       </article>
     </div>
-    <p class="muted todo-note">待办结果以服务端为准，前端不自行判定完成。</p>
   </section>
 </template>

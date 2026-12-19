@@ -4,6 +4,7 @@
 import { computed, onMounted, ref } from "vue";
 import { STATUS_LABELS } from "../store/state.js";
 import { ARCHIVE_STATUSES, filterMessages, isArchived } from "../archive/filter.js";
+import { formatTime, fullTime } from "../ui/time.js";
 import AiProviderPanel from "./AiProviderPanel.vue";
 import UiIcon from "./UiIcon.vue";
 
@@ -68,12 +69,6 @@ function resetFilters() {
   from.value = "";
   to.value = "";
 }
-function shortTime(raw) {
-  if (!raw) return "";
-  const date = new Date(raw);
-  if (Number.isNaN(date.getTime())) return String(raw).slice(0, 16);
-  return date.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
-}
 function platformName(platform) { return platform === "feishu" ? "飞书" : platform === "dingtalk" ? "钉钉" : platform; }
 </script>
 
@@ -115,13 +110,13 @@ function platformName(platform) { return platform === "feishu" ? "飞书" : plat
     <span>待回执 <b>{{ metrics.pendingReceipt }}</b></span>
     <span>异常 <b>{{ metrics.failures }}</b></span>
     <span>归档 <b>{{ metrics.archived }}</b></span>
-    <span class="muted">{{ view === "archive" ? "归档：confirmed / dead" : "活跃消息" }}</span>
+    <span class="muted">{{ view === "archive" ? "归档：已确认 / 已转人工" : "活跃消息" }}</span>
   </div>
 
   <p v-if="loading" class="muted loading-line">正在加载…</p>
   <div v-else-if="filtered.length === 0" class="empty-state">
     <UiIcon name="inbox" :size="28" />
-    <p class="muted">{{ view === "archive" ? "该时间范围内没有归档消息（空态）" : "当前没有活跃消息（空态）" }}</p>
+    <p class="muted">{{ view === "archive" ? "该时间范围内没有归档消息" : "暂无待处理消息" }}</p>
     <p class="muted small">尝试调整搜索或筛选条件</p>
   </div>
   <ul v-else class="msg-list">
@@ -134,7 +129,7 @@ function platformName(platform) { return platform === "feishu" ? "飞书" : plat
       <div class="msg-top">
         <span class="plat-tag" :class="item.platform">{{ platformName(item.platform) }}</span>
         <strong class="msg-sender">{{ item.sender_name || "未知发送人" }}</strong>
-        <span class="msg-time">{{ shortTime(item.occurred_at) }}</span>
+        <span class="msg-time" :title="fullTime(item.occurred_at)">{{ formatTime(item.occurred_at) }}</span>
       </div>
       <p class="msg-text">{{ item.content_text }}</p>
       <div class="msg-foot">

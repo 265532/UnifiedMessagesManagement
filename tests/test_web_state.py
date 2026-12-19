@@ -67,7 +67,9 @@ class WebStateTests(unittest.TestCase):
 
     def test_empty_and_loading_states_declared(self):
         workbench = (WEB / "components" / "MessageWorkbench.vue").read_text(encoding="utf-8")
-        self.assertIn("空态", workbench)
+        # UI 降噪 P0（docs/design/ui/ui-optimization-plan.md）：空态文案去掉"（空态）"工程标注，
+        # 断言改为净化后的用户文案；用例意图（空态/加载态必须声明）不变。
+        self.assertIn("暂无待处理消息", workbench)
         self.assertIn("loading", workbench)
 
 

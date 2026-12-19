@@ -29,7 +29,7 @@ const items = computed(() => {
         id: "message:" + message.message_id,
         kind: "message",
         title: message.content_text || "（无文本消息）",
-        hint: "消息 #" + message.message_id + " · " + (message.sender_name || "未知发送人") + " · " + message.platform,
+        hint: "消息 #" + message.message_id + " · " + (message.sender_name || "未知发送人") + " · " + (message.platform === "feishu" ? "飞书" : message.platform === "dingtalk" ? "钉钉" : message.platform),
         icon: "inbox",
         messageId: message.message_id,
       });
