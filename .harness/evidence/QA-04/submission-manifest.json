@@ -88,8 +88,8 @@
         },
         {
           "path": "docker-compose.yml",
-          "sha256": "d22b26432b4916287fe4623270b5fb7ce9a57c81a42325b347c8077a98893f51",
-          "bytes": 3762
+          "sha256": "cc30b743ec158eb40cd7ed59d7b1bbd8442774fe2c70effcb374550cd88b9157",
+          "bytes": 4475
         },
         {
           "path": "web/package.json",
@@ -137,6 +137,7 @@
     "not_hashed 列出的文件属于提交包或验证证据，但未登记哈希：验证器按原始字节计算，而这些文本文件的换行符会随检出平台变化。",
     "未登记哈希的文件包括运行说明、QA-03 走查报告，以及 IM-03 / IM-04 的真机运行证据；它们仍受 Harness 自身的证据哈希约束。",
     "本清单只说明仓库内文件的存在与字节一致性，不证明远端仓库已包含这些文件。",
-    "2026-12-19 MySQL 运行时切换（ADR-0006）：刷新 source/validation 绑定的 src/runtime/serve.py、docker-compose.yml 与 .harness/evidence/DP-01/build-health.json 三项 SHA-256；提交包文档字节与 remote 签署未改。"
+    "2026-12-19 MySQL 运行时切换（ADR-0006）：刷新 source/validation 绑定的 src/runtime/serve.py、docker-compose.yml 与 .harness/evidence/DP-01/build-health.json 三项 SHA-256；提交包文档字节与 remote 签署未改。",
+    "2026-12-19 PROD-07 可信闭环收口（ADR-0007）：刷新 docker-compose.yml 的 SHA-256（文件内容随 PROD-07 实现与级联重验变化，按实际字节重新绑定）；提交包文档字节与 remote 签署未改。"
   ]
 }

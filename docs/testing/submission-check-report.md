@@ -10,7 +10,7 @@
 | 命令 | 验证器：`python .harness/scripts/check_submission.py --min-items 4`；其余：`python .harness/scripts/harness.py doctor`、`python .harness/scripts/harness.py validate`、`python .harness/scripts/harness.py scan-secrets`、`python -m unittest discover -s tests -p "test_*.py"`、`python -m unittest discover -s .harness/scripts -p "test_*.py"` |
 | 退出码 | 验证器 **0**（PASS，8/8 项通过，签署后实测）；`doctor` 0；`validate` 0；`scan-secrets` 0；产品单测 0（215 项通过）；Harness 单测 0（33 项通过）；verify 时各命令退出码以归档 result.json 为准 |
 | 环境 | Windows-11-10.0.26300-SP0；Python 3.13.16（标准库）；验证器只读取本地文件和本地 git 历史 |
-| 证据路径 | `.harness/evidence/QA-04/submission-manifest.json`，SHA-256 `b67cafc99a68845626742fa20436dfc7b5ab8c3421c47eae65c08f68290eb934`（2026-12-19 MySQL 切换后刷新三项绑定哈希；历史签署版本见 git 历史） |
+| 证据路径 | `.harness/evidence/QA-04/submission-manifest.json`，SHA-256 `c1dd2f1a6c9e4c18ae670dbc805b63adf5253d118473eddda27ba8ca7df7b969`（2026-12-19 PROD-07 收口后刷新绑定哈希；历史签署版本见 git 历史） |
 | 四项 | 设计文档 5 个文件、可行性分析 1 个文件、验证证据 4 个文件、可运行源码入口 5 个文件，均已登记 SHA-256 且与实际文件一致；另有 4 个文件属于提交包或验证证据但未登记哈希（见第 5 节） |
 | 人工复核 | **已完成**。队长廖俊健 2026-12-09 在对话中明确声明验收通过；清单 `remote` 已登记评审提交 `51793802d5675debdf33bf0c0533c2f4d680a374`、`reviewed_by=廖俊健`、`reviewed_at=2026-12-09T21:51:43+08:00`；签署据其本人声明记录，AI 未代填复核结论 |
 

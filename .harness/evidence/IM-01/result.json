@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-01",
-  "verified_at": "2026-12-19T02:44:24.163706+00:00",
-  "git_head": "31d455b834c8b3d759c6770633d3f96690cc2c5e",
+  "verified_at": "2026-12-19T03:21:54.783761+00:00",
+  "git_head": "4ef415f8435ff642b3edc9a4553088a7c0933036",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -12,7 +12,7 @@
     },
     {
       "path": "docker-compose.yml",
-      "sha256": "d22b26432b4916287fe4623270b5fb7ce9a57c81a42325b347c8077a98893f51"
+      "sha256": "cc30b743ec158eb40cd7ed59d7b1bbd8442774fe2c70effcb374550cd88b9157"
     },
     {
       "path": ".env.example",
@@ -54,7 +54,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 12.711s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 13.536s\n\nOK"
     }
   ],
   "errors": []

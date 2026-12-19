@@ -47,8 +47,18 @@ IM-03 / IM-04 沿用既有真机收发证据，**不冒充重新真机收发**�
 QA-04 提交清单不重生成、`manifest.remote` 不重签。PROD-05 因组件挂载 AI 面板而重新绑定哈希，
 归档逻辑零改动、四个场景命中数与首轮一致。人工批准人据 Owner 本轮明确授权记录为「廖俊健」，AI 未代拟批准。
 
-证据 JSON SHA-256：20661033b875d37ee53f697534ce7c5f87dd11e63a7bd9cbd9e73ab9cbb1b04f
+证据 JSON SHA-256：d081e041986b8ad6cb611a04da2af308843ee2aa340798058ba77ecb6427b035
 
 2026-12-19 MySQL 运行时切换（ADR-0006）复绑：`src/runtime/ai/service.py` 的 `ai_calls` 建表与 `created_at` 改为 SQLite/MySQL 双后端同构（执行语义不变），`python -m unittest discover -s tests -p "test_ai_provider.py"` 25 项复跑通过、`node --test web/src/ai/provider.test.js` 14 项通过；仅重绑证据 JSON 中 service SHA-256 并追加边界说明，原 Mock 供应商场景与指标证据未改。人工批准人口径同 ADR-0006。
 
 验证器实跑：`python .harness/scripts/check_prod_ai_provider.py` 退出码 0，8/8 项通过。
+
+## UI 降噪 P0 重验登记（2026-12-19）
+
+依据已批准设计文档 docs/design/ui/ui-optimization-plan.md 实施 P0（令牌重映射 + 文案净化 + 时间格式化），交付物字节变化，按 LF 规范化重算 SHA-256 并重绑定本证据。功能断言与阈值未改动。
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| node --test（time/prefs/filter/desktop/provider 5 文件） | 0 | 56/56 通过 |
+| npm run build | 0 | 构建成功 |
+| python -m unittest discover -s tests -p "test_*.py" | 0 | 304 用例，0 失败（test_web_state 空态断言随批准文案更新为「暂无待处理消息」） |

@@ -13,8 +13,19 @@
 
 PROD-05 首轮实现只改 `web/src/components/MessageWorkbench.vue`、`web/src/archive/`、`web/src/styles.css` 与文档/证据，未触碰 IM-05 的文件证据清单。**2026-12-16 晚 PROD-06 按 ADR-0004 在同一组件挂载 AI 面板**，组件字节变化使本任务证据哈希漂移，已按治理归档失败记录并重新验证：归档判定、三类筛选与时间闭区间逻辑**零改动**，重算的四个场景命中数（活跃 3 / 归档 2 / 归档+平台 1 / 归档+关键词 1）与首轮完全一致，证据 JSON 已重新绑定当前字节。本次重验仍是离线单测，不是真机浏览器实测。
 
-证据 JSON SHA-256：dcfe4d6e78be482e21744c1cf2daafd2a86caf06faacb407f6e8a3f0f9b41809
+证据 JSON SHA-256：1331d3aecf6370756dbac3ea4f441c3d819aaf6aa110344293373c87e1d7672e
 
 验证器实跑：`python .harness/scripts/check_prod_archive_view.py` 退出码 0，8/8 项通过。
 
 2026-12-17 设计稿打磨复验：MessageWorkbench 外观与工具栏位置调整（工具栏 Teleport 至三栏之上），归档/活跃互斥、filterMessages 语义与 12 项离线单测未变；组件与证据 SHA-256 已重绑，检查器 8/8。
+
+
+## UI 降噪 P0 重验登记（2026-12-19）
+
+依据已批准设计文档 docs/design/ui/ui-optimization-plan.md 实施 P0（令牌重映射 + 文案净化 + 时间格式化），交付物字节变化，按 LF 规范化重算 SHA-256 并重绑定本证据。功能断言与阈值未改动。
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| node --test（time/prefs/filter/desktop/provider 5 文件） | 0 | 56/56 通过 |
+| npm run build | 0 | 构建成功 |
+| python -m unittest discover -s tests -p "test_*.py" | 0 | 304 用例，0 失败（test_web_state 空态断言随批准文案更新为「暂无待处理消息」） |

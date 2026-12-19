@@ -18,7 +18,7 @@
 | 证据 JSON | .harness/evidence/ENH-01/enh-ui.json |
 | 本报告 | docs/testing/enh01-ui-refactor-report.md |
 
-证据 JSON 自身 SHA-256：`7322a5a63cc0c98248a599a6e1116f1fe5a966039d1a3c8fac1702f41a2bdcec`
+证据 JSON 自身 SHA-256：`a9df0372c2bc321972058780bca0a28f07e6c4d9f9f7add6aff538a2d8783497`
 
 ## 2. 命令与退出码（全部实跑）
 
@@ -67,3 +67,14 @@
 - 改动：顶栏品牌/命令面板入口/连接药丸/图标按钮；新增 CommandPalette.vue 与 UiIcon.vue；MessageWorkbench 工具栏 Teleport 到三栏之上并支持排序/重置；消息卡片、会话步骤条与模板、时间线/11 态状态机图、待办/异常/统计整页、登录 hero、演示条。新增文件不新增依赖、不新增 API 路由。
 - 验证：`npm run build` 0（29 modules）、`npm run lint` 0、`node --test` 52/52；headless Chrome/CDP 1280×720 演示库演练：登录、注入 6 条演示消息、点选消息、待办/状态回流/异常与恢复/数据反馈、命令面板输入过滤、退出登录；`Runtime.exceptionThrown` 0、无横向溢出；`check_web` 8/8、`check_enh_ui` 8/8、`check_prod_archive_view` 8/8、`check_prod_ai_provider` 8/8、`check_prod_desktop_notify` 8/8、`check_cl01` 8/8。
 - 级联：改动 App.vue、styles.css、MessageWorkbench.vue、ConversationReply.vue、StatusTimeline.vue、TodoCenter.vue、FailureCenter.vue、StatsPanel.vue、DemoControls.vue、LoginView.vue；证据哈希更新后触发 IM-05/ENH-01/CL-01/PROD-05/PROD-06 及其依赖闭包重验（详见 progress.md 顶部）。
+
+
+## UI 降噪 P0 重验登记（2026-12-19）
+
+依据已批准设计文档 docs/design/ui/ui-optimization-plan.md 实施 P0（令牌重映射 + 文案净化 + 时间格式化），交付物字节变化，按 LF 规范化重算 SHA-256 并重绑定本证据。功能断言与阈值未改动。
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| node --test（time/prefs/filter/desktop/provider 5 文件） | 0 | 56/56 通过 |
+| npm run build | 0 | 构建成功 |
+| python -m unittest discover -s tests -p "test_*.py" | 0 | 304 用例，0 失败（test_web_state 空态断言随批准文案更新为「暂无待处理消息」） |

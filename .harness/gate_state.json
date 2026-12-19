@@ -4,15 +4,15 @@
   "gates": {
     "G2": {
       "record_path": ".harness/evidence/G2/result.json",
-      "record_sha256": "99dcb3a0b5c1fae516febe35ffeab1c2291dcb27658b93e391fbc36b2fdff1e0",
-      "passed": true,
-      "verified_at": "2026-11-23T01:08:22.979767+00:00"
+      "record_sha256": "e599cbf5ef117699409cf07b1f828347124a67415ec1544555aaf0ba96ab6978",
+      "passed": false,
+      "verified_at": "2026-12-19T03:30:31.066341+00:00"
     },
     "G1": {
       "record_path": ".harness/evidence/G1/result.json",
-      "record_sha256": "74af728c115c19fa0790c022d175cfc194771a26354cda79ed1cb07bd8c80a17",
-      "passed": true,
-      "verified_at": "2026-11-23T01:08:22.158035+00:00"
+      "record_sha256": "b826dade49c0d6f53f3b6ee9155c7d0ae33f76beb8ce86e0bcc0970628e4e1a4",
+      "passed": false,
+      "verified_at": "2026-12-19T03:30:30.046974+00:00"
     },
     "G0": {
       "record_path": ".harness/evidence/G0/result.json",
@@ -22,33 +22,33 @@
     },
     "G3": {
       "record_path": ".harness/evidence/G3/result.json",
-      "record_sha256": "7a9305314e0e6059bdb6efd8cdccc6cf1dfd86077d0fc7c2cd4c11ba8ceed8c4",
-      "passed": true,
-      "verified_at": "2026-12-19T02:54:00.996085+00:00"
+      "record_sha256": "8a0cc60ff362b7a866a1bf75f7be60e5807d2a36507cac81acad70ceaf721b50",
+      "passed": false,
+      "verified_at": "2026-12-19T03:30:58.274951+00:00"
     },
     "G4": {
       "record_path": ".harness/evidence/G4/result.json",
-      "record_sha256": "e554008c7e19fd553490095497168833566d4e56e5b3a9e90ca92f536b96b5f8",
+      "record_sha256": "d149353d765940016678ebaed44f9511d0c1cc48640ef7d7c6939a5c69a83d75",
       "passed": true,
-      "verified_at": "2026-12-19T02:50:36.040847+00:00"
+      "verified_at": "2026-12-19T04:01:46.085354+00:00"
     },
     "G5": {
       "record_path": ".harness/evidence/G5/result.json",
-      "record_sha256": "8479c95a9b81dec7ea2026e542c16523a66d1593d1fad140ac2eddd1b372df8b",
+      "record_sha256": "16b0d8528675cd5807ac61a0337254718fdb569986f4a9f9c6943a3e3ad9a167",
       "passed": true,
-      "verified_at": "2026-12-19T02:54:19.265783+00:00"
+      "verified_at": "2026-12-19T04:02:05.820384+00:00"
     },
     "G7": {
       "record_path": ".harness/evidence/G7/result.json",
-      "record_sha256": "8886c5322f886740c38899c321c00d410f4acc71c182f644c993b04c10c5b685",
+      "record_sha256": "ff1d2db7f1137ed9200709832d75f048f2b2f770671c141ed6b7b4b11ade79ff",
       "passed": true,
-      "verified_at": "2026-12-19T02:55:00.806409+00:00"
+      "verified_at": "2026-12-19T04:02:50.945759+00:00"
     },
     "G6": {
       "record_path": ".harness/evidence/G6/result.json",
-      "record_sha256": "6af10378d509372537ce741e6e167c4c914aca4d2f17ae65740f9510affb72a4",
+      "record_sha256": "3c264f7a9b44563759fd9bb023bae07aa86b03f78b380c5fc9368c2955274062",
       "passed": true,
-      "verified_at": "2026-12-19T02:54:39.595588+00:00"
+      "verified_at": "2026-12-19T04:02:28.073139+00:00"
     }
   }
 }

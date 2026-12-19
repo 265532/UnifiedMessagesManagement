@@ -1,9 +1,10 @@
 {
   "schema_version": 1,
   "gate": "G1",
-  "verified_at": "2026-11-23T01:08:22.158035+00:00",
-  "passed": true,
-  "human_approved_by": null,
+  "verified_at": "2026-12-19T03:30:30.046974+00:00",
+  "git_head": "4ef415f8435ff642b3edc9a4553088a7c0933036",
+  "passed": false,
+  "human_approved_by": "廖俊健",
   "required_features": [
     "RA-01",
     "RA-02",
@@ -11,5 +12,17 @@
     "RA-04"
   ],
   "commands": [],
-  "errors": []
+  "errors": [
+    "仓库结构校验失败: IM-05: 文件哈希已变化，需重新 verify: web/src/App.vue",
+    "仓库结构校验失败: ENH-01: 文件哈希已变化，需重新 verify: web/src/styles.css",
+    "仓库结构校验失败: ENH-01: 文件哈希已变化，需重新 verify: web/src/App.vue",
+    "仓库结构校验失败: ENH-01: 文件哈希已变化，需重新 verify: web/src/components/MessageWorkbench.vue",
+    "仓库结构校验失败: ENH-01: 文件哈希已变化，需重新 verify: web/src/components/ConversationReply.vue",
+    "仓库结构校验失败: ENH-01: 文件哈希已变化，需重新 verify: web/src/components/AiProviderPanel.vue",
+    "仓库结构校验失败: CL-01: 文件哈希已变化，需重新 verify: web/src/components/StatsPanel.vue",
+    "仓库结构校验失败: CL-01: 文件哈希已变化，需重新 verify: web/src/components/ConversationReply.vue",
+    "仓库结构校验失败: PROD-05: 文件哈希已变化，需重新 verify: web/src/components/MessageWorkbench.vue",
+    "仓库结构校验失败: PROD-06: 文件哈希已变化，需重新 verify: web/src/components/AiProviderPanel.vue",
+    "仓库结构校验失败: PROD-06: 文件哈希已变化，需重新 verify: web/src/components/MessageWorkbench.vue"
+  ]
 }

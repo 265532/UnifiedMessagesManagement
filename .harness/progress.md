@@ -3,7 +3,27 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-19：基础层补全批次立项 G8 / PROD-07~25）
+## 当前交接（2026-12-19：PROD-07 与 UI 降噪 P0 均已实现，待 owner 批准人工任务后统一收口提交）
+
+- **写本文时状态（11:47 实测）**：`status` **32/57**；`validate` **绿**；G0–G3、G7 闭，G8=1/19（PROD-07 已 verify 通过）；G4=3/4、G5=2/5、G6=1/4。数字为写时快照。
+- **两个会话的改动都在工作区、均未 commit**：
+  - 本会话（PROD-07 可信闭环收口，ADR-0007）：`src/runtime/repo.py`（send_attempts 计量 / 重试耗尽转 dead / /reply 可选 version 乐观锁 / outbox_backlog）、`src/runtime/app.py`（reply version 校验 / health 报告 worker_heartbeat、outbox_pending、send_failed、dead）、`src/runtime/worker.py` + 新增 `src/runtime/heartbeat.py`（每轮写心跳）、`docker-compose.yml`（worker 去整包 env_file、最小权限、心跳 healthcheck）、新增 `tests/test_prod07_reliability.py`（22 项全过；全量 304 项 OK）。`verify PROD-07` 通过；QA-04 提交清单 docker-compose.yml 哈希与报告清单哈希已按实际字节刷新。
+  - Qoder 会话（UI 降噪 P0，见其下方交接）：`web/src` 13 个文件 + `web/src/ui/time.js`/`time.test.js`；已重绑 ENH-01/PROD-05/PROD-06 证据并重验非人工链，validate 转绿。
+- **唯一阻塞**：人工批准任务 **QA-04 / DP-02 / CL-02 / CL-04** 待 owner 批准（AI 不得代填批准人）；其下游 IM-07 / DP-03 / CL-03 与门禁 G4/G5/G6 随之待闭。因 ENH-01/PROD-05/PROD-06/IM-05/CL-01 证据已绑定 Qoder 尚未提交的 web 新内容，**在 web 改动提交前无法干净提交 harness 状态**（否则检出后 validate 会因哈希不一致失败）。
+- **owner 已裁决**：等 Qoder 自行收尾提交；本会话不代提交其 web 改动、不绕过失败门禁、不代填批准人。11:47 追问「授权本会话沿用廖俊健收口 / 去 Qoder 会话批准」未获回复（owner 暂离）。
+- **唯一推荐下一动作**：owner 回来后二选一 —— ① 授权本会话沿用既有授权口径（廖俊健）verify QA-04/DP-02/CL-02/CL-04 → IM-07/DP-03/CL-03 → gate G4/G5/G6，再把 UI 改动与 PROD-07 分两笔精确提交；② 在 Qoder 会话批准其人工任务并由其提交 UI，本会话随后提交 PROD-07。收口后继续 **PROD-08 服务端搜索与分页**。
+- **红线遵守**：未 push；未触碰/未提交 Qoder 的 web/src；未改既有任务阈值与描述；未代填批准人。
+
+## 上一轮交接（2026-12-19：UI 降噪 P0 落地，非人工链重验完毕，人工门待 owner）
+
+- 完成：按已批准设计文档 `docs/design/ui/ui-optimization-plan.md`（2026-12-19 批准，原型基线 `optimized-console-prototype.html`）实施 P0：`styles.css` 令牌层全量重映射（单一青 accent、6 档字阶、暗色三层明度、发丝线、去渐变/光晕/彩色 KPI 条，类名与布局几何全保留）；新增 `web/src/ui/time.js`（今天/昨天/MM-DD HH:mm，完整 ISO 进 title）+ 4 项单测；10 个组件文案净化（删 eyebrow/副行/底注/工程词，retry/confirm/dead/幂等键/message_type/密度枚举中文化或收进 tooltip）。
+- 回归：node --test 56/56；npm run build 通过；unittest 304 用例 0 失败（14 跳过）；check_enh_ui/check_cl01/check_prod_archive_view/check_prod_ai_provider/check_web 功能项全过。唯一测试改动：test_web_state 空态断言随批准文案更新为「暂无待处理消息」（意图不变，见设计文档决策 10）。
+- 证据维护：ENH-01/PROD-05/PROD-06 证据 JSON 哈希按 LF 规范化重绑定（12/4/8 键），三份测试报告登记「UI 降噪 P0 重验登记」；两轮 verify 后 IM-05/IM-06/QA-03/DP-01/CL-01/ENH-01/PROD-05/PROD-06 全部重验通过，validate 绿，G7 自动重闭 6/6。
+- 当前 state：32/57；G0–G3、G7 闭；G4=3/4（QA-04 人工，改动前即待批）；G5=2/5、G6=1/4 —— 级联停在人工任务 DP-02/CL-02/CL-04（AI 不得代填批准人）。
+- 唯一推荐下一动作：owner 批准后依次 `verify DP-02 --human-approved-by <姓名>` → `verify CL-02 --human-approved-by <姓名>` → `verify DP-03` → `verify CL-03` → `verify CL-04 --human-approved-by <姓名>` → `gate G5`/`gate G6`（G4 的 QA-04 沿用既有待批口径）；随后按设计文档 P1 清单继续（消息卡两行化、状态机唯一主按钮、右栏 Tab 化）。
+- 边界：本轮全部改动未 commit（push 须另行批准）；P1/P2 未实施；登录页 facts 数字属 P2 保留未动；store/WS/契约零改动。
+
+## 上一轮交接（2026-12-19：基础层补全批次立项 G8 / PROD-07~25）
 
 - **写本文时状态**：`status` **38/57**（新增 19 项未通过），G0–G7 全闭不变，G8=0/19；`validate` 0。数字仅为写时快照。
 - **Owner 指示**：「按照功能补全与创新点建议 立项，先帮我补齐基础层」。

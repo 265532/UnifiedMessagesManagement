@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "ENH-01",
-  "verified_at": "2026-12-19T02:50:54.427050+00:00",
-  "git_head": "31d455b834c8b3d759c6770633d3f96690cc2c5e",
+  "verified_at": "2026-12-19T03:57:25.679749+00:00",
+  "git_head": "4ef415f8435ff642b3edc9a4553088a7c0933036",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -20,7 +20,7 @@
     },
     {
       "path": "web/src/styles.css",
-      "sha256": "54a1d909d94037a3848cece2aa8f236a50e1deb775f97f0edcb6f28e98d9ef91"
+      "sha256": "3e50e7a23fd3786bd685f5a60dd9c2d8d2fb5e2c964c2310970323e89478a476"
     },
     {
       "path": "web/src/ui/prefs.js",
@@ -32,19 +32,19 @@
     },
     {
       "path": "web/src/App.vue",
-      "sha256": "4b2873479802b59ed8c2e351f3c22f56b722f9fdab349711b283f6b812ae8d13"
+      "sha256": "fab509bffaef9bfa72e345092d3415e1ade9b133d688efcbe86fc00141731193"
     },
     {
       "path": "web/src/components/MessageWorkbench.vue",
-      "sha256": "e29caf8c2cd86898efb571255553a607fe31e09539fdcd24ae31bcca5151eeb2"
+      "sha256": "badfba8f15f24571132e473ffe929a55be9815825a9193d73bd100c2e13fde99"
     },
     {
       "path": "web/src/components/ConversationReply.vue",
-      "sha256": "8bb0393dd3f1512e702ef3cecbbb3f2bd3943e3a3efeedebe32c1cccccd343c6"
+      "sha256": "0a285e913b2b0aac901370d28b6a0f067c562790eae6c595aa78adebbede644e"
     },
     {
       "path": "web/src/components/AiProviderPanel.vue",
-      "sha256": "39f2ba03d8c547031870f752755dc16d117bab281b0ad1722727297349e3588b"
+      "sha256": "907dae6d4ae8f1955938bf45e713f68db1785ac9a38dab237c2b91ee04641ec5"
     },
     {
       "path": "web/src/api/client.js",
@@ -64,11 +64,11 @@
     },
     {
       "path": ".harness/evidence/ENH-01/enh-ui.json",
-      "sha256": "7322a5a63cc0c98248a599a6e1116f1fe5a966039d1a3c8fac1702f41a2bdcec"
+      "sha256": "a9df0372c2bc321972058780bca0a28f07e6c4d9f9f7add6aff538a2d8783497"
     },
     {
       "path": "docs/testing/enh01-ui-refactor-report.md",
-      "sha256": "1abfac752ee5b956b0a842c6017b46d21cd3177ebb0f66258dd9237f5608a49e"
+      "sha256": "c33dc90789472d805ea5302d019c86a7950e9247546850c14f056abbb2642627"
     }
   ],
   "commands": [
@@ -95,32 +95,32 @@
     {
       "command": "node --test web/src/ui/prefs.test.js",
       "exit_code": 0,
-      "output_tail": "y 非法值回落 standard\nok 4 - density 非法值回落 standard\n  ---\n  duration_ms: 0.0994\n  type: 'test'\n  ...\n# Subtest: motion 布尔开与关都保留\nok 5 - motion 布尔开与关都保留\n  ---\n  duration_ms: 0.208\n  type: 'test'\n  ...\n# Subtest: motion 非布尔回落 true\nok 6 - motion 非布尔回落 true\n  ---\n  duration_ms: 0.0883\n  type: 'test'\n  ...\n# Subtest: fallback 解析损坏 JSON 与 null 均回落默认\nok 7 - fallback 解析损坏 JSON 与 null 均回落默认\n  ---\n  duration_ms: 0.2213\n  type: 'test'\n  ...\n# Subtest: fallback 无 storage 时 loadPrefs 不抛错且回落默认\nok 8 - fallback 无 storage 时 loadPrefs 不抛错且回落默认\n  ---\n  duration_ms: 0.2093\n  type: 'test'\n  ...\n# Subtest: loadPrefs 从 storage 读取合法 theme\nok 9 - loadPrefs 从 storage 读取合法 theme\n  ---\n  duration_ms: 0.5229\n  type: 'test'\n  ...\n# Subtest: loadPrefs 遇损坏 storage 内容时 fallback\nok 10 - loadPrefs 遇损坏 storage 内容时 fallback\n  ---\n  duration_ms: 0.5397\n  type: 'test'\n  ...\n# Subtest: savePrefs 往返且只写规范化字段\nok 11 - savePrefs 往返且只写规范化字段\n  ---\n  duration_ms: 0.3918\n  type: 'test'\n  ...\n# Subtest: savePrefs 在 storage 抛错时静默降级且不阻断\nok 12 - savePrefs 在 storage 抛错时静默降级且不阻断\n  ---\n  duration_ms: 0.1889\n  type: 'test'\n  ...\n# Subtest: applyPrefs 写 data-theme / data-density / data-motion\nok 13 - applyPrefs 写 data-theme / data-density / data-motion\n  ---\n  duration_ms: 0.1343\n  type: 'test'\n  ...\n# Subtest: applyPrefs 无 root 不抛错且返回规范化偏好（无回归）\nok 14 - applyPrefs 无 root 不抛错且返回规范化偏好（无回归）\n  ---\n  duration_ms: 0.0958\n  type: 'test'\n  ...\n1..14\n# tests 14\n# suites 0\n# pass 14\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 193.5097"
+      "output_tail": "ty 非法值回落 standard\nok 4 - density 非法值回落 standard\n  ---\n  duration_ms: 0.0816\n  type: 'test'\n  ...\n# Subtest: motion 布尔开与关都保留\nok 5 - motion 布尔开与关都保留\n  ---\n  duration_ms: 0.1723\n  type: 'test'\n  ...\n# Subtest: motion 非布尔回落 true\nok 6 - motion 非布尔回落 true\n  ---\n  duration_ms: 0.0726\n  type: 'test'\n  ...\n# Subtest: fallback 解析损坏 JSON 与 null 均回落默认\nok 7 - fallback 解析损坏 JSON 与 null 均回落默认\n  ---\n  duration_ms: 0.176\n  type: 'test'\n  ...\n# Subtest: fallback 无 storage 时 loadPrefs 不抛错且回落默认\nok 8 - fallback 无 storage 时 loadPrefs 不抛错且回落默认\n  ---\n  duration_ms: 0.1168\n  type: 'test'\n  ...\n# Subtest: loadPrefs 从 storage 读取合法 theme\nok 9 - loadPrefs 从 storage 读取合法 theme\n  ---\n  duration_ms: 0.323\n  type: 'test'\n  ...\n# Subtest: loadPrefs 遇损坏 storage 内容时 fallback\nok 10 - loadPrefs 遇损坏 storage 内容时 fallback\n  ---\n  duration_ms: 0.3042\n  type: 'test'\n  ...\n# Subtest: savePrefs 往返且只写规范化字段\nok 11 - savePrefs 往返且只写规范化字段\n  ---\n  duration_ms: 0.2423\n  type: 'test'\n  ...\n# Subtest: savePrefs 在 storage 抛错时静默降级且不阻断\nok 12 - savePrefs 在 storage 抛错时静默降级且不阻断\n  ---\n  duration_ms: 0.1474\n  type: 'test'\n  ...\n# Subtest: applyPrefs 写 data-theme / data-density / data-motion\nok 13 - applyPrefs 写 data-theme / data-density / data-motion\n  ---\n  duration_ms: 0.1139\n  type: 'test'\n  ...\n# Subtest: applyPrefs 无 root 不抛错且返回规范化偏好（无回归）\nok 14 - applyPrefs 无 root 不抛错且返回规范化偏好（无回归）\n  ---\n  duration_ms: 0.0789\n  type: 'test'\n  ...\n1..14\n# tests 14\n# suites 0\n# pass 14\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 136.1989"
     },
     {
       "command": "node --test web/src/ai/provider.test.js",
       "exit_code": 0,
-      "output_tail": ".0404\n  type: 'test'\n  ...\n# Subtest: providers 缺省容错为空列表\nok 2 - providers 缺省容错为空列表\n  ---\n  duration_ms: 0.7872\n  type: 'test'\n  ...\n# Subtest: providers 的 key_present 映射为 ready\nok 3 - providers 的 key_present 映射为 ready\n  ---\n  duration_ms: 0.1818\n  type: 'test'\n  ...\n# Subtest: active 模型解析为可读标签\nok 4 - active 模型解析为可读标签\n  ---\n  duration_ms: 0.2445\n  type: 'test'\n  ...\n# Subtest: active 未知模型回退为原始 id\nok 5 - active 未知模型回退为原始 id\n  ---\n  duration_ms: 0.1243\n  type: 'test'\n  ...\n# Subtest: active 切换载荷默认场景为 summary\nok 6 - active 切换载荷默认场景为 summary\n  ---\n  duration_ms: 0.2226\n  type: 'test'\n  ...\n# Subtest: active 切换载荷保留显式场景\nok 7 - active 切换载荷保留显式场景\n  ---\n  duration_ms: 0.1745\n  type: 'test'\n  ...\n# Subtest: active 切换缺供应商时拒绝\nok 8 - active 切换缺供应商时拒绝\n  ---\n  duration_ms: 0.4038\n  type: 'test'\n  ...\n# Subtest: active 切换缺模型时拒绝\nok 9 - active 切换缺模型时拒绝\n  ---\n  duration_ms: 0.3681\n  type: 'test'\n  ...\n# Subtest: degraded 为真时标注规则式降级\nok 10 - degraded 为真时标注规则式降级\n  ---\n  duration_ms: 0.4573\n  type: 'test'\n  ...\n# Subtest: degraded 为假时标注 AI 摘要\nok 11 - degraded 为假时标注 AI 摘要\n  ---\n  duration_ms: 0.2355\n  type: 'test'\n  ...\n# Subtest: 四类降级原因均有可读文案\nok 12 - 四类降级原因均有可读文案\n  ---\n  duration_ms: 0.147\n  type: 'test'\n  ...\n# Subtest: 指标格式化为百分比与毫秒\nok 13 - 指标格式化为百分比与毫秒\n  ---\n  duration_ms: 0.2096\n  type: 'test'\n  ...\n# Subtest: 零调用时指标不产生 NaN\nok 14 - 零调用时指标不产生 NaN\n  ---\n  duration_ms: 0.1207\n  type: 'test'\n  ...\n1..14\n# tests 14\n# suites 0\n# pass 14\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 174.4401"
+      "output_tail": "5803\n  type: 'test'\n  ...\n# Subtest: providers 缺省容错为空列表\nok 2 - providers 缺省容错为空列表\n  ---\n  duration_ms: 0.5795\n  type: 'test'\n  ...\n# Subtest: providers 的 key_present 映射为 ready\nok 3 - providers 的 key_present 映射为 ready\n  ---\n  duration_ms: 0.1206\n  type: 'test'\n  ...\n# Subtest: active 模型解析为可读标签\nok 4 - active 模型解析为可读标签\n  ---\n  duration_ms: 0.1831\n  type: 'test'\n  ...\n# Subtest: active 未知模型回退为原始 id\nok 5 - active 未知模型回退为原始 id\n  ---\n  duration_ms: 0.1069\n  type: 'test'\n  ...\n# Subtest: active 切换载荷默认场景为 summary\nok 6 - active 切换载荷默认场景为 summary\n  ---\n  duration_ms: 0.1736\n  type: 'test'\n  ...\n# Subtest: active 切换载荷保留显式场景\nok 7 - active 切换载荷保留显式场景\n  ---\n  duration_ms: 0.1413\n  type: 'test'\n  ...\n# Subtest: active 切换缺供应商时拒绝\nok 8 - active 切换缺供应商时拒绝\n  ---\n  duration_ms: 0.3439\n  type: 'test'\n  ...\n# Subtest: active 切换缺模型时拒绝\nok 9 - active 切换缺模型时拒绝\n  ---\n  duration_ms: 0.2989\n  type: 'test'\n  ...\n# Subtest: degraded 为真时标注规则式降级\nok 10 - degraded 为真时标注规则式降级\n  ---\n  duration_ms: 0.3394\n  type: 'test'\n  ...\n# Subtest: degraded 为假时标注 AI 摘要\nok 11 - degraded 为假时标注 AI 摘要\n  ---\n  duration_ms: 0.1419\n  type: 'test'\n  ...\n# Subtest: 四类降级原因均有可读文案\nok 12 - 四类降级原因均有可读文案\n  ---\n  duration_ms: 0.0903\n  type: 'test'\n  ...\n# Subtest: 指标格式化为百分比与毫秒\nok 13 - 指标格式化为百分比与毫秒\n  ---\n  duration_ms: 0.1393\n  type: 'test'\n  ...\n# Subtest: 零调用时指标不产生 NaN\nok 14 - 零调用时指标不产生 NaN\n  ---\n  duration_ms: 0.0928\n  type: 'test'\n  ...\n1..14\n# tests 14\n# suites 0\n# pass 14\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 134.5774"
     },
     {
       "command": "node --test web/src/archive/filter.test.js",
       "exit_code": 0,
-      "output_tail": " ARCHIVE_STATUSES 精确为 confirmed/dead\n  ---\n  duration_ms: 3.2043\n  type: 'test'\n  ...\n# Subtest: isArchived 只按 status 判定，异常态仍属活跃\nok 2 - isArchived 只按 status 判定，异常态仍属活跃\n  ---\n  duration_ms: 0.1599\n  type: 'test'\n  ...\n# Subtest: filterMessages 默认 \"active\" 视图只显示活跃消息\nok 3 - filterMessages 默认 \"active\" 视图只显示活跃消息\n  ---\n  duration_ms: 0.2694\n  type: 'test'\n  ...\n# Subtest: filterMessages \"archive\" 视图只显示 confirmed/dead\nok 4 - filterMessages \"archive\" 视图只显示 confirmed/dead\n  ---\n  duration_ms: 0.1527\n  type: 'test'\n  ...\n# Subtest: 活跃与归档互斥且并集覆盖全部消息\nok 5 - 活跃与归档互斥且并集覆盖全部消息\n  ---\n  duration_ms: 0.1791\n  type: 'test'\n  ...\n# Subtest: occurred_at 时间闭区间：单日边界命中\nok 6 - occurred_at 时间闭区间：单日边界命中\n  ---\n  duration_ms: 0.1613\n  type: 'test'\n  ...\n# Subtest: 时间范围跨天命中与空结果\nok 7 - 时间范围跨天命中与空结果\n  ---\n  duration_ms: 0.1464\n  type: 'test'\n  ...\n# Subtest: 时间边界只设一端与未知 occurred_at 排除\nok 8 - 时间边界只设一端与未知 occurred_at 排除\n  ---\n  duration_ms: 0.2709\n  type: 'test'\n  ...\n# Subtest: 关键词筛选复用 content_text\nok 9 - 关键词筛选复用 content_text\n  ---\n  duration_ms: 0.4506\n  type: 'test'\n  ...\n# Subtest: status/platform 与视图组合筛选\nok 10 - status/platform 与视图组合筛选\n  ---\n  duration_ms: 0.5364\n  type: 'test'\n  ...\n# Subtest: 非法 view 与空数组 / 缺字段容错\nok 11 - 非法 view 与空数组 / 缺字段容错\n  ---\n  duration_ms: 0.2328\n  type: 'test'\n  ...\n# Subtest: inTimeRange 闭区间语义独立可测\nok 12 - inTimeRange 闭区间语义独立可测\n  ---\n  duration_ms: 0.1033\n  type: 'test'\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 143.6903"
+      "output_tail": " - ARCHIVE_STATUSES 精确为 confirmed/dead\n  ---\n  duration_ms: 1.8601\n  type: 'test'\n  ...\n# Subtest: isArchived 只按 status 判定，异常态仍属活跃\nok 2 - isArchived 只按 status 判定，异常态仍属活跃\n  ---\n  duration_ms: 0.1678\n  type: 'test'\n  ...\n# Subtest: filterMessages 默认 \"active\" 视图只显示活跃消息\nok 3 - filterMessages 默认 \"active\" 视图只显示活跃消息\n  ---\n  duration_ms: 0.2268\n  type: 'test'\n  ...\n# Subtest: filterMessages \"archive\" 视图只显示 confirmed/dead\nok 4 - filterMessages \"archive\" 视图只显示 confirmed/dead\n  ---\n  duration_ms: 0.185\n  type: 'test'\n  ...\n# Subtest: 活跃与归档互斥且并集覆盖全部消息\nok 5 - 活跃与归档互斥且并集覆盖全部消息\n  ---\n  duration_ms: 0.229\n  type: 'test'\n  ...\n# Subtest: occurred_at 时间闭区间：单日边界命中\nok 6 - occurred_at 时间闭区间：单日边界命中\n  ---\n  duration_ms: 0.1763\n  type: 'test'\n  ...\n# Subtest: 时间范围跨天命中与空结果\nok 7 - 时间范围跨天命中与空结果\n  ---\n  duration_ms: 0.1462\n  type: 'test'\n  ...\n# Subtest: 时间边界只设一端与未知 occurred_at 排除\nok 8 - 时间边界只设一端与未知 occurred_at 排除\n  ---\n  duration_ms: 0.2347\n  type: 'test'\n  ...\n# Subtest: 关键词筛选复用 content_text\nok 9 - 关键词筛选复用 content_text\n  ---\n  duration_ms: 0.3936\n  type: 'test'\n  ...\n# Subtest: status/platform 与视图组合筛选\nok 10 - status/platform 与视图组合筛选\n  ---\n  duration_ms: 0.7182\n  type: 'test'\n  ...\n# Subtest: 非法 view 与空数组 / 缺字段容错\nok 11 - 非法 view 与空数组 / 缺字段容错\n  ---\n  duration_ms: 0.1914\n  type: 'test'\n  ...\n# Subtest: inTimeRange 闭区间语义独立可测\nok 12 - inTimeRange 闭区间语义独立可测\n  ---\n  duration_ms: 0.1072\n  type: 'test'\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 132.3027"
     },
     {
       "command": "node --test web/src/notify/desktop.test.js",
       "exit_code": 0,
-      "output_tail": "e.send_failed 触发失败提醒\nok 2 - notifyFromEvent: message.send_failed 触发失败提醒\n  ---\n  duration_ms: 0.1246\n  type: 'test'\n  ...\n# Subtest: notifyFromEvent: message.status_changed 触发待回执提醒\nok 3 - notifyFromEvent: message.status_changed 触发待回执提醒\n  ---\n  duration_ms: 0.1003\n  type: 'test'\n  ...\n# Subtest: prefs: 关闭某一类后不通知且不影响其他类\nok 4 - prefs: 关闭某一类后不通知且不影响其他类\n  ---\n  duration_ms: 0.3731\n  type: 'test'\n  ...\n# Subtest: denied: 权限拒绝优雅降级，不调用通知构造器\nok 5 - denied: 权限拒绝优雅降级，不调用通知构造器\n  ---\n  duration_ms: 0.1142\n  type: 'test'\n  ...\n# Subtest: default: 未在事件回调中主动申请权限，走降级\nok 6 - default: 未在事件回调中主动申请权限，走降级\n  ---\n  duration_ms: 0.1559\n  type: 'test'\n  ...\n# Subtest: permissionOf: 缺少浏览器 Notification API 时按 denied 处理\nok 7 - permissionOf: 缺少浏览器 Notification API 时按 denied 处理\n  ---\n  duration_ms: 0.1561\n  type: 'test'\n  ...\n# Subtest: badge: updateBadge 累加与清零\nok 8 - badge: updateBadge 累加与清零\n  ---\n  duration_ms: 0.1387\n  type: 'test'\n  ...\n# Subtest: badge: 权限降级时角标仍生效，markRead 清零\nok 9 - badge: 权限降级时角标仍生效，markRead 清零\n  ---\n  duration_ms: 0.3575\n  type: 'test'\n  ...\n# Subtest: prefs: setPref 只接受已知类型且强制布尔\nok 10 - prefs: setPref 只接受已知类型且强制布尔\n  ---\n  duration_ms: 0.3615\n  type: 'test'\n  ...\n# Subtest: prefs: localStorage 读写与非法值回退\nok 11 - prefs: localStorage 读写与非法值回退\n  ---\n  duration_ms: 0.5656\n  type: 'test'\n  ...\n# Subtest: 未知事件与契约事件映射一致\nok 12 - 未知事件与契约事件映射一致\n  ---\n  duration_ms: 0.0927\n  type: 'test'\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 164.7832"
+      "output_tail": "ge.send_failed 触发失败提醒\nok 2 - notifyFromEvent: message.send_failed 触发失败提醒\n  ---\n  duration_ms: 0.1097\n  type: 'test'\n  ...\n# Subtest: notifyFromEvent: message.status_changed 触发待回执提醒\nok 3 - notifyFromEvent: message.status_changed 触发待回执提醒\n  ---\n  duration_ms: 0.0976\n  type: 'test'\n  ...\n# Subtest: prefs: 关闭某一类后不通知且不影响其他类\nok 4 - prefs: 关闭某一类后不通知且不影响其他类\n  ---\n  duration_ms: 0.3785\n  type: 'test'\n  ...\n# Subtest: denied: 权限拒绝优雅降级，不调用通知构造器\nok 5 - denied: 权限拒绝优雅降级，不调用通知构造器\n  ---\n  duration_ms: 0.1161\n  type: 'test'\n  ...\n# Subtest: default: 未在事件回调中主动申请权限，走降级\nok 6 - default: 未在事件回调中主动申请权限，走降级\n  ---\n  duration_ms: 0.1558\n  type: 'test'\n  ...\n# Subtest: permissionOf: 缺少浏览器 Notification API 时按 denied 处理\nok 7 - permissionOf: 缺少浏览器 Notification API 时按 denied 处理\n  ---\n  duration_ms: 0.1441\n  type: 'test'\n  ...\n# Subtest: badge: updateBadge 累加与清零\nok 8 - badge: updateBadge 累加与清零\n  ---\n  duration_ms: 0.1302\n  type: 'test'\n  ...\n# Subtest: badge: 权限降级时角标仍生效，markRead 清零\nok 9 - badge: 权限降级时角标仍生效，markRead 清零\n  ---\n  duration_ms: 0.4072\n  type: 'test'\n  ...\n# Subtest: prefs: setPref 只接受已知类型且强制布尔\nok 10 - prefs: setPref 只接受已知类型且强制布尔\n  ---\n  duration_ms: 0.3076\n  type: 'test'\n  ...\n# Subtest: prefs: localStorage 读写与非法值回退\nok 11 - prefs: localStorage 读写与非法值回退\n  ---\n  duration_ms: 1.2676\n  type: 'test'\n  ...\n# Subtest: 未知事件与契约事件映射一致\nok 12 - 未知事件与契约事件映射一致\n  ---\n  duration_ms: 0.2338\n  type: 'test'\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 132.448"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................................ss.........................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 10:50:58,172 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp6qdloai2\\unified.sqlite3)\n2026-12-19 10:50:58,173 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 10:50:58,173 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 10:50:58,221 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpqqyv9s5x\\unified.sqlite3)\n2026-12-19 10:50:58,222 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 10:50:58,222 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 282 tests in 1.299s\n\nOK (skipped=2)"
+      "output_tail": "...........................ss...............................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 11:57:29,987 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpa1v61wao\\unified.sqlite3)\n2026-12-19 11:57:29,989 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 11:57:29,989 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 11:57:30,039 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmph5jbghot\\unified.sqlite3)\n2026-12-19 11:57:30,040 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 11:57:30,040 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 304 tests in 1.330s\n\nOK (skipped=2)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 12.784s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 12.124s\n\nOK"
     }
   ],
   "errors": []
