@@ -4718,6 +4718,682 @@
           }
         ]
       }
+    },
+    {
+      "id": "PROD-07",
+      "title": "可信闭环收口（dead 闭环 / reply 乐观锁 / worker 心跳 / env 最小权限）",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Must",
+      "due": "2026-12-21",
+      "human_required": false,
+      "depends_on": [],
+      "passes": false,
+      "dod": [
+        "运行时发送失败累计 send_attempts，达到 MAX_SEND_RETRIES=5 自动转 dead，dead 消息 /retry 返回 409",
+        "/reply 支持可选 version 乐观锁：过期 version 返回 409，省略时保持既有行为",
+        "worker 每轮写心跳，/api/v1/health 如实报告 worker 心跳状态与 outbox 积压、send_failed/dead 计数；无 worker 报告 absent 不谎称 ok",
+        "compose worker 移除整包 env_file，只注入数据库与平台只读查询所需变量，不再获得 MYSQL_ROOT_PASSWORD / 管理口令 / AI 密钥；worker 增加心跳 healthcheck",
+        "新增离线单测 tests/test_prod07_reliability.py ≥12 项，全量单测无回归"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "src/runtime/repo.py",
+            "contains": [
+              "send_attempts",
+              "MAX_SEND_RETRIES"
+            ]
+          },
+          {
+            "path": "src/runtime/worker.py",
+            "contains": [
+              "write_heartbeat"
+            ]
+          },
+          {
+            "path": "src/runtime/app.py",
+            "contains": [
+              "worker_heartbeat"
+            ]
+          },
+          {
+            "path": "docker-compose.yml",
+            "contains": [
+              "PROD-07"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod07_reliability -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-08",
+      "title": "服务端搜索与分页（含 cursor 补拉修复）",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Must",
+      "due": "2026-12-24",
+      "human_required": false,
+      "depends_on": [
+        "PROD-07"
+      ],
+      "passes": false,
+      "dod": [
+        "GET /api/v1/messages 的 cursor 真正传入存储层：补拉只返回状态历史 id 大于 cursor 的增量消息",
+        "支持 q 关键词（正文/发送人/会话）、date_from/date_to 日期范围、offset 分页，返回 total；活跃与归档均可搜",
+        "contracts/openapi.json 按 ADR-0007 登记新增查询参数；前端 client 提供 searchMessages 与分页接线",
+        "新增离线单测 tests/test_prod08_search.py ≥12 项，全量单测无回归"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "src/runtime/repo.py",
+            "contains": [
+              "date_from",
+              "offset"
+            ]
+          },
+          {
+            "path": "contracts/openapi.json",
+            "contains": [
+              "关键词搜索"
+            ]
+          },
+          {
+            "path": "web/src/api/client.js",
+            "contains": [
+              "searchMessages"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod08_search -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-09",
+      "title": "多用户与角色（admin / agent）",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Must",
+      "due": "2026-12-30",
+      "human_required": false,
+      "depends_on": [
+        "PROD-07"
+      ],
+      "passes": false,
+      "dod": [
+        "运行时 users 表与用户管理：新增/停用/改密，口令以 SHA-256 摘要存储，不回显明文",
+        "admin / agent 两角色：agent 不能改系统配置与用户管理，越权 API 返回 403",
+        "登录兼容既有 UM_ADMIN_* 环境变量引导账号；会话校验接入用户角色",
+        "新增离线单测 tests/test_prod09_users.py ≥12 项（含越权 403），全量单测无回归"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "src/runtime/users.py",
+            "contains": [
+              "role",
+              "agent"
+            ]
+          },
+          {
+            "path": "src/runtime/auth.py",
+            "contains": [
+              "users"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod09_users -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-10",
+      "title": "操作审计日志",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Must",
+      "due": "2027-01-02",
+      "human_required": false,
+      "depends_on": [
+        "PROD-09"
+      ],
+      "passes": false,
+      "dod": [
+        "追加式 audit_log：登录/回复/重试/确认/模型切换/用户与配置变更记录时间、操作者、动作、对象 id、结果",
+        "审计查询 API 仅 admin 可读，支持按动作/时间过滤；不记录消息正文之外的个人信息",
+        "新增离线单测 tests/test_prod10_audit.py ≥10 项，全量单测无回归"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "src/runtime/audit.py",
+            "contains": [
+              "audit_log"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod10_audit -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-11",
+      "title": "统一设置中心",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-FE",
+      "priority": "Must",
+      "due": "2027-01-08",
+      "human_required": false,
+      "depends_on": [
+        "PROD-09"
+      ],
+      "passes": false,
+      "dod": [
+        "设置中心分 Tab：平台接入状态（仅已配置/未配置）、AI 供应商、通知偏好、会话与数据保留、账号",
+        "敏感值永不回显；agent 角色只读",
+        "新增离线结构/逻辑单测 tests/test_prod11_settings.py ≥8 项，npm run build 通过"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "web/src/components/SettingsCenter.vue",
+            "contains": [
+              "设置中心"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod11_settings -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-12",
+      "title": "自定义回复模板库",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Must",
+      "due": "2026-12-26",
+      "human_required": false,
+      "depends_on": [
+        "PROD-07"
+      ],
+      "passes": false,
+      "dod": [
+        "运行时 reply_templates 表与 CRUD API：新增/编辑/停用/排序，替换前端硬编码 3 条",
+        "支持 {sender} / {message_id} 占位符；回复框下拉选用",
+        "新增离线单测 tests/test_prod12_templates.py ≥10 项，全量单测无回归"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "src/runtime/templates.py",
+            "contains": [
+              "reply_templates"
+            ]
+          },
+          {
+            "path": "web/src/api/client.js",
+            "contains": [
+              "listTemplates"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod12_templates -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-13",
+      "title": "待办增强（截止 / 提醒 / 备注 / 指派）",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Must",
+      "due": "2027-01-12",
+      "human_required": false,
+      "depends_on": [
+        "PROD-09"
+      ],
+      "passes": false,
+      "dod": [
+        "待办支持 due_at 截止时间、负责人、内部备注（不发往平台）、超期筛选",
+        "到期待办进入站内/桌面提醒事件源",
+        "新增离线单测 tests/test_prod13_todos.py ≥10 项，全量单测无回归"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "src/runtime/todo_ext.py",
+            "contains": [
+              "due_at"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod13_todos -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-14",
+      "title": "批量操作与多选",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-FE",
+      "priority": "Must",
+      "due": "2027-01-06",
+      "human_required": false,
+      "depends_on": [
+        "PROD-08"
+      ],
+      "passes": false,
+      "dod": [
+        "消息列表多选：批量标记已处理 / 批量重试 / 批量忽略，逐条回显结果",
+        "POST /api/v1/messages/batch 按条幂等，单条失败不影响其余",
+        "新增离线单测 tests/test_prod14_batch.py ≥10 项，全量单测无回归"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "src/runtime/app.py",
+            "contains": [
+              "messages/batch"
+            ]
+          },
+          {
+            "path": "web/src/components/MessageWorkbench.vue",
+            "contains": [
+              "batch"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod14_batch -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-15",
+      "title": "入站文件下载并入主产品",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Connector",
+      "priority": "Must",
+      "due": "2027-01-16",
+      "human_required": false,
+      "depends_on": [
+        "PROD-08"
+      ],
+      "passes": false,
+      "dod": [
+        "平台 file_key / media_id 入站附件落地：类型/大小白名单、SHA-256 内容寻址、下载复核哈希",
+        "复用 prototype/file_transfer 校验思路，附件列表与下载入口接入工作台；离线 MockTransport 验证，不连真实平台",
+        "新增离线单测 tests/test_prod15_inbound_files.py ≥12 项，全量单测无回归"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "src/runtime/attachments.py",
+            "contains": [
+              "download"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod15_inbound_files -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-16",
+      "title": "导出、备份与数据保留",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Must",
+      "due": "2027-01-14",
+      "human_required": false,
+      "depends_on": [
+        "PROD-08"
+      ],
+      "passes": false,
+      "dod": [
+        "消息/待办/统计导出 CSV；scripts/backup_runtime.py 备份 SQLite/MySQL 并给出恢复命令",
+        "数据保留天数可配置，清理只删超期归档消息且留审计",
+        "新增离线单测 tests/test_prod16_export.py ≥10 项，全量单测无回归"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "src/runtime/export.py",
+            "contains": [
+              "csv"
+            ]
+          },
+          {
+            "path": "scripts/backup_runtime.py",
+            "contains": [
+              "backup"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod16_export -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-17",
+      "title": "深度健康检查与运维面板",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-FE",
+      "priority": "Must",
+      "due": "2027-01-04",
+      "human_required": false,
+      "depends_on": [
+        "PROD-07"
+      ],
+      "passes": false,
+      "dod": [
+        "只读运维面板：数据库后端与探测、worker 心跳、outbox 积压、最近失败、WS 连接数",
+        "数据全部来自 /api/v1/health 与 stats，不新增写路径",
+        "新增离线结构/逻辑单测 tests/test_prod17_ops.py ≥8 项，npm run build 通过"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "web/src/components/OpsPanel.vue",
+            "contains": [
+              "运维"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod17_ops -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-18",
+      "title": "站内通知中心与未读计数",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-FE",
+      "priority": "Must",
+      "due": "2027-01-10",
+      "human_required": false,
+      "depends_on": [
+        "PROD-07"
+      ],
+      "passes": false,
+      "dod": [
+        "顶栏铃铛 + 未读数 + 通知列表（新消息/失败/超期/回执），与桌面通知共用 WS 事件源",
+        "点击通知跳回对应消息；已读状态本地持久化",
+        "新增离线单测 tests/test_prod18_notifications.py ≥10 项，npm run build 通过"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "web/src/components/NotificationCenter.vue",
+            "contains": [
+              "通知中心"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod18_notifications -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-19",
+      "title": "帮助引导、快捷键与 PWA",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-FE",
+      "priority": "Must",
+      "due": "2027-01-18",
+      "human_required": false,
+      "depends_on": [
+        "PROD-08"
+      ],
+      "passes": false,
+      "dod": [
+        "首次引导与快捷键帮助弹层、全局错误页",
+        "manifest.webmanifest + service worker 缓存静态资源与未发送草稿，断网可读缓存",
+        "新增离线结构单测 tests/test_prod19_help_pwa.py ≥8 项，npm run build 通过"
+      ],
+      "verification": {
+        "ready": true,
+        "manual": false,
+        "files": [
+          {
+            "path": "web/src/components/HelpOverlay.vue",
+            "contains": [
+              "快捷键"
+            ]
+          },
+          {
+            "path": "web/public/manifest.webmanifest",
+            "contains": [
+              "start_url"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod19_help_pwa -v"
+        ]
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-20",
+      "title": "AI 值班参谋（处置建议卡）",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Could",
+      "due": "2027-01-31",
+      "human_required": false,
+      "depends_on": [
+        "PROD-12",
+        "PROD-13"
+      ],
+      "passes": false,
+      "dod": [
+        "选中消息生成分类/紧急度/建议动作/回复草稿/待办项，每条带 message_id 回链并标注 rule/ai 来源",
+        "人工采纳草稿才进入回复框，发送仍走 /reply 幂等与状态机；AI 不自动发送/确认/改状态",
+        "沿用 PROD-06 四类降级；记录建议采纳率"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": false,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-21",
+      "title": "交班简报 / 值班日报",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Could",
+      "due": "2027-01-31",
+      "human_required": false,
+      "depends_on": [
+        "PROD-08"
+      ],
+      "passes": false,
+      "dod": [
+        "按班次时间窗汇总新增/办结/待处理/失败/超时/完成率/首响与办结时长，附 AI 摘要（失败退纯数据）",
+        "简报快照落库，数字可回链消息列表；支持复制 Markdown 与导出",
+        "只统计不代替人工确认"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": false,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-22",
+      "title": "可交互可靠性沙盘",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-FE",
+      "priority": "Could",
+      "due": "2027-01-31",
+      "human_required": false,
+      "depends_on": [
+        "PROD-07"
+      ],
+      "passes": false,
+      "dod": [
+        "仅演示入口挂载：按钮触发重复事件/429/Token 过期/超时/崩溃恢复场景",
+        "实时展示状态流转、重试次数、降级标志与预期对照，附对应单测名",
+        "合成事件 + MockTransport，不向真实平台发请求"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": false,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-23",
+      "title": "规则自动化中心（无代码规则）",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Could",
+      "due": "2027-01-31",
+      "human_required": false,
+      "depends_on": [
+        "PROD-13",
+        "PROD-18"
+      ],
+      "passes": false,
+      "dod": [
+        "条件（平台/关键词/发送人/类型/时段）→ 动作（打标/待办/通知/星标），只做内部动作",
+        "规则预览、启停、命中计数、审计；不自动回复、不自动确认"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": false,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-24",
+      "title": "问消息：自然语言检索问答",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Could",
+      "due": "2027-01-31",
+      "human_required": false,
+      "depends_on": [
+        "PROD-08",
+        "PROD-20"
+      ],
+      "passes": false,
+      "dod": [
+        "自然语言转结构化筛选，对结果只读摘要回答，每条结论附 message_id 可跳回原文",
+        "模型不可用退化为关键词搜索；只读、沿用会话权限"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": false,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
+    },
+    {
+      "id": "PROD-25",
+      "title": "跨平台同事件合并",
+      "phase": 8,
+      "gate": "G8",
+      "owner": "Dev-Core",
+      "priority": "Could",
+      "due": "2027-01-31",
+      "human_required": false,
+      "depends_on": [
+        "PROD-08"
+      ],
+      "passes": false,
+      "dod": [
+        "内容归一化 + 时间窗识别近似重复，聚合为统一事件并保留来源",
+        "处理一次联动关联消息；支持手动合并/拆分与撤销；契约增量须另走 ADR"
+      ],
+      "verification": {
+        "ready": false,
+        "manual": false,
+        "files": [],
+        "commands": []
+      },
+      "last_verification": null
     }
   ]
 }

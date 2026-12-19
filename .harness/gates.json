@@ -102,6 +102,27 @@
       ],
       "commands": [],
       "human_approval_required": true
+    },
+    {
+      "id": "G8",
+      "phase": 8,
+      "required_features": [
+        "PROD-07",
+        "PROD-08",
+        "PROD-09",
+        "PROD-10",
+        "PROD-11",
+        "PROD-12",
+        "PROD-13",
+        "PROD-14",
+        "PROD-15",
+        "PROD-16",
+        "PROD-17",
+        "PROD-18",
+        "PROD-19"
+      ],
+      "commands": [],
+      "human_approval_required": true
     }
   ]
 }

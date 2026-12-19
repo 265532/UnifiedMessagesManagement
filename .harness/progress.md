@@ -3,7 +3,16 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-19：运行时数据库由 SQLite 切换到 MySQL 8.0）
+## 当前交接（2026-12-19：基础层补全批次立项 G8 / PROD-07~25）
+
+- **写本文时状态**：`status` **38/57**（新增 19 项未通过），G0–G7 全闭不变，G8=0/19；`validate` 0。数字仅为写时快照。
+- **Owner 指示**：「按照功能补全与创新点建议 立项，先帮我补齐基础层」。
+- **本轮改动**：① 按 `docs/design/feature-completeness-and-innovation-proposal.md` 登记 **PROD-07~19（13 项 Must，基础层，验证规则已冻结 ready=true）** 与 **PROD-20~25（6 项 Could，创新点，ready=false 规则临近再冻结）**，全部 phase 8 / G8；② `gates.json` 新增 G8（必需=13 项 Must，人工批准），`execution-plan.json` 新增 phase 8 与 G8 里程碑并保留 supersedes 历史；③ 新增 `docs/design/adr/0007-base-layer-feature-batch.md` 记录 Owner 批准、契约增量清单、级联预算与「立即开工基础层覆盖 P0 不扩范围口径」裁决；④ 建议稿本身随本笔入库。**未改任何既有任务、passes、阈值、证据与产品代码。**
+- **边界**：决赛 12-20 硬截止与 G0–G7 交付口径不变，G8 不影响决赛提交；创新点契约增量不在 ADR-0007 批准范围；真实发送/push 仍须另行批准。
+- **唯一推荐下一动作**：按依赖顺序实施 **PROD-07 可信闭环收口**（已解锁）：先写 `tests/test_prod07_reliability.py`，再改 repo/app/worker/compose，verify 后按既有恢复顺序处理级联与门禁重闭（人工批准人沿用既有授权口径 廖俊健）。
+- **阻塞**：无。
+
+## 上一轮交接（2026-12-19 上午：运行时数据库由 SQLite 切换到 MySQL 8.0）
 
 - **写本文时状态**：`status` **38/38**，G0–G7 全闭；`validate`、`ci`、`pre-commit` 均 0；产品单测 282 项（默认 `OK (skipped=2)`，带真实 MySQL 环境变量时 282 项全过）、Harness 单测 43 项 OK。数字仅为写时快照。
 - **Owner 指示**：「现在项目用的还是 SQLite，我想用正式的数据库如 MySQL」。
