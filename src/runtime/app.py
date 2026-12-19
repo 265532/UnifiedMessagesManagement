@@ -55,6 +55,7 @@ from .audit import (
     ACTION_AI_ACTIVE,
     ACTION_LOGIN,
     ACTION_LOGOUT,
+    ACTION_MESSAGE_BATCH,
     ACTION_MESSAGE_CONFIRM,
     ACTION_MESSAGE_PROCESS,
     ACTION_MESSAGE_REPLY,
@@ -78,6 +79,7 @@ from .auth import (
     verify_admin_password,
     verify_webhook,
 )
+from .batch import WRITE_ACTIONS, BatchError, IgnoreStore, clean_request, run_batch
 from .demo import register_demo_routes
 from .heartbeat import heartbeat_path, read_worker_heartbeat
 from .repo import RuntimeRepo, flatten
@@ -128,6 +130,7 @@ def create_app(
     users = UserStore(repo.store.conn, lock=getattr(repo, "lock", None))
     audit = AuditLog(repo.store.conn, lock=getattr(repo, "lock", None))
     templates = TemplateStore(repo.store.conn, lock=getattr(repo, "lock", None))
+    ignores = IgnoreStore(repo.store.conn, lock=getattr(repo, "lock", None))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -501,6 +504,57 @@ def create_app(
             status_code=202,
             content={"message_id": message_id, "status": "replying", "accepted_at": _iso_now()},
         )
+
+    # --- 批量操作（PROD-14 / ADR-0007 契约增量） -------------------------
+    @app.post("/api/v1/messages/batch")
+    async def batch_messages(request: Request):
+        """按条幂等的批量已处理 / 重试 / 忽略；``status`` 动作是只读批量查询。
+
+        忽略只写 message_ignores 视图标记，不改 status / version（冻结状态机里的 ignored
+        是入站去重结果，不承载用户动作）。单条不存在或非法态只让该条失败，其余照常执行。
+        """
+        user = require(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        try:
+            action, ids, note = clean_request(
+                body.get("action"), body.get("message_ids"), body.get("note")
+            )
+        except BatchError as exc:
+            return _error(422, "validation_error", str(exc))
+
+        changes = []
+        result = run_batch(
+            repo, ignores, action, ids, user["username"], note=note,
+            on_change=lambda kind, item, message: changes.append((kind, item, message)),
+        )
+        if action in WRITE_ACTIONS:
+            for item in result["results"]:
+                audit.record(actor=user["username"], action=ACTION_MESSAGE_BATCH,
+                             object_id=item["message_id"], result=item["result"])
+        retried = []
+        for kind, item, message in changes:
+            if kind == "process":
+                hub.broadcast({
+                    "type": "message.status_changed",
+                    "cursor": repo.cursor(),
+                    "data": {"message": message},
+                })
+            else:
+                hub.broadcast({
+                    "type": "message.reply_accepted",
+                    "cursor": repo.cursor(),
+                    "data": {"message": message},
+                })
+                retried.append(item["message_id"])
+        if retried:
+            def _send_retried(message_ids):
+                for message_id in message_ids:
+                    outbox.send(message_id)
+
+            threading.Thread(target=_send_retried, args=(retried,), daemon=True).start()
+        return result
 
     # --- 回执确认（CL-01 / ADR-0003 增量路由） ---------------------------
     @app.post("/api/v1/messages/{message_id}/confirm")

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-06",
-  "verified_at": "2026-12-19T12:07:36.981900+00:00",
-  "git_head": "44e44c28a7e39e83f9cb55c0a2f628fa03eecb11",
+  "verified_at": "2026-12-19T13:33:53.958478+00:00",
+  "git_head": "da820d46a81f07b04551d2fc51bb77740df0f817",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -20,7 +20,7 @@
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "e8a8fdeb4c93812cfd24cfb061f6345d161fe506a08c0bfcef86886ef59a9e9e"
+      "sha256": "566020b8a782a8cd0b7ec689e43555678c408654f26c1d66fdd5435de6698b08"
     },
     {
       "path": "src/runtime/ai/registry.py",
@@ -32,7 +32,7 @@
     },
     {
       "path": "src/runtime/app.py",
-      "sha256": "78d4585cf40cfdafd65a41d494ad706f5b2442fd9a41469284e1e259146308b9"
+      "sha256": "5ff713f2cdeb7974585e2a34abd60125415603839aa7cf1e6984caac8c2df2d1"
     },
     {
       "path": "tests/test_ai_provider.py",
@@ -52,11 +52,11 @@
     },
     {
       "path": "web/src/components/MessageWorkbench.vue",
-      "sha256": "4d64dccdb4d56e8e5d22cd7b570c1dabaedb58422f40bf3967f8c697b911b79a"
+      "sha256": "1fb217b7e9f74e3713231901bd64aece2d11a5dbb7a155acfbaa0dda01ce0713"
     },
     {
       "path": "web/src/api/client.js",
-      "sha256": "df4ad4111bf2d2bbb5a1df098c646743feb54b1c1727403f631f1e0646ef692d"
+      "sha256": "45a5d7ad73eeb2c8e5ca7749ac06e8c770c0b38d3bd3069baf13f98d11dbbdb7"
     },
     {
       "path": ".harness/evidence/PROD-06/ai-provider.json",
@@ -86,22 +86,22 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_ai_provider.py\"",
       "exit_code": 0,
-      "output_tail": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 0.187s\n\nOK"
+      "output_tail": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 0.230s\n\nOK"
     },
     {
       "command": "node --test web/src/ai/provider.test.js",
       "exit_code": 0,
-      "output_tail": "✔ providers 展开为模型选项 (0.7682ms)\n✔ providers 缺省容错为空列表 (0.6221ms)\n✔ providers 的 key_present 映射为 ready (0.1264ms)\n✔ active 模型解析为可读标签 (0.2226ms)\n✔ active 未知模型回退为原始 id (0.1689ms)\n✔ active 切换载荷默认场景为 summary (0.2673ms)\n✔ active 切换载荷保留显式场景 (0.1048ms)\n✔ active 切换缺供应商时拒绝 (0.3155ms)\n✔ active 切换缺模型时拒绝 (0.2015ms)\n✔ degraded 为真时标注规则式降级 (0.2423ms)\n✔ degraded 为假时标注 AI 摘要 (0.1459ms)\n✔ 四类降级原因均有可读文案 (0.0815ms)\n✔ 指标格式化为百分比与毫秒 (0.1624ms)\n✔ 零调用时指标不产生 NaN (0.1374ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 140.4291"
+      "output_tail": "✔ providers 展开为模型选项 (0.889ms)\n✔ providers 缺省容错为空列表 (0.6349ms)\n✔ providers 的 key_present 映射为 ready (0.1241ms)\n✔ active 模型解析为可读标签 (0.1128ms)\n✔ active 未知模型回退为原始 id (0.1655ms)\n✔ active 切换载荷默认场景为 summary (0.2669ms)\n✔ active 切换载荷保留显式场景 (0.1042ms)\n✔ active 切换缺供应商时拒绝 (0.4343ms)\n✔ active 切换缺模型时拒绝 (0.1536ms)\n✔ degraded 为真时标注规则式降级 (0.1842ms)\n✔ degraded 为假时标注 AI 摘要 (0.0891ms)\n✔ 四类降级原因均有可读文案 (0.0797ms)\n✔ 指标格式化为百分比与毫秒 (0.138ms)\n✔ 零调用时指标不产生 NaN (0.0841ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 175.5559"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "..........s...........s....................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 20:07:44,115 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp1jgq7p68\\unified.sqlite3)\n2026-12-19 20:07:44,117 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 20:07:44,117 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 20:07:44,164 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp2_45opo4\\unified.sqlite3)\n2026-12-19 20:07:44,165 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 20:07:44,165 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 454 tests in 3.932s\n\nOK (skipped=10)"
+      "output_tail": "...........................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 21:34:03,419 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp56y2q95h\\unified.sqlite3)\n2026-12-19 21:34:03,419 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 21:34:03,419 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 21:34:03,462 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpxdurittr\\unified.sqlite3)\n2026-12-19 21:34:03,462 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 21:34:03,462 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 489 tests in 4.942s\n\nOK (skipped=10)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 10.063s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 10.029s\n\nOK"
     }
   ],
   "errors": []

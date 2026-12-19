@@ -487,6 +487,27 @@ a { color: var(--primary); }
 @media (max-width: 1239px) {
   .ops-grid { grid-template-columns: minmax(0, 1fr); }
 }
+/* PROD-14 批量多选：复用既有令牌，不引入新色值 */
+/* 吸顶坞：勾选列表下方消息后，批量按钮与逐条结果仍留在可视区（.pane-stream 是滚动容器） */
+.batch-dock { position: sticky; top: -12px; z-index: 3; padding-top: 12px; background: var(--bg); }
+.batch-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 8px;
+  padding: 6px 9px; border: 1px solid var(--line2); border-radius: var(--radius); background: var(--surface2); }
+.batch-all { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-caption); color: var(--text2); }
+.batch-bar input[type="checkbox"], .msg-check input[type="checkbox"] { width: auto; accent-color: var(--primary); margin: 0; }
+.msg-check { display: inline-flex; align-items: center; flex: none; }
+.batch-note { margin: 0 0 8px; }
+.batch-results { margin: 0 0 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.batch-results ul { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow: auto; margin: 6px 0; padding: 0; list-style: none; }
+.batch-results li { display: flex; gap: 6px; align-items: flex-start; font-size: var(--fs-caption); color: var(--text2); }
+.batch-results li.bad { color: var(--rose); }
+.batch-id { font-family: ui-monospace, monospace; flex: none; }
+.batch-label { flex: none; }
+.tag.mark-ignored { color: var(--text3); border: 1px dashed var(--line2); padding: 1px 8px; border-radius: 999px; }
+.tag.mark-ignored::before { display: none; }
+@media (max-width: 620px) {
+  .batch-bar { gap: 5px; }
+  .batch-bar .tb-btn { padding: 3px 8px; }
+}
 @media (max-width: 620px) {
   .set-grid { grid-template-columns: minmax(0, 1fr); }
 }

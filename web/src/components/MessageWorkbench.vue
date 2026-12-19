@@ -4,6 +4,19 @@
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { STATUS_LABELS } from "../store/state.js";
 import { ARCHIVE_STATUSES, filterMessages, isArchived } from "../archive/filter.js";
+import {
+  ACTION_LABELS,
+  BATCH_LABELS,
+  MAX_BATCH_SIZE,
+  actionableIds,
+  chunk,
+  keepVisible,
+  mergeIgnored,
+  partitionIgnored,
+  summarize,
+  toggleAll,
+  toggleId,
+} from "../batch/select.js";
 import { formatTime, fullTime } from "../ui/time.js";
 import AiProviderPanel from "./AiProviderPanel.vue";
 import UiIcon from "./UiIcon.vue";
@@ -92,6 +105,104 @@ function toggleChip(key) {
   statusFilter.value = "all";
 }
 
+// PROD-14：多选 + 批量已处理 / 重试 / 忽略。忽略是服务端视图标记，不动 status / version；
+// 标记集合同步走同一批量端点的只读 status 动作，因此不新增契约路由。
+const selected = ref(new Set());
+const ignoredIds = ref(new Set());
+const batchBusy = ref(false);
+const batchError = ref("");
+const batchView = ref(null);
+const batchAction = ref("");
+const ignoreError = ref("");
+let ignoreTimer = null;
+let ignoreSeq = 0;
+let ignoreSignature = "";
+
+const sourceRows = computed(() => (remote.value !== null ? remote.value : props.messages) || []);
+const sourceIds = computed(() => [...new Set(
+  sourceRows.value.map((item) => item && item.message_id).filter((id) => Number.isInteger(id)),
+)]);
+const ignoredCount = computed(
+  () => sourceRows.value.filter((item) => item && ignoredIds.value.has(item.message_id)).length,
+);
+
+async function syncIgnored() {
+  const seq = ++ignoreSeq;
+  const ids = sourceIds.value;
+  if (!props.client || ids.length === 0) {
+    ignoredIds.value = new Set();
+    return;
+  }
+  try {
+    const results = [];
+    for (const part of chunk(ids, MAX_BATCH_SIZE)) {
+      const page = await props.client.batchMessages({ action: "status", messageIds: part });
+      results.push(...((page && page.results) || []));
+    }
+    if (seq !== ignoreSeq) return;
+    const known = new Set(ids);
+    const kept = new Set([...ignoredIds.value].filter((id) => known.has(id)));
+    ignoredIds.value = mergeIgnored(kept, results);
+    ignoreError.value = "";
+  } catch (error) {
+    if (seq !== ignoreSeq) return;
+    ignoreError.value = "忽略标记同步失败，列表可能仍显示已忽略消息";
+  }
+}
+
+watch(sourceIds, () => {
+  if (ignoreTimer) clearTimeout(ignoreTimer);
+  ignoreTimer = setTimeout(() => {
+    const signature = sourceIds.value.join(",");
+    if (signature === ignoreSignature) return;
+    ignoreSignature = signature;
+    syncIgnored();
+  }, 300);
+}, { immediate: true });
+onUnmounted(() => { if (ignoreTimer) clearTimeout(ignoreTimer); });
+
+const batchCounts = computed(() => ({
+  process: actionableIds(selected.value, sourceRows.value, "process", ignoredIds.value).length,
+  retry: actionableIds(selected.value, sourceRows.value, "retry", ignoredIds.value).length,
+  ignore: actionableIds(selected.value, sourceRows.value, "ignore", ignoredIds.value).length,
+  unignore: actionableIds(selected.value, sourceRows.value, "unignore", ignoredIds.value).length,
+}));
+
+// 已忽略视图里只给逆动作，避免对已忽略消息再点「批量忽略」得到整批「无需变更」。
+const batchButtons = computed(
+  () => (chip.value === "ignored" ? { unignore: ACTION_LABELS.unignore } : BATCH_LABELS),
+);
+
+async function runBatch(action) {
+  if (batchBusy.value || !props.client || selected.value.size === 0) return;
+  const ids = [...selected.value];
+  batchBusy.value = true;
+  batchError.value = "";
+  batchAction.value = action;
+  try {
+    const results = [];
+    for (const part of chunk(ids, MAX_BATCH_SIZE)) {
+      const page = await props.client.batchMessages({ action, messageIds: part });
+      results.push(...((page && page.results) || []));
+    }
+    ignoredIds.value = mergeIgnored(ignoredIds.value, results);
+    batchView.value = summarize({ results });
+    selected.value = new Set();
+    if (remote.value !== null) await runSearch();
+  } catch (error) {
+    batchError.value = "批量操作失败，请重试";
+    batchView.value = null;
+  } finally {
+    batchBusy.value = false;
+  }
+}
+
+function clearSelection() {
+  selected.value = new Set();
+  batchView.value = null;
+  batchError.value = "";
+}
+
 const filtered = computed(() => {
   const searching = remote.value !== null;
   let rows = filterMessages(searching ? remote.value : props.messages, {
@@ -103,7 +214,12 @@ const filtered = computed(() => {
     from: searching ? "" : from.value,
     to: searching ? "" : to.value,
   });
-  if (chip.value) rows = rows.filter((item) => CHIP_GROUPS[chip.value].includes(item.status));
+  if (chip.value === "ignored") {
+    rows = partitionIgnored(rows, ignoredIds.value, true);
+  } else {
+    rows = partitionIgnored(rows, ignoredIds.value, false);
+    if (chip.value) rows = rows.filter((item) => CHIP_GROUPS[chip.value].includes(item.status));
+  }
   if (sort.value === "priority") {
     return [...rows].sort((a, b) => (PRIORITY[a.status] ?? 99) - (PRIORITY[b.status] ?? 99));
   }
@@ -113,7 +229,18 @@ const filtered = computed(() => {
   const direction = sort.value === "oldest" ? 1 : -1;
   return [...rows].sort((a, b) => String(a.occurred_at || "").localeCompare(String(b.occurred_at || "")) * direction);
 });
-const activeMessages = computed(() => (props.messages || []).filter((item) => item && !isArchived(item)));
+const activeMessages = computed(() => (props.messages || []).filter(
+  (item) => item && !isArchived(item) && !ignoredIds.value.has(item.message_id),
+));
+
+const visibleIds = computed(() => filtered.value.map((item) => item.message_id));
+const allVisibleSelected = computed(
+  () => visibleIds.value.length > 0 && visibleIds.value.every((id) => selected.value.has(id)),
+);
+const someVisibleSelected = computed(
+  () => !allVisibleSelected.value && visibleIds.value.some((id) => selected.value.has(id)),
+);
+watch(visibleIds, (ids) => { selected.value = keepVisible(selected.value, ids); });
 
 const metrics = computed(() => ({
   unprocessed: activeMessages.value.filter((item) => item.status === "stored" || item.status === "displayed").length,
@@ -137,6 +264,7 @@ function resetFilters() {
   remote.value = null;
   remoteTotal.value = 0;
   remoteError.value = "";
+  clearSelection();
 }
 function platformName(platform) { return platform === "feishu" ? "飞书" : platform === "dingtalk" ? "钉钉" : platform; }
 function convTitle(item) { return (item.conversation && item.conversation.title) || ""; }
@@ -179,13 +307,54 @@ function convTitle(item) { return (item.conversation && item.conversation.title)
     <button type="button" class="chip" :class="{ on: chip === 'unprocessed' }" :aria-pressed="chip === 'unprocessed'" @click="toggleChip('unprocessed')">未处理 <b>{{ metrics.unprocessed }}</b></button>
     <button type="button" class="chip" :class="{ on: chip === 'receipt' }" :aria-pressed="chip === 'receipt'" @click="toggleChip('receipt')">待回执 <b>{{ metrics.pendingReceipt }}</b></button>
     <button type="button" class="chip" :class="{ on: chip === 'fail' }" :aria-pressed="chip === 'fail'" @click="toggleChip('fail')">异常 <b>{{ metrics.failures }}</b></button>
+    <button type="button" class="chip" :class="{ on: chip === 'ignored' }" :aria-pressed="chip === 'ignored'" title="服务端忽略标记，不改消息状态" @click="toggleChip('ignored')">已忽略 <b>{{ ignoredCount }}</b></button>
     <span class="muted small chips-hint">{{ view === "archive" ? "归档：已确认 / 已转人工" : "活跃消息" }}</span>
+  </div>
+
+  <div v-if="selected.size > 0 || batchView || batchError || ignoreError" class="batch-dock">
+    <p v-if="ignoreError" class="muted small batch-note">{{ ignoreError }}</p>
+    <div v-if="selected.size > 0" class="batch-bar" role="group" aria-label="批量操作">
+      <label class="batch-all">
+        <input
+          type="checkbox"
+          aria-label="全选当前列表"
+          :checked="allVisibleSelected"
+          :indeterminate="someVisibleSelected"
+          @change="selected = toggleAll(selected, visibleIds)"
+        />
+        <span>已选 <b>{{ selected.size }}</b> 条</span>
+      </label>
+      <button
+        v-for="(label, action) in batchButtons"
+        :key="action"
+        type="button"
+        class="tb-btn"
+        :disabled="batchBusy || batchCounts[action] === 0"
+        :title="`可变更 ${batchCounts[action]} 条；其余条目按条回显无需变更或被拒绝`"
+        @click="runBatch(action)"
+      >{{ label }}<span v-if="batchCounts[action]" class="seg-n">{{ batchCounts[action] }}</span></button>
+      <button type="button" class="tb-btn ghost" :disabled="batchBusy" @click="clearSelection">取消选择</button>
+      <span v-if="batchBusy" class="muted small">正在提交…</span>
+    </div>
+
+    <p v-if="batchError" class="muted small batch-note">{{ batchError }}</p>
+    <div v-if="batchView" class="batch-results">
+      <p class="muted small">{{ ACTION_LABELS[batchAction] }}：共 {{ batchView.total }} 条 · 成功 {{ batchView.succeeded }} · 失败 {{ batchView.failed }}</p>
+      <ul>
+        <li v-for="line in batchView.lines" :key="line.messageId" :class="{ bad: !line.ok }">
+          <span class="batch-id">#{{ line.messageId }}</span>
+          <span class="batch-label">{{ line.label }}</span>
+          <span v-if="line.reason" class="muted">{{ line.reason }}</span>
+        </li>
+      </ul>
+      <button type="button" class="tb-btn ghost" @click="batchView = null">收起结果</button>
+    </div>
   </div>
 
   <p v-if="loading" class="muted loading-line">正在加载…</p>
   <div v-else-if="filtered.length === 0" class="empty-state">
     <UiIcon name="inbox" :size="28" />
-    <p class="muted">{{ remote !== null ? "没有匹配的消息" : view === "archive" ? "该时间范围内没有归档消息" : "暂无待处理消息" }}</p>
+    <p class="muted">{{ chip === "ignored" ? "没有被忽略的消息" : remote !== null ? "没有匹配的消息" : view === "archive" ? "该时间范围内没有归档消息" : "暂无待处理消息" }}</p>
     <p class="muted small">尝试调整搜索或筛选条件</p>
   </div>
   <ul v-else class="msg-list">
@@ -196,6 +365,14 @@ function convTitle(item) { return (item.conversation && item.conversation.title)
       @click="emit('select', item.message_id)"
     >
       <div class="msg-top">
+        <label class="msg-check" @click.stop>
+          <input
+            type="checkbox"
+            :aria-label="`选择消息 ${item.message_id}`"
+            :checked="selected.has(item.message_id)"
+            @change="selected = toggleId(selected, item.message_id)"
+          />
+        </label>
         <span class="plat-glyph" :title="platformName(item.platform)">{{ platformName(item.platform)[0] }}</span>
         <strong class="msg-sender">{{ item.sender_name || "未知发送人" }}</strong>
         <span class="msg-time" :title="fullTime(item.occurred_at)">{{ formatTime(item.occurred_at) }}</span>
@@ -203,6 +380,7 @@ function convTitle(item) { return (item.conversation && item.conversation.title)
       <p class="msg-text">{{ item.content_text }}</p>
       <div class="msg-meta">
         <span class="tag" :class="item.status">{{ STATUS_LABELS[item.status] || item.status }}</span>
+        <span v-if="ignoredIds.has(item.message_id)" class="tag mark-ignored" title="服务端忽略标记，消息状态未改动">已忽略</span>
         <span v-if="convTitle(item) && convTitle(item) !== item.sender_name" class="msg-conv muted">{{ convTitle(item) }}</span>
         <button type="button" class="msg-act" title="AI 摘要" aria-label="AI 摘要" @click.stop="summaryTarget = item.message_id"><UiIcon name="sparkles" :size="13" />摘要</button>
       </div>

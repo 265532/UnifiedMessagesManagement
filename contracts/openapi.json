@@ -533,6 +533,44 @@
         }
       }
     },
+    "/api/v1/messages/batch": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "批量已处理 / 重试 / 忽略（按条幂等）",
+        "description": "PROD-14 增量路由（ADR-0007，Owner 2026-12-19 批准）。逐条执行并逐条回显结果：单条不存在或状态非法只让该条失败，其余照常执行；重复 id 去重，重复提交同一批次返回 already 不产生第二次流转。ignore / unignore 只写或清除服务端忽略标记（message_ignores），不改消息 status / version——冻结状态机里的 ignored 是入站去重结果，不承载用户动作。status 是只读批量查询动作，返回每条当前 status / version / ignored，供前端同步忽略标记，不写审计、不广播。",
+        "operationId": "batchMessages",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "逐条结果（含失败条目的原因）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
     "/api/v1/todos": {
       "get": {
         "tags": [
@@ -1698,6 +1736,144 @@
           }
         }
       },
+      "BatchRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "message_ids"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "process",
+              "retry",
+              "ignore",
+              "unignore",
+              "status"
+            ],
+            "description": "process / retry / ignore / unignore 为写动作；status 为只读批量查询"
+          },
+          "message_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "内部消息 id；重复项服务端去重保序"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "仅 process 使用，写入状态历史 reason"
+          }
+        }
+      },
+      "BatchItemResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "result",
+          "status",
+          "version",
+          "ignored",
+          "reason"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "processed",
+              "retrying",
+              "ignored",
+              "unignored",
+              "already",
+              "ok",
+              "rejected",
+              "not_found"
+            ],
+            "description": "already 表示幂等命中（无需再次流转）；ok 仅用于 status 只读查询"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "该条执行后的状态；消息不存在时为 null。ignore 与 status 动作下即当前状态，未被改动"
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ignored": {
+            "type": "boolean",
+            "description": "服务端忽略标记；与 status 里的 ignored 状态无关"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "失败原因；成功条目为 null"
+          }
+        }
+      },
+      "BatchResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "total",
+          "succeeded",
+          "failed",
+          "results"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "process",
+              "retry",
+              "ignore",
+              "unignore",
+              "status"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "description": "去重后实际执行条数"
+          },
+          "succeeded": {
+            "type": "integer",
+            "description": "processed / retrying / ignored / unignored / already / ok 之和"
+          },
+          "failed": {
+            "type": "integer",
+            "description": "rejected / not_found 之和"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchItemResult"
+            }
+          }
+        }
+      },
       "SuggestionItem": {
         "type": "object",
         "additionalProperties": false,
@@ -2332,6 +2508,7 @@
               "message.reply",
               "message.retry",
               "message.confirm",
+        "message.batch",
               "ai.active",
               "user.create",
               "user.update",

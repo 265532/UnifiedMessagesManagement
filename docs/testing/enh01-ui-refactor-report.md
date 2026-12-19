@@ -182,3 +182,27 @@ ENH-01 的三栏值班台、双主题令牌、状态机诚实语义与八项阈�
 | npm run build（cwd=web） | 0 | 构建成功 |
 
 口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。
+
+## PROD-14 重验登记（2026-12-19）
+
+PROD-14 批量操作与多选（ADR-0007 已批准的 `POST /api/v1/messages/batch`）改动了本任务绑定的 `web/src/components/MessageWorkbench.vue`（每行多选框、吸顶批量坞 `.batch-dock`、逐条结果回显、「已忽略」快捷筛选与取消忽略）、`web/src/api/client.js`（新增 `batchMessages`，读侧忽略集合同样走该端点的只读 `status` 动作，未新增契约路由）与 `web/src/styles.css`（新增 `.batch-dock`/`.batch-bar`/`.batch-all`/`.msg-check`/`.batch-results`/`.tag.mark-ignored`，全部复用既有令牌）。新增 `web/src/batch/select.js` 纯逻辑模块与 13 项 node 单测；`contracts/openapi.json` 登记 batch 路径与三个 schema。
+
+ENH-01 的三栏值班台、双主题令牌、状态机诚实语义与八项阈值均未改动；`web/src/store/state.js`、`api/stream.js`、`ui/prefs.js`、`ui/prefs.test.js`、`ConversationReply.vue`、`AiProviderPanel.vue`、`App.vue` 字节未变。用户主动忽略是服务端标记，不写入消息 `status`/`version`，冻结状态机语义未被改写。
+
+本轮实测：产品单测 **489** 项 OK（10 跳过=MySQL 环境门）；Harness 单测 **43** 项 OK；前端 9 个纯逻辑测试文件合并跑 **110/110**；`npm run build` 退出 0（36 modules）；`check_web.py` 8/8。批量功能自身另有 PROD-14 报告登记 25 项 Python 单测、13 项 node 单测与 16/16 隔离演示环境实机验证（13 张截图）。
+
+`regression` 字段保留 ENH-01 验收当时冻结的 17 路由 / 273 单测基线口径不变；本轮真实数字另记于证据的 `regression_current`（24 路由 / 489 单测 / 主闭环退出 0），两者不混淆。
+
+证据 JSON SHA-256（LF 规范化）：`f5614d28d42da3d5e87a227f05a353e77e9c16d5e7495df9bf316d85b42ad376`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 489 用例 OK（10 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（prefs / provider / filter / desktop 各 1 条） | 0 | 全部通过（14 / 14 / 12 / 12） |
+| node --test（前端 9 个纯逻辑测试文件） | 0 | 110/110 通过 |
+| npm run build（cwd=web） | 0 | 构建成功（36 modules） |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。

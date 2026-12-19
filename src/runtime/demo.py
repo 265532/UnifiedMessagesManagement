@@ -124,6 +124,10 @@ class DemoRuntime:
                     "DELETE FROM sqlite_sequence WHERE name IN (%s)" % ",".join("?" for _ in DEMO_TABLES),
                     DEMO_TABLES,
                 )
+            # PROD-14：忽略标记按 message_id 存放，演示库 id 会复用，必须一并清空。
+            from .batch import IgnoreStore
+
+            IgnoreStore(conn, lock=self.repo.lock).clear_all()
             conn.commit()
         self._last_raw.clear()
         return {"ok": True, "demo_db": self.demo_db, "cleared_messages": cleared}

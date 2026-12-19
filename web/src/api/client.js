@@ -12,6 +12,7 @@ export const API_ROUTES = {
   reply: "/api/v1/messages/{messageId}/reply",
   retry: "/api/v1/messages/{messageId}/retry",
   confirm: "/api/v1/messages/{messageId}/confirm",
+  batch: "/api/v1/messages/batch",
   todos: "/api/v1/todos",
   stats: "/api/v1/stats",
   aiProviders: "/api/v1/ai/providers",
@@ -100,6 +101,13 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
     // CL-01（ADR-0003）：回执确认。receipt.client_request_id 省略时由服务端取最近一次 outbox。
     confirm: (messageId, receipt) =>
       request(API_ROUTES.confirm, { method: "POST", messageId, body: { receipt } }),
+    // PROD-14（ADR-0007）：批量已处理 / 重试 / 忽略，按条幂等并逐条回显。
+    // action="status" 是同一端点上的只读批量查询，用来同步服务端忽略标记。
+    batchMessages: ({ action, messageIds, note } = {}) =>
+      request(API_ROUTES.batch, {
+        method: "POST",
+        body: note ? { action, message_ids: messageIds, note } : { action, message_ids: messageIds },
+      }),
     listTodos: (query = "") => request(API_ROUTES.todos, { query }),
     stats: () => request(API_ROUTES.stats),
     // PROD-06（ADR-0004）：AI 供应商注册表、运行时切换、按 message_id 摘要、AI 指标。

@@ -61,3 +61,24 @@ PROD-08 服务端搜索与分页（ADR-0007）改动了本任务绑定的 `web/s
 | npm run build（cwd=web） | 0 | 构建成功 |
 
 口径声明不变：离线单测 != 真机浏览器实测；本轮未做真实发送，未引用真实凭据文件。
+
+## PROD-14 重验登记（2026-12-19）
+
+PROD-14 批量操作与多选（ADR-0007 已批准的 `POST /api/v1/messages/batch`）改动了本任务绑定的 `web/src/components/MessageWorkbench.vue`：每行新增多选框、吸顶批量坞 `.batch-dock`（批量已处理 / 重试 / 忽略，逐条结果回显）、新增「已忽略」快捷筛选与「取消忽略」逆动作。忽略是**服务端标记**，不写消息 `status` / `version`，因此归档/活跃互斥判定仍只看 `status`，`ARCHIVE_STATUSES` 与 `filterMessages` 语义未变。
+
+`web/src/archive/filter.js`、`web/src/archive/filter.test.js`、`docs/design/archive-view-design.md` 字节未变；组件字节变化后按 LF 规范化重绑哈希，功能断言与阈值均未改动。已忽略消息在活跃视图被隐藏是 `partitionIgnored` 叠加层，不改 `filterMessages` 本身；归档视图同样叠加该层，口径一致。
+
+证据 JSON SHA-256（LF 规范化）：`5b178477cc6a281691cd8537cecc08fc815d3ef41605d82708fe1e2f36e7974b`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/harness.py validate | 0 | Harness 结构校验通过 |
+| python .harness/scripts/harness.py scan-secrets | 0 | 密钥扫描通过 |
+| node --test web/src/archive/filter.test.js | 0 | 12/12 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 489 用例 OK（10 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| npm run build --prefix web | 0 | 构建成功 |
+| node --test（前端 9 个纯逻辑测试文件） | 0 | 110/110 通过 |
+| npm run build（cwd=web） | 0 | 构建成功 |
+
+口径声明不变：离线单测 != 真机浏览器实测；本轮未做真实发送，未引用真实凭据文件。批量功能自身的隔离演示环境实机 16/16 见 `docs/testing/prod14-batch-report.md`。

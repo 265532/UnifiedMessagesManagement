@@ -1,12 +1,12 @@
 {
   "task": "PROD-05",
-  "generated_at": "2026-12-19T10:15:18.712Z",
+  "generated_at": "2026-12-19T13:40:15.799Z",
   "method": "离线单测 + 代码路径核实；未真机浏览器实测，未做真实发送",
-  "reverified_for": "2026-12-19 PROD-08 服务端搜索与分页（ADR-0007）：MessageWorkbench 接入 searchMessages 与「加载更多」分页、client.js 新增 searchMessages，交付物字节变化后按 LF 规范化重绑哈希；归档/筛选语义与功能断言、阈值均未改动",
+  "reverified_for": "2026-12-19 PROD-14 批量操作与多选（ADR-0007）：MessageWorkbench 新增每行多选框、吸顶批量坞、逐条结果回显与「已忽略」筛选（忽略是服务端标记，不改 status/version），交付物字节变化后按 LF 规范化重绑哈希；归档/活跃互斥、occurred_at 闭区间与筛选语义、功能断言、阈值均未改动",
   "sha256": {
     "design": "298f4f85bbe94f13f6740cd397ad8163e22d6676f5581a924f959d43f698f047",
     "module": "e46360b8abb7e404ad1697384be601b97e95fc5bd2a9717ad1134965fa0d1456",
-    "component": "4d64dccdb4d56e8e5d22cd7b570c1dabaedb58422f40bf3967f8c697b911b79a",
+    "component": "1fb217b7e9f74e3713231901bd64aece2d11a5dbb7a155acfbaa0dda01ce0713",
     "test": "72a8539947e1d7f0be6711fda35a33287a3f684fa687d4766ddd8fcfcea67989"
   },
   "archive_statuses": [
@@ -88,33 +88,33 @@
     {
       "command": "node --test web/src/archive/filter.test.js",
       "exit_code": 0,
-      "output_tail": "显示 confirmed/dead (0.1118ms)\n✔ 活跃与归档互斥且并集覆盖全部消息 (0.1354ms)\n✔ occurred_at 时间闭区间：单日边界命中 (0.098ms)\n✔ 时间范围跨天命中与空结果 (0.1116ms)\n✔ 时间边界只设一端与未知 occurred_at 排除 (0.2781ms)\n✔ 关键词筛选复用 content_text (0.414ms)\n✔ status/platform 与视图组合筛选 (0.3984ms)\n✔ 非法 view 与空数组 / 缺字段容错 (0.3231ms)\n✔ inTimeRange 闭区间语义独立可测 (0.1495ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 153.9189\n"
+      "output_tail": "✔ ARCHIVE_STATUSES 精确为 confirmed/dead (1.1762ms)\n✔ isArchived 只按 status 判定，异常态仍属活跃 (0.7541ms)\n✔ filterMessages 默认 \"active\" 视图只显示活跃消息 (0.2057ms)\n✔ filterMessages \"archive\" 视图只显示 confirmed/dead (0.1181ms)\n✔ 活跃与归档互斥且并集覆盖全部消息 (0.149ms)\n✔ occurred_at 时间闭区间：单日边界命中 (0.1047ms)\n✔ 时间范围跨天命中与空结果 (0.1207ms)\n✔ 时间边界只设一端与未知 occurred_at 排除 (0.1528ms)\n✔ 关键词筛选复用 content_text (0.1892ms)\n✔ status/platform 与视图组合筛选 (0.1927ms)\n✔ 非法 view 与空数组 / 缺字段容错 (0.1524ms)\n✔ inTimeRange 闭区间语义独立可测 (0.0752ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 159.9763\n"
     },
     {
       "command": "python -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "ker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpqi5egc36\\unified.sqlite3)\n2026-12-19 18:03:59,647 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 18:03:59,647 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 350 tests in 1.486s\n\nOK (skipped=7)\n"
+      "output_tail": "......入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 21:40:22,562 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp44gmm6io\\unified.sqlite3)\n2026-12-19 21:40:22,562 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 21:40:22,562 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 21:40:22,607 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp_igoy8q9\\unified.sqlite3)\n2026-12-19 21:40:22,607 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 21:40:22,607 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 489 tests in 4.432s\n\nOK (skipped=10)\n"
     },
     {
       "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 8.069s\n\nOK\n"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 10.028s\n\nOK\n"
     },
     {
       "command": "npm run build --prefix web",
       "exit_code": 0,
-      "output_tail": "d.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.31 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-CCq-g5dt.css  \u001b[39m\u001b[1m\u001b[2m 29.37 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  6.20 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-CLh6spr9.js   \u001b[39m\u001b[1m\u001b[2m130.05 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 49.52 kB\u001b[22m\n\u001b[32m✓ built in 714ms\u001b[39m\n"
+      "output_tail": "\n> unified-messages-web@0.1.0 build\n> vite build\n\n\u001b[36mvite v5.4.21 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.31 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-BGP-mMis.css  \u001b[39m\u001b[1m\u001b[2m 32.24 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  6.62 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-CrlaBk3m.js   \u001b[39m\u001b[1m\u001b[2m157.67 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 58.52 kB\u001b[22m\n\u001b[32m✓ built in 888ms\u001b[39m\n"
     },
     {
-      "command": "node --test web/src/ui/time.test.js web/src/ui/prefs.test.js web/src/archive/filter.test.js web/src/notify/desktop.test.js web/src/ai/provider.test.js",
+      "command": "node --test web/src/ai/provider.test.js web/src/archive/filter.test.js web/src/batch/select.test.js web/src/notify/desktop.test.js web/src/ops/health.test.js web/src/reply/templates.test.js web/src/settings/center.test.js web/src/ui/prefs.test.js web/src/ui/time.test.js",
       "exit_code": 0,
-      "output_tail": "ePrefs 往返且只写规范化字段 (0.1917ms)\n✔ savePrefs 在 storage 抛错时静默降级且不阻断 (0.1393ms)\n✔ applyPrefs 写 data-theme / data-density / data-motion (0.2261ms)\n✔ applyPrefs 无 root 不抛错且返回规范化偏好（无回归） (0.0814ms)\n✔ 空值返回空串 (0.7349ms)\n✔ 非法输入截断返回，不抛错 (0.1491ms)\n✔ 今天 / 昨天 / 更早 三段相对格式 (14.8688ms)\n✔ fullTime 原样保留完整 ISO (0.1129ms)\nℹ tests 56\nℹ suites 0\nℹ pass 56\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 288.6101\n"
+      "output_tail": ")\n✔ 平台接入状态只有已配置/未配置两种取值 (0.2874ms)\n✔ 单个平台装配时另一个如实显示未配置 (0.2054ms)\n✔ 健康检查缺失或为空时全部未配置，不抛异常 (0.1763ms)\n✔ 目录外 Adapter 也如实列出为已配置 (0.2043ms)\n✔ 平台行不携带任何凭据字段 (0.2125ms)\n✔ admin 可写、agent 只读、未知角色按只读处理 (0.2499ms)\n✔ roleLabel 覆盖两种契约角色并兜底未知值 (0.2049ms)\n✔ publicAccount 白名单丢弃口令明文与摘要等敏感字段 (0.434ms)\n✔ publicAccount 对空输入返回空对象 (0.2032ms)\n✔ accountRows 逐条脱敏并保留 total 之外的 items 顺序 (0.2231ms)\n✔ sessionView 只暴露会话可见字段，不回显会话凭据 (0.199ms)\n✔ notifyRows 与三类提醒标签一一对应 (0.2501ms)\n✔ retentionFacts 只读展示后端事实，缺失项标注未知 (0.452ms)\n✔ validateNewAccount 按契约长度与角色枚举校验 (0.2518ms)\n✔ accountPatch 只提交契约允许字段且空口令不提交 (0.2118ms)\n✔ accountPatch 拒绝空补丁、非法角色与弱口令 (1.3445ms)\n✔ theme 默认深色且可枚举 (3.0084ms)\n✔ theme 切换在双主题间往返 (0.2876ms)\n✔ density 三种取值均被接受 (0.2726ms)\n✔ density 非法值回落 standard (0.144ms)\n✔ motion 布尔开与关都保留 (0.1581ms)\n✔ motion 非布尔回落 true (0.1539ms)\n✔ fallback 解析损坏 JSON 与 null 均回落默认 (0.2711ms)\n✔ fallback 无 storage 时 loadPrefs 不抛错且回落默认 (0.2158ms)\n✔ loadPrefs 从 storage 读取合法 theme (0.301ms)\n✔ loadPrefs 遇损坏 storage 内容时 fallback (0.2532ms)\n✔ savePrefs 往返且只写规范化字段 (0.2989ms)\n✔ savePrefs 在 storage 抛错时静默降级且不阻断 (0.2709ms)\n✔ applyPrefs 写 data-theme / data-density / data-motion (0.159ms)\n✔ applyPrefs 无 root 不抛错且返回规范化偏好（无回归） (0.097ms)\n✔ 空值返回空串 (0.8966ms)\n✔ 非法输入截断返回，不抛错 (0.1934ms)\n✔ 今天 / 昨天 / 更早 三段相对格式 (21.0306ms)\n✔ fullTime 原样保留完整 ISO (0.1686ms)\nℹ tests 110\nℹ suites 0\nℹ pass 110\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 587.8414\n"
     },
     {
       "command": "npm run build",
       "exit_code": 0,
-      "cwd": "web",
-      "output_tail": "d.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.31 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-CCq-g5dt.css  \u001b[39m\u001b[1m\u001b[2m 29.37 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  6.20 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-CLh6spr9.js   \u001b[39m\u001b[1m\u001b[2m130.05 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 49.52 kB\u001b[22m\n\u001b[32m✓ built in 709ms\u001b[39m\n"
+      "output_tail": "\n> unified-messages-web@0.1.0 build\n> vite build\n\n\u001b[36mvite v5.4.21 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.31 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-BGP-mMis.css  \u001b[39m\u001b[1m\u001b[2m 32.24 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  6.62 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-CrlaBk3m.js   \u001b[39m\u001b[1m\u001b[2m157.67 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 58.52 kB\u001b[22m\n\u001b[32m✓ built in 829ms\u001b[39m\n",
+      "cwd": "web"
     }
   ],
   "boundaries": [
