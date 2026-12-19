@@ -138,3 +138,25 @@ PROD-12 回复模板库（ADR-0007）改动了本任务绑定的 `web/src/compon
 | npm run build | 0 | 构建成功 |
 
 口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。
+
+## PROD-11 重验登记（2026-12-19）
+
+PROD-11 统一设置中心改动了本任务绑定的 `web/src/App.vue`（新增「配置 · 设置中心」导航与渲染分支、会话身份 `session` 由 `client.me()` 注入壳层、顶栏用户芯片改用真实显示名）、`web/src/api/client.js`（复用 PROD-09 既有 `/api/v1/users`、`/api/v1/users/{user_id}` 三条契约路由，新增 listUsers/createUser/updateUser）与 `web/src/styles.css`（新增 `.set-tabs`/`.set-table`/`.set-form`/`.set-grid`，全部复用既有令牌）。新增 `web/src/components/SettingsCenter.vue` 与 `web/src/settings/center.js`（含 18 项 node 单测），未新增依赖、未新增契约路由、未改后端。
+
+ENH-01 的三栏值班台、双主题令牌、状态机诚实语义与八项阈值均未改动；`web/src/store/state.js`、`MessageWorkbench.vue`、`ConversationReply.vue`、`AiProviderPanel.vue` 字节未变。
+
+本轮实测：产品单测 **454** 项 OK（10 跳过=MySQL 环境门）；Harness 单测 **43** 项 OK；ENH-01 绑定的 4 条 node 单测与 5 文件合并跑 **56/56**；`npm run build` 退出 0（33 modules）；`check_web.py` 8/8。设置中心自身另有 PROD-11 报告登记 11 项 Python 结构/逻辑用例与 12/12 隔离演示环境实机验证。
+
+证据 JSON SHA-256（LF 规范化）：`c0b8bacb99e752a2cd057bbdb3f8c72eabd2f31b6e38205833f24dc9ccfc5cf2`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 454 用例 OK（10 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（prefs / provider / filter / desktop 各 1 条） | 0 | 全部通过 |
+| node --test（time/prefs/filter/desktop/provider 5 文件） | 0 | 56/56 通过 |
+| npm run build（cwd=web） | 0 | 构建成功 |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。

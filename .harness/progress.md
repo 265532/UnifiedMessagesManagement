@@ -3,7 +3,17 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-19：PROD-12 自定义回复模板库落地并收口，43/57、G0–G7 全闭；G8=5/19）
+## 当前交接（2026-12-19：PROD-11 统一设置中心落地并收口，44/57、G0–G7 全闭；G8=6/19）
+
+- **写本文时状态**：`status` **44/57**；`validate` 绿；**G0–G7 全闭**（`gate_state.json` 均 `passed=true`）；G8=6/19（PROD-07~12）。
+- **owner 本轮裁决**：人工批准沿用廖俊健（本会话明确选择「沿用廖俊健」）；**本轮只提交、未 push**——ADR-0007 要求 push 另行明确批准，PROD-08 轮的 push 授权不延伸到本轮。
+- **完成 PROD-11（F-04 统一设置中心，只读聚合为主、复用既有路由）**：① 新增 `web/src/settings/center.js`——`SETTINGS_TABS` 五 Tab、`platformRows(health)` 由 `health.checks.adapters` 推导「已配置/未配置」（目录外 Adapter 也如实列出）、`ACCOUNT_FIELDS`/`SESSION_FIELDS` 白名单（口令明文与摘要永不进视图模型）、`isReadOnly(role)` 仅 admin 可写、`notifyRows`/`retentionFacts`、`validateNewAccount`/`accountPatch` 按契约长度与枚举校验；② 新增 `web/src/components/SettingsCenter.vue`——平台接入 / AI 供应商 / 通知偏好 / 会话与数据 / 账号五 Tab；admin 的 AI Tab 复用 `AiProviderPanel`，agent 降级为只读表格；账号 Tab 仅 admin 渲染列表与新建/编辑表单，agent 不请求仅 admin 的 `/api/v1/users`；数据保留只读展示 health 事实并声明「尚未开放在线修改」（归 PROD-16）；③ `client.js` 复用 PROD-09 既有三条 users 契约路由新增 `listUsers/createUser/updateUser`，`expand()` 支持 `{user_id}`；④ `App.vue` 新增「配置 · 设置中心」导航与渲染分支、`session` 由 `client.me()` 注入壳层、顶栏用户芯片改用真实显示名；⑤ `styles.css` 新增 `.set-tabs/.set-table/.set-form/.set-grid`（全部复用既有令牌）；⑥ 新增 `web/src/settings/center.test.js` 18 项、`tests/test_prod11_settings.py` 11 项；报告 `docs/testing/prod11-settings-report.md`。
+- 回归：产品单测 **454** 项 OK（10 跳过=MySQL 环境门）；Harness 单测 **43** OK；`node --test` 设置中心 **18/18**、ENH-01 五文件 **56/56**；`npm run build`（33 modules）与 `npm run lint` 均 0；`check_web` 8/8、`check_enh_ui` 8/8；隔离演示库 + 无头 Chrome/CDP 真实鼠标键盘实机 **12/12**、8 张截图（`.runtime/p11-ui-verify.json`、`.runtime/p11-shots/`，临时产物不入库）、0 意外控制台报错（含值班员只读与口令不回显两项负向验证）。
+- 收口：ENH-01 证据 12 键 LF 重绑 + 报告「PROD-11 重验登记」（证据 SHA `c0b8bacb…`）；级联实算失效 **12** 项后按序重验：PROD-08/PROD-12 先过 → PROD-06/IM-05 首轮失败归档（validate 哈希漂移，属预期）→ G3–G7 失败归档 → validate 转绿 → IM-05 → IM-06 → QA-03/ENH-01/DP-01/CL-01/PROD-06 → QA-04/DP-02（廖俊健）→ DP-03/CL-02（廖俊健）/CL-03 → CL-04（廖俊健）→ **gate G3–G7 重闭** → IM-07 → PROD-11。**顺序教训沿用：IM-07 的检查器要求 G4 `passed=true`，必须排在 gate G4 之后。**
+- **唯一推荐下一动作**：**PROD-17 深度健康检查与运维面板**（G8 ready，Dev-FE，due 2027-01-04 为剩余任务中最早；与本轮设置中心的只读 health 聚合同源，可顺势扩为运维面板）。若 Owner 更看重编号顺序，则取 PROD-13 待办增强（Dev-Core）。
+- 边界与遗留：**模板管理界面缺口**——`reply-templates-design.md` 把模板管理界面划归设置中心，但 PROD-11 冻结 DoD 只列五个 Tab，本轮未实现模板管理 Tab，需 Owner 决定扩范围或另开任务（已登记在 PROD-11 报告第 5 节）；数据保留在线配置归 PROD-16；未改后端、未新增依赖与契约路由；未做真实平台联调、未向真实企业/用户发送消息；根目录两个 .miora 会话文件仍未纳入版本控制。
+
+## 上一轮交接（2026-12-19：PROD-12 自定义回复模板库落地并收口，43/57、G0–G7 全闭；G8=5/19）
 
 - **写本文时状态**：`status` **43/57**；`validate` / `ci` 绿；**G0–G7 全闭**（G0–G7 均 `passed=true`）；G8=5/19（PROD-07~10、PROD-12）。
 - **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续接手 Qoder 未完成的任务」，审批策略 never ask）。

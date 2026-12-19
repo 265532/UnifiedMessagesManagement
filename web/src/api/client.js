@@ -22,6 +22,8 @@ export const API_ROUTES = {
   replyTemplates: "/api/v1/reply-templates",
   replyTemplate: "/api/v1/reply-templates/{templateId}",
   replyTemplatesOrder: "/api/v1/reply-templates/order",
+  users: "/api/v1/users",
+  user: "/api/v1/users/{user_id}",
 };
 
 export class ApiError extends Error {
@@ -31,16 +33,17 @@ export class ApiError extends Error {
   }
 }
 
-function expand(route, messageId, templateId) {
+function expand(route, messageId, templateId, userId) {
   let expanded = route;
   if (messageId !== undefined) expanded = expanded.replace("{messageId}", encodeURIComponent(messageId));
   if (templateId !== undefined) expanded = expanded.replace("{templateId}", encodeURIComponent(templateId));
+  if (userId !== undefined) expanded = expanded.replace("{user_id}", encodeURIComponent(userId));
   return expanded;
 }
 
 export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = {}) {
-  async function request(route, { method = "GET", body, messageId, templateId, query = "" } = {}) {
-    const url = expand(route, messageId, templateId) + query;
+  async function request(route, { method = "GET", body, messageId, templateId, userId, query = "" } = {}) {
+    const url = expand(route, messageId, templateId, userId) + query;
     if (!url.startsWith(API_BASE)) {
       throw new ApiError("契约外路由", 400);
     }
@@ -115,5 +118,15 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
       request(API_ROUTES.replyTemplate, { method: "PATCH", templateId, body: patch }),
     reorderTemplates: (ids) =>
       request(API_ROUTES.replyTemplatesOrder, { method: "PUT", body: { ids } }),
+    // PROD-11（复用 PROD-09 既有路由）：账号 Tab。三条均仅 admin，值班员调用返回 403；
+    // 响应只含契约 UserPublic 字段，口令明文与摘要永不下发。
+    listUsers: () => request(API_ROUTES.users),
+    createUser: ({ username, password, role = "agent", displayName } = {}) =>
+      request(API_ROUTES.users, {
+        method: "POST",
+        body: { username, password, role, display_name: displayName },
+      }),
+    updateUser: (userId, patch = {}) =>
+      request(API_ROUTES.user, { method: "PATCH", userId, body: patch }),
   };
 }

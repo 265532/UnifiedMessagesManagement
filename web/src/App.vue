@@ -12,6 +12,7 @@ import DemoControls from "./components/DemoControls.vue";
 import StatsPanel from "./components/StatsPanel.vue";
 import UiIcon from "./components/UiIcon.vue";
 import CommandPalette from "./components/CommandPalette.vue";
+import SettingsCenter from "./components/SettingsCenter.vue";
 import { createClient } from "./api/client.js";
 import { createStream } from "./api/stream.js";
 import { createInitialState, reduce, CONNECTION_LABELS, STATUS_LABELS } from "./store/state.js";
@@ -29,6 +30,8 @@ let stream = null;
 const notifyPrefs = reactive(loadNotifyPrefs());
 const notifyLabels = NOTIFY_LABELS;
 const unread = ref(0);
+// PROD-11：会话身份（契约 UserSession）只存在壳层，设置中心据此判定 admin 可写 / agent 只读。
+const session = ref(null);
 const paletteOpen = ref(false);
 const toast = ref("");
 let toastTimer = null;
@@ -73,6 +76,7 @@ const views = [
   { key: "status", label: "状态回流", icon: "status" },
   { key: "failures", label: "异常与恢复", icon: "alert" },
   { key: "stats", label: "数据反馈", icon: "chart" },
+  { key: "settings", label: "设置中心", icon: "sliders" },
 ];
 const consoleMode = computed(() => state.activeView === "inbox" || state.activeView === "reply");
 const activeNav = computed(() => (state.activeView === "reply" ? "inbox" : state.activeView));
@@ -175,9 +179,18 @@ function startStream() {
   stream.start();
 }
 
+async function refreshSession() {
+  try {
+    session.value = await client.me();
+  } catch (error) {
+    // 401 由 client 的 onUnauthorized 统一处理，这里不重复提示。
+  }
+}
+
 async function onLogin(credentials) {
   await client.login(credentials.username, credentials.password);
   apply({ type: "auth.ok" });
+  await refreshSession();
   await refresh();
   startStream();
 }
@@ -186,6 +199,7 @@ async function onLogout() {
   if (stream) stream.stop();
   await client.logout();
   Object.assign(state, createInitialState());
+  session.value = null;
   clearBadge();
   paletteOpen.value = false;
 }
@@ -196,7 +210,7 @@ onMounted(async () => {
   window.addEventListener("keydown", onKeydown);
   window.addEventListener("click", closePops);
   try {
-    await client.me();
+    session.value = await client.me();
     apply({ type: "auth.ok" });
     await refresh();
     startStream();
@@ -289,7 +303,10 @@ onUnmounted(() => {
         </div>
       </span>
       <button class="icon-btn ctx-toggle" type="button" @click="ctxOpen = !ctxOpen" title="上下文" aria-label="切换上下文"><UiIcon name="clock" /></button>
-      <span class="user-chip"><span class="avatar">值</span><span class="user-name">值班员</span></span>
+      <span class="user-chip" :title="session ? `${session.username} · ${session.role === 'admin' ? '管理员' : '值班员'}` : undefined">
+        <span class="avatar">{{ (session && (session.display_name || session.username) || "值").slice(0, 1) }}</span>
+        <span class="user-name">{{ (session && (session.display_name || session.username)) || "值班员" }}</span>
+      </span>
       <button class="icon-btn" type="button" title="退出登录" aria-label="退出登录" @click="onLogout"><UiIcon name="logout" /></button>
     </header>
 
@@ -300,12 +317,17 @@ onUnmounted(() => {
         <div class="group">值班</div>
         <button v-for="view in views.slice(0, 3)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
           <span class="nav-label"><UiIcon :name="view.icon" :size="15" />{{ view.label }}</span>
-          <span class="n">{{ counts[view.key] || 0 }}</span>
+          <span v-if="view.key in counts" class="n">{{ counts[view.key] }}</span>
         </button>
         <div class="group">运维</div>
-        <button v-for="view in views.slice(3)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
+        <button v-for="view in views.slice(3, 5)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
           <span class="nav-label"><UiIcon :name="view.icon" :size="15" />{{ view.label }}</span>
-          <span class="n">{{ counts[view.key] || 0 }}</span>
+          <span v-if="view.key in counts" class="n">{{ counts[view.key] }}</span>
+        </button>
+        <div class="group">配置</div>
+        <button v-for="view in views.slice(5)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
+          <span class="nav-label"><UiIcon :name="view.icon" :size="15" />{{ view.label }}</span>
+          <span v-if="view.key in counts" class="n">{{ counts[view.key] }}</span>
         </button>
       </nav>
 
@@ -357,6 +379,8 @@ onUnmounted(() => {
         <StatsPanel v-else-if="state.activeView === 'stats'" :client="client" />
         <FailureCenter v-else-if="state.activeView === 'failures'" :failures="failures" :connection="state.connection" :client="client" @refresh="refresh" />
         <StatusTimeline v-else-if="state.activeView === 'status'" :message="selected" :show-graph="true" />
+        <SettingsCenter v-else-if="state.activeView === 'settings'" :client="client" :session="session" :notify-prefs="notifyPrefs"
+          @toggle-notify="toggleNotify" @notify-permission="askNotifyPermission" @session-refresh="refreshSession" />
       </section>
     </div>
 
