@@ -4,15 +4,15 @@
   "gates": {
     "G2": {
       "record_path": ".harness/evidence/G2/result.json",
-      "record_sha256": "e599cbf5ef117699409cf07b1f828347124a67415ec1544555aaf0ba96ab6978",
-      "passed": false,
-      "verified_at": "2026-12-19T03:30:31.066341+00:00"
+      "record_sha256": "7e952257eb2c25cb7f97d6a4d5d1d19c87ba0127235551750bb0c0cdd2651cc9",
+      "passed": true,
+      "verified_at": "2026-12-19T10:27:04.743666+00:00"
     },
     "G1": {
       "record_path": ".harness/evidence/G1/result.json",
-      "record_sha256": "b826dade49c0d6f53f3b6ee9155c7d0ae33f76beb8ce86e0bcc0970628e4e1a4",
-      "passed": false,
-      "verified_at": "2026-12-19T03:30:30.046974+00:00"
+      "record_sha256": "6e5ee89392caefe223c8b6995f985a453a1f63e2dc7f47717676e8ef1e5be0d8",
+      "passed": true,
+      "verified_at": "2026-12-19T10:27:04.014008+00:00"
     },
     "G0": {
       "record_path": ".harness/evidence/G0/result.json",
@@ -22,9 +22,9 @@
     },
     "G3": {
       "record_path": ".harness/evidence/G3/result.json",
-      "record_sha256": "8a0cc60ff362b7a866a1bf75f7be60e5807d2a36507cac81acad70ceaf721b50",
-      "passed": false,
-      "verified_at": "2026-12-19T03:30:58.274951+00:00"
+      "record_sha256": "c73c8f7c6316820a1b4cc767bf1f2c25852c432feb60e12d5a469d33a1ff66ed",
+      "passed": true,
+      "verified_at": "2026-12-19T10:27:24.820424+00:00"
     },
     "G4": {
       "record_path": ".harness/evidence/G4/result.json",
