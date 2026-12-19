@@ -23,7 +23,8 @@ import { fullTime } from "./ui/time.js";
 const DENSITY_LABELS = { compact: "紧凑", standard: "标准", comfortable: "宽松" };
 
 const state = reactive(createInitialState());
-const client = createClient({ onUnauthorized: () => Object.assign(state, reduce(state, { type: "auth.unauthorized" })) });
+// 401 只在「已登录后会话失效」时提示；首访未登录属正常态，不显示失效横幅。
+const client = createClient({ onUnauthorized: () => { if (state.authenticated) Object.assign(state, reduce(state, { type: "auth.unauthorized" })); } });
 let stream = null;
 const notifyPrefs = reactive(loadNotifyPrefs());
 const notifyLabels = NOTIFY_LABELS;
@@ -200,7 +201,7 @@ onMounted(async () => {
     await refresh();
     startStream();
   } catch (error) {
-    apply({ type: "auth.unauthorized" });
+    // 首访未登录：保持匿名登录页，不误报「会话已失效」；登录态内失效由 401 回调处理。
   }
 });
 
@@ -227,16 +228,13 @@ onUnmounted(() => {
           <span class="brand-text"><strong>统一消息管理</strong><small>DUTY CONSOLE · 值班台</small></span>
         </div>
         <h1>一个入口，<br />接住所有平台的消息。</h1>
-        <p class="login-lead">飞书与钉钉的群消息、单聊消息统一入库、统一展示、统一处理与回复，状态回流全程可追踪。回复已受理不等于已送达——以平台回执为准。</p>
+        <p class="login-lead">飞书、钉钉消息统一接收、处理、回复，全程状态可追踪。</p>
         <div class="login-facts">
           <div><strong>2</strong><span>接入平台</span></div>
-          <div><strong>11</strong><span>消息状态</span></div>
-          <div><strong>17</strong><span>契约路由</span></div>
           <div><strong>{{ state.messages.length }}</strong><span>当前消息</span></div>
         </div>
       </section>
       <section class="login-card-wrap">
-        <div class="banner" :class="bannerClass">{{ CONNECTION_LABELS[state.connection] }}</div>
         <LoginView :unauthorized="state.unauthorized" @submit="onLogin" />
       </section>
     </div>

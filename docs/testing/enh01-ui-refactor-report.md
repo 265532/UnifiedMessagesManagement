@@ -18,7 +18,7 @@
 | 证据 JSON | .harness/evidence/ENH-01/enh-ui.json |
 | 本报告 | docs/testing/enh01-ui-refactor-report.md |
 
-证据 JSON 自身 SHA-256：`32446905c2716657580c5aa1c6cf68c4254c2716deafe6efbb6017c289f0b7f4`
+证据 JSON 自身 SHA-256：`2a2c11c343d006101f647dc5601adfa666801f77807cb1bb1a1fc5770e69a7a8`
 
 ## 2. 命令与退出码（全部实跑）
 
@@ -90,3 +90,14 @@
 | npm run build | 0 | 构建成功 |
 | python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 304 用例 0 失败（2 跳过为 MySQL 环境门） |
 | 隔离演示环境实机截图（demo_serve + headless Chromium） | 0 | 暗/亮双主题、弹出层、Tab 默认时间线，0 控制台报错 |
+
+
+## UI 降噪 P2 重验登记（2026-12-19）
+
+按已批准设计文档 4.6 与第六节 P2 清单实施：登录 facts 仅留「2 接入平台 + 当前消息」、hero 副标题一句化；首访未登录不再误报「会话已失效 / 连接断开」（401 横幅仅在登录态内失效时出现）；≤1023 双栏改上下等分可滚动、≤620 演示条横向滚动；平台字标字号 11px 提至 12px（全局最小字号达标）。对比度实测：暗 text3/surface 6.25、亮 5.38（≥4.5）。1280/1024/390 三档 + 亮色 + 移动登录页实机截图 0 控制台报错。交付物字节变化，按 LF 规范化重算 SHA-256 并重绑定本证据；功能断言与阈值未改动。
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| node --test（5 文件） | 0 | 56/56 通过 |
+| npm run build | 0 | 构建成功 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 304 用例 0 失败（2 跳过=MySQL 环境门） |

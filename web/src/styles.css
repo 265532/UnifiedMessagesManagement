@@ -410,7 +410,9 @@ a { color: var(--primary); }
     transform: translateX(-102%); visibility: hidden; box-shadow: var(--shadow); transition: transform .2s ease; }
   .rail.on { transform: none; visibility: visible; }
   .console-toolbar { grid-column: 1; grid-row: 1; }
-  .workspace { grid-column: 1; grid-row: 2; grid-template-columns: minmax(0, 1fr); }
+  .workspace { grid-column: 1; grid-row: 2; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .pane-conversation { border-top: 1px solid var(--line); }
   .view-page { grid-column: 1; grid-row: 1 / span 2; }
   .pane-stream { border-right: none; }
   .conn-pill { display: none; }
@@ -428,11 +430,12 @@ a { color: var(--primary); }
   .pane-stream, .pane-conversation { padding: 8px; }
   .view-page { padding: 12px; }
   .kpi-row, .kpi-row-4 { grid-template-columns: minmax(0, 1fr); }
+  .demo-strip { overflow-x: auto; scrollbar-width: thin; }
 }
 
 /* ---------- P1 结构降噪：两行消息卡 / 快捷筛选 chip / 右栏 Tab / 顶栏弹出层 ---------- */
 .plat-glyph { width: 19px; height: 19px; border-radius: 5px; display: grid; place-items: center;
-  background: var(--surface3); color: var(--text2); font-size: 11px; font-weight: 600; flex: none; }
+  background: var(--surface3); color: var(--text2); font-size: var(--fs-caption); font-weight: 600; flex: none; }
 .msg-meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; font-size: var(--fs-caption); color: var(--text3); min-width: 0; }
 .msg-meta .msg-conv { flex: 1; min-width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg-act { opacity: 0; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; font-size: var(--fs-caption);
