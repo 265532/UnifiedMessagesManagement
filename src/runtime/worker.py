@@ -27,6 +27,7 @@ from pathlib import Path
 
 from ..core.db import OperationalError as DatabaseOperationalError, resolve_database_url
 from .credentials import load_credentials
+from .heartbeat import heartbeat_path, read_worker_heartbeat, write_heartbeat
 from .receipt_query import make_query
 from .repo import RuntimeRepo
 from .serve import build_adapters
@@ -49,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--database-url", default=None, help="MySQL 连接地址；缺省读 UM_DATABASE_URL / UM_DB_BACKEND")
     parser.add_argument("--interval", type=float, default=15.0, help="两轮补偿之间的间隔秒数")
     parser.add_argument("--once", action="store_true", help="只执行一轮后退出")
+    parser.add_argument("--heartbeat-file", default=None,
+                        help="PROD-07 心跳文件；缺省读 UM_WORKER_HEARTBEAT_FILE 或 .runtime/worker-heartbeat.json")
     args = parser.parse_args(argv)
 
     if args.interval <= 0:
@@ -70,6 +73,7 @@ def main(argv: list[str] | None = None) -> int:
     logger.info("回执查询通道装配: platforms=%s", ",".join(sorted(adapters)) or "none（降级为超时登记）")
 
     stopping = threading.Event()
+    heartbeat_file = args.heartbeat_file or heartbeat_path()
 
     def _stop(_signum, _frame):
         stopping.set()
@@ -92,6 +96,8 @@ def main(argv: list[str] | None = None) -> int:
                 len(report["receipt_timeouts"]),
                 len(report["confirmed"]),
             )
+        # PROD-07：无论本轮补偿是否因数据库忙跳过，都写心跳证明进程仍在推进。
+        write_heartbeat(heartbeat_file)
         if args.once:
             break
         stopping.wait(max(1.0, args.interval - (time.monotonic() - started)))

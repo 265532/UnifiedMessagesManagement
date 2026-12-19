@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-07",
+  "verified_at": "2026-12-19T03:19:56.375549+00:00",
+  "git_head": "4ef415f8435ff642b3edc9a4553088a7c0933036",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "src/runtime/repo.py",
+      "sha256": "ffe88b412880e83a4b1387c5fe682e0f89dda17c58c18f7c3a5ea8c21d4cc016"
+    },
+    {
+      "path": "src/runtime/worker.py",
+      "sha256": "fada57bf5abe2a9c54f056080dcfdc45a5784398001e900de3f382b00d234e4b"
+    },
+    {
+      "path": "src/runtime/app.py",
+      "sha256": "09d4da18c6821cf85d36db7e7f1c372264f16e6c51d1265de7b83e1489f40c84"
+    },
+    {
+      "path": "docker-compose.yml",
+      "sha256": "cc30b743ec158eb40cd7ed59d7b1bbd8442774fe2c70effcb374550cd88b9157"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod07_reliability -v",
+      "exit_code": 0,
+      "output_tail": "test_prod07_reliability.HealthDepthTests.test_health_reports_fresh_worker) ... ok\ntest_health_reports_worker_absent_without_lying (tests.test_prod07_reliability.HealthDepthTests.test_health_reports_worker_absent_without_lying) ... ok\ntest_corrupt_heartbeat_absent (tests.test_prod07_reliability.HeartbeatTests.test_corrupt_heartbeat_absent) ... ok\ntest_fresh_heartbeat_ok (tests.test_prod07_reliability.HeartbeatTests.test_fresh_heartbeat_ok) ... ok\ntest_missing_heartbeat_absent (tests.test_prod07_reliability.HeartbeatTests.test_missing_heartbeat_absent) ... ok\ntest_old_heartbeat_stale (tests.test_prod07_reliability.HeartbeatTests.test_old_heartbeat_stale) ... ok\ntest_reply_invalid_version_422 (tests.test_prod07_reliability.ReplyVersionHttpTests.test_reply_invalid_version_422) ... ok\ntest_reply_stale_version_409 (tests.test_prod07_reliability.ReplyVersionHttpTests.test_reply_stale_version_409) ... ok\ntest_reply_without_version_202 (tests.test_prod07_reliability.ReplyVersionHttpTests.test_reply_without_version_202) ... ok\ntest_matching_version_accepted (tests.test_prod07_reliability.ReplyVersionTests.test_matching_version_accepted) ... ok\ntest_none_version_keeps_legacy_behavior (tests.test_prod07_reliability.ReplyVersionTests.test_none_version_keeps_legacy_behavior) ... ok\ntest_stale_version_conflict (tests.test_prod07_reliability.ReplyVersionTests.test_stale_version_conflict) ... ok\n\n----------------------------------------------------------------------\nRan 22 tests in 0.204s\n\nOK"
+    }
+  ],
+  "errors": []
+}

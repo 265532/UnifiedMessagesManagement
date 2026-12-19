@@ -16,8 +16,12 @@ import threading
 from datetime import datetime, timezone
 
 from ..core.feedback import FeedbackTracker
-from ..core.service import MessageService
+from ..core.service import MAX_SEND_RETRIES, MessageService
 from ..core.store import DuplicateReply, MessageStore, VersionConflict
+
+# PROD-07：运行时发送重试上限沿用核心层 MAX_SEND_RETRIES（=5）。累计失败达到该值后
+# 消息转 dead（终态，需人工介入）；attempts 以状态历史中 replying->send_failed 次数计量，
+# 不新增表列，SQLite / MySQL 同构。
 
 MYSQL_DDL = """
 CREATE TABLE IF NOT EXISTS reply_contexts (
@@ -202,8 +206,16 @@ class RuntimeRepo:
             return flatten(message)
 
     def accept_reply(self, message_id: int, text: str, client_request_id: str,
-                     media: dict | None = None) -> dict:
+                     media: dict | None = None, version: int | None = None) -> dict:
         with self.lock:
+            if version is not None:
+                # PROD-07 乐观锁：客户端声明其看到的版本；过期版本拒绝受理，
+                # 省略 version 时保持既有行为（自动推进 stored->displayed->processed）。
+                current_version = self.store.get_message(message_id)["version"]
+                if version != current_version:
+                    raise VersionConflict(
+                        f"消息 {message_id} 版本冲突：客户端 {version}，当前 {current_version}"
+                    )
             message = self._advance_to_processed(message_id, "回复前标记已处理")
             accepted = self.service.reply(
                 message_id, message["version"], text, client_request_id
@@ -258,6 +270,30 @@ class RuntimeRepo:
             )
             return flatten(message)
 
+    def send_attempts(self, message_id: int) -> int:
+        """PROD-07：累计发送失败次数（状态历史中 replying->send_failed 的条数）。"""
+        with self.lock:
+            row = self.store.conn.execute(
+                "SELECT COUNT(*) AS n FROM message_status_history "
+                "WHERE message_id = ? AND from_status = 'replying' AND to_status = 'send_failed'",
+                (message_id,),
+            ).fetchone()
+            return int(row["n"] or 0)
+
+    def outbox_backlog(self) -> dict:
+        """PROD-07：health 深度报告用的积压/失败计数（只读）。"""
+        with self.lock:
+            pending = self.store.conn.execute(
+                "SELECT COUNT(*) AS n FROM outbox_events WHERE status = 'pending'"
+            ).fetchone()["n"]
+            failed = self.store.conn.execute(
+                "SELECT COUNT(*) AS n FROM messages WHERE status = 'send_failed'"
+            ).fetchone()["n"]
+            dead = self.store.conn.execute(
+                "SELECT COUNT(*) AS n FROM messages WHERE status = 'dead'"
+            ).fetchone()["n"]
+            return {"pending": int(pending or 0), "send_failed": int(failed or 0), "dead": int(dead or 0)}
+
     def finish_send(self, message_id: int, ok: bool, reason: str) -> dict:
         with self.lock:
             current = self.store.get_message(message_id)
@@ -269,6 +305,12 @@ class RuntimeRepo:
             message = self.store.update_status(
                 message_id, "replying", target, current["version"], "worker", reason[:500]
             )
+            if not ok and self.send_attempts(message_id) >= MAX_SEND_RETRIES:
+                # PROD-07：重试耗尽，send_failed -> dead（状态机既有合法边），终态需人工介入。
+                message = self.store.update_status(
+                    message_id, "send_failed", "dead", message["version"], "worker",
+                    f"重试耗尽（{MAX_SEND_RETRIES} 次发送失败），转人工处理",
+                )
             return flatten(message)
 
     def merge_content_json(self, message_id: int, patch: dict) -> dict:

@@ -50,7 +50,8 @@ services:
       context: .
       dockerfile: deploy/worker.Dockerfile
     command: ["python", "-m", "src.runtime.worker", "--interval", "15"]
-    env_file: .env
+    # PROD-07 最小权限：worker 只做只读回执查询，不整包注入 .env；
+    # 不再获得 MYSQL_ROOT_PASSWORD / UM_ADMIN_* / AI 密钥 / webhook 密钥。
     environment:
       UM_DB_BACKEND: mysql
       MYSQL_HOST: mysql
@@ -58,6 +59,17 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      DINGTALK_APP_KEY: ${DINGTALK_APP_KEY:-}
+      DINGTALK_APP_SECRET: ${DINGTALK_APP_SECRET:-}
+      FEISHU_APP_ID: ${FEISHU_APP_ID:-}
+      FEISHU_APP_SECRET: ${FEISHU_APP_SECRET:-}
+    # PROD-07：以心跳文件判断工作进程是否仍在推进（90 秒无心跳视为不健康）
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,time; d=json.load(open('/app/.runtime/worker-heartbeat.json')); raise SystemExit(0 if time.time()-float(d['ts'])<90 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     volumes:
       - api-data:/app/.runtime
     restart: unless-stopped

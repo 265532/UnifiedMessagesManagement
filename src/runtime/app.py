@@ -47,6 +47,7 @@ from .auth import (
     verify_webhook,
 )
 from .demo import register_demo_routes
+from .heartbeat import heartbeat_path, read_worker_heartbeat
 from .repo import RuntimeRepo, flatten
 from .stats import build_stats
 
@@ -195,8 +196,13 @@ def create_app(
             return _error(400, "bad_request", "回复内容不能为空")
         if len(request_id) < 8:
             return _error(422, "validation_error", "client_request_id 长度至少 8")
+        # PROD-07 乐观锁：可选 version；提供时必须是非负整数，过期版本 409，省略保持旧行为。
+        version = body.get("version")
+        if version is not None and (not isinstance(version, int) or version < 0):
+            return _error(422, "validation_error", "version 必须是非负整数")
         try:
-            accepted = repo.accept_reply(message_id, text, request_id, media=body.get("media"))
+            accepted = repo.accept_reply(message_id, text, request_id, media=body.get("media"),
+                                         version=version)
         except KeyError:
             return _error(404, "not_found", "消息不存在")
         except VersionConflict as exc:
@@ -355,6 +361,9 @@ def create_app(
             database = "ok"
         except Exception:  # noqa: BLE001 - 健康检查如实报告数据库不可用
             database = "error"
+        # PROD-07：worker 心跳与积压/失败计数如实报告；无 worker 的部署报告 absent，不谎称 ok。
+        worker_heartbeat = read_worker_heartbeat(heartbeat_path())
+        backlog = repo.outbox_backlog()
         return {
             "status": "ok" if database == "ok" else "degraded",
             "checks": {
@@ -362,6 +371,10 @@ def create_app(
                 "database_backend": backend,
                 "adapters": ",".join(sorted(adapters)) or "none",
                 "websocket_clients": str(hub.client_count()),
+                "worker_heartbeat": worker_heartbeat["status"],
+                "outbox_pending": str(backlog["pending"]),
+                "send_failed": str(backlog["send_failed"]),
+                "dead": str(backlog["dead"]),
             },
         }
 
