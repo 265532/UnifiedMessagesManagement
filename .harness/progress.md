@@ -3,7 +3,18 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-19：PROD-09 多用户与角色落地并收口，41/57、G0–G7 全闭；G8=3/19）
+## 当前交接（2026-12-19：PROD-10 操作审计日志落地并收口，42/57、G0–G7 全闭；G8=4/19）
+
+- **写本文时状态**：`status` **42/57**；`validate` / `ci` 绿；**G0–G7 全闭**（G0–G7 均 `passed=true`）；G8=4/19（PROD-07~10）。
+- **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续接手 Qoder 未完成的任务」，审批策略 never ask）。
+- **完成 PROD-10（ADR-0007 审计查询路由）**：① 新增 `src/runtime/audit.py`——追加式 `audit_log` 双后端 DDL（action/occurred_at 索引）、`record` 仅 INSERT、`list_entries` 仅 SELECT（无改删接口）；只记五要素 `occurred_at / actor / action / object_id / result`，**不记消息正文、回复文本、口令/摘要、Cookie 或平台用户标识**；② `app.py` 接线 9 类动作：`auth.login`(ok/failed)、`auth.logout`、`message.process`(ok/conflict)、`message.reply`(accepted/conflict/duplicate)、`message.retry`(accepted/conflict)、`message.confirm`(confirmed/duplicate/conflict/rejected)、`ai.active`、`user.create`、`user.update`；③ 新增 `GET /api/v1/audit`（仅 admin：agent 403 / 匿名 401）——`action` 精确过滤（未登记 422）、`date_from`/`date_to` 闭区间、`limit`(1–200)/`offset`，返回 `{items,total}` 最新在前；④ `contracts/openapi.json` 登记 Audit tag、`AuditLogEntry`/`AuditLogPage`、403/422；⑤ 新增 `tests/test_prod10_audit.py` 22 项（1 项 MySQL 环境门跳过）；设计说明 `docs/design/audit-log-design.md`。
+- 回归：产品单测 **415** 项 OK（9 跳过=MySQL 环境门）；Harness 单测 **43** OK；`ci` 通过；真实进程冒烟（`demo_serve` + uvicorn + httpx，隔离演示库，无真实凭据）**11/11**：登录/新增用户入审计、agent 查询 403、未知动作与非法日期 422、日期过滤、响应不含口令/正文（`.runtime/p10-live-smoke.json`）。
+- 收口：级联重验 DS-05 → IM-03/04 → PROD-06 → PROD-07 → DS-06 → PROD-08 → QA-02 → IM-05 → IM-06 → QA-03 → QA-04 → **先 `gate G4`** → IM-07 → CL-01 → DP-01 → ENH-01 → DP-02 → CL-02 → DP-03 → CL-03 → CL-04；round2 **一次通过**（把 G4 重闭排在 QA-04 之后、IM-07 之前，避开上轮 IM-07 顺序坑）；G2/G3 与 G5–G7（廖俊健）重闭；G4 已在 round2 重闭。
+- 提交：PROD-10 一笔提交并 push（harness/bootstrap）。
+- **唯一推荐下一动作**：**PROD-12 自定义回复模板库**（第 1 波 F-05，ready；依赖 PROD-07 已过；后端 `src/runtime/templates.py` + 回复框下拉接线，触碰 web 绑定文件须实算级联闭包）。
+- 边界：未改消息/WS 契约；审计追加式仅应用层（未加 DB 触发器，不冒充防篡改）；不改只读查询行为；会话仍进程内存。
+
+## 上一轮交接（2026-12-19：PROD-09 多用户与角色落地并收口，41/57、G0–G7 全闭；G8=3/19）
 
 - **写本文时状态**：`status` **41/57**；`validate` / `ci` 绿；**G0–G7 全闭**（G0–G7 均 `passed=true`）；G8=3/19（PROD-07、PROD-08、PROD-09）。
 - **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续接手 Qoder 未完成的任务」，审批策略 never ask）。

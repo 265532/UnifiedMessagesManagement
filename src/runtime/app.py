@@ -24,6 +24,10 @@ retry 设计上容忍非对象体，不受影响。
 PROD-09（ADR-0007）新增用户管理路由（``GET/POST /api/v1/users``、``PATCH /api/v1/users/{user_id}``）
 与 admin / agent 两角色：``require_admin`` 对用户管理与系统配置写操作（AI 激活模型切换）
 做 403 越权拦截；登录兼容既有 ``UM_ADMIN_*`` 引导账号（users 表无同名行时首次登录落库）。
+
+PROD-10（ADR-0007）接入追加式 ``audit_log``：登录/登出、消息处理/回复/重试/确认、模型切换、
+用户变更各写一条审计（时间/操作者/动作/对象 id/结果，不含消息正文与口令）；审计查询
+``GET /api/v1/audit`` 仅 admin 可读，支持按动作与日期过滤。
 """
 
 from __future__ import annotations
@@ -42,6 +46,19 @@ from fastapi.staticfiles import StaticFiles
 from ..core.feedback import ReceiptError
 from ..core.state_machine import TransitionError
 from ..core.store import DuplicateReply, VersionConflict
+from .audit import (
+    ACTION_AI_ACTIVE,
+    ACTION_LOGIN,
+    ACTION_LOGOUT,
+    ACTION_MESSAGE_CONFIRM,
+    ACTION_MESSAGE_PROCESS,
+    ACTION_MESSAGE_REPLY,
+    ACTION_MESSAGE_RETRY,
+    ACTION_USER_CREATE,
+    ACTION_USER_UPDATE,
+    ACTIONS,
+    AuditLog,
+)
 from .ai import MODELS, AiService
 from .auth import (
     FORBIDDEN_MESSAGE,
@@ -100,6 +117,7 @@ def create_app(
     sessions = SessionStore(clock=clock)
     ai = ai if ai is not None else AiService(repo)
     users = UserStore(repo.store.conn, lock=getattr(repo, "lock", None))
+    audit = AuditLog(repo.store.conn, lock=getattr(repo, "lock", None))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -163,7 +181,10 @@ def create_app(
             # 引导账号兼容：users 表尚无同名用户时，沿用既有 UM_ADMIN_* 环境变量口令并落库。
             user = users.provision_bootstrap_admin(username, hash_password(password))
         if user is None:
+            audit.record(actor=username, action=ACTION_LOGIN, result="failed")
             return _error(401, "unauthorized", "用户名或密码错误")
+        audit.record(actor=user["username"], action=ACTION_LOGIN,
+                     object_id=user["user_id"], result="ok")
         token, expires = sessions.create(
             user["username"], user["display_name"], role=user["role"], user_id=user["user_id"]
         )
@@ -181,7 +202,9 @@ def create_app(
 
     @app.post("/api/v1/auth/logout")
     async def logout(request: Request):
-        require(request)
+        user = require(request)
+        audit.record(actor=user["username"], action=ACTION_LOGOUT,
+                     object_id=user["user_id"], result="ok")
         sessions.drop(request.cookies.get(SESSION_COOKIE))
         response = JSONResponse({"ok": True})
         response.delete_cookie(SESSION_COOKIE)
@@ -200,7 +223,7 @@ def create_app(
 
     @app.post("/api/v1/users")
     async def create_user(request: Request):
-        require_admin(request)
+        actor = require_admin(request)
         body, error = await _json_object(request)
         if error is not None:
             return error
@@ -215,11 +238,13 @@ def create_app(
             return _error(409, "conflict", str(exc))
         except UserError as exc:
             return _error(422, "validation_error", str(exc))
+        audit.record(actor=actor["username"], action=ACTION_USER_CREATE,
+                     object_id=created["user_id"], result="created")
         return JSONResponse(status_code=201, content=created)
 
     @app.patch("/api/v1/users/{user_id}")
     async def update_user(request: Request, user_id: int):
-        require_admin(request)
+        actor = require_admin(request)
         body, error = await _json_object(request)
         if error is not None:
             return error
@@ -241,7 +266,26 @@ def create_app(
             return _error(422, "validation_error", str(exc))
         if any(key in body for key in ("role", "active", "password")):
             sessions.drop_user(user_id)
+        audit.record(actor=actor["username"], action=ACTION_USER_UPDATE,
+                     object_id=user_id, result="updated")
         return updated
+
+    # --- Audit（PROD-10 / ADR-0007 增量路由；仅 admin 可读） ----------------
+    @app.get("/api/v1/audit")
+    async def list_audit(request: Request, action: str | None = None,
+                         date_from: str | None = None, date_to: str | None = None,
+                         limit: int = 50, offset: int = 0):
+        require_admin(request)
+        if action and action not in ACTIONS:
+            return _error(422, "validation_error", "未登记的审计动作")
+        for name, value in (("date_from", date_from), ("date_to", date_to)):
+            if value and not _is_date(value):
+                return _error(422, "validation_error", f"{name} 必须是 YYYY-MM-DD 格式的合法日期")
+        if date_from and date_to and date_from > date_to:
+            return _error(422, "validation_error", "date_from 不能晚于 date_to")
+        return audit.list_entries(
+            action=action, date_from=date_from, date_to=date_to, limit=limit, offset=offset
+        )
 
     # --- Messages -----------------------------------------------------
     @app.get("/api/v1/messages")
@@ -274,7 +318,7 @@ def create_app(
 
     @app.post("/api/v1/messages/{message_id}/process")
     async def process_message(request: Request, message_id: int):
-        require(request)
+        user = require(request)
         try:
             body = await request.json()
         except json.JSONDecodeError:
@@ -289,7 +333,11 @@ def create_app(
         except KeyError:
             return _error(404, "not_found", "消息不存在")
         except VersionConflict as exc:
+            audit.record(actor=user["username"], action=ACTION_MESSAGE_PROCESS,
+                         object_id=message_id, result="conflict")
             return _error(409, "conflict", str(exc))
+        audit.record(actor=user["username"], action=ACTION_MESSAGE_PROCESS,
+                     object_id=message_id, result="ok")
         hub.broadcast({
             "type": "message.status_changed",
             "cursor": repo.cursor(),
@@ -299,7 +347,7 @@ def create_app(
 
     @app.post("/api/v1/messages/{message_id}/reply")
     async def reply_message(request: Request, message_id: int):
-        require(request)
+        user = require(request)
         try:
             body = await request.json()
         except json.JSONDecodeError:
@@ -322,9 +370,15 @@ def create_app(
         except KeyError:
             return _error(404, "not_found", "消息不存在")
         except VersionConflict as exc:
+            audit.record(actor=user["username"], action=ACTION_MESSAGE_REPLY,
+                         object_id=message_id, result="conflict")
             return _error(409, "conflict", str(exc))
         except DuplicateReply as exc:
+            audit.record(actor=user["username"], action=ACTION_MESSAGE_REPLY,
+                         object_id=message_id, result="duplicate")
             return _error(409, "duplicate_reply", str(exc))
+        audit.record(actor=user["username"], action=ACTION_MESSAGE_REPLY,
+                     object_id=message_id, result="accepted")
         hub.broadcast({
             "type": "message.reply_accepted",
             "cursor": repo.cursor(),
@@ -342,7 +396,7 @@ def create_app(
 
     @app.post("/api/v1/messages/{message_id}/retry")
     async def retry_message(request: Request, message_id: int):
-        require(request)
+        user = require(request)
         try:
             body = await request.json()
         except Exception:  # noqa: BLE001 - retry 允许空体
@@ -352,7 +406,11 @@ def create_app(
         except KeyError:
             return _error(404, "not_found", "消息不存在")
         except VersionConflict as exc:
+            audit.record(actor=user["username"], action=ACTION_MESSAGE_RETRY,
+                         object_id=message_id, result="conflict")
             return _error(409, "conflict", str(exc))
+        audit.record(actor=user["username"], action=ACTION_MESSAGE_RETRY,
+                     object_id=message_id, result="accepted")
         hub.broadcast({
             "type": "message.reply_accepted",
             "cursor": repo.cursor(),
@@ -372,7 +430,7 @@ def create_app(
         人工确认路径：receipt.client_request_id 省略时取该消息最近一次 outbox 的
         client_request_id（即本次被确认的回复）；核心层仍校验回执与本次回复匹配。
         """
-        require(request)
+        user = require(request)
         try:
             body = await request.json()
         except json.JSONDecodeError:
@@ -386,6 +444,8 @@ def create_app(
         if not receipt.get("client_request_id"):
             outbox_payload = repo.latest_outbox(message_id)
             if outbox_payload is None:
+                audit.record(actor=user["username"], action=ACTION_MESSAGE_CONFIRM,
+                             object_id=message_id, result="conflict")
                 return _error(409, "conflict", "消息尚无受理的回复，无法确认回执")
             receipt["client_request_id"] = outbox_payload.get("client_request_id")
         try:
@@ -393,9 +453,15 @@ def create_app(
         except KeyError:
             return _error(404, "not_found", "消息不存在")
         except TransitionError as exc:
+            audit.record(actor=user["username"], action=ACTION_MESSAGE_CONFIRM,
+                         object_id=message_id, result="conflict")
             return _error(409, "conflict", str(exc))
         except ReceiptError as exc:
+            audit.record(actor=user["username"], action=ACTION_MESSAGE_CONFIRM,
+                         object_id=message_id, result="rejected")
             return _error(422, "validation_error", str(exc))
+        audit.record(actor=user["username"], action=ACTION_MESSAGE_CONFIRM,
+                     object_id=message_id, result=result["result"])
         if result["result"] == "confirmed":
             hub.broadcast({
                 "type": "message.status_changed",
@@ -434,7 +500,7 @@ def create_app(
     @app.put("/api/v1/ai/active")
     async def ai_active(request: Request):
         """切换激活供应商/模型：只改内存激活项，同进程立即生效，不重启不重部署。"""
-        require_admin(request)
+        actor = require_admin(request)
         try:
             body = await request.json()
         except json.JSONDecodeError:
@@ -452,6 +518,8 @@ def create_app(
             ai.registry.set_active(model_id, scene)
         except KeyError as exc:
             return _error(422, "validation_error", str(exc))
+        audit.record(actor=actor["username"], action=ACTION_AI_ACTIVE,
+                     object_id=model_id, result="ok")
         return ai.registry.state()
 
     @app.post("/api/v1/messages/{message_id}/summary")

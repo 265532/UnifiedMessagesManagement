@@ -34,6 +34,9 @@
     },
     {
       "name": "Users"
+    },
+    {
+      "name": "Audit"
     }
   ],
   "paths": {
@@ -952,6 +955,84 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/audit": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "summary": "操作审计查询（仅 admin；按动作/日期过滤，最新在前）",
+        "description": "PROD-10 / ADR-0007 增量路由。追加式 audit_log 只读查询；agent 越权返回 403。",
+        "operationId": "listAuditLog",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "description": "审计动作精确匹配（见 AuditLogEntry.action 枚举）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "description": "occurred_at 日期下限（YYYY-MM-DD，含当日）",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "description": "occurred_at 日期上限（YYYY-MM-DD，含当日）",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "审计记录（最新在前）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
@@ -2060,6 +2141,77 @@
           }
         },
         "description": "至少提供一个字段：显示名 / 角色 / 启停(active) / 改密(password)。停用、改密或改角色会撤销该用户既有会话。"
+      },
+      "AuditLogEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "occurred_at",
+          "actor",
+          "action",
+          "object_id",
+          "result"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "string",
+            "description": "操作者登录用户名（失败登录为尝试的用户名或 anonymous）"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "auth.login",
+              "auth.logout",
+              "message.process",
+              "message.reply",
+              "message.retry",
+              "message.confirm",
+              "ai.active",
+              "user.create",
+              "user.update"
+            ]
+          },
+          "object_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "内部数字 id 或模型 id；不含消息正文/个人信息"
+          },
+          "result": {
+            "type": "string",
+            "description": "ok / failed / accepted / conflict / duplicate / confirmed / created / updated 等"
+          }
+        },
+        "description": "审计记录只含五要素：时间、操作者、动作、对象 id、结果；不记录消息正文、口令或 Cookie。"
+      },
+      "AuditLogPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogEntry"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
       }
     },
     "securitySchemes": {
