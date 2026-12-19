@@ -5,6 +5,9 @@
 
 - 会话：登录后签发 HttpOnly Cookie；**空闲超时 30 分钟自动失效**，并保留 8 小时绝对
   有效期；每次有效访问续期空闲窗口。
+- 角色：会话签发时写入 users 表的角色（admin / agent）；管理类 API 由 app.py 的
+  ``require_admin`` 依据会话角色返回 403。停用、改密或改角色后由 ``drop_user`` 撤销该
+  用户的既有会话，避免旧会话沿用旧权限。
 - 受保护范围：``/api/v1/`` 下除登录与健康检查外的全部路由；WebSocket ``/ws/v1``
   未认证以 4401 关闭。
 - 口令：优先校验 ``UM_ADMIN_PASSWORD_SHA256``（口令以摘要形式存放），未配置时回落到
@@ -32,6 +35,11 @@ WEBSOCKET_PATH = "/ws/v1"
 API_PREFIX = "/api/v1"
 PUBLIC_API_PATHS = frozenset({"/api/v1/auth/login", "/api/v1/health"})
 UNAUTHORIZED_MESSAGE = "未认证或会话失效"
+FORBIDDEN_MESSAGE = "需要管理员权限"
+
+
+class ForbiddenError(Exception):
+    """已认证但角色权限不足（app.py 统一映射为 403）。"""
 
 
 def _idle_minutes_from_env(env: Mapping[str, str] | None = None) -> int:
@@ -57,15 +65,17 @@ class SessionStore:
             _idle_minutes_from_env() if idle_minutes is None else int(idle_minutes)
         ) * 60
 
-    def create(self, username: str, display_name: str) -> tuple[str, str]:
+    def create(self, username: str, display_name: str, role: str = "admin",
+               user_id: int = 1) -> tuple[str, str]:
         token = secrets.token_urlsafe(32)
         now = self._clock()
         expires = now + self._ttl_seconds
         with self._lock:
             self._sessions[token] = {
-                "user_id": 1,
+                "user_id": int(user_id),
                 "username": username,
                 "display_name": display_name,
+                "role": role,
                 "session_expires_at": _iso_from_epoch(expires),
                 "_expires": expires,
                 "_last_seen": now,
@@ -95,6 +105,17 @@ class SessionStore:
         if token:
             with self._lock:
                 self._sessions.pop(token, None)
+
+    def drop_user(self, user_id: int) -> int:
+        """撤销某用户的全部会话（停用 / 改密 / 改角色后调用），返回撤销数量。"""
+        with self._lock:
+            tokens = [
+                token for token, record in self._sessions.items()
+                if int(record.get("user_id", -1)) == int(user_id)
+            ]
+            for token in tokens:
+                self._sessions.pop(token, None)
+        return len(tokens)
 
 
 def _iso_from_epoch(value: float) -> str:
@@ -185,7 +206,8 @@ def verify_webhook(
 
 
 __all__ = [
-    "API_PREFIX", "PUBLIC_API_PATHS", "SESSION_COOKIE", "SESSION_IDLE_MINUTES", "SESSION_TTL",
-    "SessionAuthMiddleware", "SessionStore", "UNAUTHORIZED_MESSAGE", "WEBSOCKET_PATH",
-    "is_protected_path", "session_token", "verify_admin_password", "verify_webhook",
+    "API_PREFIX", "FORBIDDEN_MESSAGE", "ForbiddenError", "PUBLIC_API_PATHS", "SESSION_COOKIE",
+    "SESSION_IDLE_MINUTES", "SESSION_TTL", "SessionAuthMiddleware", "SessionStore",
+    "UNAUTHORIZED_MESSAGE", "WEBSOCKET_PATH", "is_protected_path", "session_token",
+    "verify_admin_password", "verify_webhook",
 ]

@@ -3,7 +3,18 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-19：PROD-08 服务端搜索与分页落地并收口，40/57、G0–G7 全闭；G8=2/19）
+## 当前交接（2026-12-19：PROD-09 多用户与角色落地并收口，41/57、G0–G7 全闭；G8=3/19）
+
+- **写本文时状态**：`status` **41/57**；`validate` / `ci` 绿；**G0–G7 全闭**（G0–G7 均 `passed=true`）；G8=3/19（PROD-07、PROD-08、PROD-09）。
+- **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续接手 Qoder 未完成的任务」，审批策略 never ask）。
+- **完成 PROD-09（ADR-0007 契约增量）**：① 新增 `src/runtime/users.py`——users 表双后端 DDL、SHA-256 口令摘要（不回显明文/摘要）、admin/agent 角色、新增/停用启用/改密/改角色/改显示名、last-admin 保护（不能停用或降级最后一个 active admin）、引导账号幂等落库；② `auth.py` 会话写入 `user_id` + `role`，新增 `drop_user`（停用/改密/改角色后撤销该用户既有会话）；③ `app.py` 新增 `GET/POST /api/v1/users`、`PATCH /api/v1/users/{user_id}`（仅 admin），`require_admin` 越权返回 **403 `forbidden`**，`PUT /api/v1/ai/active` 改为 admin-only；登录兼容 `UM_ADMIN_*`（users 表无同名行时首次校验落 admin 行，落库后改密/停用不再吃环境变量）；④ `contracts/openapi.json` 登记 Users tag、UserRole/UserPublic/UserList/UserCreateRequest/UserUpdateRequest、Forbidden 响应，UserSession 增 `role`；⑤ 新增 `tests/test_prod09_users.py` 43 项（1 项 MySQL 环境门跳过）；⑥ 设计说明 `docs/design/users-roles-design.md`。
+- 回归：产品单测 **393** 项 OK（8 跳过=MySQL 环境门）；Harness 单测 **43** OK；`ci` 通过；真实进程冒烟（`demo_serve` + uvicorn + httpx，隔离演示库，无真实凭据）**13/13**：引导管理员登录、建 agent 201、agent 用户管理/模型切换 403、仍可读消息、停用撤销会话+登录 401、启用+改密后旧口令 401 新口令 200（`.runtime/p09-live-smoke.json`）。
+- 收口：级联重验 DS-05 → IM-03/04 → PROD-06 → PROD-07 → DS-06 → PROD-08 → QA-02 → IM-05 → IM-06 → CL-01 → DP-01 → ENH-01 → QA-03 → DP-02 → QA-04 → CL-02 → DP-03 → CL-03 → CL-04；**顺序教训：IM-07 的检查器要求 gate_state 中 G4 `passed=true`，必须先 `gate G4` 再 `verify IM-07`**（本轮 round2 先验 IM-07 失败一次，G4 重闭后补验通过）；G2/G3 与 G4–G7（廖俊健）重闭；G1 未受影响保持 true。
+- 提交：PROD-09 一笔提交并 push（harness/bootstrap）。
+- **唯一推荐下一动作**：**PROD-10 操作审计日志**（G8 已解锁；`audit_log` 追加式记录 + 仅 admin 查询；契约增量按 ADR-0007「审计查询路由（仅 admin）」）。
+- 边界：未改消息/WS 契约；未加登录限速/CSRF（沿用 auth.py 既有边界声明）；用户管理前端页归 PROD-11；会话仍为进程内存（Redis 不在本任务范围）。
+
+## 上一轮交接（2026-12-19：PROD-08 服务端搜索与分页落地并收口，40/57、G0–G7 全闭；G8=2/19）
 
 - **写本文时状态**：`status` **40/57**；`validate` / `ci` / `pre-commit` 绿；**G0–G7 全闭**（G5=5/5）；G8=2/19（PROD-07、PROD-08）。
 - **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续接手 Qoder 未完成的任务」，审批策略 never ask）。

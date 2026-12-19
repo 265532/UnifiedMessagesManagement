@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "IM-06",
-  "verified_at": "2026-12-19T10:10:45.880040+00:00",
-  "git_head": "1f9f33e40214616d4f3b91e8ae802746408362f2",
+  "verified_at": "2026-12-19T10:37:33.166154+00:00",
+  "git_head": "46edfab474f1c1d034b85ccc3a1873db5ba8e45e",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -20,7 +20,7 @@
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
+      "sha256": "503aec3a01649103e0f93685387215428fd64eda4d0a648485f51bf31a99c7f2"
     },
     {
       "path": "docs/design/state-machine.md",
@@ -47,27 +47,27 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py validate",
       "exit_code": 0,
-      "output_tail": "Harness 缁撴瀯鏍￠獙閫氳繃"
+      "output_tail": "Harness 结构校验通过"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/harness.py scan-secrets",
       "exit_code": 0,
-      "output_tail": "瀵嗛挜鎵�鎻忛�氳繃"
+      "output_tail": "密钥扫描通过"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" .harness/scripts/check_feedback.py",
       "exit_code": 0,
-      "output_tail": "[PASS] 鐘舵�佸洖娴佹ā鍧� 1/1\n[PASS] 鐘舵�佹満澶嶇敤 4/4\n[PASS] 鍥炴墽瓒呮椂琛ュ伩 2/2\n[PASS] 寰呭姙鑱氬悎 3/3\n[PASS] 澶辫触鍙�瑙� 3/3\n[PASS] 鍏ュ彛渚ф帴绾� 3/3\n[PASS] 绂荤嚎鍗曟祴 1/1\n[PASS] M3 婕旂ず涓庤竟鐣� 2/2\nfeedback check: PASS (8/8 椤归�氳繃)"
+      "output_tail": "[PASS] 状态回流模块 1/1\n[PASS] 状态机复用 4/4\n[PASS] 回执超时补偿 2/2\n[PASS] 待办聚合 3/3\n[PASS] 失败可见 3/3\n[PASS] 入口侧接线 3/3\n[PASS] 离线单测 1/1\n[PASS] M3 演示与边界 2/2\nfeedback check: PASS (8/8 项通过)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "nt_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n............................鍥炴墽鏌ヨ�㈠け璐� message_id=1: network down\n..........鍑虹珯杞借嵎鏋勯�犲け璐� message_id=1: 鍗曡亰缂哄皯鐪熷疄 senderStaffId锛屾嫆缁濈敤鍔犲瘑 senderId 鍐掑厖鏀朵欢浜�\n...鍏ョ珯瑙ｆ瀽澶辫触: 缂哄皯 msgId锛屾棤娉曚綔涓� platform_event_id 骞傜瓑閿�\n.骞冲彴 feishu 鏈�瑁呴厤 Adapter锛屾嫆缁濆�勭悊\n.......2026-12-19 18:10:49,734 INFO runtime.worker 鏁版嵁搴撳悗绔�: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp0q0s39h5\\unified.sqlite3)\n2026-12-19 18:10:49,736 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-19 18:10:49,736 WARNING runtime.worker 鏈�杞�琛ュ伩璺宠繃锛堟暟鎹�搴撳繖锛�: database is locked\n...2026-12-19 18:10:49,783 INFO runtime.worker 鏁版嵁搴撳悗绔�: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmplsuy3urr\\unified.sqlite3)\n2026-12-19 18:10:49,784 INFO runtime.worker 鍥炴墽鏌ヨ�㈤�氶亾瑁呴厤: platforms=dingtalk,feishu\n2026-12-19 18:10:49,784 INFO runtime.worker 琛ュ伩瀹屾垚: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 350 tests in 1.661s\n\nOK (skipped=7)"
+      "output_tail": "........s...................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 18:37:37,146 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpleerqicz\\unified.sqlite3)\n2026-12-19 18:37:37,147 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 18:37:37,147 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 18:37:37,190 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpo4_tdxs3\\unified.sqlite3)\n2026-12-19 18:37:37,193 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 18:37:37,193 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 393 tests in 2.003s\n\nOK (skipped=8)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 9.591s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 11.928s\n\nOK"
     }
   ],
   "errors": []

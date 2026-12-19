@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-08",
-  "verified_at": "2026-12-19T10:15:06.043263+00:00",
-  "git_head": "1f9f33e40214616d4f3b91e8ae802746408362f2",
+  "verified_at": "2026-12-19T10:36:54.116166+00:00",
+  "git_head": "46edfab474f1c1d034b85ccc3a1873db5ba8e45e",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -12,7 +12,7 @@
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
+      "sha256": "503aec3a01649103e0f93685387215428fd64eda4d0a648485f51bf31a99c7f2"
     },
     {
       "path": "web/src/api/client.js",
@@ -23,7 +23,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod08_search -v",
       "exit_code": 0,
-      "output_tail": "t_prod08_search.PaginationTests.test_offset_applies_after_filtering) ... ok\ntest_offset_beyond_total_keeps_total (tests.test_prod08_search.PaginationTests.test_offset_beyond_total_keeps_total) ... ok\ntest_offset_pages_do_not_overlap (tests.test_prod08_search.PaginationTests.test_offset_pages_do_not_overlap) ... ok\ntest_total_counts_all_matches_not_just_page (tests.test_prod08_search.PaginationTests.test_total_counts_all_matches_not_just_page) ... ok\ntest_endpoint_honours_cursor (tests.test_prod08_search.SearchHttpTests.test_endpoint_honours_cursor) ... ok\ntest_endpoint_keyword_and_date_range (tests.test_prod08_search.SearchHttpTests.test_endpoint_keyword_and_date_range) ... ok\ntest_endpoint_returns_total_and_offset (tests.test_prod08_search.SearchHttpTests.test_endpoint_returns_total_and_offset) ... ok\ntest_invalid_date_returns_422 (tests.test_prod08_search.SearchHttpTests.test_invalid_date_returns_422) ... ok\ntest_negative_cursor_returns_422 (tests.test_prod08_search.SearchHttpTests.test_negative_cursor_returns_422) ... ok\ntest_negative_offset_is_clamped (tests.test_prod08_search.SearchHttpTests.test_negative_offset_is_clamped) ... ok\ntest_reversed_range_returns_422 (tests.test_prod08_search.SearchHttpTests.test_reversed_range_returns_422) ... ok\ntest_search_requires_authentication (tests.test_prod08_search.SearchHttpTests.test_search_requires_authentication) ... ok\n\n----------------------------------------------------------------------\nRan 46 tests in 0.257s\n\nOK (skipped=5)"
+      "output_tail": "t_prod08_search.PaginationTests.test_offset_applies_after_filtering) ... ok\ntest_offset_beyond_total_keeps_total (tests.test_prod08_search.PaginationTests.test_offset_beyond_total_keeps_total) ... ok\ntest_offset_pages_do_not_overlap (tests.test_prod08_search.PaginationTests.test_offset_pages_do_not_overlap) ... ok\ntest_total_counts_all_matches_not_just_page (tests.test_prod08_search.PaginationTests.test_total_counts_all_matches_not_just_page) ... ok\ntest_endpoint_honours_cursor (tests.test_prod08_search.SearchHttpTests.test_endpoint_honours_cursor) ... ok\ntest_endpoint_keyword_and_date_range (tests.test_prod08_search.SearchHttpTests.test_endpoint_keyword_and_date_range) ... ok\ntest_endpoint_returns_total_and_offset (tests.test_prod08_search.SearchHttpTests.test_endpoint_returns_total_and_offset) ... ok\ntest_invalid_date_returns_422 (tests.test_prod08_search.SearchHttpTests.test_invalid_date_returns_422) ... ok\ntest_negative_cursor_returns_422 (tests.test_prod08_search.SearchHttpTests.test_negative_cursor_returns_422) ... ok\ntest_negative_offset_is_clamped (tests.test_prod08_search.SearchHttpTests.test_negative_offset_is_clamped) ... ok\ntest_reversed_range_returns_422 (tests.test_prod08_search.SearchHttpTests.test_reversed_range_returns_422) ... ok\ntest_search_requires_authentication (tests.test_prod08_search.SearchHttpTests.test_search_requires_authentication) ... ok\n\n----------------------------------------------------------------------\nRan 46 tests in 0.231s\n\nOK (skipped=5)"
     }
   ],
   "errors": []

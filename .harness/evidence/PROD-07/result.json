@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-07",
-  "verified_at": "2026-12-19T10:06:49.892492+00:00",
-  "git_head": "1f9f33e40214616d4f3b91e8ae802746408362f2",
+  "verified_at": "2026-12-19T10:36:52.663261+00:00",
+  "git_head": "46edfab474f1c1d034b85ccc3a1873db5ba8e45e",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -16,7 +16,7 @@
     },
     {
       "path": "src/runtime/app.py",
-      "sha256": "b995ea8e177db7c289f0e472d1bcdfd14490335dea8c087d48410fb914ce9fed"
+      "sha256": "d1e64c7c7f6fb50ae30ef3c3fd80cb83022211e50355fd5d25544813216c9852"
     },
     {
       "path": "docker-compose.yml",
@@ -27,7 +27,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod07_reliability -v",
       "exit_code": 0,
-      "output_tail": "test_prod07_reliability.HealthDepthTests.test_health_reports_fresh_worker) ... ok\ntest_health_reports_worker_absent_without_lying (tests.test_prod07_reliability.HealthDepthTests.test_health_reports_worker_absent_without_lying) ... ok\ntest_corrupt_heartbeat_absent (tests.test_prod07_reliability.HeartbeatTests.test_corrupt_heartbeat_absent) ... ok\ntest_fresh_heartbeat_ok (tests.test_prod07_reliability.HeartbeatTests.test_fresh_heartbeat_ok) ... ok\ntest_missing_heartbeat_absent (tests.test_prod07_reliability.HeartbeatTests.test_missing_heartbeat_absent) ... ok\ntest_old_heartbeat_stale (tests.test_prod07_reliability.HeartbeatTests.test_old_heartbeat_stale) ... ok\ntest_reply_invalid_version_422 (tests.test_prod07_reliability.ReplyVersionHttpTests.test_reply_invalid_version_422) ... ok\ntest_reply_stale_version_409 (tests.test_prod07_reliability.ReplyVersionHttpTests.test_reply_stale_version_409) ... ok\ntest_reply_without_version_202 (tests.test_prod07_reliability.ReplyVersionHttpTests.test_reply_without_version_202) ... ok\ntest_matching_version_accepted (tests.test_prod07_reliability.ReplyVersionTests.test_matching_version_accepted) ... ok\ntest_none_version_keeps_legacy_behavior (tests.test_prod07_reliability.ReplyVersionTests.test_none_version_keeps_legacy_behavior) ... ok\ntest_stale_version_conflict (tests.test_prod07_reliability.ReplyVersionTests.test_stale_version_conflict) ... ok\n\n----------------------------------------------------------------------\nRan 22 tests in 0.152s\n\nOK"
+      "output_tail": "test_prod07_reliability.HealthDepthTests.test_health_reports_fresh_worker) ... ok\ntest_health_reports_worker_absent_without_lying (tests.test_prod07_reliability.HealthDepthTests.test_health_reports_worker_absent_without_lying) ... ok\ntest_corrupt_heartbeat_absent (tests.test_prod07_reliability.HeartbeatTests.test_corrupt_heartbeat_absent) ... ok\ntest_fresh_heartbeat_ok (tests.test_prod07_reliability.HeartbeatTests.test_fresh_heartbeat_ok) ... ok\ntest_missing_heartbeat_absent (tests.test_prod07_reliability.HeartbeatTests.test_missing_heartbeat_absent) ... ok\ntest_old_heartbeat_stale (tests.test_prod07_reliability.HeartbeatTests.test_old_heartbeat_stale) ... ok\ntest_reply_invalid_version_422 (tests.test_prod07_reliability.ReplyVersionHttpTests.test_reply_invalid_version_422) ... ok\ntest_reply_stale_version_409 (tests.test_prod07_reliability.ReplyVersionHttpTests.test_reply_stale_version_409) ... ok\ntest_reply_without_version_202 (tests.test_prod07_reliability.ReplyVersionHttpTests.test_reply_without_version_202) ... ok\ntest_matching_version_accepted (tests.test_prod07_reliability.ReplyVersionTests.test_matching_version_accepted) ... ok\ntest_none_version_keeps_legacy_behavior (tests.test_prod07_reliability.ReplyVersionTests.test_none_version_keeps_legacy_behavior) ... ok\ntest_stale_version_conflict (tests.test_prod07_reliability.ReplyVersionTests.test_stale_version_conflict) ... ok\n\n----------------------------------------------------------------------\nRan 22 tests in 0.160s\n\nOK"
     }
   ],
   "errors": []

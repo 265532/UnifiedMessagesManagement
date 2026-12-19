@@ -31,6 +31,9 @@
     },
     {
       "name": "AI"
+    },
+    {
+      "name": "Users"
     }
   ],
   "paths": {
@@ -741,8 +744,8 @@
         "tags": [
           "AI"
         ],
-        "summary": "切换激活供应商/模型（运行时生效）",
-        "description": "PROD-06 增量路由（ADR-0004，Owner 2026-12-16 批准）。只改内存激活项与按场景默认，同进程立即生效，无需重启或重部署；未注册模型或模型与供应商不匹配返回 422。",
+        "summary": "切换激活供应商/模型（仅 admin，运行时生效）",
+        "description": "PROD-06 增量路由（ADR-0004，Owner 2026-12-16 批准）。只改内存激活项与按场景默认，同进程立即生效，无需重启或重部署；未注册模型或模型与供应商不匹配返回 422。 PROD-09：该写操作仅 admin 角色可调用，agent 返回 403。",
         "operationId": "setAiActiveModel",
         "requestBody": {
           "required": true,
@@ -770,6 +773,9 @@
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         }
       }
@@ -828,6 +834,127 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "用户列表（仅 admin）",
+        "operationId": "listUsers",
+        "responses": {
+          "200": {
+            "description": "用户列表（公开字段，不含口令与摘要）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "新增用户（仅 admin）",
+        "operationId": "createUser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "已创建（不回显口令）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/users/{user_id}": {
+      "patch": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "更新用户：显示名 / 角色 / 停用启用 / 改密（仅 admin）",
+        "operationId": "updateUser",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已更新（不回显口令）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         }
       }
@@ -895,6 +1022,16 @@
             }
           }
         }
+      },
+      "Forbidden": {
+        "description": "已认证但角色权限不足（agent 越权访问 admin 接口）",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -945,6 +1082,7 @@
           "user_id",
           "username",
           "display_name",
+          "role",
           "session_expires_at"
         ],
         "properties": {
@@ -956,6 +1094,9 @@
           },
           "display_name": {
             "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
           },
           "session_expires_at": {
             "type": "string",
@@ -1799,6 +1940,126 @@
             "maximum": 1
           }
         }
+      },
+      "UserRole": {
+        "type": "string",
+        "enum": [
+          "admin",
+          "agent"
+        ],
+        "description": "admin：可管理用户与系统配置；agent：日常消息处理只读/操作，不可改动用户与系统配置。"
+      },
+      "UserPublic": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "user_id",
+          "username",
+          "display_name",
+          "role",
+          "active",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "integer"
+          },
+          "username": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "公开用户信息：不含口令明文与口令摘要（PROD-09）。"
+      },
+      "UserList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserPublic"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "UserCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole",
+            "default": "agent"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      },
+      "UserUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "description": "至少提供一个字段：显示名 / 角色 / 启停(active) / 改密(password)。停用、改密或改角色会撤销该用户既有会话。"
       }
     },
     "securitySchemes": {

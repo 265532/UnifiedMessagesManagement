@@ -20,6 +20,10 @@ retry 设计上容忍非对象体，不受影响。
 
 认证判定（会话时效、受保护范围、验签、口令校验）在纯 ASGI 的 ``auth.py`` 中实现并在
 这里装配：``create_app`` 返回被 ``SessionAuthMiddleware`` 包裹的 ASGI 应用。
+
+PROD-09（ADR-0007）新增用户管理路由（``GET/POST /api/v1/users``、``PATCH /api/v1/users/{user_id}``）
+与 admin / agent 两角色：``require_admin`` 对用户管理与系统配置写操作（AI 激活模型切换）
+做 403 越权拦截；登录兼容既有 ``UM_ADMIN_*`` 引导账号（users 表无同名行时首次登录落库）。
 """
 
 from __future__ import annotations
@@ -40,6 +44,8 @@ from ..core.state_machine import TransitionError
 from ..core.store import DuplicateReply, VersionConflict
 from .ai import MODELS, AiService
 from .auth import (
+    FORBIDDEN_MESSAGE,
+    ForbiddenError,
     SESSION_COOKIE,
     SESSION_TTL,
     SessionAuthMiddleware,
@@ -51,6 +57,7 @@ from .demo import register_demo_routes
 from .heartbeat import heartbeat_path, read_worker_heartbeat
 from .repo import RuntimeRepo, flatten
 from .stats import build_stats
+from .users import UserConflict, UserError, UserNotFound, UserStore, hash_password
 
 __all__ = ["SESSION_COOKIE", "SessionStore", "create_app"]
 
@@ -92,6 +99,7 @@ def create_app(
 ):
     sessions = SessionStore(clock=clock)
     ai = ai if ai is not None else AiService(repo)
+    users = UserStore(repo.store.conn, lock=getattr(repo, "lock", None))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -111,30 +119,59 @@ def create_app(
             raise PermissionError("unauthorized")
         return user
 
+    def require_admin(request: Request) -> dict:
+        """用户管理与系统配置写操作：仅 admin 角色；agent 越权由异常处理器返回 403。"""
+        user = require(request)
+        if user.get("role") != "admin":
+            raise ForbiddenError(FORBIDDEN_MESSAGE)
+        return user
+
+    async def _json_object(request: Request):
+        """解析写端点 JSON 对象请求体；非法 JSON / 非对象统一 422（沿用 DEF-01 口径）。"""
+        try:
+            body = await request.json()
+        except json.JSONDecodeError:
+            return None, _error(422, "validation_error", "请求体不是合法 JSON")
+        if not isinstance(body, dict):
+            return None, _error(422, "validation_error", "请求体必须是 JSON 对象")
+        return body, None
+
     @app.exception_handler(PermissionError)
     async def _unauthorized(_request: Request, _exc: PermissionError):
         return _error(401, "unauthorized", "未认证或会话失效")
 
+    @app.exception_handler(ForbiddenError)
+    async def _forbidden(_request: Request, _exc: ForbiddenError):
+        return _error(403, "forbidden", FORBIDDEN_MESSAGE)
+
     # --- Auth ---------------------------------------------------------
     @app.post("/api/v1/auth/login")
     async def login(request: Request):
-        try:
-            body = await request.json()
-        except json.JSONDecodeError:
-            return _error(422, "validation_error", "请求体不是合法 JSON")
-        if not isinstance(body, dict):
-            return _error(422, "validation_error", "请求体必须是 JSON 对象")
-        username = str(body.get("username") or "")
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        username = str(body.get("username") or "").strip()
         password = str(body.get("password") or "")
         if not (username and password):
             return _error(422, "validation_error", "用户名与密码必填")
-        if not verify_admin_password(username, password):
+        user = users.authenticate(username, password)
+        if (
+            user is None
+            and users.get_by_username(username) is None
+            and verify_admin_password(username, password)
+        ):
+            # 引导账号兼容：users 表尚无同名用户时，沿用既有 UM_ADMIN_* 环境变量口令并落库。
+            user = users.provision_bootstrap_admin(username, hash_password(password))
+        if user is None:
             return _error(401, "unauthorized", "用户名或密码错误")
-        token, expires = sessions.create(username, username)
+        token, expires = sessions.create(
+            user["username"], user["display_name"], role=user["role"], user_id=user["user_id"]
+        )
         response = JSONResponse({
-            "user_id": 1,
-            "username": username,
-            "display_name": username,
+            "user_id": user["user_id"],
+            "username": user["username"],
+            "display_name": user["display_name"],
+            "role": user["role"],
             "session_expires_at": expires,
         })
         response.set_cookie(
@@ -153,6 +190,58 @@ def create_app(
     @app.get("/api/v1/auth/me")
     async def me(request: Request):
         return require(request)
+
+    # --- Users（PROD-09 / ADR-0007 增量路由；仅 admin） --------------------
+    @app.get("/api/v1/users")
+    async def list_users(request: Request):
+        require_admin(request)
+        items = users.list_users()
+        return {"items": items, "total": len(items)}
+
+    @app.post("/api/v1/users")
+    async def create_user(request: Request):
+        require_admin(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        try:
+            created = users.create_user(
+                username=body.get("username"),
+                password=body.get("password"),
+                role=body.get("role", "agent"),
+                display_name=body.get("display_name"),
+            )
+        except UserConflict as exc:
+            return _error(409, "conflict", str(exc))
+        except UserError as exc:
+            return _error(422, "validation_error", str(exc))
+        return JSONResponse(status_code=201, content=created)
+
+    @app.patch("/api/v1/users/{user_id}")
+    async def update_user(request: Request, user_id: int):
+        require_admin(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        allowed = {"display_name", "role", "active", "password"}
+        unknown = sorted(set(body) - allowed)
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            updated = users.update_user(
+                user_id,
+                role=body.get("role"),
+                active=body.get("active"),
+                password=body.get("password"),
+                display_name=body.get("display_name"),
+            )
+        except UserNotFound:
+            return _error(404, "not_found", "用户不存在")
+        except UserError as exc:
+            return _error(422, "validation_error", str(exc))
+        if any(key in body for key in ("role", "active", "password")):
+            sessions.drop_user(user_id)
+        return updated
 
     # --- Messages -----------------------------------------------------
     @app.get("/api/v1/messages")
@@ -345,7 +434,7 @@ def create_app(
     @app.put("/api/v1/ai/active")
     async def ai_active(request: Request):
         """切换激活供应商/模型：只改内存激活项，同进程立即生效，不重启不重部署。"""
-        require(request)
+        require_admin(request)
         try:
             body = await request.json()
         except json.JSONDecodeError:
