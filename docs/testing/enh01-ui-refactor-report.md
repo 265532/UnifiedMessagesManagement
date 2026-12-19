@@ -101,3 +101,22 @@
 | node --test（5 文件） | 0 | 56/56 通过 |
 | npm run build | 0 | 构建成功 |
 | python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 304 用例 0 失败（2 跳过=MySQL 环境门） |
+## PROD-08 重验登记（2026-12-19）
+
+PROD-08 服务端搜索与分页（ADR-0007）改动了本任务绑定的 `web/src/api/client.js`（新增 `searchMessages`）、`web/src/components/MessageWorkbench.vue`（关键词/日期生效时改走服务端搜索 + 「加载更多」分页条）与 `contracts/openapi.json`（登记 q/date_from/date_to/offset 与响应 total）。交付物字节变化，按 LF 规范化重算 SHA-256 并重绑定本证据；ENH-01 的功能断言、阈值与三栏/令牌/状态机口径均未改动。
+
+本轮实测：产品单测 **350** 项 OK（7 跳过全部为 `UM_TEST_MYSQL_URL` 环境门，其中 5 项为 PROD-08 新增 MySQL 方言对照；此前已用真实 MySQL 8.0 容器跑过同一批用例，0 跳过、350 全过）；Harness 单测 **43** 项 OK；前端 `node --test` 五文件 **56/56**；`npm run build` 退出 0。隔离演示库（120 条合成消息）+ 无头 Chrome/CDP 真实鼠标键盘事件实机验证 **8/8**：初始列表按 limit 截断、关键词命中 120 条且服务端返回 total、加载更多按 offset 追加至 100 条、发送人/会话名关键词命中（正文不含该词）、归档视图日期闭区间只命中当日、搜索命中未加载历史消息并可选中补拉详情、全程 0 意外控制台报错（仅首访匿名 `/auth/me` 401 与既有 favicon 404 两项既定语义）。
+
+证据 JSON SHA-256（LF 规范化）：`9c4fbf62c6756aac5cae49659d9c67bf35b196eb58cd42854227344961094a86`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 350 用例 OK（7 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（time/prefs/filter/desktop/provider 5 文件） | 0 | 56/56 通过 |
+| npm run build | 0 | 构建成功 |
+| 隔离演示库 + headless Chrome/CDP 实机验证（.runtime/p08_ui_verify.mjs，临时脚本） | 0 | 8/8 通过，6 张截图 |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。

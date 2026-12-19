@@ -1,12 +1,12 @@
 {
   "task": "PROD-05",
-  "generated_at": "2026-12-17T10:06:03.823Z",
+  "generated_at": "2026-12-19T10:15:18.712Z",
   "method": "离线单测 + 代码路径核实；未真机浏览器实测，未做真实发送",
-  "reverified_for": "2026-12-17 设计稿打磨：MessageWorkbench 视觉/工具栏重排（归档逻辑与筛选语义未变）",
+  "reverified_for": "2026-12-19 PROD-08 服务端搜索与分页（ADR-0007）：MessageWorkbench 接入 searchMessages 与「加载更多」分页、client.js 新增 searchMessages，交付物字节变化后按 LF 规范化重绑哈希；归档/筛选语义与功能断言、阈值均未改动",
   "sha256": {
     "design": "298f4f85bbe94f13f6740cd397ad8163e22d6676f5581a924f959d43f698f047",
     "module": "e46360b8abb7e404ad1697384be601b97e95fc5bd2a9717ad1134965fa0d1456",
-    "component": "de4fe313b1088fbeac4eb979d17e3c53d9be38c8fee08cd953220228f7179a5c",
+    "component": "4d64dccdb4d56e8e5d22cd7b570c1dabaedb58422f40bf3967f8c697b911b79a",
     "test": "72a8539947e1d7f0be6711fda35a33287a3f684fa687d4766ddd8fcfcea67989"
   },
   "archive_statuses": [
@@ -88,31 +88,33 @@
     {
       "command": "node --test web/src/archive/filter.test.js",
       "exit_code": 0,
-      "output_tail": "示 confirmed/dead (0.0999ms)\n✔ 活跃与归档互斥且并集覆盖全部消息 (0.1478ms)\n✔ occurred_at 时间闭区间：单日边界命中 (0.1004ms)\n✔ 时间范围跨天命中与空结果 (0.1182ms)\n✔ 时间边界只设一端与未知 occurred_at 排除 (0.171ms)\n✔ 关键词筛选复用 content_text (0.2083ms)\n✔ status/platform 与视图组合筛选 (0.3051ms)\n✔ 非法 view 与空数组 / 缺字段容错 (0.3071ms)\n✔ inTimeRange 闭区间语义独立可测 (0.1891ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.2659\n"
+      "output_tail": "显示 confirmed/dead (0.1118ms)\n✔ 活跃与归档互斥且并集覆盖全部消息 (0.1354ms)\n✔ occurred_at 时间闭区间：单日边界命中 (0.098ms)\n✔ 时间范围跨天命中与空结果 (0.1116ms)\n✔ 时间边界只设一端与未知 occurred_at 排除 (0.2781ms)\n✔ 关键词筛选复用 content_text (0.414ms)\n✔ status/platform 与视图组合筛选 (0.3984ms)\n✔ 非法 view 与空数组 / 缺字段容错 (0.3231ms)\n✔ inTimeRange 闭区间语义独立可测 (0.1495ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 153.9189\n"
     },
     {
       "command": "python -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "alk,feishu\n2026-12-16 20:19:24,912 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-16 20:19:24,961 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-16 20:19:24,961 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 273 tests in 0.967s\n\nOK\n"
+      "output_tail": "ker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpqi5egc36\\unified.sqlite3)\n2026-12-19 18:03:59,647 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 18:03:59,647 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 350 tests in 1.486s\n\nOK (skipped=7)\n"
     },
     {
       "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 3.069s\n\nOK\n"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 8.069s\n\nOK\n"
     },
     {
       "command": "npm run build --prefix web",
       "exit_code": 0,
-      "output_tail": "rmed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m 0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.32 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-DzFaE5JZ.css  \u001b[39m\u001b[1m\u001b[2m 3.11 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  1.09 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-BGzYjh42.js   \u001b[39m\u001b[1m\u001b[2m97.62 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 38.01 kB\u001b[22m\n\u001b[32m✓ built in 728ms\u001b[39m\n"
+      "output_tail": "d.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.31 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-CCq-g5dt.css  \u001b[39m\u001b[1m\u001b[2m 29.37 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  6.20 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-CLh6spr9.js   \u001b[39m\u001b[1m\u001b[2m130.05 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 49.52 kB\u001b[22m\n\u001b[32m✓ built in 714ms\u001b[39m\n"
     },
     {
       "command": "node --test web/src/ui/time.test.js web/src/ui/prefs.test.js web/src/archive/filter.test.js web/src/notify/desktop.test.js web/src/ai/provider.test.js",
-      "exit_code": 0
+      "exit_code": 0,
+      "output_tail": "ePrefs 往返且只写规范化字段 (0.1917ms)\n✔ savePrefs 在 storage 抛错时静默降级且不阻断 (0.1393ms)\n✔ applyPrefs 写 data-theme / data-density / data-motion (0.2261ms)\n✔ applyPrefs 无 root 不抛错且返回规范化偏好（无回归） (0.0814ms)\n✔ 空值返回空串 (0.7349ms)\n✔ 非法输入截断返回，不抛错 (0.1491ms)\n✔ 今天 / 昨天 / 更早 三段相对格式 (14.8688ms)\n✔ fullTime 原样保留完整 ISO (0.1129ms)\nℹ tests 56\nℹ suites 0\nℹ pass 56\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 288.6101\n"
     },
     {
       "command": "npm run build",
       "exit_code": 0,
-      "cwd": "web"
+      "cwd": "web",
+      "output_tail": "d.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.31 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-CCq-g5dt.css  \u001b[39m\u001b[1m\u001b[2m 29.37 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  6.20 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-CLh6spr9.js   \u001b[39m\u001b[1m\u001b[2m130.05 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 49.52 kB\u001b[22m\n\u001b[32m✓ built in 709ms\u001b[39m\n"
     }
   ],
   "boundaries": [

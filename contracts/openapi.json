@@ -157,10 +157,10 @@
           {
             "name": "cursor",
             "in": "query",
-            "description": "断线补拉起点，取 message_status_history.id 的全局递增值；返回该游标之后有新建或状态变化的消息。",
+            "description": "断线补拉起点，取 message_status_history.id 的全局递增值；只返回该游标之后的增量消息（新建或状态变化），按游标升序排列，0 表示从头补拉。省略时按消息 id 降序返回最新一页。",
             "schema": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 0
             }
           },
           {
@@ -171,6 +171,42 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "关键词搜索，覆盖正文、发送人名称与会话名称；不区分英文大小写，% 与 _ 按字面量匹配。活跃与归档消息同在搜索范围内。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "description": "occurred_at 日期段起始（YYYY-MM-DD，含当日）；与前端归档视图同口径，不做时区换算。",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "description": "occurred_at 日期段结束（YYYY-MM-DD，含当日）；不得早于 date_from。",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "分页偏移，作用于过滤后的结果集；与 limit 组合翻页，total 为过滤后的总条数。",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
             }
           }
         ],
@@ -204,7 +240,8 @@
                       "client_request_id": null
                     }
                   ],
-                  "next_cursor": 12482
+                  "next_cursor": 12482,
+                  "total": 137
                 }
               }
             }
@@ -1044,7 +1081,8 @@
         "additionalProperties": false,
         "required": [
           "items",
-          "next_cursor"
+          "next_cursor",
+          "total"
         ],
         "properties": {
           "items": {
@@ -1059,6 +1097,11 @@
               "null"
             ],
             "description": "本页最大的 message_status_history.id；客户端作为下次补拉游标保存。"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "当前过滤条件命中的总条数（不受 limit / offset 影响），供前端翻页。"
           }
         }
       },

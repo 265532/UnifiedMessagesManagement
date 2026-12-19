@@ -3,7 +3,18 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-19：UI 降噪 P2 落地并收口，39/57、G0–G7 全闭；下一步 PROD-08）
+## 当前交接（2026-12-19：PROD-08 服务端搜索与分页落地并收口，40/57、G0–G7 全闭；G8=2/19）
+
+- **写本文时状态**：`status` **40/57**；`validate` / `ci` / `pre-commit` 绿；**G0–G7 全闭**（G5=5/5）；G8=2/19（PROD-07、PROD-08）。
+- **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续接手 Qoder 未完成的任务」，审批策略 never ask）。
+- **完成 PROD-08（ADR-0007）**：① `RuntimeRepo.list_messages` 把 `cursor` 真正下推——只返回状态历史 id 大于游标的增量、游标态按历史 id 升序（默认仍最新优先）；② 新增 `q`（正文/发送人/会话名，`%`/`_` 字面量转义、大小写不敏感）/`date_from`/`date_to`（`occurred_at` 前 10 位闭区间，与归档视图同口径）/`offset` 与响应 `total`（过滤后总数，活跃+归档同查）；③ `GET /api/v1/messages` 参数校验：非法日期/逆序区间/负 cursor → 422，offset 负值归零；④ `contracts/openapi.json` 登记（参数 + `total` + cursor minimum 0）；⑤ `client.js` 新增 `searchMessages`；`MessageWorkbench.vue` 关键词/日期生效时走服务端搜索 + 「加载更多」offset 分页，状态/平台/视图/排序仍本地叠加，过期响应丢弃、错误回显；⑥ 新增 `tests/test_prod08_search.py` 46 项。
+- 回归：产品单测 **350** 项 OK（7 跳过全部为 `UM_TEST_MYSQL_URL` 环境门，其中 5 项为 PROD-08 新增 MySQL 方言对照；此前已用真实 MySQL 8.0 容器跑过同一批用例 0 跳过全过）；Harness 单测 **43** OK；`node --test` 五文件 **56/56**；`npm run build` 通过；隔离演示库（120 条合成消息）+ 无头 Chrome/CDP 实机 **8/8**、6 张截图（`.runtime/p08-ui-verify.json`、`.runtime/p08-shots/`，临时产物不入库）、0 意外控制台报错。
+- 收口：级联重验 DS-05 → IM-03/04/05/06 → QA-02/03 → CL-01 → DP-01 → IM-07 → DP-02 → CL-02 → CL-03 → DP-03 → CL-04 → PROD-05 → PROD-06 → ENH-01 → PROD-08；G4 → G5/G6/G7 以廖俊健重闭。ENH-01/PROD-05 证据按 LF 规范化重绑并登记「PROD-08 重验登记」。**教训：PROD-05 证据/报告在首次 verify 之后又被改写导致 validate 失败；补 `verify PROD-05`（首轮失败归档 → validate 转绿 → 二轮通过）后恢复——改绑定文档后必须最后再 verify 一次。**
+- 提交：PROD-08 一笔提交并 push（harness/bootstrap）。
+- **唯一推荐下一动作**：**PROD-09 多用户与角色（admin / agent）**（ready；契约增量按 ADR-0007：用户管理路由与角色语义、登录兼容 `UM_ADMIN_*` 引导账号）。
+- 边界：store/WS 零改动；契约增量仅 ADR-0007 批准范围；根目录两个 .miora 会话文件仍未纳入版本控制。
+
+## 上一轮交接（2026-12-19：UI 降噪 P2 落地并收口，39/57、G0–G7 全闭；下一步 PROD-08）
 
 - **写本文时状态**：`status` **39/57**；`validate` 绿；**G0–G7 全闭**（G5=5/5）；G8=1/19（PROD-07）。
 - **owner 本轮裁决**：「批准并commit push，继续下一步p1继续p2继续p2」——沿用批准线（廖俊健）与 commit+push 授权。

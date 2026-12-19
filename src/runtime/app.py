@@ -25,6 +25,7 @@ retry 设计上容忍非对象体，不受影响。
 from __future__ import annotations
 
 import json
+import re
 import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -63,6 +64,19 @@ def _error(status: int, code: str, message: str, retryable: bool = False) -> JSO
 
 def _iso_now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+_DATE_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _is_date(value: str) -> bool:
+    if not _DATE_PATTERN.fullmatch(value):
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
 
 
 def create_app(
@@ -143,10 +157,23 @@ def create_app(
     # --- Messages -----------------------------------------------------
     @app.get("/api/v1/messages")
     async def list_messages(request: Request, limit: int = 50, platform: str | None = None,
-                            status: str | None = None, cursor: int | None = None):
+                            status: str | None = None, cursor: int | None = None,
+                            q: str | None = None, date_from: str | None = None,
+                            date_to: str | None = None, offset: int = 0):
         require(request)
         limit = max(1, min(int(limit), 100))
-        return repo.list_messages(limit=limit, platform=platform, status=status)
+        offset = max(0, int(offset))
+        if cursor is not None and cursor < 0:
+            return _error(422, "validation_error", "cursor 必须是非负整数")
+        for name, value in (("date_from", date_from), ("date_to", date_to)):
+            if value and not _is_date(value):
+                return _error(422, "validation_error", f"{name} 必须是 YYYY-MM-DD 格式的合法日期")
+        if date_from and date_to and date_from > date_to:
+            return _error(422, "validation_error", "date_from 不能晚于 date_to")
+        return repo.list_messages(
+            limit=limit, platform=platform, status=status, cursor=cursor,
+            q=q, date_from=date_from, date_to=date_to, offset=offset,
+        )
 
     @app.get("/api/v1/messages/{message_id}")
     async def get_message(request: Request, message_id: int):

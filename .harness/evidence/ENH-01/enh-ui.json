@@ -1,6 +1,6 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-17T11:09:43.230Z",
+  "generated_at": "2026-12-19T10:03:56.042Z",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
     "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
@@ -9,12 +9,12 @@
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
     "app": "0fbb7be514b8d4658cd4310bd9c4ec3229f483042c864ae9cbe4700e22c95582",
-    "workbench": "de4fe313b1088fbeac4eb979d17e3c53d9be38c8fee08cd953220228f7179a5c",
+    "workbench": "4d64dccdb4d56e8e5d22cd7b570c1dabaedb58422f40bf3967f8c697b911b79a",
     "reply": "44cb359cf7df5fbb6036a37820b10592c21bc648edf8f82b313fae100dabbfd9",
     "panel": "907dae6d4ae8f1955938bf45e713f68db1785ac9a38dab237c2b91ee04641ec5",
     "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
     "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
-    "client": "fb52a8670fdfbb16c4d3e2ce75a8170a92d69656b85241b2c581de20deead52e"
+    "client": "2d37b7435eca44a18b4755c4bac7f6d3b0548439e673120fea359ec2289cbefd"
   },
   "scenarios": [
     {
@@ -92,46 +92,56 @@
   "commands": [
     {
       "command": "python .harness/scripts/check_web.py",
-      "exit_code": 0
+      "exit_code": 0,
+      "output_tail": "[PASS] 前端入口文件 8/8\n[PASS] 界面组件 6/6\n[PASS] API 路由 8/8\n[PASS] WebSocket 事件 5/5\n[PASS] 断线补拉 4/4\n[PASS] 登录与失败可见性 1/1\n[PASS] 平台隔离 1/1\n       - web/src 无平台专有地址或凭据\n[PASS] 测试套件 2/2\nIM-05 web check: PASS (8/8 项通过)\n"
     },
     {
       "command": "python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8",
-      "exit_code": 0
+      "exit_code": 0,
+      "output_tail": "sers\\15113\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\threading.py\", line 1012, in run\n    self._target(*self._args, **self._kwargs)\n  File \"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\subprocess.py\", line 1599, in _readerthread\n    buffer.append(fh.read())\n                  ^^^^^^^^^\nUnicodeDecodeError: 'gbk' codec can't decode byte 0xaf in position 14: illegal multibyte sequence\n"
     },
     {
       "command": "python -m unittest discover -s tests -p \"test_*.py\"",
-      "exit_code": 0
+      "exit_code": 0,
+      "output_tail": "ker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp977rgze0\\unified.sqlite3)\n2026-12-19 18:03:43,440 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 18:03:43,440 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 350 tests in 1.434s\n\nOK (skipped=7)\n"
     },
     {
       "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
-      "exit_code": 0
+      "exit_code": 0,
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 8.473s\n\nOK\n"
     },
     {
       "command": "node --test web/src/ui/prefs.test.js",
-      "exit_code": 0
+      "exit_code": 0,
+      "output_tail": "回落默认 (0.2051ms)\n✔ loadPrefs 从 storage 读取合法 theme (0.4275ms)\n✔ loadPrefs 遇损坏 storage 内容时 fallback (0.3924ms)\n✔ savePrefs 往返且只写规范化字段 (0.3429ms)\n✔ savePrefs 在 storage 抛错时静默降级且不阻断 (0.3694ms)\n✔ applyPrefs 写 data-theme / data-density / data-motion (0.1871ms)\n✔ applyPrefs 无 root 不抛错且返回规范化偏好（无回归） (0.1135ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 164.2644\n"
     },
     {
       "command": "node --test web/src/ai/provider.test.js",
-      "exit_code": 0
+      "exit_code": 0,
+      "output_tail": "ve 未知模型回退为原始 id (0.1056ms)\n✔ active 切换载荷默认场景为 summary (0.1898ms)\n✔ active 切换载荷保留显式场景 (0.0923ms)\n✔ active 切换缺供应商时拒绝 (0.3816ms)\n✔ active 切换缺模型时拒绝 (0.2261ms)\n✔ degraded 为真时标注规则式降级 (0.2061ms)\n✔ degraded 为假时标注 AI 摘要 (0.0902ms)\n✔ 四类降级原因均有可读文案 (0.0773ms)\n✔ 指标格式化为百分比与毫秒 (0.1579ms)\n✔ 零调用时指标不产生 NaN (0.0829ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 142.5646\n"
     },
     {
       "command": "node --test web/src/archive/filter.test.js",
-      "exit_code": 0
+      "exit_code": 0,
+      "output_tail": "示 confirmed/dead (0.1173ms)\n✔ 活跃与归档互斥且并集覆盖全部消息 (0.1223ms)\n✔ occurred_at 时间闭区间：单日边界命中 (0.0964ms)\n✔ 时间范围跨天命中与空结果 (0.1139ms)\n✔ 时间边界只设一端与未知 occurred_at 排除 (0.1161ms)\n✔ 关键词筛选复用 content_text (0.147ms)\n✔ status/platform 与视图组合筛选 (0.2467ms)\n✔ 非法 view 与空数组 / 缺字段容错 (0.1462ms)\n✔ inTimeRange 闭区间语义独立可测 (0.0681ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 151.8845\n"
     },
     {
       "command": "node --test web/src/notify/desktop.test.js",
-      "exit_code": 0
+      "exit_code": 0,
+      "output_tail": "2632ms)\n✔ default: 未在事件回调中主动申请权限，走降级 (0.244ms)\n✔ permissionOf: 缺少浏览器 Notification API 时按 denied 处理 (0.1235ms)\n✔ badge: updateBadge 累加与清零 (0.1616ms)\n✔ badge: 权限降级时角标仍生效，markRead 清零 (0.2422ms)\n✔ prefs: setPref 只接受已知类型且强制布尔 (0.2138ms)\n✔ prefs: localStorage 读写与非法值回退 (0.8304ms)\n✔ 未知事件与契约事件映射一致 (0.1354ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 150.3836\n"
     },
     {
       "command": "node --test web/src/ui/time.test.js web/src/ui/prefs.test.js web/src/archive/filter.test.js web/src/notify/desktop.test.js web/src/ai/provider.test.js",
-      "exit_code": 0
+      "exit_code": 0,
+      "output_tail": "ePrefs 往返且只写规范化字段 (0.1852ms)\n✔ savePrefs 在 storage 抛错时静默降级且不阻断 (0.1958ms)\n✔ applyPrefs 写 data-theme / data-density / data-motion (0.1328ms)\n✔ applyPrefs 无 root 不抛错且返回规范化偏好（无回归） (0.0792ms)\n✔ 空值返回空串 (0.7233ms)\n✔ 非法输入截断返回，不抛错 (0.1413ms)\n✔ 今天 / 昨天 / 更早 三段相对格式 (36.4751ms)\n✔ fullTime 原样保留完整 ISO (0.1103ms)\nℹ tests 56\nℹ suites 0\nℹ pass 56\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 339.4003\n"
     },
     {
       "command": "npm run build",
       "exit_code": 0,
-      "cwd": "web"
+      "cwd": "web",
+      "output_tail": "d.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.31 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-CCq-g5dt.css  \u001b[39m\u001b[1m\u001b[2m 29.37 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  6.20 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-CLh6spr9.js   \u001b[39m\u001b[1m\u001b[2m130.05 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 49.52 kB\u001b[22m\n\u001b[32m✓ built in 819ms\u001b[39m\n"
     }
   ],
   "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准",
-  "iteration": "2026-12-17 设计稿打磨第二轮：顶栏品牌/命令面板/统一工具栏/消息卡片/会话步骤条/状态机/统计/待办/异常/登录页视觉重做（不改后端与契约）"
+  "iteration": "2026-12-19 PROD-08 服务端搜索与分页（ADR-0007）：MessageWorkbench 接入 searchMessages 与「加载更多」分页、client.js 新增 searchMessages，交付物字节变化后按 LF 规范化重绑哈希；归档/筛选语义与功能断言、阈值均未改动"
 }

@@ -41,3 +41,23 @@ PROD-05 首轮实现只改 `web/src/components/MessageWorkbench.vue`、`web/src/
 | npm run build | 0 | 构建成功 |
 | python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 304 用例 0 失败（2 跳过为 MySQL 环境门） |
 | 隔离演示环境实机截图（demo_serve + headless Chromium） | 0 | 暗/亮双主题、弹出层、Tab 默认时间线，0 控制台报错 |
+## PROD-08 重验登记（2026-12-19）
+
+PROD-08 服务端搜索与分页（ADR-0007）改动了本任务绑定的 `web/src/components/MessageWorkbench.vue`：关键词或归档日期一旦生效即改走服务端 `searchMessages`，本地 `filterMessages` 仍负责状态/平台/视图/排序叠加；搜索态下不再对服务端结果重复套本地关键词与日期（否则会漏掉「命中发送人/会话名」的结果）。`ARCHIVE_STATUSES` 仍精确为 confirmed/dead，活跃与归档互斥、`occurred_at` 闭区间语义与默认 `view="active"` 均未改动，`web/src/archive/filter.js` 与 `filter.test.js` 字节未变。
+
+本轮实测：`node --test web/src/archive/filter.test.js` **12/12**；产品单测 **350** 项 OK（7 跳过全部为 MySQL 环境门，已另用真实 MySQL 8.0 跑过 0 跳过全过）；Harness 单测 **43** 项 OK；五文件 `node --test` **56/56**；`npm run build` 退出 0。实机（隔离演示库 120 条 + 无头 Chrome/CDP 真实事件）确认归档视图叠加日期闭区间后只命中当日：2026-11-06 单日服务端命中 4 条，归档视图渲染 2 条且全部为 2026-11-06。
+
+证据 JSON SHA-256（LF 规范化）：`eb3bb72ac9ea21db3571427820a55955ab4ed5455409da0ef1fab7d25e1feef6`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/harness.py validate | 0 | Harness 结构校验通过（级联重验完成后补录） |
+| python .harness/scripts/harness.py scan-secrets | 0 | 密钥扫描通过 |
+| node --test web/src/archive/filter.test.js | 0 | 12/12 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 350 用例 OK（7 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| npm run build --prefix web | 0 | 构建成功 |
+| node --test（5 文件） | 0 | 56/56 通过 |
+| npm run build（cwd=web） | 0 | 构建成功 |
+
+口径声明不变：离线单测 != 真机浏览器实测；本轮未做真实发送，未引用真实凭据文件。

@@ -62,6 +62,24 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
     logout: () => request(API_ROUTES.logout, { method: "POST" }),
     me: () => request(API_ROUTES.me),
     listMessages: (query = "") => request(API_ROUTES.messages, { query }),
+    // PROD-08（ADR-0007）：服务端搜索与分页。q 覆盖正文/发送人/会话，日期为闭区间，
+    // offset 作用于过滤后的结果集，响应 total 是命中总数（不受 limit/offset 影响）。
+    searchMessages: ({
+      q = "", platform = "", status = "", dateFrom = "", dateTo = "",
+      limit, offset = 0, cursor,
+    } = {}) => {
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (platform) params.set("platform", platform);
+      if (status) params.set("status", status);
+      if (dateFrom) params.set("date_from", dateFrom);
+      if (dateTo) params.set("date_to", dateTo);
+      if (limit !== undefined) params.set("limit", String(limit));
+      if (offset) params.set("offset", String(offset));
+      if (cursor !== undefined) params.set("cursor", String(cursor));
+      const query = params.toString();
+      return request(API_ROUTES.messages, { query: query ? `?${query}` : "" });
+    },
     getMessage: (messageId) => request(API_ROUTES.message, { messageId }),
     process: (messageId, version) =>
       request(API_ROUTES.process, { method: "POST", messageId, body: { version } }),

@@ -589,14 +589,14 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-16T11:59:05.807098+00:00",
+        "verified_at": "2026-12-19T10:05:41.767794+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/DS-05/result.json",
-        "record_sha256": "281d95086e5567a9dd6a800b5b5e3d4c294f8b02869e064fa84c062308527791",
+        "record_sha256": "f513c2cabd89a7ebf5e403f4b5843d837a84051d20e4858fb8a327fc3c3c6150",
         "files": [
           {
             "path": "contracts/openapi.json",
-            "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
+            "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
           }
         ],
         "commands": [
@@ -1064,10 +1064,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T03:22:39.687143+00:00",
+        "verified_at": "2026-12-19T10:09:58.070141+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/IM-03/result.json",
-        "record_sha256": "375b6174416c33fc01c6c954947f7c8a213a93a9c4fb93da764030c9a21a9466",
+        "record_sha256": "e4009bafe451180728cf36b63062e1c88c3f5d63ce4d68bd164d243a32fc7234",
         "files": [
           {
             "path": ".harness/scripts/check_connector.py",
@@ -1083,7 +1083,7 @@
           },
           {
             "path": "contracts/openapi.json",
-            "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
+            "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
           },
           {
             "path": "connectors/feishu_adapter.py",
@@ -1208,10 +1208,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T03:22:56.491023+00:00",
+        "verified_at": "2026-12-19T10:10:10.910313+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/IM-04/result.json",
-        "record_sha256": "a6be9130c28ed895c1dea82885a597445d6ea74e6edcf2f78cad41dbeceaf297",
+        "record_sha256": "698ef2bba5a4c2243cf7b7e96914b4287abec8827d7bc945ad8c1ff8ea7810b9",
         "files": [
           {
             "path": ".harness/scripts/check_connector.py",
@@ -1227,7 +1227,7 @@
           },
           {
             "path": "contracts/openapi.json",
-            "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
+            "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
           },
           {
             "path": "connectors/dingtalk_adapter.py",
@@ -1381,10 +1381,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:38:08.427135+00:00",
+        "verified_at": "2026-12-19T10:10:28.312878+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-05/result.json",
-        "record_sha256": "0a0978557d652857712e5523430cea30d3f20f04bdb4a58411975e577152d1fd",
+        "record_sha256": "0909755e66faae011f6fd85bd92762aca583fb8c19971cabf5f55097bb0ca683",
         "files": [
           {
             "path": ".harness/scripts/check_web.py",
@@ -1392,7 +1392,7 @@
           },
           {
             "path": "contracts/openapi.json",
-            "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
+            "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
           },
           {
             "path": "web/index.html",
@@ -1408,7 +1408,7 @@
           },
           {
             "path": "web/src/api/client.js",
-            "sha256": "fb52a8670fdfbb16c4d3e2ce75a8170a92d69656b85241b2c581de20deead52e"
+            "sha256": "2d37b7435eca44a18b4755c4bac7f6d3b0548439e673120fea359ec2289cbefd"
           },
           {
             "path": "web/src/api/stream.js",
@@ -1555,10 +1555,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:38:34.347743+00:00",
+        "verified_at": "2026-12-19T10:10:45.880040+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-06/result.json",
-        "record_sha256": "e95ebb2519e0180da836620b8326425f4a3775573797a6d00420005bb61a7bf4",
+        "record_sha256": "d45e5d31ab6567d88f47ad31537c39ee66b09935db74f638d9db7cbc4d916798",
         "files": [
           {
             "path": ".harness/scripts/check_feedback.py",
@@ -1574,7 +1574,7 @@
           },
           {
             "path": "contracts/openapi.json",
-            "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
+            "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
           },
           {
             "path": "docs/design/state-machine.md",
@@ -1694,10 +1694,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:45:30.780646+00:00",
+        "verified_at": "2026-12-19T10:12:49.982814+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/IM-07/result.json",
-        "record_sha256": "28a3b1a566b867156d2618b09f19e64ee2ed96789b61ef6b4eb940d8281352d1",
+        "record_sha256": "f4988501821683ff33f4cae1d884092a2e5b8161e9c7d3ca3b31d183f45f0efd",
         "files": [
           {
             "path": ".harness/scripts/check_im07_optional.py",
@@ -2058,10 +2058,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T03:24:24.229723+00:00",
+        "verified_at": "2026-12-19T10:11:15.361930+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-02/result.json",
-        "record_sha256": "15565785a1db72a1b3c0ace6793883963c4ccd29ad676eebb388a88c854ef4f0",
+        "record_sha256": "180f163aca92bc49032c540bb506be181077d6b5420e098329b41825abe49c62",
         "files": [
           {
             "path": ".harness/scripts/check_qa_boundaries.py",
@@ -2085,7 +2085,7 @@
           },
           {
             "path": "src/runtime/app.py",
-            "sha256": "09d4da18c6821cf85d36db7e7f1c372264f16e6c51d1265de7b83e1489f40c84"
+            "sha256": "b995ea8e177db7c289f0e472d1bcdfd14490335dea8c087d48410fb914ce9fed"
           },
           {
             "path": "src/runtime/ingress.py",
@@ -2242,10 +2242,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:38:58.770451+00:00",
+        "verified_at": "2026-12-19T10:11:28.620590+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/QA-03/result.json",
-        "record_sha256": "6365fe9aecff031eb4994ce2836c702f48f7d94da27f959155d31f1fe163c618",
+        "record_sha256": "93eae93df9f830563c2f81efbda1ca3b6ee0be694c28a050e55d55a8cfe877a4",
         "files": [
           {
             "path": ".harness/scripts/check_qa_e2e.py",
@@ -2265,7 +2265,7 @@
           },
           {
             "path": "src/runtime/repo.py",
-            "sha256": "ffe88b412880e83a4b1387c5fe682e0f89dda17c58c18f7c3a5ea8c21d4cc016"
+            "sha256": "e016dc2f20a7a78a8836c79bcd1134c2dc98306b79165bffbaa90fe7d4f65e61"
           },
           {
             "path": "src/runtime/ingress.py",
@@ -2410,10 +2410,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:41:28.920770+00:00",
+        "verified_at": "2026-12-19T10:12:12.632001+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/QA-04/result.json",
-        "record_sha256": "d301c739129f1ed03aabcd813ce4d610390c7b6785afebbb5fbc9ad18c73607c",
+        "record_sha256": "deff6fda204e17d31d2b94ec47b40efd2e6352869ce5ef6b98235fddb9ae39f8",
         "files": [
           {
             "path": ".harness/scripts/check_submission.py",
@@ -2648,10 +2648,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:39:21.638087+00:00",
+        "verified_at": "2026-12-19T10:14:51.882220+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/ENH-01/result.json",
-        "record_sha256": "2abf3b5d94ecf255bd961817d816ae96387e2018c6355c675110ccb40163cd77",
+        "record_sha256": "1be1605f72b27a0f72a8d73c33bd8052e42ea871f5ea4182739f3d5f2cef857e",
         "files": [
           {
             "path": ".harness/scripts/check_enh_ui.py",
@@ -2683,7 +2683,7 @@
           },
           {
             "path": "web/src/components/MessageWorkbench.vue",
-            "sha256": "de4fe313b1088fbeac4eb979d17e3c53d9be38c8fee08cd953220228f7179a5c"
+            "sha256": "4d64dccdb4d56e8e5d22cd7b570c1dabaedb58422f40bf3967f8c697b911b79a"
           },
           {
             "path": "web/src/components/ConversationReply.vue",
@@ -2695,7 +2695,7 @@
           },
           {
             "path": "web/src/api/client.js",
-            "sha256": "fb52a8670fdfbb16c4d3e2ce75a8170a92d69656b85241b2c581de20deead52e"
+            "sha256": "2d37b7435eca44a18b4755c4bac7f6d3b0548439e673120fea359ec2289cbefd"
           },
           {
             "path": "web/src/store/state.js",
@@ -2703,7 +2703,7 @@
           },
           {
             "path": "contracts/openapi.json",
-            "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
+            "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
           },
           {
             "path": "web/package.json",
@@ -2711,11 +2711,11 @@
           },
           {
             "path": ".harness/evidence/ENH-01/enh-ui.json",
-            "sha256": "2a2c11c343d006101f647dc5601adfa666801f77807cb1bb1a1fc5770e69a7a8"
+            "sha256": "9c4fbf62c6756aac5cae49659d9c67bf35b196eb58cd42854227344961094a86"
           },
           {
             "path": "docs/testing/enh01-ui-refactor-report.md",
-            "sha256": "3ccddf6554575b9c5d9a2bfc672b45ed5fd2a79ded61f1cdcace1248e601945b"
+            "sha256": "83fc96825599de267672a6e643510cfb16e610850e782fde9c223cd46316258e"
           }
         ],
         "commands": [
@@ -2862,10 +2862,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:39:47.138770+00:00",
+        "verified_at": "2026-12-19T10:11:41.437881+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/DP-01/result.json",
-        "record_sha256": "ab8edc0c42d1491e9f1df88a78addf5692a86abaa6b1172ef1e9e3ed443aab16",
+        "record_sha256": "f39158e23d607097df522ff03ac5f4a353ad7868729fece12fd3ef7329104496",
         "files": [
           {
             "path": ".harness/scripts/check_deploy.py",
@@ -3001,10 +3001,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:40:31.307611+00:00",
+        "verified_at": "2026-12-19T10:13:05.851286+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/DP-02/result.json",
-        "record_sha256": "777c25ccad5239b5fb5043873a9d95fa635845259abf60c66b2a732fca006f8c",
+        "record_sha256": "d040ca09bad4cdda3b78743649f20692ef967de856ece995a4a8933909cab2cd",
         "files": [
           {
             "path": ".harness/scripts/check_deploy_drill.py",
@@ -3119,10 +3119,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:41:53.162171+00:00",
+        "verified_at": "2026-12-19T10:13:18.916271+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/DP-03/result.json",
-        "record_sha256": "767a0770b10478482f218f40904e42b3c8a2b90f1b786bfe9fec6c01a6647f2c",
+        "record_sha256": "8c57b289ced6c368bc3cb3f59f2e0d87a2fc6e1de70fef8cd96b9a601a27d450",
         "files": [
           {
             "path": ".harness/scripts/check_deploy_guide.py",
@@ -3316,10 +3316,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:40:09.660924+00:00",
+        "verified_at": "2026-12-19T10:11:53.771708+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/CL-01/result.json",
-        "record_sha256": "5029702ccf8dfaecdea6ad8022a161d3043189cd62ffb07e548fc94683f0209d",
+        "record_sha256": "a446edf16e9d473223024a3b4dc769cef5446abc5f709dd22c1d6f8a7f8124e9",
         "files": [
           {
             "path": ".harness/scripts/check_cl01.py",
@@ -3339,7 +3339,7 @@
           },
           {
             "path": "src/runtime/app.py",
-            "sha256": "09d4da18c6821cf85d36db7e7f1c372264f16e6c51d1265de7b83e1489f40c84"
+            "sha256": "b995ea8e177db7c289f0e472d1bcdfd14490335dea8c087d48410fb914ce9fed"
           },
           {
             "path": "web/src/components/DemoControls.vue",
@@ -3363,7 +3363,7 @@
           },
           {
             "path": "contracts/openapi.json",
-            "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
+            "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
           },
           {
             "path": "scripts/cl01_demo_path.py",
@@ -3463,10 +3463,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:40:50.167635+00:00",
+        "verified_at": "2026-12-19T10:13:53.422533+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/CL-02/result.json",
-        "record_sha256": "46fdb18528223d93e5c7c9b7ab2493ef091efd0edb19348c49838301ec40c978",
+        "record_sha256": "40b0f2f34515ca89d2e6bacf9a7e57c69d95afbc4bd1ddc214df854ddc1600d8",
         "files": [
           {
             "path": ".harness/scripts/check_demo_video.py",
@@ -3580,10 +3580,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:42:11.797111+00:00",
+        "verified_at": "2026-12-19T10:13:33.654761+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/CL-03/result.json",
-        "record_sha256": "17de2be190e4ccf645d1ac5b32f4bce2e04e7c840c22eeb3e5d9a614fd16ab3e",
+        "record_sha256": "1e6a1306c6a1961b2e471e04edf888e2fbc0babb865e00cd82778ba7a6663d56",
         "files": [
           {
             "path": ".harness/scripts/check_final_doc.py",
@@ -3717,10 +3717,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T06:44:21.971569+00:00",
+        "verified_at": "2026-12-19T10:14:06.789207+00:00",
         "human_approved_by": "廖俊健",
         "record_path": ".harness/evidence/CL-04/result.json",
-        "record_sha256": "dd88e4264c81c21cb3d910f33313b43bac5dc298f13b69929faa49479f2ba852",
+        "record_sha256": "649d2126436f3ece02834d7a23cd2701398bcafc375d37dcb89adfe43d48b922",
         "files": [
           {
             "path": ".harness/scripts/check_cl04_defense.py",
@@ -4399,10 +4399,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T04:21:27.036159+00:00",
+        "verified_at": "2026-12-19T10:21:50.019528+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/PROD-05/result.json",
-        "record_sha256": "4ef860ea8d53d638d2f186ba352d256c128e365d3cdd5aededffd0a8b899ce66",
+        "record_sha256": "68bc9be2dfca5d726c24818cdd6666bbdf14550e62b68687de3ef4737ba02efe",
         "files": [
           {
             "path": ".harness/scripts/check_prod_archive_view.py",
@@ -4422,15 +4422,15 @@
           },
           {
             "path": "web/src/components/MessageWorkbench.vue",
-            "sha256": "de4fe313b1088fbeac4eb979d17e3c53d9be38c8fee08cd953220228f7179a5c"
+            "sha256": "4d64dccdb4d56e8e5d22cd7b570c1dabaedb58422f40bf3967f8c697b911b79a"
           },
           {
             "path": ".harness/evidence/PROD-05/archive-view.json",
-            "sha256": "5c8563e342cfe0b8de46acf0302fc93c38a69b58b41242a51ddde506d6b3774a"
+            "sha256": "eb3bb72ac9ea21db3571427820a55955ab4ed5455409da0ef1fab7d25e1feef6"
           },
           {
             "path": "docs/testing/prod05-archive-view-report.md",
-            "sha256": "fc9768f4909bcfd8e131927e4b42b2419fa657c320445ac42e92ec4af0b06a0f"
+            "sha256": "4a77d0d22881b3546df62d38613f248d7fe321a4729c5fb2dc878bcee62d684b"
           }
         ],
         "commands": [
@@ -4621,10 +4621,10 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T04:21:41.548272+00:00",
+        "verified_at": "2026-12-19T10:14:33.920903+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/PROD-06/result.json",
-        "record_sha256": "2e0a89bd3bb52f5acd4cd6dec779ad1db9cf527322ec70735af047963e2d9bc7",
+        "record_sha256": "17181e653fe909f56178420d6b9b35a434641733bd759a8515fd7d793801a17b",
         "files": [
           {
             "path": ".harness/scripts/check_prod_ai_provider.py",
@@ -4640,7 +4640,7 @@
           },
           {
             "path": "contracts/openapi.json",
-            "sha256": "8c51a92d4f36b73ca30796144067bc5570a2447fbae35201c3c75a81fba066da"
+            "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
           },
           {
             "path": "src/runtime/ai/registry.py",
@@ -4652,7 +4652,7 @@
           },
           {
             "path": "src/runtime/app.py",
-            "sha256": "09d4da18c6821cf85d36db7e7f1c372264f16e6c51d1265de7b83e1489f40c84"
+            "sha256": "b995ea8e177db7c289f0e472d1bcdfd14490335dea8c087d48410fb914ce9fed"
           },
           {
             "path": "tests/test_ai_provider.py",
@@ -4672,11 +4672,11 @@
           },
           {
             "path": "web/src/components/MessageWorkbench.vue",
-            "sha256": "de4fe313b1088fbeac4eb979d17e3c53d9be38c8fee08cd953220228f7179a5c"
+            "sha256": "4d64dccdb4d56e8e5d22cd7b570c1dabaedb58422f40bf3967f8c697b911b79a"
           },
           {
             "path": "web/src/api/client.js",
-            "sha256": "fb52a8670fdfbb16c4d3e2ce75a8170a92d69656b85241b2c581de20deead52e"
+            "sha256": "2d37b7435eca44a18b4755c4bac7f6d3b0548439e673120fea359ec2289cbefd"
           },
           {
             "path": ".harness/evidence/PROD-06/ai-provider.json",
@@ -4772,14 +4772,14 @@
         ]
       },
       "last_verification": {
-        "verified_at": "2026-12-19T05:05:26.953122+00:00",
+        "verified_at": "2026-12-19T10:06:49.892492+00:00",
         "human_approved_by": null,
         "record_path": ".harness/evidence/PROD-07/result.json",
-        "record_sha256": "55055b020afccb33e439f15b247f9232d9ae76f4eb89b90a2450f1b60f59fd40",
+        "record_sha256": "d176d03505385e0ac6c448ef57b5b5065a3b7e8c5e308be7a14035983dc9125f",
         "files": [
           {
             "path": "src/runtime/repo.py",
-            "sha256": "ffe88b412880e83a4b1387c5fe682e0f89dda17c58c18f7c3a5ea8c21d4cc016"
+            "sha256": "e016dc2f20a7a78a8836c79bcd1134c2dc98306b79165bffbaa90fe7d4f65e61"
           },
           {
             "path": "src/runtime/worker.py",
@@ -4787,7 +4787,7 @@
           },
           {
             "path": "src/runtime/app.py",
-            "sha256": "09d4da18c6821cf85d36db7e7f1c372264f16e6c51d1265de7b83e1489f40c84"
+            "sha256": "b995ea8e177db7c289f0e472d1bcdfd14490335dea8c087d48410fb914ce9fed"
           },
           {
             "path": "docker-compose.yml",
@@ -4814,7 +4814,7 @@
       "depends_on": [
         "PROD-07"
       ],
-      "passes": false,
+      "passes": true,
       "dod": [
         "GET /api/v1/messages 的 cursor 真正传入存储层：补拉只返回状态历史 id 大于 cursor 的增量消息",
         "支持 q 关键词（正文/发送人/会话）、date_from/date_to 日期范围、offset 分页，返回 total；活跃与归档均可搜",
@@ -4849,7 +4849,32 @@
           "python -m unittest tests.test_prod08_search -v"
         ]
       },
-      "last_verification": null
+      "last_verification": {
+        "verified_at": "2026-12-19T10:15:06.043263+00:00",
+        "human_approved_by": null,
+        "record_path": ".harness/evidence/PROD-08/result.json",
+        "record_sha256": "b08253cf59fa748baef3636615e9f5f7d855a165642223636c39ad55f7aed595",
+        "files": [
+          {
+            "path": "src/runtime/repo.py",
+            "sha256": "e016dc2f20a7a78a8836c79bcd1134c2dc98306b79165bffbaa90fe7d4f65e61"
+          },
+          {
+            "path": "contracts/openapi.json",
+            "sha256": "a3863f9c9c3742f2a9024327e51c553b872c512609fb09a4bc50c8cd99f34d8d"
+          },
+          {
+            "path": "web/src/api/client.js",
+            "sha256": "2d37b7435eca44a18b4755c4bac7f6d3b0548439e673120fea359ec2289cbefd"
+          }
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod08_search -v",
+            "exit_code": 0
+          }
+        ]
+      }
     },
     {
       "id": "PROD-09",

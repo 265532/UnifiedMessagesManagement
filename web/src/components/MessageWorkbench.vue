@@ -1,7 +1,7 @@
 <script setup>
 // 消息流：工具栏按设计稿上移到三栏之上（Teleport 到 App 的统一工具栏），消息卡片 + 排序。
 // 归档逻辑复用 PROD-05 的 filterMessages（活跃/归档互斥、occurred_at 闭区间）。
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { STATUS_LABELS } from "../store/state.js";
 import { ARCHIVE_STATUSES, filterMessages, isArchived } from "../archive/filter.js";
 import { formatTime, fullTime } from "../ui/time.js";
@@ -28,6 +28,55 @@ const summaryTarget = ref(null);
 const ready = ref(false);
 onMounted(() => { ready.value = true; });
 
+// PROD-08：关键词或日期一旦生效就改走服务端搜索，覆盖未加载的历史与归档消息；
+// remote 为 null 表示未启用，仍用 WS 实时列表。状态/平台/视图/排序仍在本地叠加。
+const PAGE_SIZE = 50;
+const remote = ref(null);
+const remoteTotal = ref(0);
+const remoteLoading = ref(false);
+const remoteError = ref("");
+const serverSearch = computed(() => Boolean(keyword.value.trim() || from.value || to.value));
+let searchTimer = null;
+let searchSeq = 0;
+
+async function runSearch(append = false) {
+  const seq = ++searchSeq;
+  if (!serverSearch.value || !props.client) {
+    remote.value = null;
+    remoteTotal.value = 0;
+    remoteError.value = "";
+    return;
+  }
+  const previous = append && remote.value ? remote.value : [];
+  remoteLoading.value = true;
+  remoteError.value = "";
+  try {
+    const page = await props.client.searchMessages({
+      q: keyword.value.trim(),
+      dateFrom: from.value,
+      dateTo: to.value,
+      limit: PAGE_SIZE,
+      offset: previous.length,
+    });
+    if (seq !== searchSeq) return; // 丢弃过期响应，避免旧结果覆盖新条件
+    const items = (page && page.items) || [];
+    remote.value = [...previous, ...items];
+    remoteTotal.value = (page && page.total) ?? remote.value.length;
+  } catch (error) {
+    if (seq !== searchSeq) return;
+    remote.value = previous;
+    remoteError.value = "搜索失败，请重试";
+  } finally {
+    if (seq === searchSeq) remoteLoading.value = false;
+  }
+}
+
+watch([keyword, from, to], () => {
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => runSearch(), 250);
+});
+onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer); });
+
 const PRIORITY = { send_failed: 0, dead: 1, parse_failed: 2, stored: 3, displayed: 4, processed: 5, replying: 6, replied: 7, confirmed: 8, ignored: 9 };
 
 // P1：统计 chip 即快捷筛选（原型基线交互）。chip 是 statusFilter 之上的本地分组overlay，
@@ -44,13 +93,15 @@ function toggleChip(key) {
 }
 
 const filtered = computed(() => {
-  let rows = filterMessages(props.messages, {
-    keyword: keyword.value,
+  const searching = remote.value !== null;
+  let rows = filterMessages(searching ? remote.value : props.messages, {
+    // 关键词与日期已由服务端过滤；再套本地关键词会漏掉「命中发送人/会话」的结果。
+    keyword: searching ? "" : keyword.value,
     status: statusFilter.value,
     platform: platformFilter.value,
     view: view.value,
-    from: from.value,
-    to: to.value,
+    from: searching ? "" : from.value,
+    to: searching ? "" : to.value,
   });
   if (chip.value) rows = rows.filter((item) => CHIP_GROUPS[chip.value].includes(item.status));
   if (sort.value === "priority") {
@@ -83,6 +134,9 @@ function resetFilters() {
   from.value = "";
   to.value = "";
   chip.value = null;
+  remote.value = null;
+  remoteTotal.value = 0;
+  remoteError.value = "";
 }
 function platformName(platform) { return platform === "feishu" ? "飞书" : platform === "dingtalk" ? "钉钉" : platform; }
 function convTitle(item) { return (item.conversation && item.conversation.title) || ""; }
@@ -131,7 +185,7 @@ function convTitle(item) { return (item.conversation && item.conversation.title)
   <p v-if="loading" class="muted loading-line">正在加载…</p>
   <div v-else-if="filtered.length === 0" class="empty-state">
     <UiIcon name="inbox" :size="28" />
-    <p class="muted">{{ view === "archive" ? "该时间范围内没有归档消息" : "暂无待处理消息" }}</p>
+    <p class="muted">{{ remote !== null ? "没有匹配的消息" : view === "archive" ? "该时间范围内没有归档消息" : "暂无待处理消息" }}</p>
     <p class="muted small">尝试调整搜索或筛选条件</p>
   </div>
   <ul v-else class="msg-list">
@@ -154,6 +208,18 @@ function convTitle(item) { return (item.conversation && item.conversation.title)
       </div>
     </li>
   </ul>
+
+  <div v-if="remote !== null" class="chips" role="group" aria-label="搜索结果分页">
+    <span class="muted small">命中 {{ remoteTotal }} 条 · 已加载 {{ remote.length }} 条</span>
+    <span v-if="remoteError" class="muted small">{{ remoteError }}</span>
+    <button
+      v-if="remote.length < remoteTotal"
+      type="button"
+      class="chip chips-hint"
+      :disabled="remoteLoading"
+      @click="runSearch(true)"
+    >加载更多</button>
+  </div>
 
   <Teleport v-if="ready" to="#context-ai">
     <AiProviderPanel

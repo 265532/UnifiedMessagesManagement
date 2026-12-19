@@ -7,6 +7,8 @@
 2. ``reply_contexts`` 表：保存``sessionWebhook``、真实 userId、openConversationId
    等**平台回复定位信息**。这些字段不属于统一消息契约，因此单独存表，不塞进
    ``payload_json``，也不对外返回。
+3. PROD-08：列表查询把 cursor 增量、关键词、日期闭区间与 offset 分页下推到 SQL，
+   并返回过滤后的 ``total``；活跃与归档消息同表同查。
 """
 
 from __future__ import annotations
@@ -45,6 +47,22 @@ CREATE TABLE IF NOT EXISTS reply_contexts (
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+# PROD-08：关键词覆盖正文 / 发送人 / 会话名称；三者都在 payload_json 内，故用 JSON 取值
+# 表达式下推到 SQL，让过滤、COUNT 与 LIMIT/OFFSET 全部在库内完成，两种后端同构。
+SEARCHABLE_PATHS = ("$.content.text", "$.sender.display_name", "$.conversation.title")
+
+# 单条消息的游标 = 其状态历史最大 id；补拉按「全局历史 id 递增」取增量。
+MESSAGE_CURSOR_EXPR = (
+    "(SELECT COALESCE(MAX(h.id), 0) FROM message_status_history h WHERE h.message_id = m.id)"
+)
+
+
+def _like_pattern(keyword: str) -> str:
+    """把用户输入转成字面量 LIKE 模式，%/_/! 一律转义，避免被当作通配符。"""
+    escaped = keyword.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+    return f"%{escaped}%"
 
 
 def flatten(message: dict) -> dict:
@@ -135,22 +153,47 @@ class RuntimeRepo:
             return self.store.get_message(message_id)
 
     def list_messages(
-        self, limit: int = 50, platform: str | None = None, status: str | None = None
+        self, limit: int = 50, platform: str | None = None, status: str | None = None,
+        cursor: int | None = None, q: str | None = None,
+        date_from: str | None = None, date_to: str | None = None, offset: int = 0,
     ) -> dict:
         with self.lock:
-            sql = "SELECT id FROM messages"
             clauses, params = [], []
             if platform:
-                clauses.append("platform = ?")
+                clauses.append("m.platform = ?")
                 params.append(platform)
             if status:
-                clauses.append("status = ?")
+                clauses.append("m.status = ?")
                 params.append(status)
-            if clauses:
-                sql += " WHERE " + " AND ".join(clauses)
-            sql += " ORDER BY id DESC LIMIT ?"
-            params.append(limit)
-            rows = self.store.conn.execute(sql, params).fetchall()
+            keyword = (q or "").strip()
+            if keyword:
+                pattern = _like_pattern(keyword)
+                clauses.append(
+                    "(" + " OR ".join(
+                        f"{self._payload_text(path)} LIKE ? ESCAPE '!'"
+                        for path in SEARCHABLE_PATHS
+                    ) + ")"
+                )
+                params.extend([pattern] * len(SEARCHABLE_PATHS))
+            occurred_at = self._payload_text("$.occurred_at")
+            if date_from:
+                clauses.append(f"SUBSTR({occurred_at}, 1, 10) >= ?")
+                params.append(date_from)
+            if date_to:
+                clauses.append(f"SUBSTR({occurred_at}, 1, 10) <= ?")
+                params.append(date_to)
+            if cursor is not None:
+                clauses.append(f"{MESSAGE_CURSOR_EXPR} > ?")
+                params.append(cursor)
+            where = " WHERE " + " AND ".join(clauses) if clauses else ""
+            total = int(self.store.conn.execute(
+                f"SELECT COUNT(*) FROM messages m{where}", params
+            ).fetchone()[0])
+            order = f"{MESSAGE_CURSOR_EXPR} ASC" if cursor is not None else "m.id DESC"
+            rows = self.store.conn.execute(
+                f"SELECT m.id FROM messages m{where} ORDER BY {order} LIMIT ? OFFSET ?",
+                params + [limit, offset],
+            ).fetchall()
             items = []
             for row in rows:
                 message = self.store.get_message(row["id"])
@@ -160,7 +203,21 @@ class RuntimeRepo:
                     history = self.store.history(row["id"])
                     item["error_message"] = history[-1]["reason"] if history else None
                 items.append(item)
-            return {"items": items, "next_cursor": self.store.cursor()}
+            return {
+                "items": items,
+                "next_cursor": self.store.cursor(),
+                "total": total,
+            }
+
+    def _payload_text(self, path: str) -> str:
+        """payload_json 内字段的 SQL 取值表达式；path 只来自 SEARCHABLE_PATHS 等字面量。"""
+        expr = (
+            f"JSON_UNQUOTE(JSON_EXTRACT(payload_json, '{path}'))"
+            if self.store.conn.is_mysql
+            else f"json_extract(payload_json, '{path}')"
+        )
+        # MySQL 的 JSON_UNQUOTE 把 JSON null 变成字符串 'null'，统一归零为 SQL NULL。
+        return f"NULLIF({expr}, 'null')"
 
     def _message_cursor(self, message_id: int) -> int:
         row = self.store.conn.execute(
