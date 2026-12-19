@@ -41,7 +41,14 @@
 
 ## 关联观察项（非产品缺陷，本轮不修改）
 
-1. **loop 阶段 version 递增断言口径过简**：脚本期望 `before.version + 1`，但 GET 详情按读语义先把 `stored/v1` 推进到 `displayed/v2`，受理后才到 v3。乐观锁本身正常（并发同 version 恰好一个 200、过期 version 409 均通过）。属 12-16 脚本断言与读语义实现的口径差，不改产品代码迁就断言。
-2. **ai 阶段 `source_message_id` 字段断言**：`src/runtime/ai/service.py` 实际返回 `message_id / summary / source / provider / model / error_kind / latency_ms`，无独立 `source_message_id` 字段；`message_id` 本身可回溯，摘要只读、指标实算均正常。属脚本期望字段名与产品实现不一致。
+1. **loop 阶段 version 递增断言口径过简**（2026-12-19 更正脚本断言）：12-16 脚本期望 `before.version + 1`；实际 `repo.process` 对 `stored` 入站先在锁内 `stored→displayed`、再 `displayed→processed` 两跳（`src/core/store.py:167` 每跳 version+1），故 `stored` 初态实增 +2（v1→v3），`displayed` 初态 +1。乐观锁本身正常（并发同 version 恰好一个 200、过期 version 409 均通过）。脚本已改为按初始状态断言跳数（stored→+2 / displayed→+1）。
+2. **ai 阶段 `source_message_id` 字段断言**（2026-12-19 更正脚本断言）：`src/runtime/ai/service.py` 实际返回 `message_id / summary / source / provider / model / error_kind / latency_ms`，无独立 `source_message_id` 字段；`message_id` 本身可回溯，摘要只读、指标实算均正常。脚本已移除不存在的 `source_message_id` 期望，改为校验 `source` 与 `degraded` 自洽（`rule`/`ai`）且 `provider/model/summary` 非空。
 3. **钉钉群回执能力限制**：钉钉群回复不产生回执键、无法主动查询回执，`confirm` 需 `receipt.ok=True` 故群聊链路无法经此路径 confirmed。见 `docs/testing/2026-12-18-真实平台实战联调记录.md` 的既有局限记录；loop 复跑若命中钉钉群入站，相关断言 FAIL 属平台能力边界，非产品缺陷。
 4. **钉钉群回复的会话时效（2026-12-18 复跑新观察）**：#14（13:50 入站的钉钉群 @）20:50 回复时平台拒绝 `errcode=300001 errmsg=session 不存在`，产品正确转 `send_failed` 并保留 retry 入口。钉钉群出站依赖入站携带的 sessionWebhook，存在平台侧有效期；过期入站的群回复会被拒绝，retry 复用同一过期会话无法恢复，需新入站刷新会话。单聊走机器人 API 不受影响（#13 同时段全链路 confirmed）。属平台时效边界，非产品缺陷；值班场景应在会话有效期内处理群入站。
+
+### 2026-12-19 观察项 1/2 断言口径更正复验
+
+- 改动范围：`scripts/scenario_usability_run.py` 仅两处断言口径更正（loop `version` 按初始状态跳数断言；ai 摘要按实际契约字段断言），未改产品代码、契约、验证规则、阈值与任何任务 `passes`；本文件观察项 1/2 同步更正。
+- 隔离复跑（`serve --no-ingress` + 隔离副本库 `.runtime/recheck-assert.sqlite3`：主库 20 条备份后仅将 #20/#19/#18 重置为 `stored/v1` 并清其历史；**未连真实平台、未真实发送**）：boundary **55/55**、loop **14/17**（3 项 FAIL 均为「真实发送未授权，跳过」，属未授权预期；3 条链路并发 `[200,409]`、processed、`version` 按跳数 +2、过期 version 409 共 14 项全过）、ai **14/14**（`source=ai/degraded=false/provider=mock/model=mock/pro` 自洽断言全过，激活项恢复 `mock/fast`）、overview **7/7**。
+- 证据：`.runtime/scenario-20261216/{boundary,loop,ai,overview}.json`（隔离库结果，gitignore）；上一版真实主库复核证据备份于 `.runtime/scenario-20261216.bak-20261219/`。主库未修改；本更正非 Harness 验收证据。上述结果在 `5aa03b5`（MySQL 8.0 迁移，默认 SQLite 后端）之后再次复核一致（`/api/v1/health` 返回 `database_backend=sqlite`）。
+- 含真实发送的完整 loop 复跑仍须 Owner 在客户端新触发入站并另行明确批准 `--allow-send`。
