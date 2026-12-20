@@ -30,6 +30,7 @@ import base64
 import hashlib
 import hmac
 import json
+import mimetypes
 import os
 import threading
 import time
@@ -198,6 +199,38 @@ class FeishuAdapter(PlatformAdapter):
         return text
 
     @staticmethod
+    def _content_object(content: Any) -> dict:
+        if isinstance(content, dict):
+            return content
+        if isinstance(content, str):
+            try:
+                parsed = json.loads(content)
+                return parsed if isinstance(parsed, dict) else {}
+            except json.JSONDecodeError:
+                return {}
+        return {}
+
+    @classmethod
+    def _file_attachment(cls, msg_type: str, content: Any) -> dict:
+        """PROD-15：把飞书 file/image 消息的 file_key/image_key 归一成契约附件声明。"""
+        obj = cls._content_object(content)
+        key = obj.get("file_key") if msg_type == "file" else (obj.get("image_key") or obj.get("file_key"))
+        if not key:
+            raise AdapterError("文件消息缺少 file_key/image_key，无法归一化")
+        if msg_type == "image":
+            name = str(obj.get("file_name") or f"{key}.png")
+            mime = str(obj.get("mime_type") or "image/png")
+        else:
+            name = str(obj.get("file_name") or key)
+            mime = str(obj.get("mime_type") or (mimetypes.guess_type(name)[0] or "application/octet-stream"))
+        size = obj.get("size_bytes")
+        size = int(size) if isinstance(size, int) and not isinstance(size, bool) and size >= 0 else 0
+        return {
+            "file_name": name, "mime_type": mime, "size_bytes": size,
+            "platform_file_id": str(key), "checksum_sha256": None,
+        }
+
+    @staticmethod
     def _occurred_at(raw: Any) -> str:
         if raw is None:
             raise AdapterError("缺少 create_time，拒绝编造事件时间")
@@ -245,19 +278,30 @@ class FeishuAdapter(PlatformAdapter):
         chat_type = message.get("chat_type") or raw_payload.get("chat_type") or "p2p"
         conversation_type = GROUP if str(chat_type) in {"group", "2"} else DIRECT
         create_time = message.get("create_time") or raw_payload.get("create_time")
-        return {
+        content_value = message.get("content") or raw_payload.get("content")
+        msg_type = str(message.get("message_type") or raw_payload.get("message_type") or "text").lower()
+        attachments: list = []
+        if msg_type in {"file", "image"}:
+            attachments = [self._file_attachment(msg_type, content_value)]
+            text = attachments[0]["file_name"]
+        else:
+            text = self._extract_text(content_value)
+        normalized = {
             "event_id": str(message_id),
             "conversation_id": str(chat_id),
             "conversation_type": conversation_type,
             "conversation_title": message.get("chat_name") or raw_payload.get("sender_name"),
             "sender_id": str(sender_id),
             "sender_name": raw_payload.get("sender_name") or message.get("sender_name"),
-            "text": self._extract_text(message.get("content") or raw_payload.get("content")),
-            "message_type": "text",
+            "text": text,
+            "message_type": "file" if attachments else "text",
             "occurred_at": self._occurred_at(create_time),
             "platform_message_id": str(message_id),
             "reply_to": str(message_id),
         }
+        if attachments:
+            normalized["attachments"] = attachments
+        return normalized
 
     def build_send_payload(self, outbound: dict) -> dict:
         """把平台无关出站载荷转换成飞书请求体；不发起网络调用。"""
@@ -413,6 +457,27 @@ class FeishuAdapter(PlatformAdapter):
         if not key_value:
             raise AdapterError(f"媒体上传失败: code={result.get('code')} msg={result.get('msg')}")
         return {key_field: key_value}
+
+    def download_media(self, platform_file_id: str, message_id: str | None = None) -> bytes:
+        """PROD-15：按入站 file_key 下载消息资源文件；离线路径由注入的 MockTransport 提供。"""
+        if not platform_file_id:
+            raise AdapterError("缺少 file_key，拒绝下载（失败关闭）")
+        if not message_id:
+            raise AdapterError("缺少 message_id，无法定位附件消息")
+        if self._transport is None:
+            raise CredentialsMissing("未注入 transport；真实下载需人工批准与测试企业凭证")
+        result = self._transport({
+            "channel": "media_download", "platform": "feishu",
+            "file_key": str(platform_file_id), "message_id": str(message_id),
+        })
+        if not isinstance(result, dict):
+            raise AdapterError("附件下载响应不是对象")
+        content = result.get("content_bytes")
+        if not isinstance(content, (bytes, bytearray)):
+            raise AdapterError(
+                f"附件下载失败: code={result.get('code')} msg={result.get('msg')}"
+            )
+        return bytes(content)
 
     def send(self, payload: dict) -> dict:
         """执行发送编排；真实网络调用必须由注入的 transport 完成。"""

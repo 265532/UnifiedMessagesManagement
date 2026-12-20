@@ -27,6 +27,7 @@ import base64
 import hashlib
 import hmac
 import json
+import mimetypes
 import os
 import threading
 import time
@@ -185,6 +186,57 @@ class DingTalkAdapter(PlatformAdapter):
         event_id = raw_payload.get("msgId") or raw_payload.get("eventId")
         if not event_id:
             raise AdapterError("缺少 msgId，无法作为 platform_event_id 幂等键")
+        msg_type = str(raw_payload.get("msgtype") or raw_payload.get("message_type") or "text").lower()
+        if msg_type in {"file", "image"}:
+            # PROD-15：钉钉入站文件（downloadCode → platform_file_id），保留文件名/类型。
+            raw_content = raw_payload.get("content")
+            if isinstance(raw_content, str):
+                try:
+                    raw_content = json.loads(raw_content)
+                except json.JSONDecodeError:
+                    raw_content = {}
+            obj = raw_content if isinstance(raw_content, dict) else {}
+            key = (
+                obj.get("downloadCode") or obj.get("download_code") or obj.get("media_id")
+                or raw_payload.get("downloadCode") or raw_payload.get("media_id")
+            )
+            if not key:
+                raise AdapterError("文件消息缺少 downloadCode，无法归一化")
+            if msg_type == "image":
+                name = str(obj.get("fileName") or obj.get("file_name") or f"{key}.png")
+                mime = str(obj.get("mime_type") or "image/png")
+            else:
+                name = str(obj.get("fileName") or obj.get("file_name") or obj.get("fileName") or key)
+                mime = str(obj.get("mime_type") or (mimetypes.guess_type(name)[0] or "application/octet-stream"))
+            size = obj.get("size_bytes")
+            size = int(size) if isinstance(size, int) and not isinstance(size, bool) and size >= 0 else 0
+            sender_id = raw_payload.get("senderId")
+            if not sender_id:
+                raise AdapterError("缺少 senderId，无法标识发送方")
+            conversation_id = (
+                raw_payload.get("conversationId") or raw_payload.get("sessionWebhook") or event_id
+            )
+            conversation_type = (
+                GROUP if str(raw_payload.get("conversationType")) in {"2", "group"} else DIRECT
+            )
+            return {
+                "event_id": str(event_id),
+                "conversation_id": str(conversation_id),
+                "conversation_type": conversation_type,
+                "conversation_title": raw_payload.get("conversationTitle") or raw_payload.get("senderNick"),
+                "sender_id": str(sender_id),
+                "sender_name": raw_payload.get("senderNick"),
+                "text": name,
+                "message_type": "file",
+                "attachments": [{
+                    "file_name": name, "mime_type": mime, "size_bytes": size,
+                    "platform_file_id": str(key), "checksum_sha256": None,
+                }],
+                "occurred_at": self._occurred_at(raw_payload),
+                "platform_message_id": str(event_id),
+                "session_webhook": raw_payload.get("sessionWebhook"),
+                "reply_to": raw_payload.get("reply_to"),
+            }
         text = ""
         content = raw_payload.get("text")
         if isinstance(content, dict):
@@ -364,6 +416,26 @@ class DingTalkAdapter(PlatformAdapter):
                 f"媒体上传失败: errcode={result.get('errcode')} errmsg={result.get('errmsg')}"
             )
         return {"media_id": media_id}
+
+    def download_media(self, platform_file_id: str, message_id: str | None = None) -> bytes:
+        """PROD-15：按入站文件 downloadCode 下载机器人消息文件；离线由 MockTransport 提供。"""
+        if not platform_file_id:
+            raise AdapterError("缺少 downloadCode，拒绝下载（失败关闭）")
+        if self._transport is None:
+            raise CredentialsMissing("未注入 transport；真实下载需人工批准与测试企业凭证")
+        result = self._transport({
+            "channel": "media_download", "platform": "dingtalk",
+            "download_code": str(platform_file_id),
+            "robot_code": self._config("client_id", ENV_CLIENT_ID),
+        })
+        if not isinstance(result, dict):
+            raise AdapterError("附件下载响应不是对象")
+        content = result.get("content_bytes")
+        if not isinstance(content, (bytes, bytearray)):
+            raise AdapterError(
+                f"附件下载失败: errcode={result.get('errcode')} errmsg={result.get('errmsg')}"
+            )
+        return bytes(content)
 
     def send(self, payload: dict) -> dict:
         """执行发送编排；真实网络调用必须由注入的 transport 完成。"""
