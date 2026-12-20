@@ -623,3 +623,30 @@ a { color: var(--primary); }
   .error-card { padding: 20px 16px 16px; }
   .error-meta { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* PROD-20 AI 值班参谋 · 处置建议卡：复用既有令牌与按钮，不引入新色值 */
+.advice-card { display: flex; flex-direction: column; gap: 9px; }
+.advice-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.advice-head h3 { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-base); }
+.advice-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0; }
+.advice-tags .tag { padding: 1px 7px; border: 1px solid var(--line2); border-radius: 999px; font-size: var(--fs-caption); color: var(--text2); }
+.advice-tags .tag.urgency-high { color: var(--rose); border-color: var(--bad-line); }
+.advice-tags .tag.urgency-medium { color: var(--amber); }
+.advice-tags .tag.tag-degraded { color: var(--amber); }
+.advice-block { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+.advice-label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-caption); color: var(--text3); }
+.advice-src { font-size: 11px; line-height: 1.5; padding: 0 5px; border-radius: 999px; border: 1px solid var(--line2); color: var(--text2); }
+.advice-src.ai { color: var(--primary); border-color: var(--primary); }
+.advice-text { margin: 0; font-size: var(--fs-body); line-height: 1.65; color: var(--text); }
+.advice-draft { padding: 8px 10px; background: var(--surface2); border-radius: var(--radius-sm); }
+.advice-actions, .advice-todos { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-body); }
+.advice-actions li, .advice-todos li { line-height: 1.6; color: var(--text2); }
+.advice-actions li .advice-src, .advice-todos li .advice-src { margin-left: 5px; }
+.advice-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.advice-notice { margin: 0; }
+.advice-metrics { margin: 0; }
+.advice-empty { margin: 0; }
+.advice-card button.link { width: auto; padding: 2px 6px; border: none; background: none; color: var(--primary); font-size: var(--fs-caption); }
+@media (max-width: 620px) {
+  .advice-row { align-items: flex-start; }
+}

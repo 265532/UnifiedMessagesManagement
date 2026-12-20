@@ -457,7 +457,7 @@ onUnmounted(() => {
           </section>
           <section class="pane-conversation">
             <div class="pane-h"><h2>会话处理与回复</h2></div>
-            <ConversationReply :message="selected" :client="client" @refresh="refresh" />
+            <ConversationReply :message="selected" :client="client" @refresh="refresh" @select="selectMessage" />
           </section>
           <aside class="pane-context" :class="{ on: ctxOpen }">
             <div class="pane-h"><h2>上下文</h2><span class="grow"></span><button class="ctx-toggle" type="button" @click="ctxOpen = false" aria-label="关闭上下文">关闭</button></div>

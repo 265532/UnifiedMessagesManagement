@@ -136,6 +136,10 @@ class DemoRuntime:
             from .attachments import AttachmentStore
 
             AttachmentStore(conn, lock=self.repo.lock).clear_all()
+            # PROD-20：建议卡按 message_id 关联，演示库 id 复用时会挂错，重置时一并清空。
+            from .advisor import clear_advice_cards
+
+            clear_advice_cards(conn, lock=self.repo.lock)
             conn.commit()
         self._last_raw.clear()
         return {"ok": True, "demo_db": self.demo_db, "cleared_messages": cleared}

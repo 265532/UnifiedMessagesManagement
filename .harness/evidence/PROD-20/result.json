@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-20",
+  "verified_at": "2026-12-20T10:22:22.204437+00:00",
+  "git_head": "d8fd65f7492d1cb4d7e1d5fac3375d77fb35c941",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "src/runtime/advisor.py",
+      "sha256": "9ddc7c508060d633eeb04a037a8439033cd2305e8c304ce7f860f36081cf34d1"
+    },
+    {
+      "path": "web/src/components/AdviceCard.vue",
+      "sha256": "99944efb74fb522f6825e2c77bde9ea9ce7f97a389be0ed96dd6756b2ed1ce63"
+    },
+    {
+      "path": "web/src/api/client.js",
+      "sha256": "3e02df9f2db2fd85d8823c19f5a79d90e07b90d376f0fa5cf1b13acc0b6771fe"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod20_advisor -v",
+      "exit_code": 0,
+      "output_tail": "viceTests.test_generate_unknown_message_raises_keyerror) ... ok\ntest_metrics_are_recomputed_from_advice_cards (tests.test_prod20_advisor.AdvisorServiceTests.test_metrics_are_recomputed_from_advice_cards) ... ok\ntest_missing_key_degrades_to_rule (tests.test_prod20_advisor.AdvisorServiceTests.test_missing_key_degrades_to_rule) ... ok\ntest_provider_error_degrades_to_rule (tests.test_prod20_advisor.AdvisorServiceTests.test_provider_error_degrades_to_rule) ... ok\ntest_registry_budget_counts_advisor_calls (tests.test_prod20_advisor.AdvisorServiceTests.test_registry_budget_counts_advisor_calls) ... ok\ntest_timeout_degrades_to_rule (tests.test_prod20_advisor.AdvisorServiceTests.test_timeout_degrades_to_rule) ... ok\ntest_category_rules_cover_five_buckets (tests.test_prod20_advisor.RuleEngineTests.test_category_rules_cover_five_buckets) ... ok\ntest_rule_actions_depend_on_category_and_urgency (tests.test_prod20_advisor.RuleEngineTests.test_rule_actions_depend_on_category_and_urgency) ... ok\ntest_rule_draft_is_reply_ready_and_mentions_deadline (tests.test_prod20_advisor.RuleEngineTests.test_rule_draft_is_reply_ready_and_mentions_deadline) ... ok\ntest_rule_todo_and_analysis_carry_message_id (tests.test_prod20_advisor.RuleEngineTests.test_rule_todo_and_analysis_carry_message_id) ... ok\ntest_urgency_high_medium_low (tests.test_prod20_advisor.RuleEngineTests.test_urgency_high_medium_low) ... ok\n\n----------------------------------------------------------------------\nRan 34 tests in 0.213s\n\nOK"
+    }
+  ],
+  "errors": []
+}

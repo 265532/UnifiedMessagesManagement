@@ -1611,6 +1611,116 @@
           }
         }
       }
+    },
+    "/api/v1/messages/{messageId}/advice": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "为选中消息生成 AI 值班参谋处置建议卡",
+        "description": "PROD-20 增量路由（ADR-0008，Owner 2026-12-20 指示）。选中消息 → 分类/紧急度/建议动作/回复草稿/待办条目，每条带 message_id 回链并标注 rule/ai 来源；研判走 PROD-06 模型通道，预算超限/缺密钥/超时/供应商异常四类降级退回规则式。只读消息：不发送、不确认、不改状态或 version。",
+        "operationId": "createMessageAdvice",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "处置建议卡（已落库，可采纳）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceCard"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/advice/{adviceId}/adopt": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "记录人工采纳处置建议（采纳草稿 / 转为待办备注）",
+        "description": "PROD-20 增量路由（ADR-0008）。只记录 adopted_draft / adopted_todo 与采纳人，不改消息 status/version、不发送、不确认；「采纳草稿」仅把文本填入回复框，发送仍由用户走既有 /reply 幂等与状态机。采纳率 = 至少采纳一项的卡数 / 生成总数。",
+        "operationId": "adoptAdvice",
+        "parameters": [
+          {
+            "name": "adviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdviceAdoptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的建议卡",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceCard"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/ai/advice-metrics": {
+      "get": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "AI 值班参谋建议采纳率与降级计数",
+        "description": "PROD-20 增量路由（ADR-0008）。由 advice_cards 表实算：generated / adopted / draft_adopted / todo_adopted / adoption_rate / ai_generated / rule_generated / degraded_generated；不接受手填估值。",
+        "operationId": "getAdviceMetrics",
+        "responses": {
+          "200": {
+            "description": "建议采纳率指标",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceMetrics"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3381,6 +3491,254 @@
               "type": "integer"
             },
             "description": "本次实际删除的消息 id，供复核"
+          }
+        }
+      },
+      "AdviceItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "text",
+          "source"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "回链的原始消息 id"
+          },
+          "text": {
+            "type": "string",
+            "description": "建议/草稿/研判正文"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "rule",
+              "ai"
+            ],
+            "description": "rule=规则生成；ai=模型生成"
+          }
+        }
+      },
+      "AdviceTodoItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "title",
+          "source"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "回链的原始消息 id"
+          },
+          "title": {
+            "type": "string",
+            "description": "待办备注建议标题"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "rule",
+              "ai"
+            ],
+            "description": "rule=规则生成；ai=模型生成"
+          }
+        }
+      },
+      "AdviceCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "advice_id",
+          "message_id",
+          "created_at",
+          "source",
+          "degraded",
+          "error_kind",
+          "provider",
+          "model",
+          "latency_ms",
+          "category",
+          "urgency",
+          "urgency_label",
+          "analysis",
+          "suggested_actions",
+          "reply_draft",
+          "todo_items",
+          "adopted_draft",
+          "adopted_todo",
+          "adopted_at"
+        ],
+        "properties": {
+          "advice_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "message_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "rule",
+              "ai"
+            ],
+            "description": "整卡来源：ai=研判由模型生成；rule=四类降级退回规则式"
+          },
+          "degraded": {
+            "type": "boolean"
+          },
+          "error_kind": {
+            "type": "string",
+            "enum": [
+              "",
+              "provider_error",
+              "timeout",
+              "missing_key",
+              "budget_exceeded"
+            ],
+            "description": "降级原因（未降级为空串）"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "category": {
+            "type": "string",
+            "description": "规则分类（财务报销/账号权限/故障报修/客户咨询/其他）"
+          },
+          "urgency": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "urgency_label": {
+            "type": "string",
+            "enum": [
+              "高",
+              "中",
+              "低"
+            ]
+          },
+          "analysis": {
+            "$ref": "#/components/schemas/AdviceItem"
+          },
+          "suggested_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdviceItem"
+            }
+          },
+          "reply_draft": {
+            "$ref": "#/components/schemas/AdviceItem"
+          },
+          "todo_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdviceTodoItem"
+            }
+          },
+          "adopted_draft": {
+            "type": "boolean",
+            "description": "是否已人工采纳回复草稿"
+          },
+          "adopted_todo": {
+            "type": "boolean",
+            "description": "是否已人工转为待办备注"
+          },
+          "adopted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "AdviceAdoptRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "todo"
+            ],
+            "description": "draft=采纳回复草稿进入回复框（发送仍走 /reply）；todo=转为待办内部备注"
+          }
+        }
+      },
+      "AdviceMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "generated",
+          "adopted",
+          "draft_adopted",
+          "todo_adopted",
+          "adoption_rate",
+          "ai_generated",
+          "rule_generated",
+          "degraded_generated"
+        ],
+        "properties": {
+          "generated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "adopted": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "至少采纳过一项（draft/todo）的建议卡数"
+          },
+          "draft_adopted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "todo_adopted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "adoption_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "adopted / generated，由 advice_cards 实算"
+          },
+          "ai_generated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rule_generated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "degraded_generated": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }

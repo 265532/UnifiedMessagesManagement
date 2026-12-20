@@ -7,9 +7,10 @@ import { formatTime, fullTime } from "../ui/time.js";
 import { activeTemplates, renderTemplate } from "../reply/templates.js";
 import { readDraft, saveDraft } from "../pwa/offline.js";
 import UiIcon from "./UiIcon.vue";
+import AdviceCard from "./AdviceCard.vue";
 
 const props = defineProps({ message: Object, client: Object });
-const emit = defineEmits(["refresh"]);
+const emit = defineEmits(["refresh", "select"]);
 const text = ref("");
 const phase = ref("idle");
 const error = ref("");
@@ -96,6 +97,13 @@ function applyPickedTemplate() {
 // P1：状态机驱动唯一主按钮——可回复/回复中时主按钮是发送回复，其余状态降为 ghost。
 const submitPrimary = computed(() => canReply.value || phase.value === "replying");
 function clearDraft() { text.value = ""; error.value = ""; }
+
+// PROD-20：只有用户点「采纳草稿」才把建议文本填进回复框；不自动发送/确认/改状态。
+function applyAdviceDraft(value) {
+  if (!value) return;
+  text.value = value;
+  error.value = "";
+}
 
 async function markProcessed() {
   if (!props.message) return;
@@ -241,5 +249,13 @@ async function confirmReceipt() {
       </div>
       <p v-if="error && !isFailure" class="banner error">{{ error }}</p>
     </section>
+
+    <AdviceCard
+      :client="client"
+      :message-id="message.message_id"
+      @use-draft="applyAdviceDraft"
+      @todo-saved="emit('refresh')"
+      @select="emit('select', $event)"
+    />
   </template>
 </template>

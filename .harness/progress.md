@@ -3,7 +3,19 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-20：PROD-19 帮助引导/快捷键/PWA 落地并收口，51/57；G0–G8 全闭，Phase 8 必需 13 项全部通过）
+## 当前交接（2026-12-20：PROD-20 AI 值班参谋（处置建议卡）落地并收口，52/57；G0–G8 全闭，G8=14/19）
+
+- **写本文时状态**：`status` **52/57**；`validate` / `ci` 绿；**G0–G8 全闭**（`gate_state.json` 全 `passed=true`，G8=14/19：13 项 Must + PROD-20 已过）；剩余 5 项 Could（PROD-21~25，`verification.ready=false` 未冻结）。
+- **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续下一步」）；按上一轮交接先决条件，先冻结 PROD-20 验证规则 + ADR-0008（`d8fd65f`），再实施。
+- **完成 PROD-20（AI 值班参谋 · 处置建议卡；ADR-0008 契约增量 3 路由 / 5 schema）**：① 新增 `src/runtime/advisor.py`：规则分类（关键词打分五桶 财务报销/账号权限/故障报修/客户咨询/其他）、紧急度 high/medium/low、3 条建议动作、可直接采纳的回复草稿、待办条目、规则研判；`AdvisorService.generate/adopt/metrics` + `advice_cards` 侧表（SQLite/MySQL 双 DDL）；四类降级沿用 PROD-06 口径（budget_exceeded / missing_key / timeout / provider_error），降级全部退回 `rule`；共用 registry 预算 `consume()`；不写 `ai_calls`（建议指标独立实算）；② 契约（31→34 路径 / 55→60 schema）：`POST /api/v1/messages/{messageId}/advice`、`POST /api/v1/advice/{adviceId}/adopt`（kind=draft|todo）、`GET /api/v1/ai/advice-metrics`；新 schema AdviceItem/AdviceTodoItem/AdviceCard/AdviceAdoptRequest/AdviceMetrics；`app.py` 接线；`demo.py` reset 清 `advice_cards`；③ 前端：`web/src/components/AdviceCard.vue`（生成处置建议；分类/紧急度/来源徽标；研判；建议动作；回复草稿「采纳草稿到回复框」；待办「转为待办备注」→ 既有 `PATCH /api/v1/todos/{messageId}` 写内部 note；采纳率展示；每条带 `#message_id` 回链与 rule/AI 标注）；`ConversationReply.vue` 挂载并 `applyAdviceDraft` 仅填 `text`（人工再点发送）；`App.vue` 给 ConversationReply 补 `@select` 接线；`client.js` 增 `adviseMessage/adoptAdvice/adviceMetrics` 与 `adviceId` expand；`styles.css` `.advice-*`；未新增依赖；④ 新增 `tests/test_prod20_advisor.py` **34 项**（规则 5 / 服务 14 / 契约与前端 6 / HTTP 9）；`docs/design/adr/0008-ai-duty-advisor.md`、`docs/design/ai-duty-advisor-design.md`、`docs/testing/prod20-ai-duty-advisor-report.md`。
+- **红线验证**：生成/采纳均不改消息 `status`/`version`（快照断言 + 实机 `stored/1` 前后一致）、不写 outbox/history；建议卡源码不调用 `reply/confirm/process/retry`；采纳只是填回复框/写内部待办备注，发送仍走既有 `/reply`。
+- 回归：产品单测 **683** 项 OK（12 跳过=MySQL 环境门；新增 34 项）；Harness 43；前端 12 文件 **146/146**；`npm run build` / `npm run lint` 0；`check_web`/`check_cl01`/`check_prod_ai_provider`/`check_prod_archive_view`/`check_prod_desktop_notify`/`check_enh_ui` 均 8/8；**无头 Chrome/CDP 实机 17/17**（真实键鼠：登录→选报销消息→生成卡（财务报销/高/AI 研判）→3 动作+1 待办+#1 回链→采纳草稿填回复框（提示不自动发送）→ stored/1 不变→采纳率 1/1→转为待办备注写入 note→状态仍 stored/1→界面 100%→切 deepseek（缺密钥）重新生成→已降级为规则式+未配置密钥+【规则式研判】→切回 mock→0 意外控制台报错）。
+- 收口：级联闭包 **32** 项（SEED 13：CL-01/DS-05/ENH-01/IM-03/IM-04/IM-05/IM-06/PROD-06/PROD-07/PROD-08/PROD-12/PROD-14/QA-02）；round2 顺序 `DS-05 → IM-03 → IM-04 → PROD-06 → PROD-07 → DS-06 → PROD-08 → PROD-09 → PROD-12 → PROD-17 → PROD-18 → QA-02 → IM-05 → PROD-10 → PROD-11 → PROD-13 → PROD-14 → PROD-15 → PROD-16 → PROD-19 → IM-06 → QA-03 → QA-04 → @G4 → IM-07 → CL-01 → DP-01 → DP-02 → CL-02 → DP-03 → CL-03 → CL-04 → ENH-01`（G4–G8 廖俊健）；重闭 G2/G3/G4/G5/G6/G7/G8；ENH-01 4 键（styles/app/reply/client）LF 重绑 + 「PROD-20 重验登记」（`regression_current` 34 路由 / 683 单测）；路由 pin 31→34（test_prod14/test_prod18/test_prod16）。
+- 提交：`d8fd65f` chore(harness) 冻结 PROD-20 验证规则 + ADR-0008；本笔 PROD-20 实现 + 契约/前端/测试/文档 + 级联重验 + 门禁重闭 + 进度（`git log -1` 可查）。
+- **唯一推荐下一动作**：**PROD-21 交班简报 / 值班日报**（提案 I-02「优先」）；仍 `ready=false` → 先按同一流程由 Arch/Super 补 ADR-0009 与验证规则（`ready=true`）并单独提交，再实施。其余 Could：PROD-22 可靠性沙盘 / PROD-23 规则自动化 / PROD-24 问消息（依赖 PROD-20，已解锁）/ PROD-25 跨平台合并。
+- 边界与遗留：规则式分类/紧急度为关键词启发式，不代表语义准确；Mock 研判为 `【摘要】…` 占位，非真实模型评测；采纳率仅统计显式点击（不代表最终发送）；未做建议历史列表/批量建议；未做真实平台/真实供应商联调；PROD-19 的离线/缓存边界沿用；2 个 `.miora` 文件仍未纳入版本控制。
+
+## 上一轮交接（2026-12-20：PROD-19 帮助引导/快捷键/PWA 落地并收口，51/57；G0–G8 全闭，Phase 8 必需 13 项全部通过）
 
 - **写本文时状态**：`status` **51/57**；`validate` / `ci` 绿；**G0–G8 全闭**（`gate_state.json` 全部 `passed=true`，G8=13/13 必需任务通过、人工批准人 廖俊健）；剩余 6 项均为 Could（PROD-20~25，`verification.ready=false` 未冻结）。
 - **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续下一动作：PROD-19」，审批策略 never ask）。

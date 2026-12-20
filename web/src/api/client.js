@@ -20,6 +20,9 @@ export const API_ROUTES = {
   aiActive: "/api/v1/ai/active",
   aiSummary: "/api/v1/messages/{messageId}/summary",
   aiMetrics: "/api/v1/ai/metrics",
+  aiAdvice: "/api/v1/messages/{messageId}/advice",
+  adviceAdopt: "/api/v1/advice/{adviceId}/adopt",
+  adviceMetrics: "/api/v1/ai/advice-metrics",
   health: "/api/v1/health",
   replyTemplates: "/api/v1/reply-templates",
   replyTemplate: "/api/v1/reply-templates/{templateId}",
@@ -41,9 +44,10 @@ export class ApiError extends Error {
   }
 }
 
-function expand(route, messageId, templateId, userId, attachmentIndex, exportKind) {
+function expand(route, messageId, templateId, userId, attachmentIndex, exportKind, adviceId) {
   let expanded = route;
   if (messageId !== undefined) expanded = expanded.replace("{messageId}", encodeURIComponent(messageId));
+  if (adviceId !== undefined) expanded = expanded.replace("{adviceId}", encodeURIComponent(adviceId));
   if (templateId !== undefined) expanded = expanded.replace("{templateId}", encodeURIComponent(templateId));
   if (userId !== undefined) expanded = expanded.replace("{user_id}", encodeURIComponent(userId));
   if (attachmentIndex !== undefined) {
@@ -56,8 +60,8 @@ function expand(route, messageId, templateId, userId, attachmentIndex, exportKin
 }
 
 export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = {}) {
-  async function request(route, { method = "GET", body, messageId, templateId, userId, attachmentIndex, query = "" } = {}) {
-    const url = expand(route, messageId, templateId, userId, attachmentIndex) + query;
+  async function request(route, { method = "GET", body, messageId, templateId, userId, attachmentIndex, adviceId, query = "" } = {}) {
+    const url = expand(route, messageId, templateId, userId, attachmentIndex, undefined, adviceId) + query;
     if (!url.startsWith(API_BASE)) {
       throw new ApiError("契约外路由", 400);
     }
@@ -138,6 +142,12 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
       request(API_ROUTES.aiActive, { method: "PUT", body: { provider, model, scene } }),
     summarize: (messageId) => request(API_ROUTES.aiSummary, { method: "POST", messageId }),
     aiMetrics: () => request(API_ROUTES.aiMetrics),
+    // PROD-20（ADR-0008）：AI 值班参谋。生成只读建议卡、记录人工采纳、读取采纳率；
+    // 不自动发送/确认/改状态——「采纳草稿」只把文本填进回复框，发送仍走 reply()。
+    adviseMessage: (messageId) => request(API_ROUTES.aiAdvice, { method: "POST", messageId }),
+    adoptAdvice: (adviceId, kind) =>
+      request(API_ROUTES.adviceAdopt, { method: "POST", adviceId, body: { kind } }),
+    adviceMetrics: () => request(API_ROUTES.adviceMetrics),
     health: () => request(API_ROUTES.health),
     // PROD-12（ADR-0007）：回复模板库。列表任意登录用户可读（回复框下拉），
     // 新增/编辑（含停用、position 排序）/批量排序仅 admin。

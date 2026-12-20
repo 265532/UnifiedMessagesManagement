@@ -91,6 +91,7 @@ from .audit import (
     AuditLog,
 )
 from .ai import MODELS, AiService
+from .advisor import AdviceError, AdviceNotFound, AdvisorService
 from .attachments import (
     AttachmentError,
     AttachmentStore,
@@ -161,6 +162,8 @@ def create_app(
 ):
     sessions = SessionStore(clock=clock)
     ai = ai if ai is not None else AiService(repo)
+    # PROD-20 AI 值班参谋（ADR-0008）：只读建议 + 采纳记录，不触碰消息状态机。
+    advisor = AdvisorService(repo, ai)
     users = UserStore(repo.store.conn, lock=getattr(repo, "lock", None))
     audit = AuditLog(repo.store.conn, lock=getattr(repo, "lock", None))
     templates = TemplateStore(repo.store.conn, lock=getattr(repo, "lock", None))
@@ -876,6 +879,38 @@ def create_app(
     async def ai_metrics(request: Request):
         require(request)
         return ai.metrics()
+
+    # --- AI 值班参谋（PROD-20 / ADR-0008 增量路由） ----------------------
+    @app.post("/api/v1/messages/{message_id}/advice")
+    async def advice_for_message(request: Request, message_id: int):
+        """生成处置建议卡：规则侧建议 + 研判模型；不改消息状态/version、不发送。"""
+        require(request)
+        try:
+            return advisor.generate(message_id)
+        except KeyError:
+            return _error(404, "not_found", "消息不存在")
+
+    @app.post("/api/v1/advice/{advice_id}/adopt")
+    async def adopt_advice(request: Request, advice_id: int):
+        """记录人工采纳（draft=采纳草稿 / todo=转为待办备注）；只记采纳，不改消息。"""
+        actor = require(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(body) - {"kind"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            return advisor.adopt(advice_id, body.get("kind"), actor=actor.get("username", ""))
+        except AdviceNotFound:
+            return _error(404, "not_found", "建议不存在")
+        except AdviceError as exc:
+            return _error(422, "validation_error", str(exc))
+
+    @app.get("/api/v1/ai/advice-metrics")
+    async def advice_metrics(request: Request):
+        require(request)
+        return advisor.metrics()
 
     # --- System -------------------------------------------------------
     @app.get("/api/v1/health")
