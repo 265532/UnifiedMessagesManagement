@@ -57,7 +57,7 @@ class HelpOnboardingTests(unittest.TestCase):
         for token in ("SHORTCUTS", "ONBOARDING_STEPS", "resolveShortcut", "isTypingTarget",
                       "shouldShowOnboarding", "markOnboardingSeen", "ONBOARD_STORAGE_KEY"):
             self.assertIn(token, text)
-        for token in ("Ctrl", "K", "1–7", "refresh", "Escape", "palette", "help", "close"):
+        for token in ("Ctrl", "K", "1–8", "refresh", "Escape", "palette", "help", "close"):
             self.assertIn(token, text)
 
     def test_app_wires_help_overlay_onboarding_and_shortcut_handling(self):

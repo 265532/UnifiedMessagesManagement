@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-18",
-  "verified_at": "2026-12-20T10:16:09.410487+00:00",
-  "git_head": "d8fd65f7492d1cb4d7e1d5fac3375d77fb35c941",
+  "verified_at": "2026-12-20T10:58:05.305051+00:00",
+  "git_head": "97f33cf1e5f02845f6f082319b6cc77595f6d09c",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -15,7 +15,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod18_notifications -v",
       "exit_code": 0,
-      "output_tail": "y) ... ok\ntest_styles_reuse_tokens_and_mark_unread (tests.test_prod18_notifications.CenterLogicTests.test_styles_reuse_tokens_and_mark_unread) ... ok\ntest_node_center_tests_pass (tests.test_prod18_notifications.NodeLogicTests.test_node_center_tests_pass) ... ok\ntest_node_tests_cover_kinds_dedupe_unread_and_persistence (tests.test_prod18_notifications.NodeLogicTests.test_node_tests_cover_kinds_dedupe_unread_and_persistence) ... ok\ntest_confirmed_message_drops_out_of_overdue (tests.test_prod18_notifications.OverdueSourceTests.test_confirmed_message_drops_out_of_overdue) ... ok\ntest_other_suggestion_kinds_are_not_overdue (tests.test_prod18_notifications.OverdueSourceTests.test_other_suggestion_kinds_are_not_overdue) ... ok\ntest_replied_with_receipt_timeout_yields_receipt_follow_up (tests.test_prod18_notifications.OverdueSourceTests.test_replied_with_receipt_timeout_yields_receipt_follow_up) ... ok\ntest_replied_without_timeout_has_no_overdue_suggestion (tests.test_prod18_notifications.OverdueSourceTests.test_replied_without_timeout_has_no_overdue_suggestion) ... ok\ntest_stats_endpoint_serves_fields_the_center_reads (tests.test_prod18_notifications.StatsHttpTests.test_stats_endpoint_serves_fields_the_center_reads) ... ok\ntest_stats_read_does_not_change_message_or_write_audit (tests.test_prod18_notifications.StatsHttpTests.test_stats_read_does_not_change_message_or_write_audit) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.305s\n\nOK"
+      "output_tail": "y) ... ok\ntest_styles_reuse_tokens_and_mark_unread (tests.test_prod18_notifications.CenterLogicTests.test_styles_reuse_tokens_and_mark_unread) ... ok\ntest_node_center_tests_pass (tests.test_prod18_notifications.NodeLogicTests.test_node_center_tests_pass) ... ok\ntest_node_tests_cover_kinds_dedupe_unread_and_persistence (tests.test_prod18_notifications.NodeLogicTests.test_node_tests_cover_kinds_dedupe_unread_and_persistence) ... ok\ntest_confirmed_message_drops_out_of_overdue (tests.test_prod18_notifications.OverdueSourceTests.test_confirmed_message_drops_out_of_overdue) ... ok\ntest_other_suggestion_kinds_are_not_overdue (tests.test_prod18_notifications.OverdueSourceTests.test_other_suggestion_kinds_are_not_overdue) ... ok\ntest_replied_with_receipt_timeout_yields_receipt_follow_up (tests.test_prod18_notifications.OverdueSourceTests.test_replied_with_receipt_timeout_yields_receipt_follow_up) ... ok\ntest_replied_without_timeout_has_no_overdue_suggestion (tests.test_prod18_notifications.OverdueSourceTests.test_replied_without_timeout_has_no_overdue_suggestion) ... ok\ntest_stats_endpoint_serves_fields_the_center_reads (tests.test_prod18_notifications.StatsHttpTests.test_stats_endpoint_serves_fields_the_center_reads) ... ok\ntest_stats_read_does_not_change_message_or_write_audit (tests.test_prod18_notifications.StatsHttpTests.test_stats_read_does_not_change_message_or_write_audit) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.323s\n\nOK"
     }
   ],
   "errors": []

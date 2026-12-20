@@ -538,7 +538,7 @@ class ContractAndFrontendTests(unittest.TestCase):
         paths = contract["paths"]
         for route in ("/api/v1/export/{kind}", "/api/v1/retention", "/api/v1/retention/cleanup"):
             self.assertIn(route, paths)
-        self.assertEqual(len(paths), 34, "PROD-16 新增 4 条（27 -> 31），PROD-20 新增 3 条（31 -> 34）")
+        self.assertEqual(len(paths), 38, "PROD-16 新增 4 条（27 -> 31），PROD-20 新增 3 条（31 -> 34），PROD-21 新增 4 条（34 -> 38）")
         self.assertIn("get", paths["/api/v1/export/{kind}"])
         self.assertIn("put", paths["/api/v1/retention"])
         self.assertIn("post", paths["/api/v1/retention/cleanup"])
@@ -588,9 +588,10 @@ class ContractAndFrontendTests(unittest.TestCase):
     def test_pinned_contract_route_counts_were_updated(self):
         for name in ("test_prod14_batch.py", "test_prod18_notifications.py"):
             text = read(ROOT / "tests" / name)
-            self.assertIn('len(contract["paths"]), 34', text)
+            self.assertIn('len(contract["paths"]), 38', text)
             self.assertIn("PROD-16", text)
             self.assertIn("PROD-20", text)
+            self.assertIn("PROD-21", text)
 
 
 if __name__ == "__main__":

@@ -82,3 +82,15 @@ PROD-14 批量操作与多选（ADR-0007 已批准的 `POST /api/v1/messages/bat
 | npm run build（cwd=web） | 0 | 构建成功 |
 
 口径声明不变：离线单测 != 真机浏览器实测；本轮未做真实发送，未引用真实凭据文件。批量功能自身的隔离演示环境实机 16/16 见 `docs/testing/prod14-batch-report.md`。
+## PROD-21 重验登记（2026-12-20）
+
+PROD-21 交班简报（ADR-0009）给本任务绑定的 `web/src/components/MessageWorkbench.vue` 增加了**回链 focus 过滤**：
+新增 `focusIds` / `focusLabel` props、`focusSet`/`focusExtra`（按 message_id 补拉当前列表缺失的消息）、
+「来自交班简报的回链」横幅与「清除回链筛选」按钮；`resetFilters` 也会清除回链筛选。`filterMessages` / `ARCHIVE_STATUSES`
+归档-活跃互斥、`occurred_at` 闭区间与筛选语义、`web/src/archive/filter.js` 与 12 项离线单测均未改动。
+组件字节变化后按 LF 规范化重算 SHA-256 重绑定本证据（`design`/`module`/`test` 哈希未变）。
+
+本轮实测：`check_prod_archive_view.py` 8/8；产品单测 725 项 OK；`node --test` 前端 12 文件 146/146；`npm run build` / `npm run lint` 0；
+隔离演示库 + 无头 Chrome/CDP 实机 22/22（含点击「新增」数字回链消息列表 3 条 → 清除回链筛选）。
+
+证据 JSON SHA-256（LF 规范化）：`549c2c3636ad244c301353a079caf528a97953ec0288348511eea9c2deb359ea`

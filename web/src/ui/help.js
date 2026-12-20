@@ -31,9 +31,9 @@ export const SHORTCUTS = [
   { id: "help", keys: ["?"], label: "快捷键帮助", hint: "随时查看这份快捷键清单" },
   {
     id: "views",
-    keys: ["Alt", "1–7"],
+    keys: ["Alt", "1–8"],
     label: "切换主视图",
-    hint: "消息值班台 / 待办中心 / 状态回流 / 异常与恢复 / 数据反馈 / 运维面板 / 设置中心",
+    hint: "消息值班台 / 待办中心 / 状态回流 / 异常与恢复 / 数据反馈 / 交班简报 / 运维面板 / 设置中心",
   },
   { id: "refresh", keys: ["Alt", "R"], label: "刷新数据", hint: "只读重拉当前数据，不改状态" },
   { id: "escape", keys: ["Esc"], label: "关闭弹层", hint: "命令面板 / 帮助 / 顶栏弹出层" },
@@ -56,7 +56,7 @@ export function resolveShortcut(event, { typing = false, authenticated = true } 
   if (!authenticated) return null;
   if (!typing && (key === "?" || (event.shiftKey && key === "/"))) return { type: "help" };
   if (event.altKey && !event.ctrlKey && !event.metaKey) {
-    if (/^[1-7]$/.test(key)) return { type: "view", index: Number(key) - 1 };
+    if (/^[1-8]$/.test(key)) return { type: "view", index: Number(key) - 1 };
     if (key.toLowerCase() === "r") return { type: "refresh" };
   }
   return null;

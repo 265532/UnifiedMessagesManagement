@@ -416,7 +416,8 @@ class ContractAndWiringTests(unittest.TestCase):
         # PROD-16 经 ADR-0007 批准新增导出清单/CSV、留存配置、清理四条路由后为 31。
         # 口径随契约增量顺延，未放宽断言；此前 PROD-15 后为 27。
         # PROD-20 经 ADR-0008 批准新增建议卡生成/采纳/采纳率三条路由后为 34。
-        self.assertEqual(len(contract["paths"]), 34)
+        # PROD-21 经 ADR-0009 批准新增交班简报 4 条路由后为 38。
+        self.assertEqual(len(contract["paths"]), 38)
         self.assertNotIn("ignored", schemas["UnifiedMessageBase"]["properties"])
         self.assertEqual(set(schemas["MessagePage"]["properties"]), {"items", "next_cursor", "total"})
 

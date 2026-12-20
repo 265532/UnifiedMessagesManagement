@@ -23,6 +23,10 @@ export const API_ROUTES = {
   aiAdvice: "/api/v1/messages/{messageId}/advice",
   adviceAdopt: "/api/v1/advice/{adviceId}/adopt",
   adviceMetrics: "/api/v1/ai/advice-metrics",
+  briefings: "/api/v1/briefings",
+  briefing: "/api/v1/briefings/{briefingId}",
+  briefingExport: "/api/v1/briefings/{briefingId}/export",
+  briefingHandover: "/api/v1/briefings/{briefingId}/handover",
   health: "/api/v1/health",
   replyTemplates: "/api/v1/reply-templates",
   replyTemplate: "/api/v1/reply-templates/{templateId}",
@@ -44,10 +48,11 @@ export class ApiError extends Error {
   }
 }
 
-function expand(route, messageId, templateId, userId, attachmentIndex, exportKind, adviceId) {
+function expand(route, messageId, templateId, userId, attachmentIndex, exportKind, adviceId, briefingId) {
   let expanded = route;
   if (messageId !== undefined) expanded = expanded.replace("{messageId}", encodeURIComponent(messageId));
   if (adviceId !== undefined) expanded = expanded.replace("{adviceId}", encodeURIComponent(adviceId));
+  if (briefingId !== undefined) expanded = expanded.replace("{briefingId}", encodeURIComponent(briefingId));
   if (templateId !== undefined) expanded = expanded.replace("{templateId}", encodeURIComponent(templateId));
   if (userId !== undefined) expanded = expanded.replace("{user_id}", encodeURIComponent(userId));
   if (attachmentIndex !== undefined) {
@@ -60,8 +65,8 @@ function expand(route, messageId, templateId, userId, attachmentIndex, exportKin
 }
 
 export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = {}) {
-  async function request(route, { method = "GET", body, messageId, templateId, userId, attachmentIndex, adviceId, query = "" } = {}) {
-    const url = expand(route, messageId, templateId, userId, attachmentIndex, undefined, adviceId) + query;
+  async function request(route, { method = "GET", body, messageId, templateId, userId, attachmentIndex, adviceId, briefingId, query = "", text = false } = {}) {
+    const url = expand(route, messageId, templateId, userId, attachmentIndex, undefined, adviceId, briefingId) + query;
     if (!url.startsWith(API_BASE)) {
       throw new ApiError("契约外路由", 400);
     }
@@ -85,7 +90,7 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
       }
       throw new ApiError(detail || `请求失败 ${response.status}`, response.status);
     }
-    return response.status === 204 ? null : response.json();
+    return response.status === 204 ? null : (text ? response.text() : response.json());
   }
 
   return {
@@ -148,6 +153,25 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
     adoptAdvice: (adviceId, kind) =>
       request(API_ROUTES.adviceAdopt, { method: "POST", adviceId, body: { kind } }),
     adviceMetrics: () => request(API_ROUTES.adviceMetrics),
+    // PROD-21（ADR-0009）：交班简报 / 值班日报。生成/列表/详情/导出/人工交班确认；
+    // 只统计、不改消息状态；导出走 text 模式（Markdown / CSV），不按 JSON 解析。
+    listBriefings: (limit = 20) => request(API_ROUTES.briefings, { query: `?limit=${encodeURIComponent(limit)}` }),
+    createBriefing: ({ windowStart, windowEnd, label } = {}) => {
+      const body = {};
+      if (windowStart) body.window_start = windowStart;
+      if (windowEnd) body.window_end = windowEnd;
+      if (label) body.label = label;
+      return request(API_ROUTES.briefings, { method: "POST", body });
+    },
+    getBriefing: (briefingId) => request(API_ROUTES.briefing, { briefingId }),
+    briefingExport: (briefingId, format = "markdown") =>
+      request(API_ROUTES.briefingExport, {
+        briefingId,
+        query: `?format=${encodeURIComponent(format)}`,
+        text: true,
+      }),
+    handoverBriefing: (briefingId, note = "") =>
+      request(API_ROUTES.briefingHandover, { method: "POST", briefingId, body: note ? { note } : {} }),
     health: () => request(API_ROUTES.health),
     // PROD-12（ADR-0007）：回复模板库。列表任意登录用户可读（回复框下拉），
     // 新增/编辑（含停用、position 排序）/批量排序仅 admin。

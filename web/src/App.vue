@@ -17,6 +17,7 @@ import OpsPanel from "./components/OpsPanel.vue";
 import NotificationCenter from "./components/NotificationCenter.vue";
 import HelpOverlay from "./components/HelpOverlay.vue";
 import GlobalErrorPage from "./components/GlobalErrorPage.vue";
+import BriefingPanel from "./components/BriefingPanel.vue";
 import { createClient } from "./api/client.js";
 import { createStream } from "./api/stream.js";
 import { createInitialState, reduce, CONNECTION_LABELS, STATUS_LABELS } from "./store/state.js";
@@ -49,6 +50,8 @@ let toastTimer = null;
 // PROD-19：首次引导 / 快捷键帮助弹层；全局错误页状态来自 errors.js（main.js 已安装捕获）。
 const helpOpen = ref(false);
 const helpMode = ref("shortcuts");
+// PROD-21：交班简报数字回链 → 消息列表的临时过滤（{bucket,label,messageIds} | null）。
+const briefingFocus = ref(null);
 
 // 显示偏好只写 localStorage + documentElement 的 data-*，不进 API 契约、不新增依赖。
 const prefs = reactive(loadPrefs());
@@ -94,6 +97,7 @@ const views = [
   { key: "status", label: "状态回流", icon: "status" },
   { key: "failures", label: "异常与恢复", icon: "alert" },
   { key: "stats", label: "数据反馈", icon: "chart" },
+  { key: "briefing", label: "交班简报", icon: "clock" },
   { key: "ops", label: "运维面板", icon: "shield" },
   { key: "settings", label: "设置中心", icon: "sliders" },
 ];
@@ -175,6 +179,13 @@ function selectMessage(messageId) {
   apply({ type: "select", messageId });
   if (window.innerWidth < 1024) railOpen.value = false;
   hydrateSelected(messageId);
+}
+
+// PROD-21：简报上的数字/回链 → 回到消息值班台并按 message_id 列表过滤。
+function focusFromBriefing(payload) {
+  if (!payload || !Array.isArray(payload.messageIds) || payload.messageIds.length === 0) return;
+  briefingFocus.value = payload;
+  selectView({ key: "inbox" });
 }
 
 function runPalette(command) {
@@ -453,7 +464,9 @@ onUnmounted(() => {
           <section class="pane-stream">
             <div class="pane-h"><h2>消息流</h2><span class="cnt">{{ activeCount }}</span></div>
             <p v-if="state.error" class="banner error">{{ state.error }}</p>
-            <MessageWorkbench :messages="state.messages" :loading="state.loading" :client="client" :selected-id="state.selectedId" @select="selectMessage" />
+            <MessageWorkbench :messages="state.messages" :loading="state.loading" :client="client" :selected-id="state.selectedId"
+              :focus-ids="briefingFocus ? briefingFocus.messageIds : []" :focus-label="briefingFocus ? briefingFocus.label : ''"
+              @select="selectMessage" @clear-focus="briefingFocus = null" />
           </section>
           <section class="pane-conversation">
             <div class="pane-h"><h2>会话处理与回复</h2></div>
@@ -489,6 +502,7 @@ onUnmounted(() => {
         </header>
         <TodoCenter v-if="state.activeView === 'todos'" :todos="state.todos" :overdue-todos="todoOverdue" :client="client" @refresh="refresh" />
         <StatsPanel v-else-if="state.activeView === 'stats'" :client="client" />
+        <BriefingPanel v-else-if="state.activeView === 'briefing'" :client="client" @drill="focusFromBriefing" />
         <FailureCenter v-else-if="state.activeView === 'failures'" :failures="failures" :connection="state.connection" :client="client" @refresh="refresh" />
         <StatusTimeline v-else-if="state.activeView === 'status'" :message="selected" :show-graph="true" />
         <SettingsCenter v-else-if="state.activeView === 'settings'" :client="client" :session="session" :notify-prefs="notifyPrefs"

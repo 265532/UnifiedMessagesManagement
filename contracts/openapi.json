@@ -1721,6 +1721,234 @@
           }
         }
       }
+    },
+    "/api/v1/briefings": {
+      "post": {
+        "tags": [
+          "Stats"
+        ],
+        "summary": "按时间窗生成交班简报快照（统计 + AI 摘要，可降级）",
+        "description": "PROD-21 增量路由（ADR-0009，Owner 2026-12-20 指示「继续下一动作」）。按 occurred_at 闭区间实算新增/已办结/待处理/失败/回执超时/待回执/完成率/首响与办结时长/高频分类；AI 摘要沿用 PROD-06 四类降级，失败时 source=rule 且 text=''（退回纯数据版）；快照落库并给出各口径 message_id links 回链。只统计、不改消息状态/version、不写 outbox、不代替人工确认。",
+        "operationId": "createBriefing",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BriefingGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "新建的简报快照",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefingSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Stats"
+        ],
+        "summary": "历史交班简报快照列表（最新在前）",
+        "description": "PROD-21 增量路由（ADR-0009）。limit 1..100，默认 20；返回冻结快照（含生成时计数与回链），不受之后消息状态变化影响。",
+        "operationId": "listBriefings",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "简报快照列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefingList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/briefings/{briefingId}": {
+      "get": {
+        "tags": [
+          "Stats"
+        ],
+        "summary": "读取单个交班简报快照",
+        "description": "PROD-21 增量路由（ADR-0009）。返回落库时的冻结快照（计数/links/summary/handover）。",
+        "operationId": "getBriefing",
+        "parameters": [
+          {
+            "name": "briefingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "简报快照",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefingSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/briefings/{briefingId}/export": {
+      "get": {
+        "tags": [
+          "Stats"
+        ],
+        "summary": "导出交班简报（Markdown / CSV）",
+        "description": "PROD-21 增量路由（ADR-0009）。format=markdown|csv（默认 markdown）；返回 text/markdown 或 text/csv 附件（UTF-8，CSV 带 BOM），no-store。只读、不改状态。",
+        "operationId": "exportBriefing",
+        "parameters": [
+          {
+            "name": "briefingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "markdown",
+                "csv"
+              ],
+              "default": "markdown"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Markdown 或 CSV 文本",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/briefings/{briefingId}/handover": {
+      "post": {
+        "tags": [
+          "Stats"
+        ],
+        "summary": "人工确认交班（只记录班次边界，不改消息状态）",
+        "description": "PROD-21 增量路由（ADR-0009）。人工显式确认交班：写 handover{by,at,note}；不推进任何消息状态/version、不写 outbox、不调用回复或回执确认接口，也不代表对消息回执的确认。",
+        "operationId": "handoverBriefing",
+        "parameters": [
+          {
+            "name": "briefingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BriefingHandoverRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的简报快照",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefingSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3737,6 +3965,371 @@
             "minimum": 0
           },
           "degraded_generated": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "BriefingGenerateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "window_start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "窗口起点（ISO-8601）；与 window_end 必须成对；缺省=最近 8 小时"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "窗口终点（ISO-8601）"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "班次标签（如「早班 08:00–16:00」）"
+          }
+        }
+      },
+      "BriefingCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "new",
+          "closed",
+          "pending",
+          "failed",
+          "timeout",
+          "awaiting_receipt",
+          "completion_rate",
+          "first_response_avg_seconds",
+          "first_response_count",
+          "closed_avg_seconds",
+          "closed_duration_count"
+        ],
+        "properties": {
+          "new": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "窗口内 occurred_at 的消息数"
+          },
+          "closed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "窗口内 status=confirmed 的消息数"
+          },
+          "pending": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "窗口内待处理（stored/displayed）"
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "窗口内 send_failed/dead/parse_failed"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "窗口内曾登记 receipt_timeout 的消息数"
+          },
+          "awaiting_receipt": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "窗口内 status=replied"
+          },
+          "completion_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "closed / new；new=0 时为 0"
+          },
+          "first_response_avg_seconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "首次进入 replying 与 occurred_at 的平均秒差"
+          },
+          "first_response_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "closed_avg_seconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "首次进入 confirmed 与 occurred_at 的平均秒差"
+          },
+          "closed_duration_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "BriefingSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "source",
+          "degraded",
+          "error_kind",
+          "provider",
+          "model",
+          "latency_ms"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "AI 摘要正文；降级时为空串（退回纯数据版）"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "rule"
+            ],
+            "description": "ai=模型摘要；rule=四类降级，纯数据版"
+          },
+          "degraded": {
+            "type": "boolean"
+          },
+          "error_kind": {
+            "type": "string",
+            "enum": [
+              "",
+              "provider_error",
+              "timeout",
+              "missing_key",
+              "budget_exceeded"
+            ],
+            "description": "降级原因（未降级为空串）"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "BriefingSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "briefing_id",
+          "created_at",
+          "generated_by",
+          "window",
+          "counts",
+          "by_platform",
+          "by_status",
+          "top_categories",
+          "links",
+          "summary",
+          "handover",
+          "disclaimer"
+        ],
+        "properties": {
+          "briefing_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "generated_by": {
+            "type": "string"
+          },
+          "window": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "end",
+              "label"
+            ],
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          },
+          "counts": {
+            "$ref": "#/components/schemas/BriefingCounts"
+          },
+          "by_platform": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "by_status": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "top_categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "category",
+                "count"
+              ],
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "new",
+              "closed",
+              "pending",
+              "failed",
+              "timeout",
+              "awaiting_receipt"
+            ],
+            "properties": {
+              "new": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "closed": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "pending": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "failed": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "timeout": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "awaiting_receipt": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/BriefingSummary"
+          },
+          "handover": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "by",
+              "at",
+              "note"
+            ],
+            "properties": {
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "disclaimer": {
+            "type": "string",
+            "description": "只统计，不代替人工确认；交班确认只记录班次边界，不改变消息状态"
+          }
+        }
+      },
+      "BriefingHandoverRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "交班备注（可选）"
+          }
+        }
+      },
+      "BriefingList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BriefingSnapshot"
+            }
+          },
+          "total": {
             "type": "integer",
             "minimum": 0
           }

@@ -26,8 +26,11 @@ const props = defineProps({
   loading: Boolean,
   client: Object,
   selectedId: { type: [Number, String], default: null },
+  // PROD-21：交班简报数字回链的临时过滤（message_id 列表）；为空即常规视图。
+  focusIds: { type: Array, default: () => [] },
+  focusLabel: { type: String, default: "" },
 });
-const emit = defineEmits(["select"]);
+const emit = defineEmits(["select", "clear-focus"]);
 const keyword = ref("");
 const statusFilter = ref("all");
 const platformFilter = ref("all");
@@ -40,6 +43,29 @@ const summaryTarget = ref(null);
 // Teleport 目标在 App 的稍后位置渲染；挂载完成后再传送，避免目标尚未存在。
 const ready = ref(false);
 onMounted(() => { ready.value = true; });
+
+// PROD-21：按回链 message_id 过滤；当前加载列表里没有的消息按 id 补拉详情，避免旧消息缺回链。
+const focusSet = computed(() => new Set((props.focusIds || []).map((id) => Number(id))));
+const focusExtra = ref([]);
+let focusSeq = 0;
+watch(
+  () => props.focusIds,
+  async (ids) => {
+    const seq = ++focusSeq;
+    const wanted = (ids || []).map((id) => Number(id)).filter((id) => Number.isFinite(id));
+    if (!wanted.length) { focusExtra.value = []; return; }
+    const have = new Set((props.messages || []).map((item) => Number(item.message_id)));
+    const missing = wanted.filter((id) => !have.has(id));
+    if (!missing.length || !props.client) { focusExtra.value = []; return; }
+    try {
+      const fetched = await Promise.all(missing.map((id) => props.client.getMessage(id).catch(() => null)));
+      if (seq === focusSeq) focusExtra.value = fetched.filter(Boolean);
+    } catch {
+      if (seq === focusSeq) focusExtra.value = [];
+    }
+  },
+  { immediate: true },
+);
 
 // PROD-08：关键词或日期一旦生效就改走服务端搜索，覆盖未加载的历史与归档消息；
 // remote 为 null 表示未启用，仍用 WS 实时列表。状态/平台/视图/排序仍在本地叠加。
@@ -204,6 +230,18 @@ function clearSelection() {
 }
 
 const filtered = computed(() => {
+  if (focusSet.value.size > 0) {
+    const seen = new Set();
+    const rows = [...(props.messages || []), ...focusExtra.value].filter((item) => {
+      if (!item) return false;
+      const id = Number(item.message_id);
+      if (!focusSet.value.has(id) || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+    const direction = sort.value === "oldest" ? 1 : -1;
+    return [...rows].sort((a, b) => String(a.occurred_at || "").localeCompare(String(b.occurred_at || "")) * direction);
+  }
   const searching = remote.value !== null;
   let rows = filterMessages(searching ? remote.value : props.messages, {
     // 关键词与日期已由服务端过滤；再套本地关键词会漏掉「命中发送人/会话」的结果。
@@ -264,6 +302,7 @@ function resetFilters() {
   remote.value = null;
   remoteTotal.value = 0;
   remoteError.value = "";
+  if (focusSet.value.size) emit("clear-focus");
   clearSelection();
 }
 function platformName(platform) { return platform === "feishu" ? "飞书" : platform === "dingtalk" ? "钉钉" : platform; }
@@ -302,6 +341,11 @@ function convTitle(item) { return (item.conversation && item.conversation.title)
     </template>
     <button type="button" class="tb-btn ghost" @click="resetFilters">重置</button>
   </Teleport>
+
+  <div v-if="focusSet.size" class="briefing-focus" role="status">
+    <span>来自交班简报的回链：<strong>{{ focusLabel || "所选数字" }}</strong>（{{ focusSet.size }} 条）</span>
+    <button type="button" class="tb-btn ghost" @click="emit('clear-focus')">清除回链筛选</button>
+  </div>
 
   <div class="chips" role="group" aria-label="快捷筛选">
     <button type="button" class="chip" :class="{ on: chip === 'unprocessed' }" :aria-pressed="chip === 'unprocessed'" @click="toggleChip('unprocessed')">未处理 <b>{{ metrics.unprocessed }}</b></button>

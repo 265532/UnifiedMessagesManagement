@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "task_id": "DS-05",
-  "verified_at": "2026-12-20T10:15:10.584122+00:00",
-  "git_head": "d8fd65f7492d1cb4d7e1d5fac3375d77fb35c941",
+  "verified_at": "2026-12-20T10:56:45.197936+00:00",
+  "git_head": "97f33cf1e5f02845f6f082319b6cc77595f6d09c",
   "passed": true,
   "human_approved_by": null,
   "files": [
     {
       "path": "contracts/openapi.json",
-      "sha256": "543f874524510dfafb7577cc0129c6b3bd796a20da160506db85623ed1e380eb"
+      "sha256": "bb3871d49786b6f827646b0d25356508868132e39e910439351d7f26de4b5ae1"
     }
   ],
   "commands": [

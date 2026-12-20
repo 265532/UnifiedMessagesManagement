@@ -338,3 +338,28 @@ PROD-20 AI 值班参谋（ADR-0008）改动了本任务绑定的 `web/src/App.vu
 | npm run build / npm run lint | 0 | 构建/lint 成功 |
 
 口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；Mock 供应商 != 真实模型效果；未向真实企业或真实用户发送任何消息，未使用真实凭据。
+## PROD-21 重验登记（2026-12-20）
+
+PROD-21 交班简报 / 值班日报（ADR-0009）改动了本任务绑定的 `web/src/App.vue`（第 8 个主视图「交班简报」、BriefingPanel、`@drill` 回链过滤、Alt+1..8）、
+`web/src/components/MessageWorkbench.vue`（回链 focusIds/focusLabel 临时过滤 + 缺失消息补拉 + 「清除回链筛选」横幅，不改 `filterMessages` 语义）、
+`web/src/api/client.js`（briefings 系列 4 路由 + 5 方法、`{briefingId}` 展开、text 模式导出）与 `web/src/styles.css`（`.briefing-*`，复用既有令牌）。
+交付物字节变化后按 LF 规范化重算 SHA-256 并重绑定本证据；ENH-01 的三栏/令牌/状态机诚实语义/无乐观成功等口径与阈值均未改动。
+`regression_current` 更新为 **38 路由 / 725 单测** / 主闭环退出 0；`regression` 保留冻结的 17 路由 / 273 单测基线。
+
+本轮实测：产品单测 **725** 项 OK（12 跳过=MySQL 环境门；PROD-21 新增 42 项）；Harness 43；前端 12 文件 **146/146**；`npm run build` /
+`npm run lint` 退出 0；`check_web`/`check_cl01`/`check_prod_archive_view`/`check_prod_ai_provider`/`check_prod_desktop_notify`/`check_enh_ui`
+均 8/8；隔离演示库 + 无头 Chrome/CDP 实机 **22/22**（交班简报生成→回链过滤→复制 Markdown→导出 .md/.csv→人工确认交班→缺密钥降级纯数据版；
+生成/确认前后消息状态与 version 不变）。
+
+证据 JSON SHA-256（LF 规范化）：`fcfda574026fb08400a0d146d7392c97ca6a1237d3514061365c27125d3c3e61`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12） | 0 | 725 用例 OK（12 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（前端 12 个纯逻辑文件） | 0 | 146/146 通过 |
+| npm run build / npm run lint | 0 | 构建/lint 成功 |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；Mock 供应商 != 真实模型效果；未向真实企业或真实用户发送任何消息，未使用真实凭据。

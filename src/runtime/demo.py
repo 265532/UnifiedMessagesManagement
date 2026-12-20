@@ -140,6 +140,10 @@ class DemoRuntime:
             from .advisor import clear_advice_cards
 
             clear_advice_cards(conn, lock=self.repo.lock)
+            # PROD-21：简报快照含 message_id 回链，演示库 id 复用会指向错消息，重置时一并清空。
+            from .briefing import clear_briefings
+
+            clear_briefings(conn, lock=self.repo.lock)
             conn.commit()
         self._last_raw.clear()
         return {"ok": True, "demo_db": self.demo_db, "cleared_messages": cleared}

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-10",
-  "verified_at": "2026-12-20T10:16:48.115973+00:00",
-  "git_head": "d8fd65f7492d1cb4d7e1d5fac3375d77fb35c941",
+  "verified_at": "2026-12-20T10:58:45.882153+00:00",
+  "git_head": "97f33cf1e5f02845f6f082319b6cc77595f6d09c",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -15,7 +15,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod10_audit -v",
       "exit_code": 0,
-      "output_tail": "st_prod10_audit.AuditLogUnitTests.test_append_only_surface_has_no_update_or_delete) ... ok\ntest_audit_rows_store_no_message_body_or_password_material (tests.test_prod10_audit.AuditLogUnitTests.test_audit_rows_store_no_message_body_or_password_material) ... ok\ntest_date_range_filter_is_inclusive_and_combines_with_action (tests.test_prod10_audit.AuditLogUnitTests.test_date_range_filter_is_inclusive_and_combines_with_action) ... ok\ntest_limit_is_clamped (tests.test_prod10_audit.AuditLogUnitTests.test_limit_is_clamped) ... ok\ntest_list_entries_is_newest_first_with_total_and_offset_paging (tests.test_prod10_audit.AuditLogUnitTests.test_list_entries_is_newest_first_with_total_and_offset_paging) ... ok\ntest_record_clips_oversize_values_to_column_bounds (tests.test_prod10_audit.AuditLogUnitTests.test_record_clips_oversize_values_to_column_bounds) ... ok\ntest_record_persists_five_elements_and_returns_public_entry (tests.test_prod10_audit.AuditLogUnitTests.test_record_persists_five_elements_and_returns_public_entry) ... ok\ntest_record_rejects_invalid_action_and_defaults_anonymous_actor (tests.test_prod10_audit.AuditLogUnitTests.test_record_rejects_invalid_action_and_defaults_anonymous_actor) ... ok\ntest_mysql_audit_write_filter_and_paging (tests.test_prod10_audit.MySQLAuditParityTests.test_mysql_audit_write_filter_and_paging) ... skipped '未设置 UM_TEST_MYSQL_URL，跳过真实 MySQL 方言对照'\n\n----------------------------------------------------------------------\nRan 22 tests in 0.401s\n\nOK (skipped=1)"
+      "output_tail": "st_prod10_audit.AuditLogUnitTests.test_append_only_surface_has_no_update_or_delete) ... ok\ntest_audit_rows_store_no_message_body_or_password_material (tests.test_prod10_audit.AuditLogUnitTests.test_audit_rows_store_no_message_body_or_password_material) ... ok\ntest_date_range_filter_is_inclusive_and_combines_with_action (tests.test_prod10_audit.AuditLogUnitTests.test_date_range_filter_is_inclusive_and_combines_with_action) ... ok\ntest_limit_is_clamped (tests.test_prod10_audit.AuditLogUnitTests.test_limit_is_clamped) ... ok\ntest_list_entries_is_newest_first_with_total_and_offset_paging (tests.test_prod10_audit.AuditLogUnitTests.test_list_entries_is_newest_first_with_total_and_offset_paging) ... ok\ntest_record_clips_oversize_values_to_column_bounds (tests.test_prod10_audit.AuditLogUnitTests.test_record_clips_oversize_values_to_column_bounds) ... ok\ntest_record_persists_five_elements_and_returns_public_entry (tests.test_prod10_audit.AuditLogUnitTests.test_record_persists_five_elements_and_returns_public_entry) ... ok\ntest_record_rejects_invalid_action_and_defaults_anonymous_actor (tests.test_prod10_audit.AuditLogUnitTests.test_record_rejects_invalid_action_and_defaults_anonymous_actor) ... ok\ntest_mysql_audit_write_filter_and_paging (tests.test_prod10_audit.MySQLAuditParityTests.test_mysql_audit_write_filter_and_paging) ... skipped '未设置 UM_TEST_MYSQL_URL，跳过真实 MySQL 方言对照'\n\n----------------------------------------------------------------------\nRan 22 tests in 0.392s\n\nOK (skipped=1)"
     }
   ],
   "errors": []

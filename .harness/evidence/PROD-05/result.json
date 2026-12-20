@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-05",
-  "verified_at": "2026-12-19T13:40:58.347330+00:00",
-  "git_head": "da820d46a81f07b04551d2fc51bb77740df0f817",
+  "verified_at": "2026-12-20T10:57:21.171830+00:00",
+  "git_head": "97f33cf1e5f02845f6f082319b6cc77595f6d09c",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -24,15 +24,15 @@
     },
     {
       "path": "web/src/components/MessageWorkbench.vue",
-      "sha256": "1fb217b7e9f74e3713231901bd64aece2d11a5dbb7a155acfbaa0dda01ce0713"
+      "sha256": "18d6501dc46d747004b61d579604cdce7635135065576e8ef4d631e9d5b0bf98"
     },
     {
       "path": ".harness/evidence/PROD-05/archive-view.json",
-      "sha256": "5b178477cc6a281691cd8537cecc08fc815d3ef41605d82708fe1e2f36e7974b"
+      "sha256": "549c2c3636ad244c301353a079caf528a97953ec0288348511eea9c2deb359ea"
     },
     {
       "path": "docs/testing/prod05-archive-view-report.md",
-      "sha256": "0a1b6d064c68fe4f6696e63abfc56a4ba0886f91fbaf730ddd6e4d5c6ee92e36"
+      "sha256": "99d25ec496f500f3968919bed1e3d3087c7ff7177ed4570d35fc2ad6307bbc9e"
     }
   ],
   "commands": [
@@ -54,17 +54,17 @@
     {
       "command": "node --test web/src/archive/filter.test.js",
       "exit_code": 0,
-      "output_tail": "✔ ARCHIVE_STATUSES 精确为 confirmed/dead (1.7769ms)\n✔ isArchived 只按 status 判定，异常态仍属活跃 (1.0878ms)\n✔ filterMessages 默认 \"active\" 视图只显示活跃消息 (0.273ms)\n✔ filterMessages \"archive\" 视图只显示 confirmed/dead (0.1358ms)\n✔ 活跃与归档互斥且并集覆盖全部消息 (0.1814ms)\n✔ occurred_at 时间闭区间：单日边界命中 (0.138ms)\n✔ 时间范围跨天命中与空结果 (0.1524ms)\n✔ 时间边界只设一端与未知 occurred_at 排除 (0.1583ms)\n✔ 关键词筛选复用 content_text (0.2132ms)\n✔ status/platform 与视图组合筛选 (0.2027ms)\n✔ 非法 view 与空数组 / 缺字段容错 (0.1601ms)\n✔ inTimeRange 闭区间语义独立可测 (0.1077ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 181.5487"
+      "output_tail": "鉁� ARCHIVE_STATUSES 绮剧‘涓� confirmed/dead (0.9979ms)\n鉁� isArchived 鍙�鎸� status 鍒ゅ畾锛屽紓甯告�佷粛灞炴椿璺� (0.6081ms)\n鉁� filterMessages 榛樿�� \"active\" 瑙嗗浘鍙�鏄剧ず娲昏穬娑堟伅 (0.1892ms)\n鉁� filterMessages \"archive\" 瑙嗗浘鍙�鏄剧ず confirmed/dead (0.1067ms)\n鉁� 娲昏穬涓庡綊妗ｄ簰鏂ヤ笖骞堕泦瑕嗙洊鍏ㄩ儴娑堟伅 (0.1241ms)\n鉁� occurred_at 鏃堕棿闂�鍖洪棿锛氬崟鏃ヨ竟鐣屽懡涓� (0.0906ms)\n鉁� 鏃堕棿鑼冨洿璺ㄥぉ鍛戒腑涓庣┖缁撴灉 (0.0909ms)\n鉁� 鏃堕棿杈圭晫鍙�璁句竴绔�涓庢湭鐭� occurred_at 鎺掗櫎 (0.114ms)\n鉁� 鍏抽敭璇嶇瓫閫夊�嶇敤 content_text (0.1232ms)\n鉁� status/platform 涓庤�嗗浘缁勫悎绛涢�� (0.1706ms)\n鉁� 闈炴硶 view 涓庣┖鏁扮粍 / 缂哄瓧娈靛�归敊 (0.1302ms)\n鉁� inTimeRange 闂�鍖洪棿璇�涔夌嫭绔嬪彲娴� (0.0829ms)\n鈩� tests 12\n鈩� suites 0\n鈩� pass 12\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 97.4077"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 21:41:06,048 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpv42ggx8r\\unified.sqlite3)\n2026-12-19 21:41:06,051 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 21:41:06,051 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 21:41:06,093 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpbsxx106k\\unified.sqlite3)\n2026-12-19 21:41:06,093 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 21:41:06,093 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 489 tests in 4.848s\n\nOK (skipped=10)"
+      "output_tail": "...........................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-20 18:57:30,048 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpuuf9tpjb\\unified.sqlite3)\n2026-12-20 18:57:30,048 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 18:57:30,048 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-20 18:57:30,090 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmprlkeznic\\unified.sqlite3)\n2026-12-20 18:57:30,090 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 18:57:30,090 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 725 tests in 7.048s\n\nOK (skipped=12)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 9.892s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 8.185s\n\nOK"
     }
   ],
   "errors": []

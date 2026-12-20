@@ -1,20 +1,20 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-20T10:12:45.071Z",
+  "generated_at": "2026-12-20T10:52:05.643Z",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
     "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
     "adr": "7570835a2ab2ce5969a19d0b414ea65ec0b84cf1491510afcebaf08fb0a736e9",
-    "styles": "1dcda9fcc84c3181f840cc73698188dc1a86d023b70fa68d8f05ff9e5c96e38a",
+    "styles": "c30eb2dead84afa862f13538ec002656bdc1650daef7a94b92b65ef44d83801d",
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
-    "app": "31dd742161bdef18c2e440666dcc77c82e416078a19b069f6eba36afd2a34d7a",
-    "workbench": "1fb217b7e9f74e3713231901bd64aece2d11a5dbb7a155acfbaa0dda01ce0713",
+    "app": "ff582ff431a72bcf6efe52006ea239f64ef6ce9e4470976c22cc346200c3db02",
+    "workbench": "18d6501dc46d747004b61d579604cdce7635135065576e8ef4d631e9d5b0bf98",
     "reply": "825049b5bae3f883f709b87af1c15a9e1a57b63e104d9799231260e5a99b27f0",
     "panel": "907dae6d4ae8f1955938bf45e713f68db1785ac9a38dab237c2b91ee04641ec5",
     "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
     "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
-    "client": "3e02df9f2db2fd85d8823c19f5a79d90e07b90d376f0fa5cf1b13acc0b6771fe"
+    "client": "f2e6b54434bfc9ace62dd37d139a08ed0049823b0755820b2f8befc90aa336ad"
   },
   "scenarios": [
     {
@@ -140,10 +140,10 @@
     }
   ],
   "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准",
-  "iteration": "2026-12-20 PROD-20 AI 值班参谋（处置建议卡，ADR-0008 契约增量 3 路由 / 5 schema）：App.vue 给 ConversationReply 补 @select 接线；ConversationReply.vue 挂载 AdviceCard（采纳草稿仅填回复框，不发送/不确认/不改状态）；client.js 新增 aiAdvice/adviceAdopt/adviceMetrics 路由与方法（expand 支持 {adviceId}）；styles.css 新增 .advice-* （复用既有令牌）。交付物字节变化后按 LF 规范化重绑哈希；ENH-01 的三栏/令牌/状态机诚实语义与阈值均未改动",
+  "iteration": "2026-12-20 PROD-21 交班简报（ADR-0009 契约增量 4 路径 / 6 schema）：App.vue 增第 8 个主视图「交班简报」（BriefingPanel、@drill 回链过滤 state briefingFocus、Alt+1..8 快捷键）；MessageWorkbench.vue 增 focusIds/focusLabel 回链筛选与缺失消息按 id 补拉、回链横幅与清除（不改既有 filterMessages 语义）；client.js 增 briefings 系列 4 路由与 5 个方法（expand 支持 {briefingId}、request 支持 text 模式）；styles.css 增 .briefing-*（复用既有令牌）。交付物字节变化后按 LF 规范化重绑哈希；ENH-01 的三栏/令牌/状态机诚实语义与阈值均未改动",
   "regression_current": {
-    "routes": 34,
-    "unit_tests": 683,
+    "routes": 38,
+    "unit_tests": 725,
     "main_loop_exit_code": 0,
     "note": "本轮实测；regression 字段保留 ENH-01 验收当时的冻结 17 路由 / 273 单测基线口径"
   },

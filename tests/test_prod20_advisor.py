@@ -352,8 +352,9 @@ class AdvisorContractTests(unittest.TestCase):
     def test_contract_registers_three_routes_and_five_schemas(self):
         contract = json.loads(read(ROOT / "contracts" / "openapi.json"))
         paths = contract["paths"]
-        self.assertEqual(len(paths), 34)
-        self.assertEqual(len(contract["components"]["schemas"]), 60)
+        # PROD-21 经 ADR-0009 再增 4 路径 / 6 schema（34 → 38、60 → 66）；PROD-20 的 3 路由仍在。
+        self.assertEqual(len(paths), 38)
+        self.assertEqual(len(contract["components"]["schemas"]), 66)
         self.assertEqual(set(paths["/api/v1/messages/{messageId}/advice"]), {"post"})
         self.assertEqual(set(paths["/api/v1/advice/{adviceId}/adopt"]), {"post"})
         self.assertEqual(set(paths["/api/v1/ai/advice-metrics"]), {"get"})

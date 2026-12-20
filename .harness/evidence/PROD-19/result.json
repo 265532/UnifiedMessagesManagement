@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-19",
-  "verified_at": "2026-12-20T10:17:00.497467+00:00",
-  "git_head": "d8fd65f7492d1cb4d7e1d5fac3375d77fb35c941",
+  "verified_at": "2026-12-20T10:58:58.305315+00:00",
+  "git_head": "97f33cf1e5f02845f6f082319b6cc77595f6d09c",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -19,7 +19,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod19_help_pwa -v",
       "exit_code": 0,
-      "output_tail": "dServiceWorkerTests.test_manifest_icons_exist_as_png_with_declared_dimensions) ... ok\ntest_new_pwa_assets_keep_platform_isolation_and_no_secrets (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_new_pwa_assets_keep_platform_isolation_and_no_secrets) ... ok\ntest_no_new_frontend_dependencies (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_no_new_frontend_dependencies) ... ok\ntest_node_offline_logic_tests_pass (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_node_offline_logic_tests_pass) ... ok\ntest_offline_module_persists_drafts_and_registers_sw (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_offline_module_persists_drafts_and_registers_sw) ... ok\ntest_reply_component_restores_and_saves_drafts (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_reply_component_restores_and_saves_drafts) ... ok\ntest_service_worker_lifecycle_and_offline_fallback (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_service_worker_lifecycle_and_offline_fallback) ... ok\ntest_service_worker_never_caches_api_or_non_get (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_service_worker_never_caches_api_or_non_get) ... ok\ntest_styles_define_help_overlay_and_error_page_classes (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_styles_define_help_overlay_and_error_page_classes) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.436s\n\nOK"
+      "output_tail": "dServiceWorkerTests.test_manifest_icons_exist_as_png_with_declared_dimensions) ... ok\ntest_new_pwa_assets_keep_platform_isolation_and_no_secrets (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_new_pwa_assets_keep_platform_isolation_and_no_secrets) ... ok\ntest_no_new_frontend_dependencies (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_no_new_frontend_dependencies) ... ok\ntest_node_offline_logic_tests_pass (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_node_offline_logic_tests_pass) ... ok\ntest_offline_module_persists_drafts_and_registers_sw (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_offline_module_persists_drafts_and_registers_sw) ... ok\ntest_reply_component_restores_and_saves_drafts (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_reply_component_restores_and_saves_drafts) ... ok\ntest_service_worker_lifecycle_and_offline_fallback (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_service_worker_lifecycle_and_offline_fallback) ... ok\ntest_service_worker_never_caches_api_or_non_get (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_service_worker_never_caches_api_or_non_get) ... ok\ntest_styles_define_help_overlay_and_error_page_classes (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_styles_define_help_overlay_and_error_page_classes) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.485s\n\nOK"
     }
   ],
   "errors": []

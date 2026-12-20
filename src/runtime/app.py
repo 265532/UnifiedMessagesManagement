@@ -110,6 +110,7 @@ from .auth import (
     verify_webhook,
 )
 from .batch import WRITE_ACTIONS, BatchError, IgnoreStore, clean_request, run_batch
+from .briefing import BriefingError, BriefingNotFound, BriefingService, export_briefing_file
 from .demo import register_demo_routes
 from .export import EXPORT_KINDS, ExportError, export_catalog, export_csv, export_file_name
 from .heartbeat import heartbeat_path, read_worker_heartbeat
@@ -164,6 +165,8 @@ def create_app(
     ai = ai if ai is not None else AiService(repo)
     # PROD-20 AI 值班参谋（ADR-0008）：只读建议 + 采纳记录，不触碰消息状态机。
     advisor = AdvisorService(repo, ai)
+    # PROD-21 交班简报（ADR-0009）：按时间窗实算 + 快照落库 + 人工交班确认；只统计。
+    briefings = BriefingService(repo, ai)
     users = UserStore(repo.store.conn, lock=getattr(repo, "lock", None))
     audit = AuditLog(repo.store.conn, lock=getattr(repo, "lock", None))
     templates = TemplateStore(repo.store.conn, lock=getattr(repo, "lock", None))
@@ -911,6 +914,83 @@ def create_app(
     async def advice_metrics(request: Request):
         require(request)
         return advisor.metrics()
+
+    # --- 交班简报 / 值班日报（PROD-21 / ADR-0009 增量路由） -----------------
+    @app.post("/api/v1/briefings")
+    async def create_briefing(request: Request):
+        """生成交班简报快照：按时间窗实算 + AI 摘要（失败退纯数据版）+ 落库；只统计不改状态。"""
+        user = require(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(body) - {"window_start", "window_end", "label"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            return briefings.generate(
+                actor=user.get("username", ""),
+                window_start=body.get("window_start"),
+                window_end=body.get("window_end"),
+                label=body.get("label"),
+            )
+        except BriefingError as exc:
+            return _error(422, "validation_error", str(exc))
+
+    @app.get("/api/v1/briefings")
+    async def list_briefings(request: Request, limit: int = 20):
+        """历史简报快照列表（最新在前，limit 1..100）。"""
+        require(request)
+        try:
+            return briefings.list(limit=limit)
+        except BriefingError as exc:
+            return _error(422, "validation_error", str(exc))
+
+    @app.get("/api/v1/briefings/{briefing_id}")
+    async def get_briefing(request: Request, briefing_id: int):
+        require(request)
+        try:
+            return briefings.get(briefing_id)
+        except BriefingNotFound:
+            return _error(404, "not_found", "简报不存在")
+
+    @app.get("/api/v1/briefings/{briefing_id}/export")
+    async def export_briefing(request: Request, briefing_id: int, format: str = "markdown"):
+        """导出 Markdown / CSV（附件、no-store）；只读，不改状态。"""
+        require(request)
+        if format not in ("markdown", "csv"):
+            return _error(422, "validation_error", "format 只能是 markdown 或 csv")
+        try:
+            text, media_type, name = briefings.export_text(briefing_id, format)
+        except BriefingNotFound:
+            return _error(404, "not_found", "简报不存在")
+        except BriefingError as exc:
+            return _error(422, "validation_error", str(exc))
+        return Response(
+            content=text,
+            media_type=media_type,
+            headers={
+                "Content-Disposition": f'attachment; filename="{name}"',
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "no-store",
+            },
+        )
+
+    @app.post("/api/v1/briefings/{briefing_id}/handover")
+    async def handover_briefing(request: Request, briefing_id: int):
+        """人工确认交班：只记录班次边界（by/at/note），不改消息状态、不代表回执确认。"""
+        user = require(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(body) - {"note"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            return briefings.handover(briefing_id, actor=user.get("username", ""), note=body.get("note"))
+        except BriefingNotFound:
+            return _error(404, "not_found", "简报不存在")
+        except BriefingError as exc:
+            return _error(422, "validation_error", str(exc))
 
     # --- System -------------------------------------------------------
     @app.get("/api/v1/health")

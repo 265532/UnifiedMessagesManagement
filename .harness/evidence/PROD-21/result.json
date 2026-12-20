@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-21",
+  "verified_at": "2026-12-20T11:03:55.722674+00:00",
+  "git_head": "97f33cf1e5f02845f6f082319b6cc77595f6d09c",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "src/runtime/briefing.py",
+      "sha256": "8334aca2d0a3a65f69a4ffe46f766f1ce740b800e6585fa042a414d863280a2c"
+    },
+    {
+      "path": "web/src/components/BriefingPanel.vue",
+      "sha256": "c158ce9851ac9a08fb62b95d99c63ce024a233cda7f44c496d3487894d5442d3"
+    },
+    {
+      "path": "web/src/api/client.js",
+      "sha256": "f2e6b54434bfc9ace62dd37d139a08ed0049823b0755820b2f8befc90aa336ad"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod21_briefing -v",
+      "exit_code": 0,
+      "output_tail": "ontains_counts_links_summary_and_handover) ... ok\ntest_blank_model_output_degrades (tests.test_prod21_briefing.SummaryDegradeTests.test_blank_model_output_degrades) ... ok\ntest_budget_exceeded_falls_back_to_data_only (tests.test_prod21_briefing.SummaryDegradeTests.test_budget_exceeded_falls_back_to_data_only) ... ok\ntest_degraded_snapshot_is_still_persisted_and_listed (tests.test_prod21_briefing.SummaryDegradeTests.test_degraded_snapshot_is_still_persisted_and_listed) ... ok\ntest_markdown_marks_degraded_as_data_only (tests.test_prod21_briefing.SummaryDegradeTests.test_markdown_marks_degraded_as_data_only) ... ok\ntest_missing_key_falls_back_to_data_only (tests.test_prod21_briefing.SummaryDegradeTests.test_missing_key_falls_back_to_data_only) ... ok\ntest_timeout_and_provider_error_fall_back (tests.test_prod21_briefing.SummaryDegradeTests.test_timeout_and_provider_error_fall_back) ... ok\ntest_default_window_is_last_eight_hours (tests.test_prod21_briefing.WindowTests.test_default_window_is_last_eight_hours) ... ok\ntest_explicit_window_and_label (tests.test_prod21_briefing.WindowTests.test_explicit_window_and_label) ... ok\ntest_invalid_windows_rejected (tests.test_prod21_briefing.WindowTests.test_invalid_windows_rejected) ... ok\ntest_window_bounds_are_inclusive_and_naive_time_is_utc (tests.test_prod21_briefing.WindowTests.test_window_bounds_are_inclusive_and_naive_time_is_utc) ... ok\n\n----------------------------------------------------------------------\nRan 42 tests in 0.249s\n\nOK"
+    }
+  ],
+  "errors": []
+}

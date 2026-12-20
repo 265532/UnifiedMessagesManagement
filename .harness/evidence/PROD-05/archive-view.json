@@ -1,12 +1,12 @@
 {
   "task": "PROD-05",
-  "generated_at": "2026-12-19T13:40:15.799Z",
+  "generated_at": "2026-12-20T10:52:05.643Z",
   "method": "离线单测 + 代码路径核实；未真机浏览器实测，未做真实发送",
-  "reverified_for": "2026-12-19 PROD-14 批量操作与多选（ADR-0007）：MessageWorkbench 新增每行多选框、吸顶批量坞、逐条结果回显与「已忽略」筛选（忽略是服务端标记，不改 status/version），交付物字节变化后按 LF 规范化重绑哈希；归档/活跃互斥、occurred_at 闭区间与筛选语义、功能断言、阈值均未改动",
+  "reverified_for": "2026-12-20 PROD-21 交班简报（ADR-0009）给 MessageWorkbench 增加回链 focus 过滤：focusIds/focusLabel props、focusExtra 按 id 补拉缺失消息、回链横幅与清除（emit clear-focus）、resetFilters 同时清回链；filterMessages / ARCHIVE_STATUSES 归档活跃互斥、occurred_at 闭区间与筛选语义、阈值均未改动",
   "sha256": {
     "design": "298f4f85bbe94f13f6740cd397ad8163e22d6676f5581a924f959d43f698f047",
     "module": "e46360b8abb7e404ad1697384be601b97e95fc5bd2a9717ad1134965fa0d1456",
-    "component": "1fb217b7e9f74e3713231901bd64aece2d11a5dbb7a155acfbaa0dda01ce0713",
+    "component": "18d6501dc46d747004b61d579604cdce7635135065576e8ef4d631e9d5b0bf98",
     "test": "72a8539947e1d7f0be6711fda35a33287a3f684fa687d4766ddd8fcfcea67989"
   },
   "archive_statuses": [

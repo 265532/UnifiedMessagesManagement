@@ -55,11 +55,12 @@ test("resolveShortcut: Esc 任何时候都关闭弹层（含输入框聚焦）",
   assert.deepEqual(resolveShortcut({ key: "Escape" }, { typing: true }), { type: "close" });
 });
 
-test("resolveShortcut: Alt+1..7 切视图、Alt+R 刷新，其他组合不响应", () => {
+test("resolveShortcut: Alt+1..8 切视图、Alt+R 刷新，其他组合不响应", () => {
   assert.deepEqual(resolveShortcut({ key: "3", altKey: true }), { type: "view", index: 2 });
   assert.deepEqual(resolveShortcut({ key: "7", altKey: true }), { type: "view", index: 6 });
+  assert.deepEqual(resolveShortcut({ key: "8", altKey: true }), { type: "view", index: 7 });
   assert.deepEqual(resolveShortcut({ key: "r", altKey: true }), { type: "refresh" });
-  assert.equal(resolveShortcut({ key: "8", altKey: true }), null);
+  assert.equal(resolveShortcut({ key: "9", altKey: true }), null);
   assert.equal(resolveShortcut({ key: "1", altKey: true, ctrlKey: true }), null);
   assert.equal(resolveShortcut({ key: "x", altKey: true }), null);
 });
