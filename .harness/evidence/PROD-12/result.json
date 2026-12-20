@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-12",
-  "verified_at": "2026-12-20T12:33:04.347667+00:00",
-  "git_head": "d75cfacb2b51271f78b8f27b24c9c7ee24ddbe57",
+  "verified_at": "2026-12-20T14:07:22.647165+00:00",
+  "git_head": "3a9379712d0e8283fd98e88314f014c6747ecabe",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -12,14 +12,14 @@
     },
     {
       "path": "web/src/api/client.js",
-      "sha256": "a6ce96bbfaac3e615240657cd9f4a470b0f64098860c245fb9f71482a1e35f14"
+      "sha256": "02cdaa1cf70df2357de95c34d53768dc80f9f011ecd76a854ee5b4150d9532af"
     }
   ],
   "commands": [
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod12_templates -v",
       "exit_code": 0,
-      "output_tail": "tes.TemplateStoreUnitTests.test_create_validates_title_body_position_and_active) ... ok\ntest_only_soft_delete_no_hard_delete_and_inactive_rows_remain_listed (tests.test_prod12_templates.TemplateStoreUnitTests.test_only_soft_delete_no_hard_delete_and_inactive_rows_remain_listed) ... ok\ntest_render_template_replaces_known_placeholders (tests.test_prod12_templates.TemplateStoreUnitTests.test_render_template_replaces_known_placeholders) ... ok\ntest_reorder_rejects_invalid_permutations (tests.test_prod12_templates.TemplateStoreUnitTests.test_reorder_rejects_invalid_permutations) ... ok\ntest_reorder_sets_positions_and_returns_ordered_list (tests.test_prod12_templates.TemplateStoreUnitTests.test_reorder_sets_positions_and_returns_ordered_list) ... ok\ntest_schema_seeds_three_default_templates_in_order (tests.test_prod12_templates.TemplateStoreUnitTests.test_schema_seeds_three_default_templates_in_order) ... ok\ntest_seeding_is_idempotent_and_respects_existing_rows (tests.test_prod12_templates.TemplateStoreUnitTests.test_seeding_is_idempotent_and_respects_existing_rows) ... ok\ntest_update_edits_title_body_position_and_active (tests.test_prod12_templates.TemplateStoreUnitTests.test_update_edits_title_body_position_and_active) ... ok\ntest_update_unknown_template_and_validation (tests.test_prod12_templates.TemplateStoreUnitTests.test_update_unknown_template_and_validation) ... ok\n\n----------------------------------------------------------------------\nRan 28 tests in 0.674s\n\nOK (skipped=1)"
+      "output_tail": "tes.TemplateStoreUnitTests.test_create_validates_title_body_position_and_active) ... ok\ntest_only_soft_delete_no_hard_delete_and_inactive_rows_remain_listed (tests.test_prod12_templates.TemplateStoreUnitTests.test_only_soft_delete_no_hard_delete_and_inactive_rows_remain_listed) ... ok\ntest_render_template_replaces_known_placeholders (tests.test_prod12_templates.TemplateStoreUnitTests.test_render_template_replaces_known_placeholders) ... ok\ntest_reorder_rejects_invalid_permutations (tests.test_prod12_templates.TemplateStoreUnitTests.test_reorder_rejects_invalid_permutations) ... ok\ntest_reorder_sets_positions_and_returns_ordered_list (tests.test_prod12_templates.TemplateStoreUnitTests.test_reorder_sets_positions_and_returns_ordered_list) ... ok\ntest_schema_seeds_three_default_templates_in_order (tests.test_prod12_templates.TemplateStoreUnitTests.test_schema_seeds_three_default_templates_in_order) ... ok\ntest_seeding_is_idempotent_and_respects_existing_rows (tests.test_prod12_templates.TemplateStoreUnitTests.test_seeding_is_idempotent_and_respects_existing_rows) ... ok\ntest_update_edits_title_body_position_and_active (tests.test_prod12_templates.TemplateStoreUnitTests.test_update_edits_title_body_position_and_active) ... ok\ntest_update_unknown_template_and_validation (tests.test_prod12_templates.TemplateStoreUnitTests.test_update_unknown_template_and_validation) ... ok\n\n----------------------------------------------------------------------\nRan 28 tests in 0.675s\n\nOK (skipped=1)"
     }
   ],
   "errors": []

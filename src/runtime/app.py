@@ -95,6 +95,7 @@ from .audit import (
 )
 from .ai import MODELS, AiService
 from .advisor import AdviceError, AdviceNotFound, AdvisorService
+from .ask import AskError, AskService
 from .attachments import (
     AttachmentError,
     AttachmentStore,
@@ -173,6 +174,8 @@ def create_app(
     briefings = BriefingService(repo, ai)
     # PROD-23 规则自动化中心（ADR-0011）：无代码规则只在内部标记/待办条目/通知条目；不改消息状态。
     rules = RuleStore(repo)
+    # PROD-24 问消息（ADR-0012）：自然语言→结构化筛选→只读摘要；无新表、不写数据。
+    ask = AskService(repo, ai)
     users = UserStore(repo.store.conn, lock=getattr(repo, "lock", None))
     audit = AuditLog(repo.store.conn, lock=getattr(repo, "lock", None))
     templates = TemplateStore(repo.store.conn, lock=getattr(repo, "lock", None))
@@ -1064,6 +1067,22 @@ def create_app(
     async def list_rule_marks(request: Request):
         require(request)
         return rules.marks()
+
+    # --- 问消息（PROD-24 / ADR-0012 增量路由；只读） ----------------------
+    @app.post("/api/v1/ask")
+    async def ask_messages(request: Request):
+        """自然语言 → 结构化筛选 → 只读摘要回答（每条结论附 message_id）；模型不可用退化为关键词搜索。"""
+        require(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(body) - {"question"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            return ask.ask(body.get("question"))
+        except AskError as exc:
+            return _error(422, "validation_error", str(exc))
 
     # --- System -------------------------------------------------------
     @app.get("/api/v1/health")

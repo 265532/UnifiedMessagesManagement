@@ -33,6 +33,7 @@ export const API_ROUTES = {
   ruleRun: "/api/v1/rules/{ruleId}/run",
   ruleMarks: "/api/v1/rules/marks",
   audit: "/api/v1/audit",
+  ask: "/api/v1/ask",
   health: "/api/v1/health",
   replyTemplates: "/api/v1/reply-templates",
   replyTemplate: "/api/v1/reply-templates/{templateId}",
@@ -188,6 +189,8 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
     listRuleMarks: () => request(API_ROUTES.ruleMarks),
     listAudit: (action = "") =>
       request(API_ROUTES.audit, { query: `${action ? `?action=${encodeURIComponent(action)}&` : "?"}limit=10` }),
+    // PROD-24（ADR-0012）：问消息——自然语言 → 结构化筛选 → 只读摘要回答；每条结论带 message_id 回链。
+    ask: (question) => request(API_ROUTES.ask, { method: "POST", body: { question } }),
     health: () => request(API_ROUTES.health),
     // PROD-12（ADR-0007）：回复模板库。列表任意登录用户可读（回复框下拉），
     // 新增/编辑（含停用、position 排序）/批量排序仅 admin。

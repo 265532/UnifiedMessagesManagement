@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-24",
+  "verified_at": "2026-12-20T14:14:15.543500+00:00",
+  "git_head": "3a9379712d0e8283fd98e88314f014c6747ecabe",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "src/runtime/ask.py",
+      "sha256": "7c237754b3d4b9c36e10db370da4965e5766f91e7e249854253838c665a4cb51"
+    },
+    {
+      "path": "web/src/components/AskPanel.vue",
+      "sha256": "f4d7d3f3dff5c0342e213624bb300f55a4160f3d9e9f1dadf54110a0198a66d0"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod24_ask -v",
+      "exit_code": 0,
+      "output_tail": "tions_filters_and_counts (tests.test_prod24_ask.AskServiceTests.test_rule_answer_mentions_filters_and_counts) ... ok\ntest_structured_filters_platform_status_date (tests.test_prod24_ask.AskServiceTests.test_structured_filters_platform_status_date) ... ok\ntest_structured_search_returns_answer_and_message_links (tests.test_prod24_ask.AskServiceTests.test_structured_search_returns_answer_and_message_links) ... ok\ntest_timeout_and_provider_error_fall_back (tests.test_prod24_ask.AskServiceTests.test_timeout_and_provider_error_fall_back) ... ok\ntest_today_keyword_search (tests.test_prod24_ask.AskServiceTests.test_today_keyword_search) ... ok\ntest_validation_errors (tests.test_prod24_ask.AskServiceTests.test_validation_errors) ... ok\ntest_plain_keyword_question (tests.test_prod24_ask.ParseQuestionTests.test_plain_keyword_question) ... ok\ntest_platform_detection (tests.test_prod24_ask.ParseQuestionTests.test_platform_detection) ... ok\ntest_question_without_keyword_has_none (tests.test_prod24_ask.ParseQuestionTests.test_question_without_keyword_has_none) ... ok\ntest_recent_days_and_week_and_explicit_dates (tests.test_prod24_ask.ParseQuestionTests.test_recent_days_and_week_and_explicit_dates) ... ok\ntest_status_detection (tests.test_prod24_ask.ParseQuestionTests.test_status_detection) ... ok\ntest_today_and_yesterday (tests.test_prod24_ask.ParseQuestionTests.test_today_and_yesterday) ... ok\n\n----------------------------------------------------------------------\nRan 32 tests in 0.208s\n\nOK"
+    }
+  ],
+  "errors": []
+}

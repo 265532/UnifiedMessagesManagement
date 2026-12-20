@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-15",
-  "verified_at": "2026-12-20T12:34:02.131342+00:00",
-  "git_head": "d75cfacb2b51271f78b8f27b24c9c7ee24ddbe57",
+  "verified_at": "2026-12-20T14:08:23.210956+00:00",
+  "git_head": "3a9379712d0e8283fd98e88314f014c6747ecabe",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -15,7 +15,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod15_inbound_files -v",
       "exit_code": 0,
-      "output_tail": "ch_is_accepted (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_checksum_match_is_accepted) ... ok\ntest_download_checksum_mismatch_is_rejected_and_not_stored (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_checksum_mismatch_is_rejected_and_not_stored) ... ok\ntest_download_rejects_declared_and_actual_size_over_limit (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_rejects_declared_and_actual_size_over_limit) ... ok\ntest_download_rejects_empty_or_non_bytes_and_downloader_errors (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_rejects_empty_or_non_bytes_and_downloader_errors) ... ok\ntest_download_rejects_unsupported_extension_and_mime (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_rejects_unsupported_extension_and_mime) ... ok\ntest_download_requires_platform_file_id_downloader_and_valid_index (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_requires_platform_file_id_downloader_and_valid_index) ... ok\ntest_download_success_stores_blob_and_metadata_then_serves_cached (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_success_stores_blob_and_metadata_then_serves_cached) ... ok\ntest_mysql_attachment_ingest_and_list (tests.test_prod15_inbound_files.MySQLAttachmentParityTests.test_mysql_attachment_ingest_and_list) ... skipped '未设置 UM_TEST_MYSQL_URL，跳过真实 MySQL 方言对照'\n\n----------------------------------------------------------------------\nRan 35 tests in 0.547s\n\nOK (skipped=1)"
+      "output_tail": "ch_is_accepted (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_checksum_match_is_accepted) ... ok\ntest_download_checksum_mismatch_is_rejected_and_not_stored (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_checksum_mismatch_is_rejected_and_not_stored) ... ok\ntest_download_rejects_declared_and_actual_size_over_limit (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_rejects_declared_and_actual_size_over_limit) ... ok\ntest_download_rejects_empty_or_non_bytes_and_downloader_errors (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_rejects_empty_or_non_bytes_and_downloader_errors) ... ok\ntest_download_rejects_unsupported_extension_and_mime (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_rejects_unsupported_extension_and_mime) ... ok\ntest_download_requires_platform_file_id_downloader_and_valid_index (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_requires_platform_file_id_downloader_and_valid_index) ... ok\ntest_download_success_stores_blob_and_metadata_then_serves_cached (tests.test_prod15_inbound_files.DownloadUnitTests.test_download_success_stores_blob_and_metadata_then_serves_cached) ... ok\ntest_mysql_attachment_ingest_and_list (tests.test_prod15_inbound_files.MySQLAttachmentParityTests.test_mysql_attachment_ingest_and_list) ... skipped '未设置 UM_TEST_MYSQL_URL，跳过真实 MySQL 方言对照'\n\n----------------------------------------------------------------------\nRan 35 tests in 0.539s\n\nOK (skipped=1)"
     }
   ],
   "errors": []

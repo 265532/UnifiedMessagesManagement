@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-08",
-  "verified_at": "2026-12-20T12:33:00.257908+00:00",
-  "git_head": "d75cfacb2b51271f78b8f27b24c9c7ee24ddbe57",
+  "verified_at": "2026-12-20T14:07:18.792740+00:00",
+  "git_head": "3a9379712d0e8283fd98e88314f014c6747ecabe",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -12,18 +12,18 @@
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "8018526f466f01b28ca600a6f19ca827acbfedf23792e3df64dd5bf6791a1151"
+      "sha256": "cd053abfbccd5caf573c9054f433ff0d874e8051886513162fade896eabc59c3"
     },
     {
       "path": "web/src/api/client.js",
-      "sha256": "a6ce96bbfaac3e615240657cd9f4a470b0f64098860c245fb9f71482a1e35f14"
+      "sha256": "02cdaa1cf70df2357de95c34d53768dc80f9f011ecd76a854ee5b4150d9532af"
     }
   ],
   "commands": [
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod08_search -v",
       "exit_code": 0,
-      "output_tail": "t_prod08_search.PaginationTests.test_offset_applies_after_filtering) ... ok\ntest_offset_beyond_total_keeps_total (tests.test_prod08_search.PaginationTests.test_offset_beyond_total_keeps_total) ... ok\ntest_offset_pages_do_not_overlap (tests.test_prod08_search.PaginationTests.test_offset_pages_do_not_overlap) ... ok\ntest_total_counts_all_matches_not_just_page (tests.test_prod08_search.PaginationTests.test_total_counts_all_matches_not_just_page) ... ok\ntest_endpoint_honours_cursor (tests.test_prod08_search.SearchHttpTests.test_endpoint_honours_cursor) ... ok\ntest_endpoint_keyword_and_date_range (tests.test_prod08_search.SearchHttpTests.test_endpoint_keyword_and_date_range) ... ok\ntest_endpoint_returns_total_and_offset (tests.test_prod08_search.SearchHttpTests.test_endpoint_returns_total_and_offset) ... ok\ntest_invalid_date_returns_422 (tests.test_prod08_search.SearchHttpTests.test_invalid_date_returns_422) ... ok\ntest_negative_cursor_returns_422 (tests.test_prod08_search.SearchHttpTests.test_negative_cursor_returns_422) ... ok\ntest_negative_offset_is_clamped (tests.test_prod08_search.SearchHttpTests.test_negative_offset_is_clamped) ... ok\ntest_reversed_range_returns_422 (tests.test_prod08_search.SearchHttpTests.test_reversed_range_returns_422) ... ok\ntest_search_requires_authentication (tests.test_prod08_search.SearchHttpTests.test_search_requires_authentication) ... ok\n\n----------------------------------------------------------------------\nRan 46 tests in 0.302s\n\nOK (skipped=5)"
+      "output_tail": "t_prod08_search.PaginationTests.test_offset_applies_after_filtering) ... ok\ntest_offset_beyond_total_keeps_total (tests.test_prod08_search.PaginationTests.test_offset_beyond_total_keeps_total) ... ok\ntest_offset_pages_do_not_overlap (tests.test_prod08_search.PaginationTests.test_offset_pages_do_not_overlap) ... ok\ntest_total_counts_all_matches_not_just_page (tests.test_prod08_search.PaginationTests.test_total_counts_all_matches_not_just_page) ... ok\ntest_endpoint_honours_cursor (tests.test_prod08_search.SearchHttpTests.test_endpoint_honours_cursor) ... ok\ntest_endpoint_keyword_and_date_range (tests.test_prod08_search.SearchHttpTests.test_endpoint_keyword_and_date_range) ... ok\ntest_endpoint_returns_total_and_offset (tests.test_prod08_search.SearchHttpTests.test_endpoint_returns_total_and_offset) ... ok\ntest_invalid_date_returns_422 (tests.test_prod08_search.SearchHttpTests.test_invalid_date_returns_422) ... ok\ntest_negative_cursor_returns_422 (tests.test_prod08_search.SearchHttpTests.test_negative_cursor_returns_422) ... ok\ntest_negative_offset_is_clamped (tests.test_prod08_search.SearchHttpTests.test_negative_offset_is_clamped) ... ok\ntest_reversed_range_returns_422 (tests.test_prod08_search.SearchHttpTests.test_reversed_range_returns_422) ... ok\ntest_search_requires_authentication (tests.test_prod08_search.SearchHttpTests.test_search_requires_authentication) ... ok\n\n----------------------------------------------------------------------\nRan 46 tests in 0.292s\n\nOK (skipped=5)"
     }
   ],
   "errors": []

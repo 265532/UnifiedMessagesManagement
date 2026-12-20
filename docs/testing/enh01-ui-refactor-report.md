@@ -415,3 +415,29 @@ rail 增「自动化」组：规则自动化 + 演示模式沙盘；`<RuleCenter
 | npm run build / npm run lint | 0 | 构建/lint 成功 |
 
 口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；未向真实企业或真实用户发送任何消息，未使用真实凭据。
+## PROD-24 重验登记（2026-12-20）
+
+PROD-24 问消息（ADR-0012）改动了本任务绑定的 `web/src/App.vue`（`views` computed 增 `ASK_VIEW`「问消息」；rail「自动化」组
+= 规则自动化 + 问消息 (+ 演示模式沙盘)；`<AskPanel @select>` 挂载；Alt+1..8 与 `BASE_VIEWS` 顺序不变）、
+`web/src/api/client.js`（`ask` 路由/方法）与 `web/src/styles.css`（`.ask-*`，复用既有令牌）。
+交付物字节变化后按 LF 规范化重算 SHA-256 并重绑定本证据；ENH-01 的三栏/令牌/状态机诚实语义/无乐观成功等口径与阈值均未改动。
+`regression_current` 更新为 **44 路由 / 823 单测** / 主闭环退出 0；`regression` 保留冻结的 17 路由 / 273 单测基线。
+
+本轮实测：产品单测 **823** 项 OK（12 跳过=MySQL 环境门；PROD-24 新增 32 项）；Harness 43；前端 12 文件 **146/146**；
+`npm run build` / `npm run lint` 退出 0；`check_web`/`check_cl01`/`check_prod_archive_view`/`check_prod_ai_provider`/
+`check_prod_desktop_notify`/`check_enh_ui` 均 8/8；隔离演示库 + 无头 Chrome/CDP 实机 **14/14**（问消息：结构化筛选
+平台=飞书+日期+关键词 → AI 回答+命中 1 → 结论 #message_id 回链原文 → 纯关键词问题 → 缺密钥退化为关键词搜索+规则式回答 →
+恢复模型后结构化筛选 → 无结果引导 → 只读复核 → 0 意外控制台报错）。
+
+证据 JSON SHA-256（LF 规范化）：`05a9c02a6cb5f0f7dde0d6653d7bf665277f3a23ea403700827bbee540f6b615`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12） | 0 | 823 用例 OK（12 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（前端 12 个纯逻辑文件） | 0 | 146/146 通过 |
+| npm run build / npm run lint | 0 | 构建/lint 成功 |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；Mock 供应商 != 真实模型效果；未向真实企业或真实用户发送任何消息，未使用真实凭据。

@@ -210,8 +210,8 @@ class SandboxRunnerTests(unittest.TestCase):
         self.assertNotIn("sandbox", serve.lower())
         self.assertNotIn("scenarios", serve.lower())
         contract = json.loads(read(ROOT / "contracts" / "openapi.json"))
-        self.assertEqual(len(contract["paths"]), 43)
-        self.assertEqual(len(contract["components"]["schemas"]), 77)
+        self.assertEqual(len(contract["paths"]), 44)
+        self.assertEqual(len(contract["components"]["schemas"]), 83)
         self.assertFalse(any("/demo/" in path for path in contract["paths"]))
         app_source = read(ROOT / "src" / "runtime" / "app.py")
         self.assertNotIn("/api/v1/demo/scenarios", app_source)
@@ -245,7 +245,7 @@ class SandboxFrontendTests(unittest.TestCase):
                       "state.activeView === 'sandbox'", "<SandboxPanel", '@select="selectMessage"',
                       "probeDemoMode();"):
             self.assertIn(token, app)
-        self.assertIn("demoMode && views.length > 9", app)
+        self.assertIn("demoMode && views.length > 10", app)
         self.assertIn("views.slice(6, 8)", app)
 
     def test_styles_define_sandbox_classes(self):

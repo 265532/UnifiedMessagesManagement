@@ -447,8 +447,8 @@ class BriefingContractTests(unittest.TestCase):
     def test_contract_registers_four_paths_and_six_schemas(self):
         contract = json.loads(read(ROOT / "contracts" / "openapi.json"))
         paths = contract["paths"]
-        self.assertEqual(len(paths), 43)
-        self.assertEqual(len(contract["components"]["schemas"]), 77)
+        self.assertEqual(len(paths), 44)
+        self.assertEqual(len(contract["components"]["schemas"]), 83)
         self.assertEqual(set(paths["/api/v1/briefings"]), {"post", "get"})
         self.assertEqual(set(paths["/api/v1/briefings/{briefingId}"]), {"get"})
         self.assertEqual(set(paths["/api/v1/briefings/{briefingId}/export"]), {"get"})

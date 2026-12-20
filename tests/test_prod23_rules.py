@@ -379,8 +379,8 @@ class RuleContractTests(unittest.TestCase):
     def test_contract_registers_five_paths_and_eleven_schemas(self):
         contract = json.loads(read(ROOT / "contracts" / "openapi.json"))
         paths = contract["paths"]
-        self.assertEqual(len(paths), 43)
-        self.assertEqual(len(contract["components"]["schemas"]), 77)
+        self.assertEqual(len(paths), 44)
+        self.assertEqual(len(contract["components"]["schemas"]), 83)
         self.assertEqual(set(paths["/api/v1/rules"]), {"get", "post"})
         self.assertEqual(set(paths["/api/v1/rules/{ruleId}"]), {"patch"})
         self.assertEqual(set(paths["/api/v1/rules/{ruleId}/preview"]), {"post"})

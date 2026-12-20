@@ -2178,6 +2178,44 @@
           }
         }
       }
+    },
+    "/api/v1/ask": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "问消息：自然语言检索问答（只读）",
+        "description": "PROD-24 增量路由（ADR-0012）。自然语言 → 结构化筛选（平台/状态/日期/关键词）→ 复用 F-01 服务端搜索 → 只读摘要回答（PROD-06 四类降级；模型不可用时 search_mode=keyword_fallback，丢弃结构化条件改用关键词检索）；每条结论带 message_id 可跳回原文。只读：不写消息/outbox/审计，沿用会话权限（未登录 401）。",
+        "operationId": "askMessages",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "只读问答结果（含结论与 message_id 回链）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4925,6 +4963,230 @@
           "total": {
             "type": "integer",
             "minimum": 0
+          }
+        }
+      },
+      "AskRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "自然语言问题（如「昨天飞书关于发票的消息有哪些？」）"
+          }
+        }
+      },
+      "AskFilters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "platform",
+          "status",
+          "date_from",
+          "date_to",
+          "keyword"
+        ],
+        "properties": {
+          "platform": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "解析出的平台：feishu / dingtalk / null"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "解析出的消息状态枚举 / null"
+          },
+          "date_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "起始日期 YYYY-MM-DD / null"
+          },
+          "date_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "结束日期 YYYY-MM-DD / null"
+          },
+          "keyword": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "解析出的关键词 / null"
+          }
+        }
+      },
+      "AskAnswer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "source",
+          "degraded",
+          "error_kind",
+          "provider",
+          "model",
+          "latency_ms"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "只读摘要回答；降级时为规则式（含关键词搜索结果）"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "rule"
+            ],
+            "description": "ai=模型摘要；rule=四类降级（同时退化为关键词搜索）"
+          },
+          "degraded": {
+            "type": "boolean"
+          },
+          "error_kind": {
+            "type": "string",
+            "enum": [
+              "",
+              "provider_error",
+              "timeout",
+              "missing_key",
+              "budget_exceeded"
+            ],
+            "description": "降级原因（未降级为空串）"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "AskConclusion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "text"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "回链消息 id（前端点击跳回原文）"
+          },
+          "text": {
+            "type": "string",
+            "description": "结论/摘要要点（来自命中消息）"
+          }
+        }
+      },
+      "AskReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "platform",
+          "sender_name",
+          "status",
+          "occurred_at",
+          "content_excerpt"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "platform": {
+            "type": "string"
+          },
+          "sender_name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "type": "string"
+          },
+          "content_excerpt": {
+            "type": "string"
+          }
+        }
+      },
+      "AskResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "filters",
+          "filters_used",
+          "search_mode",
+          "matched",
+          "answer",
+          "conclusions",
+          "references",
+          "created_at"
+        ],
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AskFilters"
+          },
+          "filters_used": {
+            "$ref": "#/components/schemas/AskFilters",
+            "description": "实际用于检索的条件（降级时只剩 keyword）"
+          },
+          "search_mode": {
+            "type": "string",
+            "enum": [
+              "structured",
+              "keyword",
+              "keyword_fallback"
+            ],
+            "description": "structured=结构化筛选；keyword=仅关键词；keyword_fallback=模型不可用退化为关键词搜索"
+          },
+          "matched": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "answer": {
+            "$ref": "#/components/schemas/AskAnswer"
+          },
+          "conclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AskConclusion"
+            }
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AskReference"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }
