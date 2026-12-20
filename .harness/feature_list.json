@@ -5854,10 +5854,26 @@
         "处理一次联动关联消息；支持手动合并/拆分与撤销；契约增量须另走 ADR"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": "src/runtime/events.py",
+            "contains": [
+              "event",
+              "message_id"
+            ]
+          },
+          {
+            "path": "web/src/components/EventCenter.vue",
+            "contains": [
+              "统一事件"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod25_events -v"
+        ]
       },
       "last_verification": null
     }
