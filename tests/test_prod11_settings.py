@@ -109,7 +109,11 @@ class SettingsStructureTests(unittest.TestCase):
         self.assertIn("retentionFacts(health.value)", component)
         logic = read(LOGIC)
         self.assertIn('from "../notify/desktop.js"', logic)
-        self.assertIn("尚未开放在线修改", logic)
+        # PROD-16 已开放在线配置与显式清理，旧「尚未开放在线修改」只读声明撤销；
+        # 断言顺延为新口径标记，仍要求声明存在且写明管理员/审计边界，未放宽。
+        self.assertIn("可在线配置（仅管理员）", logic)
+        self.assertIn("留审计", logic)
+        self.assertNotIn("尚未开放在线修改", logic)
 
     def test_node_helper_tests_pass(self):
         node = shutil.which("node")

@@ -39,6 +39,16 @@ PROD-13（ADR-0007）待办字段增量：``GET /api/v1/todos`` 新增 ``overdue
 设置这三个字段（任意已登录用户可写，负责人须为已启用账号）。字段只存 ``todo_extensions``
 侧表，消息 status / version 不变，内部备注不进 outbox、不发往平台；到期待办由
 ``stats.suggestions`` 的 ``todo_due`` 进入站内与桌面提醒共用的事件源。
+
+PROD-15（ADR-0007）入站附件：附件清单与下载路由，平台 file_key / downloadCode 经
+``download_media`` 下载，白名单 / 8 MiB 上限 / SHA-256 内容寻址复核后落盘；GET 下载地址
+在未落地时自动下载校验，成功写 ``attachment.download`` 审计。
+
+PROD-16（ADR-0007 导出路由与留存配置）新增 ``GET /api/v1/export``（导出清单）、
+``GET /api/v1/export/{kind}``（messages / todos / stats 三类 CSV）、
+``GET/PUT /api/v1/retention``（保留天数配置）与 ``POST /api/v1/retention/cleanup``
+（只删超期归档消息）。导出只读且中和 CSV 公式注入；配置变更与清理仅 admin，
+并分别写 ``retention.update`` / ``retention.cleanup`` 审计；导出写 ``export.csv`` 审计。
 """
 
 from __future__ import annotations
@@ -61,6 +71,9 @@ from ..core.store import DuplicateReply, VersionConflict
 from .audit import (
     ACTION_AI_ACTIVE,
     ACTION_ATTACHMENT_DOWNLOAD,
+    ACTION_EXPORT_CSV,
+    ACTION_RETENTION_CLEANUP,
+    ACTION_RETENTION_UPDATE,
     ACTION_LOGIN,
     ACTION_LOGOUT,
     ACTION_MESSAGE_BATCH,
@@ -97,8 +110,10 @@ from .auth import (
 )
 from .batch import WRITE_ACTIONS, BatchError, IgnoreStore, clean_request, run_batch
 from .demo import register_demo_routes
+from .export import EXPORT_KINDS, ExportError, export_catalog, export_csv, export_file_name
 from .heartbeat import heartbeat_path, read_worker_heartbeat
 from .repo import RuntimeRepo, flatten
+from .retention import RetentionError, RetentionStore, cutoff_date
 from .stats import build_stats
 from .templates import TemplateError, TemplateNotFound, TemplateStore
 from .todo_ext import TodoExtError, clean_patch
@@ -154,6 +169,7 @@ def create_app(
         repo.store.conn, blob_dir=attachment_dir or default_blob_dir(),
         lock=getattr(repo, "lock", None),
     )
+    retention = RetentionStore(repo.store.conn, lock=getattr(repo, "lock", None))
 
     def _platform_downloader(platform, file_id, message):
         """默认下载通道：Adapters[platform].download_media(file_id, platform_message_id)。"""
@@ -741,6 +757,74 @@ def create_app(
         audit.record(actor=user["username"], action=ACTION_TODO_UPDATE,
                      object_id=message_id, result="ok")
         return {"message_id": message_id, **fields}
+
+    # --- 导出与数据保留（PROD-16 / ADR-0007 增量路由） ---------------------
+    @app.get("/api/v1/export")
+    async def export_catalog_route(request: Request):
+        """只读导出清单：种类、列定义与行数上限，前端不硬编码列。"""
+        require(request)
+        return export_catalog()
+
+    @app.get("/api/v1/export/{kind}")
+    async def export_csv_route(request: Request, kind: str):
+        """下载消息 / 待办 / 统计 CSV；只读、中和公式注入、写 export.csv 审计。"""
+        user = require(request)
+        if kind not in EXPORT_KINDS:
+            return _error(422, "validation_error", f"导出类型只能是 {', '.join(EXPORT_KINDS)}")
+        try:
+            text = export_csv(kind, repo)
+        except ExportError as exc:
+            return _error(422, "validation_error", str(exc))
+        audit.record(actor=user["username"], action=ACTION_EXPORT_CSV,
+                     object_id=kind, result="ok")
+        name = export_file_name(kind)
+        return Response(
+            content=text,
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{name}"',
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "no-store",
+            },
+        )
+
+    @app.get("/api/v1/retention")
+    async def retention_config_route(request: Request):
+        """任意已登录用户可读当前保留策略与可清理条数（只读）。"""
+        require(request)
+        config = retention.config()
+        return {
+            **config,
+            "cutoff": cutoff_date(days=config["retention_days"]),
+            "purgeable": len(retention.candidates()),
+        }
+
+    @app.put("/api/v1/retention")
+    async def update_retention_route(request: Request):
+        """修改保留天数（仅 admin）；配置落 retention_config 侧表并写审计。"""
+        actor = require_admin(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(body) - {"retention_days"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            config = retention.set_days(body.get("retention_days"), actor["username"])
+        except RetentionError as exc:
+            return _error(422, "validation_error", str(exc))
+        audit.record(actor=actor["username"], action=ACTION_RETENTION_UPDATE,
+                     object_id=config["retention_days"], result="ok")
+        return config
+
+    @app.post("/api/v1/retention/cleanup")
+    async def cleanup_retention_route(request: Request):
+        """显式清理超期归档消息（仅 admin）；即便删 0 条也如实写一条审计。"""
+        actor = require_admin(request)
+        result = retention.purge()
+        audit.record(actor=actor["username"], action=ACTION_RETENTION_CLEANUP,
+                     object_id=result["cutoff"], result=f"deleted:{result['deleted']}")
+        return result
 
     # --- 统计与分类建议（CL-01 / ADR-0003 增量路由） ---------------------
     @app.get("/api/v1/stats")

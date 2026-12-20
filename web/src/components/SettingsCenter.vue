@@ -8,18 +8,22 @@ import UiIcon from "./UiIcon.vue";
 import { activeLabel, formatMetrics, modelOptions } from "../ai/provider.js";
 import { fullTime } from "../ui/time.js";
 import {
+  EXPORT_OPTIONS,
   READONLY_NOTICE,
   RETENTION_NOTICE,
   SETTINGS_TABS,
   accountPatch,
   accountRows,
+  cleanupNotice,
   isReadOnly,
   notifyRows,
   platformRows,
   retentionFacts,
+  retentionView,
   roleLabel,
   sessionView,
   validateNewAccount,
+  validateRetentionDays,
 } from "../settings/center.js";
 
 const props = defineProps({ client: Object, session: Object, notifyPrefs: Object });
@@ -37,6 +41,14 @@ const users = ref([]);
 const usersError = ref("");
 const busy = ref(false);
 const notice = ref("");
+const retention = ref(null);
+const retentionError = ref("");
+const retentionBusy = ref(false);
+const retentionNotice = ref("");
+const daysDraft = ref("");
+const daysError = ref("");
+const cleanupConfirm = ref(false);
+const retentionState = computed(() => retentionView(retention.value));
 const editing = ref(null);
 const draft = reactive({ username: "", password: "", displayName: "", role: "agent" });
 const draftErrors = ref({});
@@ -80,8 +92,52 @@ async function loadUsers() {
   }
 }
 
+// PROD-16：保留配置只读聚合（GET /api/v1/retention）；导出清单可选，下载链接直接由
+// client.exportUrl 生成，同域 Cookie 自动携带，不经过 fetch 的 JSON 解析。
+async function loadRetention() {
+  retentionError.value = "";
+  try {
+    retention.value = await props.client.retention();
+    if (daysDraft.value === "") daysDraft.value = String(retentionState.value.days);
+  } catch (failure) {
+    retentionError.value = String(failure);
+  }
+}
+
+async function saveRetention() {
+  const check = validateRetentionDays(daysDraft.value);
+  daysError.value = check.error || "";
+  if (!check.ok) return;
+  retentionBusy.value = true;
+  retentionNotice.value = "";
+  try {
+    retention.value = await props.client.updateRetention(check.value);
+    await loadRetention();
+    retentionNotice.value = `保留天数已设为 ${check.value} 天；操作已留审计。`;
+  } catch (failure) {
+    retentionError.value = String(failure);
+  } finally {
+    retentionBusy.value = false;
+  }
+}
+
+async function runCleanup() {
+  retentionBusy.value = true;
+  retentionNotice.value = "";
+  cleanupConfirm.value = false;
+  try {
+    const result = await props.client.cleanupRetention();
+    retentionNotice.value = cleanupNotice(result);
+    await loadRetention();
+  } catch (failure) {
+    retentionError.value = String(failure);
+  } finally {
+    retentionBusy.value = false;
+  }
+}
+
 async function reload() {
-  await Promise.all([loadHealth(), loadAi(), loadUsers()]);
+  await Promise.all([loadHealth(), loadAi(), loadUsers(), loadRetention()]);
 }
 
 async function createUser() {
@@ -219,6 +275,38 @@ onMounted(reload);
         <p v-for="fact in facts" :key="fact.key" class="meta-row"><span>{{ fact.label }}</span><span class="mono">{{ fact.value }}</span></p>
       </div>
       <p class="muted">{{ RETENTION_NOTICE }}</p>
+      <p v-if="retentionError" class="banner error">{{ retentionError }}</p>
+      <p v-if="retentionNotice" class="banner">{{ retentionNotice }}</p>
+      <div class="meta-card">
+        <p class="meta-row"><span>保留天数</span><span class="mono">{{ retentionState.days }} 天（{{ retentionState.sourceLabel }}）</span></p>
+        <p class="meta-row"><span>清理截止日</span><span class="mono">{{ retentionState.cutoff }}</span></p>
+        <p class="meta-row"><span>可清理超期归档</span><span class="mono">{{ retentionState.purgeable }} 条</span></p>
+        <p class="meta-row"><span>可清理状态</span><span class="mono">{{ retentionState.archiveStatuses.join(" / ") }}</span></p>
+      </div>
+      <h3>导出 CSV</h3>
+      <div class="row">
+        <a v-for="option in EXPORT_OPTIONS" :key="option.kind" class="tb-btn"
+          :href="client.exportUrl(option.kind)" download :title="option.description">{{ option.label }}</a>
+      </div>
+      <p class="muted">导出为只读下载；服务端已中和 CSV 公式注入，内部备注不随文件外带，每次下载留审计。</p>
+      <div v-if="!readOnly" class="set-form">
+        <h3>保留策略（仅管理员）</h3>
+        <div class="set-grid">
+          <label>保留天数<input v-model="daysDraft" inputmode="numeric" aria-label="保留天数" /></label>
+        </div>
+        <p v-if="daysError" class="banner error">{{ daysError }}</p>
+        <div class="row">
+          <button class="primary" type="button" :disabled="retentionBusy" @click="saveRetention">保存保留天数</button>
+        </div>
+        <div class="row">
+          <button v-if="!cleanupConfirm" class="ghost" type="button" :disabled="retentionBusy" @click="cleanupConfirm = true">立即清理</button>
+          <template v-else>
+            <span class="muted">确认清理 {{ retentionState.purgeable }} 条超期归档消息？活跃消息不会被删除，操作会留审计。</span>
+            <button class="primary" type="button" :disabled="retentionBusy" @click="runCleanup">确认清理</button>
+            <button class="ghost" type="button" @click="cleanupConfirm = false">取消</button>
+          </template>
+        </div>
+      </div>
     </div>
 
     <div v-else role="tabpanel" aria-label="账号">

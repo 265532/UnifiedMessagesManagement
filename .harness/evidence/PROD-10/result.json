@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
   "task_id": "PROD-10",
-  "verified_at": "2026-12-20T01:45:10.941035+00:00",
-  "git_head": "afc68b787ac99c3e661dea1ad3d4d6f654d1d875",
+  "verified_at": "2026-12-20T06:03:01.695999+00:00",
+  "git_head": "3007776ce2f1318aa969ded159f54404f0d61afd",
   "passed": true,
   "human_approved_by": null,
   "files": [
     {
       "path": "src/runtime/audit.py",
-      "sha256": "37b83c8b79f6bd9f93b33b94ec749f3d0e8746f74085606e83adbd6d9208b5dc"
+      "sha256": "9e29676691af5a9aca8cd749f105e986f050bc7a50c62535c4c279ec44a1564b"
     }
   ],
   "commands": [
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod10_audit -v",
       "exit_code": 0,
-      "output_tail": "st_prod10_audit.AuditLogUnitTests.test_append_only_surface_has_no_update_or_delete) ... ok\ntest_audit_rows_store_no_message_body_or_password_material (tests.test_prod10_audit.AuditLogUnitTests.test_audit_rows_store_no_message_body_or_password_material) ... ok\ntest_date_range_filter_is_inclusive_and_combines_with_action (tests.test_prod10_audit.AuditLogUnitTests.test_date_range_filter_is_inclusive_and_combines_with_action) ... ok\ntest_limit_is_clamped (tests.test_prod10_audit.AuditLogUnitTests.test_limit_is_clamped) ... ok\ntest_list_entries_is_newest_first_with_total_and_offset_paging (tests.test_prod10_audit.AuditLogUnitTests.test_list_entries_is_newest_first_with_total_and_offset_paging) ... ok\ntest_record_clips_oversize_values_to_column_bounds (tests.test_prod10_audit.AuditLogUnitTests.test_record_clips_oversize_values_to_column_bounds) ... ok\ntest_record_persists_five_elements_and_returns_public_entry (tests.test_prod10_audit.AuditLogUnitTests.test_record_persists_five_elements_and_returns_public_entry) ... ok\ntest_record_rejects_invalid_action_and_defaults_anonymous_actor (tests.test_prod10_audit.AuditLogUnitTests.test_record_rejects_invalid_action_and_defaults_anonymous_actor) ... ok\ntest_mysql_audit_write_filter_and_paging (tests.test_prod10_audit.MySQLAuditParityTests.test_mysql_audit_write_filter_and_paging) ... skipped '未设置 UM_TEST_MYSQL_URL，跳过真实 MySQL 方言对照'\n\n----------------------------------------------------------------------\nRan 22 tests in 0.379s\n\nOK (skipped=1)"
+      "output_tail": "st_prod10_audit.AuditLogUnitTests.test_append_only_surface_has_no_update_or_delete) ... ok\ntest_audit_rows_store_no_message_body_or_password_material (tests.test_prod10_audit.AuditLogUnitTests.test_audit_rows_store_no_message_body_or_password_material) ... ok\ntest_date_range_filter_is_inclusive_and_combines_with_action (tests.test_prod10_audit.AuditLogUnitTests.test_date_range_filter_is_inclusive_and_combines_with_action) ... ok\ntest_limit_is_clamped (tests.test_prod10_audit.AuditLogUnitTests.test_limit_is_clamped) ... ok\ntest_list_entries_is_newest_first_with_total_and_offset_paging (tests.test_prod10_audit.AuditLogUnitTests.test_list_entries_is_newest_first_with_total_and_offset_paging) ... ok\ntest_record_clips_oversize_values_to_column_bounds (tests.test_prod10_audit.AuditLogUnitTests.test_record_clips_oversize_values_to_column_bounds) ... ok\ntest_record_persists_five_elements_and_returns_public_entry (tests.test_prod10_audit.AuditLogUnitTests.test_record_persists_five_elements_and_returns_public_entry) ... ok\ntest_record_rejects_invalid_action_and_defaults_anonymous_actor (tests.test_prod10_audit.AuditLogUnitTests.test_record_rejects_invalid_action_and_defaults_anonymous_actor) ... ok\ntest_mysql_audit_write_filter_and_paging (tests.test_prod10_audit.MySQLAuditParityTests.test_mysql_audit_write_filter_and_paging) ... skipped '未设置 UM_TEST_MYSQL_URL，跳过真实 MySQL 方言对照'\n\n----------------------------------------------------------------------\nRan 22 tests in 0.545s\n\nOK (skipped=1)"
     }
   ],
   "errors": []

@@ -1,6 +1,6 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-20T01:37:30.735Z",
+  "generated_at": "2026-12-20T05:53:12.575Z",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
     "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
@@ -14,7 +14,7 @@
     "panel": "907dae6d4ae8f1955938bf45e713f68db1785ac9a38dab237c2b91ee04641ec5",
     "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
     "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
-    "client": "be03a70c0cdbcac823b798a2eb298dafbd9e9e0325439b44a6ebe196415aed03"
+    "client": "9541219c096fe291d771e416e0f73ef198f8d2ee84970bb6151a40b7a0c5759a"
   },
   "scenarios": [
     {
@@ -140,10 +140,10 @@
     }
   ],
   "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准",
-  "iteration": "2026-12-20 PROD-15 入站附件下载（ADR-0007）：ConversationReply 新增附件清单/待下载标记/下载入口 （listAttachments + attachmentDownloadUrl）、client.js 新增入站附件三条方法与两条契约路由、styles.css 新增 .conv-attachments/.att-* 复用既有令牌；交付物字节变化后按 LF 规范化重绑哈希，三栏/令牌/状态机诚实语义与功能断言、阈值均未改动",
+  "iteration": "2026-12-20 PROD-16 导出/备份/数据保留（ADR-0007）：client.js 新增导出与保留配置路由及 listExports/exportUrl/retention/updateRetention/cleanupRetention；交付物字节变化后按 LF 规范化重绑哈希；ENH-01 的三栏/令牌/状态机诚实语义与功能断言、阈值均未改动",
   "regression_current": {
-    "routes": 27,
-    "unit_tests": 581,
+    "routes": 31,
+    "unit_tests": 628,
     "main_loop_exit_code": 0,
     "note": "本轮实测；regression 字段保留 ENH-01 验收当时的冻结 17 路由 / 273 单测基线口径"
   },

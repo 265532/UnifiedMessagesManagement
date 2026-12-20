@@ -21,8 +21,18 @@ export const ROLE_LABELS = { admin: "管理员", agent: "值班员" };
 export const ACCOUNT_FIELDS = ["user_id", "username", "display_name", "role", "active", "created_at", "updated_at"];
 export const SESSION_FIELDS = ["user_id", "username", "display_name", "role", "session_expires_at"];
 
-export const RETENTION_NOTICE = "保留策略与清理周期由后端配置管理，本版本只读展示，尚未开放在线修改。";
-export const READONLY_NOTICE = "当前角色为值班员，设置中心只读；账号与模型切换需管理员权限。";
+// PROD-16：保留天数已开放在线配置（仅管理员）；清理只删超期归档消息，且必须显式确认后触发。
+export const RETENTION_NOTICE = "保留天数可在线配置（仅管理员）；显式清理只删除超过保留期的归档消息（confirmed / dead），活跃消息与回执异常消息不受影响，每次操作都留审计。";
+export const READONLY_NOTICE = "当前角色为值班员，设置中心只读；账号、模型切换、保留配置与清理需管理员权限。";
+
+export const EXPORT_OPTIONS = [
+  { kind: "messages", label: "消息 CSV", description: "全量消息的扁平字段与状态" },
+  { kind: "todos", label: "待办 CSV", description: "待办聚合、截止时间、负责人与超期标记" },
+  { kind: "stats", label: "统计 CSV", description: "KPI 与平台/状态维度的计数" },
+];
+
+export const MIN_RETENTION_DAYS = 1;
+export const MAX_RETENTION_DAYS = 3650;
 
 export function isSettingsTab(key) {
   return SETTINGS_TABS.some((tab) => tab.key === key);
@@ -101,6 +111,36 @@ export function retentionFacts(health) {
     { key: "send_failed", label: "发送失败待重试", value: value("send_failed") },
     { key: "dead", label: "已转人工", value: value("dead") },
   ];
+}
+
+// PROD-16：保留天数只接受 1–3650 的整数；与后端 src/runtime/retention.py parse_days 同口径。
+export function validateRetentionDays(value) {
+  const text = String(value === undefined || value === null ? "" : value).trim();
+  if (!/^\d+$/.test(text)) return { ok: false, error: "保留天数必须是整数" };
+  const days = Number(text);
+  if (days < MIN_RETENTION_DAYS || days > MAX_RETENTION_DAYS) {
+    return { ok: false, error: `保留天数必须在 ${MIN_RETENTION_DAYS}–${MAX_RETENTION_DAYS} 天之间` };
+  }
+  return { ok: true, value: days };
+}
+
+export function retentionView(config) {
+  const source = config && config.source;
+  return {
+    days: (config && Number(config.retention_days)) || 90,
+    sourceLabel: source === "config" ? "在线配置" : "部署默认值",
+    cutoff: (config && config.cutoff) || "—",
+    purgeable: Number((config && config.purgeable) || 0),
+    archiveStatuses: (config && config.archive_statuses) || ["confirmed", "dead"],
+    updatedAt: (config && config.updated_at) || null,
+  };
+}
+
+export function cleanupNotice(result) {
+  const deleted = Number((result && result.deleted) || 0);
+  return deleted === 0
+    ? "本次没有超期归档消息，未删除任何数据；操作已留审计。"
+    : `已删除 ${deleted} 条超期归档消息（截止 ${(result && result.cutoff) || "—"}），活跃消息未受影响；操作已留审计。`;
 }
 
 export function validateNewAccount({ username = "", password = "", role = "agent", displayName = "" } = {}) {

@@ -3,10 +3,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   ACCOUNT_FIELDS,
+  EXPORT_OPTIONS,
   RETENTION_NOTICE,
   SETTINGS_TABS,
   accountPatch,
   accountRows,
+  cleanupNotice,
   configuredPlatforms,
   isReadOnly,
   isSettingsTab,
@@ -14,9 +16,11 @@ import {
   platformRows,
   publicAccount,
   retentionFacts,
+  retentionView,
   roleLabel,
   sessionView,
   validateNewAccount,
+  validateRetentionDays,
 } from "./center.js";
 
 const HEALTH_BOTH = { status: "ok", checks: { adapters: "dingtalk,feishu", database_backend: "mysql", outbox_pending: "3", send_failed: "1", dead: "0", worker_heartbeat: "ok" } };
@@ -126,7 +130,10 @@ test("retentionFacts 只读展示后端事实，缺失项标注未知", () => {
   assert.equal(facts.find((fact) => fact.key === "database_backend").value, "mysql");
   assert.equal(facts.find((fact) => fact.key === "outbox_pending").value, "3");
   assert.equal(retentionFacts(null).every((fact) => fact.value === "未知"), true);
-  assert.match(RETENTION_NOTICE, /只读/);
+  // PROD-16 起保留配置已开放在线修改，旧「只读/尚未开放」声明撤销。
+  assert.match(RETENTION_NOTICE, /仅管理员/);
+  assert.match(RETENTION_NOTICE, /归档消息/);
+  assert.doesNotMatch(RETENTION_NOTICE, /尚未开放在线修改/);
 });
 
 test("validateNewAccount 按契约长度与角色枚举校验", () => {
@@ -148,4 +155,37 @@ test("accountPatch 拒绝空补丁、非法角色与弱口令", () => {
   assert.throws(() => accountPatch({}), /至少修改一项/);
   assert.throws(() => accountPatch({ role: "root" }), /角色/);
   assert.throws(() => accountPatch({ password: "short" }), /口令长度/);
+});
+
+// --- PROD-16：导出清单、保留天数配置与清理结果文案 ---
+test("EXPORT_OPTIONS 覆盖三类 CSV 且不含内部备注导出", () => {
+  assert.deepEqual(EXPORT_OPTIONS.map((item) => item.kind), ["messages", "todos", "stats"]);
+  assert.ok(EXPORT_OPTIONS.every((item) => item.label.includes("CSV") && item.description));
+});
+
+test("validateRetentionDays 与后端同口径，只接受 1–3650 整数", () => {
+  assert.deepEqual(validateRetentionDays("30"), { ok: true, value: 30 });
+  assert.deepEqual(validateRetentionDays(1), { ok: true, value: 1 });
+  for (const bad of [0, -1, 3651, "1e3", "abc", "", null, 1.5, undefined]) {
+    assert.equal(validateRetentionDays(bad).ok, false, `应拒绝 ${String(bad)}`);
+  }
+});
+
+test("retentionView 区分默认与在线配置并兜底缺失字段", () => {
+  const view = retentionView({ retention_days: 30, source: "config", cutoff: "2026-11-20",
+    purgeable: 4, archive_statuses: ["confirmed", "dead"] });
+  assert.equal(view.days, 30);
+  assert.equal(view.sourceLabel, "在线配置");
+  assert.equal(view.cutoff, "2026-11-20");
+  assert.equal(view.purgeable, 4);
+  const fallback = retentionView(null);
+  assert.equal(fallback.days, 90);
+  assert.equal(fallback.sourceLabel, "部署默认值");
+  assert.deepEqual(fallback.archiveStatuses, ["confirmed", "dead"]);
+});
+
+test("cleanupNotice 如实区分删除 0 条与删除若干条", () => {
+  assert.match(cleanupNotice({ deleted: 0 }), /未删除任何数据/);
+  assert.match(cleanupNotice({ deleted: 3, cutoff: "2026-11-20" }), /已删除 3 条/);
+  assert.match(cleanupNotice({ deleted: 3, cutoff: "2026-11-20" }), /留审计/);
 });

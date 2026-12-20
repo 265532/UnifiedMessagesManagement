@@ -28,6 +28,10 @@ export const API_ROUTES = {
   user: "/api/v1/users/{user_id}",
   attachments: "/api/v1/messages/{messageId}/attachments",
   attachmentDownload: "/api/v1/messages/{messageId}/attachments/{attachmentIndex}/download",
+  exportCatalog: "/api/v1/export",
+  exportCsv: "/api/v1/export/{kind}",
+  retention: "/api/v1/retention",
+  retentionCleanup: "/api/v1/retention/cleanup",
 };
 
 export class ApiError extends Error {
@@ -37,13 +41,16 @@ export class ApiError extends Error {
   }
 }
 
-function expand(route, messageId, templateId, userId, attachmentIndex) {
+function expand(route, messageId, templateId, userId, attachmentIndex, exportKind) {
   let expanded = route;
   if (messageId !== undefined) expanded = expanded.replace("{messageId}", encodeURIComponent(messageId));
   if (templateId !== undefined) expanded = expanded.replace("{templateId}", encodeURIComponent(templateId));
   if (userId !== undefined) expanded = expanded.replace("{user_id}", encodeURIComponent(userId));
   if (attachmentIndex !== undefined) {
     expanded = expanded.replace("{attachmentIndex}", encodeURIComponent(attachmentIndex));
+  }
+  if (exportKind !== undefined) {
+    expanded = expanded.replace("{kind}", encodeURIComponent(exportKind));
   }
   return expanded;
 }
@@ -158,5 +165,14 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
       request(API_ROUTES.attachmentDownload, { method: "POST", messageId, attachmentIndex }),
     attachmentDownloadUrl: (messageId, attachmentIndex) =>
       expand(API_ROUTES.attachmentDownload, messageId, undefined, undefined, attachmentIndex),
+    // PROD-16（ADR-0007）：导出清单/CSV 与数据保留配置。CSV 直接走浏览器下载（同域 Cookie
+    // 自动携带），不经 request() 的 JSON 解析；配置变更与清理仅 admin，服务端返回 403。
+    listExports: () => request(API_ROUTES.exportCatalog),
+    exportUrl: (kind) =>
+      expand(API_ROUTES.exportCsv, undefined, undefined, undefined, undefined, kind),
+    retention: () => request(API_ROUTES.retention),
+    updateRetention: (days) =>
+      request(API_ROUTES.retention, { method: "PUT", body: { retention_days: days } }),
+    cleanupRetention: () => request(API_ROUTES.retentionCleanup, { method: "POST" }),
   };
 }

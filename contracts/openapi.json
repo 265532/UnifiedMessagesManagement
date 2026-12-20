@@ -43,6 +43,12 @@
     },
     {
       "name": "Attachments"
+    },
+    {
+      "name": "Export"
+    },
+    {
+      "name": "Retention"
     }
   ],
   "paths": {
@@ -1444,6 +1450,167 @@
           }
         }
       }
+    },
+    "/api/v1/export": {
+      "get": {
+        "tags": [
+          "Export"
+        ],
+        "summary": "导出清单（种类、列定义与行数上限）",
+        "description": "PROD-16 / ADR-0007 增量路由。只读；CSV 实际下载走 /api/v1/export/{kind}。",
+        "operationId": "listExports",
+        "responses": {
+          "200": {
+            "description": "导出清单",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportCatalog"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/export/{kind}": {
+      "get": {
+        "tags": [
+          "Export"
+        ],
+        "summary": "导出 CSV（消息 / 待办 / 统计）",
+        "description": "PROD-16 / ADR-0007 增量路由。只读导出；LF 行尾、无 BOM，公式类文本前置单引号中和；内部备注 note 不导出；写 export.csv 审计。",
+        "operationId": "exportCsv",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "description": "导出种类（白名单）",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "messages",
+                "todos",
+                "stats"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "text/csv 附件（Content-Disposition 带日期文件名、nosniff、no-store）",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/retention": {
+      "get": {
+        "tags": [
+          "Retention"
+        ],
+        "summary": "数据保留策略（任意已登录用户可读）",
+        "description": "PROD-16 / ADR-0007 增量路由。cutoff 为 UTC 自然日截止日期，purgeable 为当前可清理的超期归档消息条数；本端点只读。",
+        "operationId": "getRetention",
+        "responses": {
+          "200": {
+            "description": "当前保留配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionConfig"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Retention"
+        ],
+        "summary": "修改数据保留天数（仅 admin）",
+        "description": "配置落 retention_config 侧表，进程重启后仍在；写 retention.update 审计。",
+        "operationId": "updateRetention",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已更新",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionConfig"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/retention/cleanup": {
+      "post": {
+        "tags": [
+          "Retention"
+        ],
+        "summary": "清理超期归档消息（仅 admin，显式调用）",
+        "description": "只删 confirmed / dead 且 occurred_at 日期段早于 cutoff 的消息及其关联行；活跃态、时间未知的消息保留；不做后台定时删除；写 retention.cleanup 审计（含删 0 条）。",
+        "operationId": "cleanupRetention",
+        "responses": {
+          "200": {
+            "description": "清理结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionCleanupResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2752,7 +2919,10 @@
               "template.update",
               "template.reorder",
               "todo.update",
-              "attachment.download"
+              "attachment.download",
+              "export.csv",
+              "retention.update",
+              "retention.cleanup"
             ]
           },
           "object_id": {
@@ -3061,6 +3231,156 @@
           "total": {
             "type": "integer",
             "minimum": 0
+          }
+        }
+      },
+      "ExportCatalog": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "max_rows"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "columns",
+                "url"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "messages",
+                    "todos",
+                    "stats"
+                  ]
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "max_rows": {
+            "type": "integer",
+            "description": "单次导出行数上限，超出报错而不是静默截断"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "RetentionUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "retention_days"
+        ],
+        "properties": {
+          "retention_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650,
+            "description": "保留天数；1–3650，默认 90（UM_RETENTION_DAYS）"
+          }
+        }
+      },
+      "RetentionConfig": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "retention_days",
+          "source",
+          "archive_statuses"
+        ],
+        "properties": {
+          "retention_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "default",
+              "config"
+            ],
+            "description": "default 来自部署侧默认天数，config 为在线配置落库"
+          },
+          "archive_statuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "confirmed",
+                "dead"
+              ]
+            }
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "updated_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cutoff": {
+            "type": "string",
+            "format": "date",
+            "description": "UTC 自然日截止日期，仅 GET 返回"
+          },
+          "purgeable": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "当前可清理条数，仅 GET 返回"
+          }
+        }
+      },
+      "RetentionCleanupResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "deleted",
+          "cutoff",
+          "retention_days",
+          "message_ids"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cutoff": {
+            "type": "string",
+            "format": "date"
+          },
+          "retention_days": {
+            "type": "integer"
+          },
+          "message_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "本次实际删除的消息 id，供复核"
           }
         }
       }

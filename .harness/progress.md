@@ -3,7 +3,19 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-20：PROD-15 入站附件下载并入主产品落地并收口，49/57、G0–G7 全闭；G8=11/19）
+## 当前交接（2026-12-20：PROD-16 导出、备份与数据保留落地并收口，50/57、G0–G7 全闭；G8=12/19）
+
+- **写本文时状态**：`status` **50/57**；`validate` / `ci` 绿；**G0–G7 全闭**（`gate_state.json` 均 `passed=true`）；G8=12/19（PROD-07~18，余 PROD-19 + Could 6 项）。
+- **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「交接工作，继续p16」，审批策略 never ask）。
+- **交接说明**：PROD-16 的实现/设计/测试由上一会话（2026-12-20 10:45–10:50）完成但**未 verify、未级联、未写交接、未提交**；本会话接手复核并收口（`tests.test_prod16_export` 47 项、全量 628 项、node 132 项、build/lint 均通过；`verification`/DoD 未改）。
+- **完成 PROD-16（ADR-0007 导出路由与留存配置）**：① 新增 `src/runtime/export.py`——messages/todos/stats 三类 CSV（`csv_safe` 中和 `= + - @ \t \r` 公式注入、LF 无 BOM、`MAX_EXPORT_ROWS=20000` 超限 422 不静默截断、待办导出**不含内部备注 note**、`export_catalog` 下发列定义）；② 新增 `src/runtime/retention.py`——`retention_config` 侧表（双后端 DDL，`UM_RETENTION_DAYS` 默认 90 / 在线 1–3650）、`ARCHIVE_STATUSES=("confirmed","dead")`（与前端归档视图一致）、`is_expired_archive`（归档态+合法日期+严格早于 UTC 截止日；活跃/时间非法保守保留）、`purge` 按 message_id 清 7 张关联表并删 messages 行（`audit_log` 永不删）、`candidates` 只读预估；③ `scripts/backup_runtime.py`——SQLite 真实 `sqlite3.Connection.backup()` 一致性快照 + 恢复命令；MySQL 只生成 `mysqldump`/`mysql` 命令模板（`executed=false`、口令只从 `MYSQL_PWD` 读、不写入输出）、`--dry-run`；④ `app.py` 新增 4 路径：`GET /api/v1/export`、`GET /api/v1/export/{kind}`、`GET/PUT /api/v1/retention`、`POST /api/v1/retention/cleanup`（导出写 `export.csv` 审计；PUT/POST 仅 admin 分别写 `retention.update` / `retention.cleanup`，删 0 条也写）；⑤ `audit.py` 增 3 动作（ACTIONS 18）；⑥ `contracts/openapi.json` 4 路径 / 4 schema / 2 tag（**31 路径 / 55 schema**）、审计枚举 18；⑦ 前端：`client.js` 4 条契约路由 + `listExports`/`exportUrl`/`retention`/`updateRetention`/`cleanupRetention`；`settings/center.js` 增 `EXPORT_OPTIONS`/`validateRetentionDays`/`retentionView`/`cleanupNotice` 并撤销「尚未开放在线修改」；`SettingsCenter.vue`「会话与数据」Tab 加三类 CSV 下载、保留天数/截止日/可清理条数、admin 表单与二次确认清理；⑧ `tests/test_prod16_export.py` **47 项**；设计说明 `docs/design/export-backup-retention-design.md` + 报告 `docs/testing/prod16-export-report.md`。
+- 回归：产品单测 **628** 项 OK（12 跳过=MySQL 环境门）；Harness 单测 **43** OK；前端 10 文件 **132/132**；`npm run build` / `npm run lint` 0；真实进程冒烟（uvicorn + create_app + httpx，`.runtime/p16_live_smoke.py`）**17/17**：导出清单、三类 CSV、公式注入中和（`=SUM`→`'=SUM`）、CSV 响应头、默认 90 天 / purgeable=2、PUT 60 / 非法 422、清理只删 2 条超期归档、剩余 2 条、三类审计、匿名 401；`backup_runtime.py` 人工冒烟（临时 SQLite 副本 8192 字节 + MySQL 命令模板）通过；`check_web`/`check_cl01`/`check_prod_ai_provider`/`check_archive_view`/`check_prod_desktop_notify` 均 8/8。
+- 收口：级联闭包 **30** 项（SEED 15：CL-01、DS-05、ENH-01、IM-03/04/05/06、PROD-06/07/08/10/11/12/14、QA-02）；两轮重验（round1 诚实失败归档解锁 validate → round2 全过；`@G4` 先于 IM-07、ENH-01 最后）；G2/G3/G5/G6/G7 重闭（G4–G7 廖俊健）；**ENH-01 `client` 单键 LF 重绑 + 报告「PROD-16 重验登记」**（`regression_current` 31 路由 / 628 单测）；`test_prod14_batch.py` / `test_prod18_notifications.py` 路由数 pin 27→31（注明 PROD-16 依据，未放宽）。
+- 提交：PROD-16 一笔提交并 push（harness/bootstrap；`git add` 覆盖 `.harness contracts docs scripts src tests web`，含新增 `scripts/`）。
+- **唯一推荐下一动作**：**PROD-19 帮助引导、快捷键与 PWA**（最后一项 Must；ready，Dev-FE，依赖 PROD-08 已过）。完成并验证后即可 `gate G8 --human-approved-by "廖俊健"`（G8 必需 13 项：PROD-07~19）并补齐最终交接；之后才考虑 Could 的 PROD-20~25（规则尚未冻结）。
+- 边界与遗留：**G8 尚未闭合**（PROD-19 未实现；PROD-20~25 未就绪），不提前声称 Phase 8 完成；导出一次内存生成（20000 行上限）、清理为显式触发无后台定时、按 UTC 日期段比较 `occurred_at`、附件 blob 不随清理回收、备份无调度/异地/加密、MySQL 分支未在真实 MySQL 容器演练；**模板管理界面缺口**仍待 Owner 决定（PROD-11 报告第 5 节）；未做真实平台联调、未向真实企业/用户发送消息；根目录两个 .miora 会话文件仍未纳入版本控制。
+
+## 上一轮交接（2026-12-20：PROD-15 入站附件下载并入主产品落地并收口，49/57、G0–G7 全闭；G8=11/19）
 
 - **写本文时状态**：`status` **49/57**；`validate` / `ci` 绿；**G0–G7 全闭**（`gate_state.json` 均 `passed=true`）；G8=11/19（PROD-07~15、PROD-17、PROD-18）。
 - **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「交接工作，继续完成p13剩下的任务」，审批策略 never ask）。
