@@ -5593,10 +5593,32 @@
         "只统计不代替人工确认"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": "src/runtime/briefing.py",
+            "contains": [
+              "briefing",
+              "handover"
+            ]
+          },
+          {
+            "path": "web/src/components/BriefingPanel.vue",
+            "contains": [
+              "交班简报"
+            ]
+          },
+          {
+            "path": "web/src/api/client.js",
+            "contains": [
+              "createBriefing"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod21_briefing -v"
+        ]
       },
       "last_verification": null
     },
