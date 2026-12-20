@@ -1,16 +1,16 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-20T05:53:12.575Z",
+  "generated_at": "2026-12-20T09:31:35.778Z",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
     "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
     "adr": "7570835a2ab2ce5969a19d0b414ea65ec0b84cf1491510afcebaf08fb0a736e9",
-    "styles": "543abf74412b32b3fb6f17407dcf8142ad90ea258bcc502767fff1d35a7e20db",
+    "styles": "8239782627a12080511c24436fe8907ccb5f2b9044e2f261c0a63b4b8799efb5",
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
-    "app": "c7c54ec91bab296e34e449b6d2a0aeb04513821ff9778a5657d1b8d311a39b37",
+    "app": "ec6df64ea728075e2494e5763cef3f772938092a2625f0b476545e3a751bfefb",
     "workbench": "1fb217b7e9f74e3713231901bd64aece2d11a5dbb7a155acfbaa0dda01ce0713",
-    "reply": "bf806e2ab2d713487402d7f468bfe580305943f5c530ca3461d8aa28c605e5fd",
+    "reply": "d5a69c06e9ddf5c8fff773743bde6b562364a41c91fc63ae1c6d22f86f8787fd",
     "panel": "907dae6d4ae8f1955938bf45e713f68db1785ac9a38dab237c2b91ee04641ec5",
     "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
     "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
@@ -140,10 +140,10 @@
     }
   ],
   "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准",
-  "iteration": "2026-12-20 PROD-16 导出/备份/数据保留（ADR-0007）：client.js 新增导出与保留配置路由及 listExports/exportUrl/retention/updateRetention/cleanupRetention；交付物字节变化后按 LF 规范化重绑哈希；ENH-01 的三栏/令牌/状态机诚实语义与功能断言、阈值均未改动",
+  "iteration": "2026-12-20 PROD-19 帮助引导/快捷键/PWA（ADR-0007 无后端契约增量）：App.vue 接入 HelpOverlay 首次引导与快捷键帮助（ONBOARDING_STEPS/SHORTCUTS/resolveShortcut）、GlobalErrorPage 全局错误页与全局错误捕获、Alt+1..7/Alt+R/? 快捷键与顶栏帮助按钮；ConversationReply 接入未发送草稿自动保存/恢复（本机 localStorage + Cache Storage 镜像）；styles.css 新增 .help-* / .error-* 样式（复用既有令牌）；交付物字节变化后按 LF 规范化重绑哈希，ENH-01 的三栏/令牌/状态机诚实语义与功能断言、阈值均未改动",
   "regression_current": {
     "routes": 31,
-    "unit_tests": 628,
+    "unit_tests": 649,
     "main_loop_exit_code": 0,
     "note": "本轮实测；regression 字段保留 ENH-01 验收当时的冻结 17 路由 / 273 单测基线口径"
   },

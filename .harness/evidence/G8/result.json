@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "gate": "G8",
+  "verified_at": "2026-12-20T09:40:14.822132+00:00",
+  "git_head": "3f644e68b52b7ce5b720025cfe661ad84f7576d9",
+  "passed": true,
+  "human_approved_by": "廖俊健",
+  "required_features": [
+    "PROD-07",
+    "PROD-08",
+    "PROD-09",
+    "PROD-10",
+    "PROD-11",
+    "PROD-12",
+    "PROD-13",
+    "PROD-14",
+    "PROD-15",
+    "PROD-16",
+    "PROD-17",
+    "PROD-18",
+    "PROD-19"
+  ],
+  "commands": [],
+  "errors": []
+}

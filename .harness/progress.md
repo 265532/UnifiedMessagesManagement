@@ -3,7 +3,19 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-20：PROD-16 导出、备份与数据保留落地并收口，50/57、G0–G7 全闭；G8=12/19）
+## 当前交接（2026-12-20：PROD-19 帮助引导/快捷键/PWA 落地并收口，51/57；G0–G8 全闭，Phase 8 必需 13 项全部通过）
+
+- **写本文时状态**：`status` **51/57**；`validate` / `ci` 绿；**G0–G8 全闭**（`gate_state.json` 全部 `passed=true`，G8=13/13 必需任务通过、人工批准人 廖俊健）；剩余 6 项均为 Could（PROD-20~25，`verification.ready=false` 未冻结）。
+- **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续下一动作：PROD-19」，审批策略 never ask）。
+- **完成 PROD-19（帮助引导、快捷键与 PWA；无后端契约增量）**：① 新增 `web/src/ui/help.js`（`ONBOARDING_STEPS` 4 步、`SHORTCUTS` 5 条：Ctrl/⌘+K 命令面板、? 帮助、Alt+1–7 切视图、Alt+R 刷新、Esc 关闭；`resolveShortcut`/`isTypingTarget`/`shouldShowOnboarding`/`markOnboardingSeen`）与 `web/src/components/HelpOverlay.vue`（onboard/shortcuts 双模式，Teleport + dialog + 步骤圆点/上一步/下一步/跳过/开始值班）；② 新增 `web/src/ui/errors.js`（`errorState`+`reportFatal` 首因保留+`installGlobalErrorHandling`：Vue errorHandler / window.error / unhandledrejection）与 `web/src/components/GlobalErrorPage.vue`（全屏兜底：错误名/来源/时间/详情 + 重新加载/返回值班台，不自动重试/不上报）；`main.js` 安装并仅 `import.meta.env.PROD` 注册 SW；③ PWA：`web/public/manifest.webmanifest`（standalone/start_url=/、192/512 真实 PNG 图标）、`web/public/icons/icon-192.png` & `icon-512.png`、`web/public/sw.js`（预缓存静态资源、导航 network-first 回退缓存 `/`、静态资源 cache-first、`/__drafts/` 草稿缓存；**`/api/`、`/ws/`、`/webhooks/` 不拦截不缓存**）、`web/index.html` 加 manifest/theme-color/icon 链接；④ 草稿：`web/src/pwa/offline.js`（localStorage `umm.draft.<id>` + Cache Storage `umm-drafts-v1` 镜像 `/__drafts/<id>` + `registerServiceWorker`）；`ConversationReply.vue` 切换消息恢复草稿、`watch(text)` 自动保存、提交成功/清空后自动删除；`App.vue` 接入 HelpOverlay/GlobalErrorPage/快捷键/顶栏「?」按钮；`styles.css` 新增 `.help-*`/`.error-*`/`.help-btn`（复用令牌，≤620px 收窄）；⑤ 新增 `tests/test_prod19_help_pwa.py` 21 项 + 前端 `help.test.js`(9)/`offline.test.js`(5)；设计 `docs/design/help-onboarding-pwa-design.md` + 报告 `docs/testing/prod19-help-pwa-report.md`。
+- 回归：产品单测 **649** 项 OK（12 跳过=MySQL 环境门）；Harness 单测 **43** OK；前端 12 文件 **146/146**；`npm run build`（dist 含 manifest/sw/icons）与 `npm run lint` 0；**无头 Chrome/CDP 实机 22/22**（隔离演示库 `.runtime/p19-demo.sqlite3`，真实键鼠：首登自动引导→翻 4 步→开始值班→刷新不再弹→`?` 开快捷键弹层→Esc→顶栏「?」→Alt+2 待办→Alt+1 值班台→草稿 localStorage+Cache 镜像→刷新重选恢复→SW ready/controller→manifest 200→断网刷新缓存外壳→断网 `/__drafts/` 200 读草稿→恢复在线→window.error 触发全局错误页→返回值班台→0 意外控制台报错）；`check_web`/`check_cl01`/`check_prod_desktop_notify`/`check_prod_ai_provider`/`check_archive_view`/`check_enh_ui` 均 8/8。
+- 收口：级联闭包 **13** 项（SEED `{IM-05, ENH-01, CL-01}`）：IM-05 → IM-06 → QA-03 → QA-04 → **gate G4** → IM-07 → CL-01 → DP-01 → DP-02 → CL-02 → DP-03 → CL-03 → CL-04 → ENH-01；两轮重验（round1 诚实失败归档解锁 validate → round2 全过）；G2/G3/G5/G6/G7 重闭（G4–G7 廖俊健）；**ENH-01 app/styles/reply 3 键 LF 重绑 + 报告「PROD-19 重验登记」**（`regression_current` 31 路由 / 649 单测）；未触碰后端与 `contracts/`（仍 31 路径 / 55 schema）。
+- **G8 闭合**：`gate G8 --human-approved-by 廖俊健` → 通过（13/13：PROD-07~19，错误 0，归档 `.harness/evidence/G8/result.json`）；**Phase 8 必需基础层 13 项全部通过**，`gate_state` G0–G8 全 `passed=true`。
+- 提交：PROD-19 + G8 闭合一笔提交并 push（harness/bootstrap）。
+- **唯一推荐下一动作**：若继续，可选 **Could 6 项（PROD-20~25）**——其 `verification.ready=false`，须先按 AGENTS/ADR-0007 由 Arch/Super 补齐并冻结验证规则（`ready=true`）后再实施；否则本期可交付范围（51/57，G0–G8 全闭，必需任务 13/13）已完成，可进入最终交付复核。
+- 边界与遗留：`/api/` 永不缓存 → 断网仅可读「应用外壳 + 本地草稿」，登录态/消息数据需网络（不伪造离线数据）；首次引导为 localStorage 本机标记；全局错误页只兜底界面异常不上报；SW 仅生产注册，未做真机手机 PWA 安装验收/推送/Background Sync；**模板管理界面缺口**仍待 Owner 决定（PROD-11 报告第 5 节）；未做真实平台联调、未向真实企业/用户发送消息；根目录两个 .miora 会话文件仍未纳入版本控制。
+
+## 上一轮交接（2026-12-20：PROD-16 导出、备份与数据保留落地并收口，50/57、G0–G7 全闭；G8=12/19）
 
 - **写本文时状态**：`status` **50/57**；`validate` / `ci` 绿；**G0–G7 全闭**（`gate_state.json` 均 `passed=true`）；G8=12/19（PROD-07~18，余 PROD-19 + Could 6 项）。
 - **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「交接工作，继续p16」，审批策略 never ask）。

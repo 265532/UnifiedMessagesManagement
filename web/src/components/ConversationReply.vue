@@ -5,6 +5,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { STATUS_LABELS } from "../store/state.js";
 import { formatTime, fullTime } from "../ui/time.js";
 import { activeTemplates, renderTemplate } from "../reply/templates.js";
+import { readDraft, saveDraft } from "../pwa/offline.js";
 import UiIcon from "./UiIcon.vue";
 
 const props = defineProps({ message: Object, client: Object });
@@ -38,9 +39,22 @@ async function loadAttachments() {
 }
 watch(
   () => props.message && props.message.message_id,
-  () => { loadAttachments(); },
+  (messageId) => {
+    loadAttachments();
+    // PROD-19：切换消息时恢复该消息未发送的回复草稿（本机 localStorage；断网也能读）。
+    text.value = readDraft(messageId);
+    phase.value = "idle";
+    error.value = "";
+  },
   { immediate: true },
 );
+
+// PROD-19：草稿每次变化自动保存（同步 localStorage + 尽力镜像 Cache Storage）；
+// 清空 / 提交成功后 text 变为空串，自动清除该消息的草稿与镜像。
+watch(text, (value) => {
+  if (!props.message) return;
+  saveDraft(props.message.message_id, value);
+});
 
 const currentStatus = computed(() => (props.message && props.message.status) || "");
 const canProcess = computed(() => ["stored", "displayed"].includes(currentStatus.value));

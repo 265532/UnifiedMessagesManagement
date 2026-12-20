@@ -15,6 +15,8 @@ import CommandPalette from "./components/CommandPalette.vue";
 import SettingsCenter from "./components/SettingsCenter.vue";
 import OpsPanel from "./components/OpsPanel.vue";
 import NotificationCenter from "./components/NotificationCenter.vue";
+import HelpOverlay from "./components/HelpOverlay.vue";
+import GlobalErrorPage from "./components/GlobalErrorPage.vue";
 import { createClient } from "./api/client.js";
 import { createStream } from "./api/stream.js";
 import { createInitialState, reduce, CONNECTION_LABELS, STATUS_LABELS } from "./store/state.js";
@@ -22,6 +24,8 @@ import { NOTIFY_LABELS, loadPrefs as loadNotifyPrefs, savePrefs as saveNotifyPre
 import { createNotificationCenter } from "./notify/center.js";
 import { loadPrefs, savePrefs, applyPrefs, nextTheme, DENSITIES } from "./ui/prefs.js";
 import { fullTime } from "./ui/time.js";
+import { isTypingTarget, markOnboardingSeen, resolveShortcut, shouldShowOnboarding } from "./ui/help.js";
+import { clearFatalError, errorState } from "./ui/errors.js";
 
 // 密度选项显示中文；存储值仍为 prefs.js 的英文枚举，不改逻辑层。
 const DENSITY_LABELS = { compact: "紧凑", standard: "标准", comfortable: "宽松" };
@@ -42,6 +46,9 @@ const session = ref(null);
 const paletteOpen = ref(false);
 const toast = ref("");
 let toastTimer = null;
+// PROD-19：首次引导 / 快捷键帮助弹层；全局错误页状态来自 errors.js（main.js 已安装捕获）。
+const helpOpen = ref(false);
+const helpMode = ref("shortcuts");
 
 // 显示偏好只写 localStorage + documentElement 的 data-*，不进 API 契约、不新增依赖。
 const prefs = reactive(loadPrefs());
@@ -178,11 +185,64 @@ function runPalette(command) {
   paletteOpen.value = false;
 }
 
+function openHelp() {
+  helpMode.value = "shortcuts";
+  helpOpen.value = true;
+}
+
+function closeHelp() {
+  // 首次引导被关闭（跳过 / Esc / 点遮罩）也算已看过，不再重复弹出。
+  if (helpMode.value === "onboard") markOnboardingSeen(window.localStorage);
+  helpOpen.value = false;
+}
+
+function finishOnboarding() {
+  markOnboardingSeen(window.localStorage);
+  helpOpen.value = false;
+}
+
+function maybeShowOnboarding() {
+  if (shouldShowOnboarding(window.localStorage)) {
+    helpMode.value = "onboard";
+    helpOpen.value = true;
+  }
+}
+
+function reloadPage() {
+  window.location.reload();
+}
+
 function onKeydown(event) {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+  const action = resolveShortcut(event, {
+    typing: isTypingTarget(event.target),
+    authenticated: state.authenticated,
+  });
+  if (!action) return;
+  if (action.type === "palette") {
     event.preventDefault();
     paletteOpen.value = !paletteOpen.value;
-  } else if (event.key === "Escape") {
+    return;
+  }
+  if (action.type === "help") {
+    event.preventDefault();
+    openHelp();
+    return;
+  }
+  if (action.type === "view") {
+    const view = views[action.index];
+    if (view) {
+      event.preventDefault();
+      selectView(view);
+    }
+    return;
+  }
+  if (action.type === "refresh") {
+    event.preventDefault();
+    if (state.authenticated) refresh();
+    return;
+  }
+  if (action.type === "close") {
+    if (helpOpen.value) closeHelp();
     if (paletteOpen.value) paletteOpen.value = false;
     closePops();
   }
@@ -238,6 +298,7 @@ async function onLogin(credentials) {
   await refreshSession();
   await refresh();
   startStream();
+  maybeShowOnboarding();
 }
 
 async function onLogout() {
@@ -260,6 +321,7 @@ onMounted(async () => {
     apply({ type: "auth.ok" });
     await refresh();
     startStream();
+    maybeShowOnboarding();
   } catch (error) {
     // 首访未登录：保持匿名登录页，不误报「会话已失效」；登录态内失效由 401 回调处理。
   }
@@ -280,6 +342,8 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <GlobalErrorPage v-if="errorState.fatal" :error="errorState.fatal" @retry="reloadPage" @dismiss="clearFatalError" />
+  <template v-else>
   <div v-if="!state.authenticated" class="login-shell">
     <div class="login-wrap">
       <section class="login-hero">
@@ -350,6 +414,7 @@ onUnmounted(() => {
         </div>
       </span>
       <button class="icon-btn ctx-toggle" type="button" @click="ctxOpen = !ctxOpen" title="上下文" aria-label="切换上下文"><UiIcon name="clock" /></button>
+      <button class="icon-btn help-btn" type="button" title="快捷键帮助 (?)" aria-label="快捷键帮助" @click="openHelp">?</button>
       <span class="user-chip" :title="session ? `${session.username} · ${session.role === 'admin' ? '管理员' : '值班员'}` : undefined">
         <span class="avatar">{{ (session && (session.display_name || session.username) || "值").slice(0, 1) }}</span>
         <span class="user-name">{{ (session && (session.display_name || session.username)) || "值班员" }}</span>
@@ -433,6 +498,8 @@ onUnmounted(() => {
     </div>
 
     <CommandPalette :open="paletteOpen" :views="views" :messages="state.messages" @close="paletteOpen = false" @run="runPalette" />
+    <HelpOverlay :open="helpOpen" :mode="helpMode" @close="closeHelp" @finish-onboard="finishOnboarding" />
     <div v-if="toast" class="toast" role="status">{{ toast }}</div>
   </div>
+  </template>
 </template>

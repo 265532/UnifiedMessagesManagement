@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-19",
+  "verified_at": "2026-12-20T09:39:56.176799+00:00",
+  "git_head": "3f644e68b52b7ce5b720025cfe661ad84f7576d9",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "web/src/components/HelpOverlay.vue",
+      "sha256": "c8be9fed935736023683687570d80bc3ae22bfba7ccab1eb8d3c939175a4cccd"
+    },
+    {
+      "path": "web/public/manifest.webmanifest",
+      "sha256": "e03c94764ae5529eff7e7fc28c1aee087e0e91e615bfc614c743e18374b8c85c"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod19_help_pwa -v",
+      "exit_code": 0,
+      "output_tail": "dServiceWorkerTests.test_manifest_icons_exist_as_png_with_declared_dimensions) ... ok\ntest_new_pwa_assets_keep_platform_isolation_and_no_secrets (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_new_pwa_assets_keep_platform_isolation_and_no_secrets) ... ok\ntest_no_new_frontend_dependencies (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_no_new_frontend_dependencies) ... ok\ntest_node_offline_logic_tests_pass (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_node_offline_logic_tests_pass) ... ok\ntest_offline_module_persists_drafts_and_registers_sw (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_offline_module_persists_drafts_and_registers_sw) ... ok\ntest_reply_component_restores_and_saves_drafts (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_reply_component_restores_and_saves_drafts) ... ok\ntest_service_worker_lifecycle_and_offline_fallback (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_service_worker_lifecycle_and_offline_fallback) ... ok\ntest_service_worker_never_caches_api_or_non_get (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_service_worker_never_caches_api_or_non_get) ... ok\ntest_styles_define_help_overlay_and_error_page_classes (tests.test_prod19_help_pwa.PwaManifestAndServiceWorkerTests.test_styles_define_help_overlay_and_error_page_classes) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.429s\n\nOK"
+    }
+  ],
+  "errors": []
+}

@@ -568,3 +568,58 @@ a { color: var(--primary); }
 @media (max-width: 620px) {
   .todo-meta { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* PROD-19 首次引导 / 快捷键帮助弹层 + 全局错误页：复用既有令牌，暗/亮双主题自适应 */
+.help-btn { font-size: var(--fs-body); font-weight: 600; color: var(--text2); }
+.help-btn:hover { color: var(--primary); }
+.help-scrim { position: fixed; inset: 0; z-index: 85; background: rgba(4, 7, 14, .68); backdrop-filter: blur(3px);
+  display: flex; justify-content: center; align-items: flex-start; padding: 10vh 14px 20px; overflow-y: auto; }
+.help-panel { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--line2); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px 20px 16px; }
+.help-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.help-kicker { margin: 0 0 4px; font-size: var(--fs-caption); color: var(--primary); }
+.help-head h2 { margin: 0; font-size: var(--fs-title); line-height: 1.4; }
+.help-close { flex: none; font-size: var(--fs-title); line-height: 1; }
+.help-body { margin: 12px 0 10px; font-size: var(--fs-base); line-height: 1.7; color: var(--text2); }
+.help-lead { margin: 10px 0 12px; font-size: var(--fs-body); }
+.help-tip { margin: 10px 0 0; font-size: var(--fs-caption); }
+.help-steps { list-style: none; display: flex; gap: 6px; margin: 12px 0 0; padding: 0; }
+.help-steps li button { width: 26px; height: 26px; padding: 0; border-radius: 999px; font-size: var(--fs-caption);
+  background: var(--surface2); color: var(--text3); border: 1px solid var(--line); }
+.help-steps li.on button { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); font-weight: 600; }
+.help-steps li.done button { color: var(--primary); border-color: var(--primary); }
+.help-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px;
+  max-height: 48vh; overflow-y: auto; }
+.help-row { display: flex; align-items: flex-start; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.help-row:last-child { border-bottom: none; }
+.help-keys { flex: none; display: inline-flex; align-items: center; gap: 4px; min-width: 102px; flex-wrap: wrap; }
+.help-keys kbd, .help-panel kbd { font-size: var(--fs-caption); font-family: inherit; border: 1px solid var(--line2);
+  border-radius: 4px; padding: 1px 6px; color: var(--text2); background: var(--surface2); }
+.help-tt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.help-tt strong { font-size: var(--fs-body); font-weight: 600; }
+.help-tt small { font-size: var(--fs-caption); color: var(--text3); }
+.help-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--line); }
+.error-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+  background: var(--bg); color: var(--text); }
+.error-card { width: min(560px, 100%); background: var(--surface); border: 1px solid var(--line2); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 26px 26px 22px; }
+.error-mark { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 999px;
+  background: var(--rose-soft); color: var(--rose); font-size: var(--fs-page); font-weight: 700; margin-bottom: 10px; }
+.error-kicker { margin: 0 0 4px; font-size: var(--fs-caption); color: var(--text3); }
+.error-card h1 { margin: 0 0 8px; font-size: var(--fs-page); }
+.error-lead { margin: 0 0 14px; font-size: var(--fs-body); line-height: 1.7; color: var(--text2); }
+.error-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.error-meta div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.error-meta dt { font-size: var(--fs-caption); color: var(--text3); }
+.error-meta dd { margin: 0; font-size: var(--fs-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.error-detail { margin: 0 0 14px; padding: 10px 12px; background: var(--surface2); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); font-size: var(--fs-caption); color: var(--text2); white-space: pre-wrap;
+  word-break: break-word; max-height: 160px; overflow-y: auto; }
+.error-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+@media (max-width: 620px) {
+  .help-panel { padding: 14px 14px 12px; }
+  .help-row { gap: 8px; }
+  .help-keys { min-width: 86px; }
+  .error-card { padding: 20px 16px 16px; }
+  .error-meta { grid-template-columns: minmax(0, 1fr); }
+}
