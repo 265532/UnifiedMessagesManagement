@@ -5520,10 +5520,32 @@
         "沿用 PROD-06 四类降级；记录建议采纳率"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": "src/runtime/advisor.py",
+            "contains": [
+              "advice",
+              "adoption_rate"
+            ]
+          },
+          {
+            "path": "web/src/components/AdviceCard.vue",
+            "contains": [
+              "处置建议"
+            ]
+          },
+          {
+            "path": "web/src/api/client.js",
+            "contains": [
+              "adviceMetrics"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod20_advisor -v"
+        ]
       },
       "last_verification": null
     },
