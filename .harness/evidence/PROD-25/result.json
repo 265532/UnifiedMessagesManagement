@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-25",
+  "verified_at": "2026-12-20T14:57:10.422674+00:00",
+  "git_head": "a0d90398e6345e96de123ad8a16983cadeaa7a34",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "src/runtime/events.py",
+      "sha256": "ec3f7e5012cf34dead12e2f67362d36012c2089d1f4ae4aae904388e473fde7b"
+    },
+    {
+      "path": "web/src/components/EventCenter.vue",
+      "sha256": "922c0b9cc2aeb5bb66cdf92ef946f43a33856f565a608788e8defdd5a8a9f2a7"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod25_events -v",
+      "exit_code": 0,
+      "output_tail": "can_window_excludes_far_duplicate) ... ok\ntest_split_keeps_group_and_dissolves_when_under_two (tests.test_prod25_events.EventStoreTests.test_split_keeps_group_and_dissolves_when_under_two) ... ok\ntest_split_validation (tests.test_prod25_events.EventStoreTests.test_split_validation) ... ok\ntest_undo_dissolved_split_restores_event (tests.test_prod25_events.EventStoreTests.test_undo_dissolved_split_restores_event) ... ok\ntest_undo_merge_dissolves_group (tests.test_prod25_events.EventStoreTests.test_undo_merge_dissolves_group) ... ok\ntest_undo_scan_removes_generated_groups_and_lifo (tests.test_prod25_events.EventStoreTests.test_undo_scan_removes_generated_groups_and_lifo) ... ok\ntest_undo_split_restores_group_members (tests.test_prod25_events.EventStoreTests.test_undo_split_restores_group_members) ... ok\ntest_undo_without_ops (tests.test_prod25_events.EventStoreTests.test_undo_without_ops) ... ok\ntest_find_clusters_cross_platform_and_time_window (tests.test_prod25_events.NormalizeClusterTests.test_find_clusters_cross_platform_and_time_window) ... ok\ntest_find_clusters_requires_multiple_platforms (tests.test_prod25_events.NormalizeClusterTests.test_find_clusters_requires_multiple_platforms) ... ok\ntest_normalize_content (tests.test_prod25_events.NormalizeClusterTests.test_normalize_content) ... ok\ntest_similarity (tests.test_prod25_events.NormalizeClusterTests.test_similarity) ... ok\n\n----------------------------------------------------------------------\nRan 34 tests in 0.376s\n\nOK"
+    }
+  ],
+  "errors": []
+}

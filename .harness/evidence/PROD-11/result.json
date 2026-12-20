@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-11",
-  "verified_at": "2026-12-20T14:08:16.690267+00:00",
-  "git_head": "3a9379712d0e8283fd98e88314f014c6747ecabe",
+  "verified_at": "2026-12-20T14:48:42.697656+00:00",
+  "git_head": "a0d90398e6345e96de123ad8a16983cadeaa7a34",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -15,7 +15,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod11_settings -v",
       "exit_code": 0,
-      "output_tail": "ent_role_is_read_only_and_matches_backend_gate) ... ok\ntest_client_users_methods_stay_inside_contract (tests.test_prod11_settings.SettingsStructureTests.test_client_users_methods_stay_inside_contract) ... ok\ntest_component_declares_settings_center_and_five_tabs (tests.test_prod11_settings.SettingsStructureTests.test_component_declares_settings_center_and_five_tabs) ... ok\ntest_logic_tab_keys_match_dod_order (tests.test_prod11_settings.SettingsStructureTests.test_logic_tab_keys_match_dod_order) ... ok\ntest_logic_test_covers_sensitive_and_readonly_branches (tests.test_prod11_settings.SettingsStructureTests.test_logic_test_covers_sensitive_and_readonly_branches) ... ok\ntest_no_new_frontend_dependencies (tests.test_prod11_settings.SettingsStructureTests.test_no_new_frontend_dependencies) ... ok\ntest_node_helper_tests_pass (tests.test_prod11_settings.SettingsStructureTests.test_node_helper_tests_pass) ... ok\ntest_notification_and_retention_tabs_reuse_existing_sources (tests.test_prod11_settings.SettingsStructureTests.test_notification_and_retention_tabs_reuse_existing_sources) ... ok\ntest_platform_state_is_only_configured_or_not (tests.test_prod11_settings.SettingsStructureTests.test_platform_state_is_only_configured_or_not) ... ok\ntest_shell_wires_settings_view_and_session_role (tests.test_prod11_settings.SettingsStructureTests.test_shell_wires_settings_view_and_session_role) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.236s\n\nOK"
+      "output_tail": "ent_role_is_read_only_and_matches_backend_gate) ... ok\ntest_client_users_methods_stay_inside_contract (tests.test_prod11_settings.SettingsStructureTests.test_client_users_methods_stay_inside_contract) ... ok\ntest_component_declares_settings_center_and_five_tabs (tests.test_prod11_settings.SettingsStructureTests.test_component_declares_settings_center_and_five_tabs) ... ok\ntest_logic_tab_keys_match_dod_order (tests.test_prod11_settings.SettingsStructureTests.test_logic_tab_keys_match_dod_order) ... ok\ntest_logic_test_covers_sensitive_and_readonly_branches (tests.test_prod11_settings.SettingsStructureTests.test_logic_test_covers_sensitive_and_readonly_branches) ... ok\ntest_no_new_frontend_dependencies (tests.test_prod11_settings.SettingsStructureTests.test_no_new_frontend_dependencies) ... ok\ntest_node_helper_tests_pass (tests.test_prod11_settings.SettingsStructureTests.test_node_helper_tests_pass) ... ok\ntest_notification_and_retention_tabs_reuse_existing_sources (tests.test_prod11_settings.SettingsStructureTests.test_notification_and_retention_tabs_reuse_existing_sources) ... ok\ntest_platform_state_is_only_configured_or_not (tests.test_prod11_settings.SettingsStructureTests.test_platform_state_is_only_configured_or_not) ... ok\ntest_shell_wires_settings_view_and_session_role (tests.test_prod11_settings.SettingsStructureTests.test_shell_wires_settings_view_and_session_role) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.235s\n\nOK"
     }
   ],
   "errors": []

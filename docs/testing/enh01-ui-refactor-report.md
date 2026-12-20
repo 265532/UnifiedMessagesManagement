@@ -441,3 +441,29 @@ PROD-24 问消息（ADR-0012）改动了本任务绑定的 `web/src/App.vue`（`
 | npm run build / npm run lint | 0 | 构建/lint 成功 |
 
 口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；Mock 供应商 != 真实模型效果；未向真实企业或真实用户发送任何消息，未使用真实凭据。
+## PROD-25 重验登记（2026-12-20）
+
+PROD-25 跨平台同事件合并（ADR-0013）改动了本任务绑定的 `web/src/App.vue`（`views` computed 增 `EVENT_VIEW`「统一事件」；
+rail「自动化」组 = 规则自动化 / 问消息 / 统一事件 (+ 演示模式沙盘)；`<EventCenter @select>` 挂载；Alt+1..8 与 `BASE_VIEWS` 顺序不变）、
+`web/src/api/client.js`（events 系列 6 路由 / 6 方法、`{eventId}` 展开）与 `web/src/styles.css`（`.event-*`，复用既有令牌）。
+交付物字节变化后按 LF 规范化重算 SHA-256 并重绑定本证据；ENH-01 的三栏/令牌/状态机诚实语义/无乐观成功等口径与阈值均未改动。
+`regression_current` 更新为 **50 路由 / 857 单测** / 主闭环退出 0；`regression` 保留冻结的 17 路由 / 273 单测基线。
+
+本轮实测：产品单测 **857** 项 OK（12 跳过=MySQL 环境门；PROD-25 新增 34 项）；Harness 43；前端 12 文件 **146/146**；
+`npm run build` / `npm run lint` 退出 0；`check_web`/`check_cl01`/`check_prod_archive_view`/`check_prod_ai_provider`/
+`check_prod_desktop_notify`/`check_enh_ui` 均 8/8；隔离演示库 + 无头 Chrome/CDP 实机 **20/20**（统一事件：扫描近似重复 →
+自动聚合 2 个跨平台事件（48h 前与无关消息不并入）→ 手动合并 2 条 → 联动处理 stored→processed（replied 跳过）→ 拆分解散 →
+撤销 split/merge/scan → 成员 #message_id 回链原文 → 0 意外控制台报错）。
+
+证据 JSON SHA-256（LF 规范化）：`ca8398a81dcbc4660edc66cf58142cf338b43982750e965872e5ff5e46a4afe3`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12） | 0 | 857 用例 OK（12 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（前端 12 个纯逻辑文件） | 0 | 146/146 通过 |
+| npm run build / npm run lint | 0 | 构建/lint 成功 |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；未向真实企业或真实用户发送任何消息，未使用真实凭据。

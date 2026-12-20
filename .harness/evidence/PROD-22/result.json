@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-22",
-  "verified_at": "2026-12-20T14:07:27.485932+00:00",
-  "git_head": "3a9379712d0e8283fd98e88314f014c6747ecabe",
+  "verified_at": "2026-12-20T14:47:47.699814+00:00",
+  "git_head": "a0d90398e6345e96de123ad8a16983cadeaa7a34",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -19,7 +19,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod22_sandbox -v",
       "exit_code": 0,
-      "output_tail": "ate_flow_is_derived_from_real_status_history (tests.test_prod22_sandbox.SandboxRunnerTests.test_state_flow_is_derived_from_real_status_history) ... 平台发送异常 message_id=1\nTraceback (most recent call last):\n  File \"C:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\outbox.py\", line 143, in send\n    result = adapter.send(payload)\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\doc\\project\\UnifiedMessagesManagement\\connectors\\dingtalk_adapter.py\", line 452, in send\n    response = self._transport(payload)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\sandbox.py\", line 344, in transport\n    raise TimeoutError(\"connect timed out\")\nTimeoutError: connect timed out\nok\ntest_token_expired_scenario (tests.test_prod22_sandbox.SandboxRunnerTests.test_token_expired_scenario) ... ok\ntest_unknown_scenario_raises_keyerror (tests.test_prod22_sandbox.SandboxRunnerTests.test_unknown_scenario_raises_keyerror) ... ok\ntest_each_scenario_meta_has_expected_and_refs (tests.test_prod22_sandbox.ScenarioCatalogTests.test_each_scenario_meta_has_expected_and_refs) ... ok\ntest_five_scenarios_cover_required_faults (tests.test_prod22_sandbox.ScenarioCatalogTests.test_five_scenarios_cover_required_faults) ... ok\ntest_test_refs_point_to_real_existing_test_cases (tests.test_prod22_sandbox.ScenarioCatalogTests.test_test_refs_point_to_real_existing_test_cases) ... ok\n\n----------------------------------------------------------------------\nRan 29 tests in 0.385s\n\nOK"
+      "output_tail": "ate_flow_is_derived_from_real_status_history (tests.test_prod22_sandbox.SandboxRunnerTests.test_state_flow_is_derived_from_real_status_history) ... 平台发送异常 message_id=1\nTraceback (most recent call last):\n  File \"C:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\outbox.py\", line 143, in send\n    result = adapter.send(payload)\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\doc\\project\\UnifiedMessagesManagement\\connectors\\dingtalk_adapter.py\", line 452, in send\n    response = self._transport(payload)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\doc\\project\\UnifiedMessagesManagement\\src\\runtime\\sandbox.py\", line 344, in transport\n    raise TimeoutError(\"connect timed out\")\nTimeoutError: connect timed out\nok\ntest_token_expired_scenario (tests.test_prod22_sandbox.SandboxRunnerTests.test_token_expired_scenario) ... ok\ntest_unknown_scenario_raises_keyerror (tests.test_prod22_sandbox.SandboxRunnerTests.test_unknown_scenario_raises_keyerror) ... ok\ntest_each_scenario_meta_has_expected_and_refs (tests.test_prod22_sandbox.ScenarioCatalogTests.test_each_scenario_meta_has_expected_and_refs) ... ok\ntest_five_scenarios_cover_required_faults (tests.test_prod22_sandbox.ScenarioCatalogTests.test_five_scenarios_cover_required_faults) ... ok\ntest_test_refs_point_to_real_existing_test_cases (tests.test_prod22_sandbox.ScenarioCatalogTests.test_test_refs_point_to_real_existing_test_cases) ... ok\n\n----------------------------------------------------------------------\nRan 29 tests in 0.406s\n\nOK"
     }
   ],
   "errors": []

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-16",
-  "verified_at": "2026-12-20T14:08:25.224735+00:00",
-  "git_head": "3a9379712d0e8283fd98e88314f014c6747ecabe",
+  "verified_at": "2026-12-20T14:48:52.245473+00:00",
+  "git_head": "a0d90398e6345e96de123ad8a16983cadeaa7a34",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -19,7 +19,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod16_export -v",
       "exit_code": 0,
-      "output_tail": "iting) ... ok\ntest_purge_is_idempotent_and_reports_zero_deleted (tests.test_prod16_export.RetentionStoreTests.test_purge_is_idempotent_and_reports_zero_deleted) ... ok\ntest_purge_removes_only_expired_archive_and_linked_rows (tests.test_prod16_export.RetentionStoreTests.test_purge_removes_only_expired_archive_and_linked_rows) ... ok\ntest_set_days_is_persisted_with_actor_and_source (tests.test_prod16_export.RetentionStoreTests.test_set_days_is_persisted_with_actor_and_source) ... ok\ntest_archive_statuses_match_frontend_archive_view (tests.test_prod16_export.RetentionUnitTests.test_archive_statuses_match_frontend_archive_view) ... ok\ntest_cutoff_date_is_utc_day_minus_days (tests.test_prod16_export.RetentionUnitTests.test_cutoff_date_is_utc_day_minus_days) ... ok\ntest_existing_linked_tables_only_reports_real_tables (tests.test_prod16_export.RetentionUnitTests.test_existing_linked_tables_only_reports_real_tables) ... ok\ntest_is_expired_archive_only_for_old_terminal_messages (tests.test_prod16_export.RetentionUnitTests.test_is_expired_archive_only_for_old_terminal_messages) ... ok\ntest_linked_tables_cover_all_message_scoped_side_tables (tests.test_prod16_export.RetentionUnitTests.test_linked_tables_cover_all_message_scoped_side_tables) ... ok\ntest_parse_days_accepts_only_integer_in_range (tests.test_prod16_export.RetentionUnitTests.test_parse_days_accepts_only_integer_in_range) ... ok\n\n----------------------------------------------------------------------\nRan 47 tests in 0.767s\n\nOK"
+      "output_tail": "iting) ... ok\ntest_purge_is_idempotent_and_reports_zero_deleted (tests.test_prod16_export.RetentionStoreTests.test_purge_is_idempotent_and_reports_zero_deleted) ... ok\ntest_purge_removes_only_expired_archive_and_linked_rows (tests.test_prod16_export.RetentionStoreTests.test_purge_removes_only_expired_archive_and_linked_rows) ... ok\ntest_set_days_is_persisted_with_actor_and_source (tests.test_prod16_export.RetentionStoreTests.test_set_days_is_persisted_with_actor_and_source) ... ok\ntest_archive_statuses_match_frontend_archive_view (tests.test_prod16_export.RetentionUnitTests.test_archive_statuses_match_frontend_archive_view) ... ok\ntest_cutoff_date_is_utc_day_minus_days (tests.test_prod16_export.RetentionUnitTests.test_cutoff_date_is_utc_day_minus_days) ... ok\ntest_existing_linked_tables_only_reports_real_tables (tests.test_prod16_export.RetentionUnitTests.test_existing_linked_tables_only_reports_real_tables) ... ok\ntest_is_expired_archive_only_for_old_terminal_messages (tests.test_prod16_export.RetentionUnitTests.test_is_expired_archive_only_for_old_terminal_messages) ... ok\ntest_linked_tables_cover_all_message_scoped_side_tables (tests.test_prod16_export.RetentionUnitTests.test_linked_tables_cover_all_message_scoped_side_tables) ... ok\ntest_parse_days_accepts_only_integer_in_range (tests.test_prod16_export.RetentionUnitTests.test_parse_days_accepts_only_integer_in_range) ... ok\n\n----------------------------------------------------------------------\nRan 47 tests in 0.743s\n\nOK"
     }
   ],
   "errors": []

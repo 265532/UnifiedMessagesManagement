@@ -419,7 +419,8 @@ class ContractAndWiringTests(unittest.TestCase):
         # PROD-21 经 ADR-0009 批准新增交班简报 4 条路由后为 38。
         # PROD-23 经 ADR-0011 批准新增规则自动化 5 条路由后为 43。
         # PROD-24 经 ADR-0012 批准新增问消息 1 条路由后为 44。
-        self.assertEqual(len(contract["paths"]), 44)
+        # PROD-25 经 ADR-0013 批准新增统一事件 6 条路由后为 50。
+        self.assertEqual(len(contract["paths"]), 50)
         self.assertNotIn("ignored", schemas["UnifiedMessageBase"]["properties"])
         self.assertEqual(set(schemas["MessagePage"]["properties"]), {"items", "next_cursor", "total"})
 

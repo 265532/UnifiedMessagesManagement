@@ -149,6 +149,10 @@ class DemoRuntime:
             from .rules import clear_rules
 
             clear_rules(conn, lock=self.repo.lock)
+            # PROD-25：统一事件成员/操作日志与演示库消息关联，重置时一并清空。
+            from .events import clear_events
+
+            clear_events(conn, lock=self.repo.lock)
             conn.commit()
         self._last_raw.clear()
         return {"ok": True, "demo_db": self.demo_db, "cleared_messages": cleared}

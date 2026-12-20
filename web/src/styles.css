@@ -816,3 +816,28 @@ a { color: var(--primary); }
   .ask-label { flex: 1 1 100%; }
   .ask-label input { min-width: 0; width: 100%; }
 }
+
+/* PROD-25 统一事件（跨平台同事件合并）：复用既有令牌/卡片/按钮/标签，不引入新色值 */
+.event-page { display: flex; flex-direction: column; gap: 12px; }
+.event-controls h3, .event-ungrouped h3, .event-list-card h3, .event-process-result h3 { margin: 0 0 6px; font-size: var(--fs-base); }
+.event-controls-row { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.event-controls-row label, .event-merge-row label { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-caption); color: var(--text3); }
+.event-controls-row input { width: 90px; }
+.event-ungrouped-list, .event-members { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-body); }
+.event-ungrouped-list li, .event-members li { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.event-pick { display: inline-flex; align-items: center; gap: 4px; }
+.event-excerpt { color: var(--text2); }
+.event-merge-row { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 9px; border-top: 1px solid var(--line); padding-top: 9px; }
+.event-merge-row input { min-width: 240px; }
+.event-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.event-item { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 10px; background: var(--surface2); }
+.event-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+.event-title { font-size: var(--fs-body); }
+.event-auto { color: var(--primary); }
+.event-manual { color: var(--amber); }
+.event-remove { font-size: var(--fs-caption); padding: 1px 6px; }
+.event-process-result p { margin: 0 0 5px; font-size: var(--fs-body); line-height: 1.7; }
+@media (max-width: 620px) {
+  .event-merge-row label { flex: 1 1 100%; }
+  .event-merge-row input { min-width: 0; width: 100%; }
+}

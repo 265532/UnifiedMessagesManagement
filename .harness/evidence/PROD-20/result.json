@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-20",
-  "verified_at": "2026-12-20T14:08:28.982332+00:00",
-  "git_head": "3a9379712d0e8283fd98e88314f014c6747ecabe",
+  "verified_at": "2026-12-20T14:48:56.488875+00:00",
+  "git_head": "a0d90398e6345e96de123ad8a16983cadeaa7a34",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -16,14 +16,14 @@
     },
     {
       "path": "web/src/api/client.js",
-      "sha256": "02cdaa1cf70df2357de95c34d53768dc80f9f011ecd76a854ee5b4150d9532af"
+      "sha256": "3de71197fe87dea24ba769daf08528cf36d1ae1dead2d74fddbf81b4dcf2cbfa"
     }
   ],
   "commands": [
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod20_advisor -v",
       "exit_code": 0,
-      "output_tail": "viceTests.test_generate_unknown_message_raises_keyerror) ... ok\ntest_metrics_are_recomputed_from_advice_cards (tests.test_prod20_advisor.AdvisorServiceTests.test_metrics_are_recomputed_from_advice_cards) ... ok\ntest_missing_key_degrades_to_rule (tests.test_prod20_advisor.AdvisorServiceTests.test_missing_key_degrades_to_rule) ... ok\ntest_provider_error_degrades_to_rule (tests.test_prod20_advisor.AdvisorServiceTests.test_provider_error_degrades_to_rule) ... ok\ntest_registry_budget_counts_advisor_calls (tests.test_prod20_advisor.AdvisorServiceTests.test_registry_budget_counts_advisor_calls) ... ok\ntest_timeout_degrades_to_rule (tests.test_prod20_advisor.AdvisorServiceTests.test_timeout_degrades_to_rule) ... ok\ntest_category_rules_cover_five_buckets (tests.test_prod20_advisor.RuleEngineTests.test_category_rules_cover_five_buckets) ... ok\ntest_rule_actions_depend_on_category_and_urgency (tests.test_prod20_advisor.RuleEngineTests.test_rule_actions_depend_on_category_and_urgency) ... ok\ntest_rule_draft_is_reply_ready_and_mentions_deadline (tests.test_prod20_advisor.RuleEngineTests.test_rule_draft_is_reply_ready_and_mentions_deadline) ... ok\ntest_rule_todo_and_analysis_carry_message_id (tests.test_prod20_advisor.RuleEngineTests.test_rule_todo_and_analysis_carry_message_id) ... ok\ntest_urgency_high_medium_low (tests.test_prod20_advisor.RuleEngineTests.test_urgency_high_medium_low) ... ok\n\n----------------------------------------------------------------------\nRan 34 tests in 0.326s\n\nOK"
+      "output_tail": "viceTests.test_generate_unknown_message_raises_keyerror) ... ok\ntest_metrics_are_recomputed_from_advice_cards (tests.test_prod20_advisor.AdvisorServiceTests.test_metrics_are_recomputed_from_advice_cards) ... ok\ntest_missing_key_degrades_to_rule (tests.test_prod20_advisor.AdvisorServiceTests.test_missing_key_degrades_to_rule) ... ok\ntest_provider_error_degrades_to_rule (tests.test_prod20_advisor.AdvisorServiceTests.test_provider_error_degrades_to_rule) ... ok\ntest_registry_budget_counts_advisor_calls (tests.test_prod20_advisor.AdvisorServiceTests.test_registry_budget_counts_advisor_calls) ... ok\ntest_timeout_degrades_to_rule (tests.test_prod20_advisor.AdvisorServiceTests.test_timeout_degrades_to_rule) ... ok\ntest_category_rules_cover_five_buckets (tests.test_prod20_advisor.RuleEngineTests.test_category_rules_cover_five_buckets) ... ok\ntest_rule_actions_depend_on_category_and_urgency (tests.test_prod20_advisor.RuleEngineTests.test_rule_actions_depend_on_category_and_urgency) ... ok\ntest_rule_draft_is_reply_ready_and_mentions_deadline (tests.test_prod20_advisor.RuleEngineTests.test_rule_draft_is_reply_ready_and_mentions_deadline) ... ok\ntest_rule_todo_and_analysis_carry_message_id (tests.test_prod20_advisor.RuleEngineTests.test_rule_todo_and_analysis_carry_message_id) ... ok\ntest_urgency_high_medium_low (tests.test_prod20_advisor.RuleEngineTests.test_urgency_high_medium_low) ... ok\n\n----------------------------------------------------------------------\nRan 34 tests in 0.337s\n\nOK"
     }
   ],
   "errors": []

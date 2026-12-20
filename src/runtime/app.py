@@ -116,6 +116,7 @@ from .auth import (
 from .batch import WRITE_ACTIONS, BatchError, IgnoreStore, clean_request, run_batch
 from .briefing import BriefingError, BriefingNotFound, BriefingService, export_briefing_file
 from .demo import register_demo_routes
+from .events import DEFAULT_WINDOW_HOURS, EventError, EventNotFound, EventStore
 from .export import EXPORT_KINDS, ExportError, export_catalog, export_csv, export_file_name
 from .heartbeat import heartbeat_path, read_worker_heartbeat
 from .repo import RuntimeRepo, flatten
@@ -176,6 +177,8 @@ def create_app(
     rules = RuleStore(repo)
     # PROD-24 问消息（ADR-0012）：自然语言→结构化筛选→只读摘要；无新表、不写数据。
     ask = AskService(repo, ai)
+    # PROD-25 跨平台同事件合并（ADR-0013）：统一事件分组、联动处理、拆分与撤销（event 三侧表）。
+    events = EventStore(repo)
     users = UserStore(repo.store.conn, lock=getattr(repo, "lock", None))
     audit = AuditLog(repo.store.conn, lock=getattr(repo, "lock", None))
     templates = TemplateStore(repo.store.conn, lock=getattr(repo, "lock", None))
@@ -1083,6 +1086,80 @@ def create_app(
             return ask.ask(body.get("question"))
         except AskError as exc:
             return _error(422, "validation_error", str(exc))
+
+    # --- 跨平台同事件合并（PROD-25 / ADR-0013 增量路由） --------------------
+    @app.get("/api/v1/events")
+    async def list_events(request: Request):
+        require(request)
+        return events.list_events()
+
+    @app.post("/api/v1/events/scan")
+    async def scan_events(request: Request):
+        """自动扫描：内容归一化 + 时间窗 + 相似度，识别跨平台近似重复并聚合为统一事件。"""
+        user = require(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(body) - {"window_hours"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        window_hours = body.get("window_hours", DEFAULT_WINDOW_HOURS)
+        try:
+            return events.scan(window_hours=window_hours, actor=user.get("username", ""))
+        except EventError as exc:
+            return _error(422, "validation_error", str(exc))
+
+    @app.post("/api/v1/events/merge")
+    async def merge_events(request: Request):
+        """手动合并：把 ≥2 条未归组消息合并为一个统一事件。"""
+        user = require(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(body) - {"message_ids", "title"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            return events.merge(body.get("message_ids"), title=body.get("title"), actor=user.get("username", ""))
+        except EventError as exc:
+            return _error(422, "validation_error", str(exc))
+
+    @app.post("/api/v1/events/undo")
+    async def undo_event_op(request: Request):
+        """撤销上一步结构操作（scan/merge/split，LIFO）：恢复操作前的事件分组快照。"""
+        user = require(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        if body:
+            return _error(422, "validation_error", "undo 不接受参数")
+        return events.undo(actor=user.get("username", ""))
+
+    @app.post("/api/v1/events/{event_id}/split")
+    async def split_event(request: Request, event_id: int):
+        """拆分：把指定 message_ids 移出统一事件（剩余 <2 条则解散，成员回到未归组）。"""
+        user = require(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(body) - {"message_ids"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            return events.split(event_id, body.get("message_ids"), actor=user.get("username", ""))
+        except EventNotFound:
+            return _error(404, "not_found", "统一事件不存在")
+        except EventError as exc:
+            return _error(422, "validation_error", str(exc))
+
+    @app.post("/api/v1/events/{event_id}/process")
+    async def process_event(request: Request, event_id: int):
+        """联动处理：成员中 stored/displayed 的走既有合法流转到 processed，其余跳过。"""
+        require(request)
+        try:
+            return events.process(event_id)
+        except EventNotFound:
+            return _error(404, "not_found", "统一事件不存在")
 
     # --- System -------------------------------------------------------
     @app.get("/api/v1/health")

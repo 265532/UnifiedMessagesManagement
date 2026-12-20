@@ -98,7 +98,7 @@ def snapshot(repo):
     rows = repo.store.conn.execute("SELECT id, status, version FROM messages ORDER BY id").fetchall()
     history = int(repo.store.conn.execute("SELECT COUNT(*) AS n FROM message_status_history").fetchone()["n"])
     outbox = int(repo.store.conn.execute("SELECT COUNT(*) AS n FROM outbox_events").fetchone()["n"])
-    return [tuple(row) for row in rows], history, outbox
+    return [(int(row["id"]), row["status"], int(row["version"])) for row in rows], history, outbox
 
 
 class ParseQuestionTests(unittest.TestCase):
@@ -340,8 +340,8 @@ class AskContractTests(unittest.TestCase):
     def test_contract_registers_ask_path_and_six_schemas(self):
         contract = json.loads(read(ROOT / "contracts" / "openapi.json"))
         paths = contract["paths"]
-        self.assertEqual(len(paths), 44)
-        self.assertEqual(len(contract["components"]["schemas"]), 83)
+        self.assertEqual(len(paths), 50)
+        self.assertEqual(len(contract["components"]["schemas"]), 93)
         self.assertEqual(set(paths["/api/v1/ask"]), {"post"})
         schemas = contract["components"]["schemas"]
         for name in ("AskRequest", "AskFilters", "AskAnswer", "AskConclusion", "AskReference", "AskResult"):

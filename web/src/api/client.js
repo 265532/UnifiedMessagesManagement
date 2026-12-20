@@ -34,6 +34,12 @@ export const API_ROUTES = {
   ruleMarks: "/api/v1/rules/marks",
   audit: "/api/v1/audit",
   ask: "/api/v1/ask",
+  events: "/api/v1/events",
+  eventScan: "/api/v1/events/scan",
+  eventMerge: "/api/v1/events/merge",
+  eventUndo: "/api/v1/events/undo",
+  eventSplit: "/api/v1/events/{eventId}/split",
+  eventProcess: "/api/v1/events/{eventId}/process",
   health: "/api/v1/health",
   replyTemplates: "/api/v1/reply-templates",
   replyTemplate: "/api/v1/reply-templates/{templateId}",
@@ -55,12 +61,13 @@ export class ApiError extends Error {
   }
 }
 
-function expand(route, messageId, templateId, userId, attachmentIndex, exportKind, adviceId, briefingId, ruleId) {
+function expand(route, messageId, templateId, userId, attachmentIndex, exportKind, adviceId, briefingId, ruleId, eventId) {
   let expanded = route;
   if (messageId !== undefined) expanded = expanded.replace("{messageId}", encodeURIComponent(messageId));
   if (adviceId !== undefined) expanded = expanded.replace("{adviceId}", encodeURIComponent(adviceId));
   if (briefingId !== undefined) expanded = expanded.replace("{briefingId}", encodeURIComponent(briefingId));
   if (ruleId !== undefined) expanded = expanded.replace("{ruleId}", encodeURIComponent(ruleId));
+  if (eventId !== undefined) expanded = expanded.replace("{eventId}", encodeURIComponent(eventId));
   if (templateId !== undefined) expanded = expanded.replace("{templateId}", encodeURIComponent(templateId));
   if (userId !== undefined) expanded = expanded.replace("{user_id}", encodeURIComponent(userId));
   if (attachmentIndex !== undefined) {
@@ -73,8 +80,8 @@ function expand(route, messageId, templateId, userId, attachmentIndex, exportKin
 }
 
 export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = {}) {
-  async function request(route, { method = "GET", body, messageId, templateId, userId, attachmentIndex, adviceId, briefingId, ruleId, query = "", text = false } = {}) {
-    const url = expand(route, messageId, templateId, userId, attachmentIndex, undefined, adviceId, briefingId, ruleId) + query;
+  async function request(route, { method = "GET", body, messageId, templateId, userId, attachmentIndex, adviceId, briefingId, ruleId, eventId, query = "", text = false } = {}) {
+    const url = expand(route, messageId, templateId, userId, attachmentIndex, undefined, adviceId, briefingId, ruleId, eventId) + query;
     if (!url.startsWith(API_BASE)) {
       throw new ApiError("契约外路由", 400);
     }
@@ -191,6 +198,15 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
       request(API_ROUTES.audit, { query: `${action ? `?action=${encodeURIComponent(action)}&` : "?"}limit=10` }),
     // PROD-24（ADR-0012）：问消息——自然语言 → 结构化筛选 → 只读摘要回答；每条结论带 message_id 回链。
     ask: (question) => request(API_ROUTES.ask, { method: "POST", body: { question } }),
+    // PROD-25（ADR-0013）：跨平台同事件合并——自动扫描/手动合并/拆分/联动处理/撤销。
+    listEvents: () => request(API_ROUTES.events),
+    scanEvents: (windowHours = 24) => request(API_ROUTES.eventScan, { method: "POST", body: { window_hours: windowHours } }),
+    mergeEvents: (messageIds, title = "") =>
+      request(API_ROUTES.eventMerge, { method: "POST", body: title ? { message_ids: messageIds, title } : { message_ids: messageIds } }),
+    splitEvent: (eventId, messageIds) =>
+      request(API_ROUTES.eventSplit, { method: "POST", eventId, body: { message_ids: messageIds } }),
+    processEvent: (eventId) => request(API_ROUTES.eventProcess, { method: "POST", eventId }),
+    undoEvent: () => request(API_ROUTES.eventUndo, { method: "POST", body: {} }),
     health: () => request(API_ROUTES.health),
     // PROD-12（ADR-0007）：回复模板库。列表任意登录用户可读（回复框下拉），
     // 新增/编辑（含停用、position 排序）/批量排序仅 admin。

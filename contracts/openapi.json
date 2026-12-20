@@ -53,6 +53,10 @@
     {
       "name": "Rules",
       "description": "PROD-23 规则自动化中心（无代码规则，ADR-0011）"
+    },
+    {
+      "name": "Events",
+      "description": "PROD-25 跨平台同事件合并（ADR-0013）"
     }
   ],
   "paths": {
@@ -2213,6 +2217,226 @@
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "统一事件列表（跨平台同事件合并）",
+        "description": "PROD-25 增量路由（ADR-0013）。返回统一事件与成员（message_id 回链、平台/状态/摘要）；只读。",
+        "operationId": "listEvents",
+        "responses": {
+          "200": {
+            "description": "统一事件列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/events/scan": {
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "自动扫描跨平台近似重复并聚合为统一事件",
+        "description": "PROD-25 增量路由（ADR-0013）。内容归一化（去【演示】/小写/去标点空白）+ 时间窗（window_hours，默认 24，1..168）+ 相似度（≥0.8，含互相包含）：只对不同平台、未归组的消息聚簇；记录 scan 操作可撤销。",
+        "operationId": "scanEvents",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventScanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "扫描结果（新建的统一事件）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventScanResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/events/merge": {
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "手动合并 ≥2 条未归组消息为统一事件",
+        "description": "PROD-25 增量路由（ADR-0013）。只接受未归组消息（已在其他统一事件 → 422，请先拆分/撤销）；生成 manual 事件并记录 merge 操作（可撤销）。",
+        "operationId": "mergeEvents",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventMergeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "合并后的统一事件",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventGroup"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/events/undo": {
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "撤销上一步结构操作（LIFO：scan / merge / split）",
+        "description": "PROD-25 增量路由（ADR-0013）。恢复最近一次未撤销结构操作的 before 快照（重建/删除事件与成员）；不带参数；无操作可撤销时 undone=false。",
+        "operationId": "undoEventOp",
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventUndoResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/events/{eventId}/split": {
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "拆分统一事件（移出指定 message_ids；剩余 <2 条则解散）",
+        "description": "PROD-25 增量路由（ADR-0013）。把 message_ids 移出事件；剩余成员 <2 条时事件解散（全部成员回到未归组）；记录 split 操作（可撤销）。",
+        "operationId": "splitEvent",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventSplitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "拆分结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventSplitResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/events/{eventId}/process": {
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "联动处理：一次把可处理成员推进到 processed",
+        "description": "PROD-25 增量路由（ADR-0013）。对成员中 stored/displayed 的消息调用既有 repo.process（合法流转到 processed）；其余状态跳过并如实返回；不自动回复、不自动确认、不改其他状态。",
+        "operationId": "processEvent",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "联动处理结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventProcessResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           }
         }
       }
@@ -5187,6 +5411,319 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "EventMember": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "platform",
+          "sender_name",
+          "status",
+          "occurred_at",
+          "content_excerpt",
+          "link_source"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "成员消息 id（回链原文）"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "sender_name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "type": "string"
+          },
+          "content_excerpt": {
+            "type": "string"
+          },
+          "link_source": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ]
+          }
+        }
+      },
+      "EventGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "title",
+          "source",
+          "created_at",
+          "created_by",
+          "member_count",
+          "platforms",
+          "members"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ],
+            "description": "auto=扫描聚合；manual=手动合并"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "member_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventMember"
+            }
+          }
+        }
+      },
+      "EventList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventGroup"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "EventScanRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "window_hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 168,
+            "default": 24,
+            "description": "时间窗（小时）：|occurred_at 差| ≤ window_hours"
+          }
+        }
+      },
+      "EventScanResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scanned",
+          "groups_created",
+          "groups"
+        ],
+        "properties": {
+          "scanned": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "参与扫描的未归组消息数"
+          },
+          "groups_created": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventGroup"
+            }
+          }
+        }
+      },
+      "EventMergeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_ids"
+        ],
+        "properties": {
+          "message_ids": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "要合并的未归组消息 id（≥2 条）"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      },
+      "EventSplitRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_ids"
+        ],
+        "properties": {
+          "message_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "EventSplitResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "removed",
+          "dissolved",
+          "event"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "dissolved": {
+            "type": "boolean",
+            "description": "剩余 <2 条时事件解散（成员回到未归组）"
+          },
+          "event": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EventGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "EventProcessResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "processed",
+          "skipped",
+          "event"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "processed": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "本次经既有合法流转推进到 processed 的成员"
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "message_id",
+                "status"
+              ],
+              "properties": {
+                "message_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "status": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "event": {
+            "$ref": "#/components/schemas/EventGroup"
+          }
+        }
+      },
+      "EventUndoResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "undone",
+          "op",
+          "event_ids",
+          "events"
+        ],
+        "properties": {
+          "undone": {
+            "type": "boolean"
+          },
+          "op": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "被撤销的操作：scan / merge / split / null"
+          },
+          "event_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventGroup"
+            }
           }
         }
       }

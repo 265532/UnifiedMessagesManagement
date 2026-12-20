@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-23",
-  "verified_at": "2026-12-20T14:08:34.356586+00:00",
-  "git_head": "3a9379712d0e8283fd98e88314f014c6747ecabe",
+  "verified_at": "2026-12-20T14:49:02.415700+00:00",
+  "git_head": "a0d90398e6345e96de123ad8a16983cadeaa7a34",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -19,7 +19,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod23_rules -v",
       "exit_code": 0,
-      "output_tail": "StoreTests.test_create_rejects_invalid_payloads) ... ok\ntest_preview_caps_matches_at_limit (tests.test_prod23_rules.RuleStoreTests.test_preview_caps_matches_at_limit) ... ok\ntest_preview_is_read_only_and_lists_matches (tests.test_prod23_rules.RuleStoreTests.test_preview_is_read_only_and_lists_matches) ... ok\ntest_rules_source_only_does_internal_actions (tests.test_prod23_rules.RuleStoreTests.test_rules_source_only_does_internal_actions) ... ok\ntest_run_does_not_change_message_state_version_or_outbox (tests.test_prod23_rules.RuleStoreTests.test_run_does_not_change_message_state_version_or_outbox) ... ok\ntest_run_is_idempotent (tests.test_prod23_rules.RuleStoreTests.test_run_is_idempotent) ... ok\ntest_run_marks_all_four_actions (tests.test_prod23_rules.RuleStoreTests.test_run_marks_all_four_actions) ... ok\ntest_run_writes_hits_and_marks (tests.test_prod23_rules.RuleStoreTests.test_run_writes_hits_and_marks) ... ok\ntest_two_rules_can_mark_same_message (tests.test_prod23_rules.RuleStoreTests.test_two_rules_can_mark_same_message) ... ok\ntest_unknown_rule_raises_not_found (tests.test_prod23_rules.RuleStoreTests.test_unknown_rule_raises_not_found) ... ok\ntest_update_enable_disable_and_conditions (tests.test_prod23_rules.RuleStoreTests.test_update_enable_disable_and_conditions) ... ok\ntest_update_rejects_invalid (tests.test_prod23_rules.RuleStoreTests.test_update_rejects_invalid) ... ok\n\n----------------------------------------------------------------------\nRan 37 tests in 0.412s\n\nOK"
+      "output_tail": "StoreTests.test_create_rejects_invalid_payloads) ... ok\ntest_preview_caps_matches_at_limit (tests.test_prod23_rules.RuleStoreTests.test_preview_caps_matches_at_limit) ... ok\ntest_preview_is_read_only_and_lists_matches (tests.test_prod23_rules.RuleStoreTests.test_preview_is_read_only_and_lists_matches) ... ok\ntest_rules_source_only_does_internal_actions (tests.test_prod23_rules.RuleStoreTests.test_rules_source_only_does_internal_actions) ... ok\ntest_run_does_not_change_message_state_version_or_outbox (tests.test_prod23_rules.RuleStoreTests.test_run_does_not_change_message_state_version_or_outbox) ... ok\ntest_run_is_idempotent (tests.test_prod23_rules.RuleStoreTests.test_run_is_idempotent) ... ok\ntest_run_marks_all_four_actions (tests.test_prod23_rules.RuleStoreTests.test_run_marks_all_four_actions) ... ok\ntest_run_writes_hits_and_marks (tests.test_prod23_rules.RuleStoreTests.test_run_writes_hits_and_marks) ... ok\ntest_two_rules_can_mark_same_message (tests.test_prod23_rules.RuleStoreTests.test_two_rules_can_mark_same_message) ... ok\ntest_unknown_rule_raises_not_found (tests.test_prod23_rules.RuleStoreTests.test_unknown_rule_raises_not_found) ... ok\ntest_update_enable_disable_and_conditions (tests.test_prod23_rules.RuleStoreTests.test_update_enable_disable_and_conditions) ... ok\ntest_update_rejects_invalid (tests.test_prod23_rules.RuleStoreTests.test_update_rejects_invalid) ... ok\n\n----------------------------------------------------------------------\nRan 37 tests in 0.447s\n\nOK"
     }
   ],
   "errors": []
