@@ -3,7 +3,19 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-20：PROD-21 交班简报 / 值班日报落地并收口，53/57；G0–G8 全闭，G8=15/19）
+## 当前交接（2026-12-20：PROD-22 可交互可靠性沙盘落地并收口，54/57；G0–G8 全闭，G8=16/19）
+
+- **写本文时状态**：`status` **54/57**；`validate` / `ci` 绿；**G0–G8 全闭**（`gate_state.json` 全 `passed=true`，G8=16/19：13 Must + PROD-20/21/22）；剩余 3 项 Could（PROD-23~25，`verification.ready=false` 未冻结）。
+- **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续」）；按上一轮交接先决条件，先冻结 PROD-22 规则 + ADR-0010（`77da3d3`）再实施。
+- **完成 PROD-22（可交互可靠性沙盘；仅演示端点，ADR-0010，**无冻结契约增量**）**：① 新增 `src/runtime/sandbox.py`：`SCENARIO_META`/`TEST_REFS`/`SandboxRunner`/`list_scenarios`，5 场景——`duplicate`（重复事件幂等）、`rate_limit_429`（500/1000/2000/4000ms 退避 5 次尝试 → send_failed）、`token_expired`（401 → Token 刷新 → 新 Token 重发 replied）、`send_timeout`（TimeoutError → send_failed 不自动重发）、`crash_recovery`（replying → `repo.recover_interrupted()` → send_failed）；每个场景返回 `expected/actual/verdict/checks`、`state_flow`（真实 status_history）、`attempts/retry_count/backoff_ms/token_refreshes`、`degraded/degrade_reason`、`steps`、`test_refs`、`message_id`、`transport=SandboxMockTransport`；② `demo.py` 仅演示入口注册契约外端点 `GET /api/v1/demo/scenarios`、`POST /api/v1/demo/scenarios/{scenario_id}/run`（无 openapi 改动，仍 38 路径 / 66 schema；真实入口 404）；③ 前端：`web/src/components/SandboxPanel.vue`（5 场景按钮 + 预期 vs 实际两栏 + 状态流转/尝试重试/退避/Token 刷新/降级标志 + 逐项对照 ✓/✗ + 实时步骤 + 单测名 + 合成消息回链）；`App.vue` 增 `demoMode` 探测（`/api/v1/demo/mode`）与 `views` computed（演示模式追加第 9 视图 `SANDBOX_VIEW`「可靠性演练」，**不占 Alt+1..8**）、rail 运维组按钮、`<SandboxPanel @select="selectMessage">`；`styles.css` `.sandbox-*`；未新增依赖；④ 新增 `tests/test_prod22_sandbox.py` **29 项**（场景目录/单测名可解析 3、Runner 12、前端 5、HTTP 9）；`docs/design/adr/0010-reliability-sandbox.md`、`docs/design/reliability-sandbox-design.md`、`docs/testing/prod22-reliability-sandbox-report.md`。
+- **红线验证**：仅演示入口挂载（serve.py 无 sandbox/demo 字样；openapi 无 `/demo/`；真实 app 请求 404；`client.js` 无 demo 路由）；合成事件 + 场景内内存 MockTransport（socket.connect patch 抛错仍全过；演示适配器 `MockTransport.requests` 全程 [0,0]）；只在演示库执行且 `demo.reset()` 可清；沙盘结果不落库。
+- 回归：产品单测 **754** 项 OK（12 跳过=MySQL 环境门；新增 29 项）；Harness 43；前端 12 文件 **146/146**；`npm run build` / `npm run lint` 0；`check_web`/`check_cl01`/`check_prod_archive_view`/`check_prod_ai_provider`/`check_prod_desktop_notify`/`check_enh_ui` 均 8/8；**无头 Chrome/CDP 实机 25/25**（真实键鼠：演示入口登录→rail 出现「可靠性演练」（9 入口）→Alt+6 仍交班简报→5 场景按钮→429（5/4、退避 500/1000/2000/4000、已降级、send_failed、状态流转、单测名、5 项对照/8 步）→Token（2/1、刷新 1、replied）→超时（1/0、TimeoutError、send_failed）→崩溃恢复→重复事件→「查看本次合成消息 #5」回链→5 条【演示】消息→0 意外控制台报错）。
+- 收口：级联闭包 **13** 项（SEED `{IM-05, ENH-01, CL-01}`）：IM-05 → IM-06 → QA-03 → QA-04 → @G4 → IM-07 → CL-01 → DP-01 → DP-02 → CL-02 → DP-03 → CL-03 → CL-04 → ENH-01（G4–G8 廖俊健）；重闭 G2/G3/G4/G5/G6/G7/G8；ENH-01 2 键（styles/app）LF 重绑 + 「PROD-22 重验登记」（`regression_current` 38 路由 / 754 单测）；`help.js`/`client.js`/`openapi.json`/`app.py` 未改（无路由 pin 变更）；`test_prod19_help_pwa` 对 App 的 views 断言更新为 `views.value[action.index]`。
+- 提交：`77da3d3` chore(harness) 冻结 PROD-22 验证规则 + ADR-0010；本笔 PROD-22 实现 + 沙盘前端/测试/文档 + 级联重验 + 门禁重闭 + 进度（`git log -1` 可查）。
+- **唯一推荐下一动作**：**PROD-23 规则自动化中心（无代码规则）**（提案 I-04；条件→动作仅内部动作：打标/待办/通知/星标，规则预览/启停/命中计数/审计；需新增契约与 ADR-0011 → 先冻结规则再实施）。其余 Could：PROD-24 问消息 / PROD-25 跨平台合并。
+- 边界与遗留：沙盘故障为模拟注入（429/401/超时由内存 transport 返回），不等于真实平台故障现场验收；「实时展示」为点击即时呈现（非推送流）；`crash_recovery` 调真实 `recover_interrupted()` 会作用于演示库所有 replying 消息（如实返回 recovered_total）；沙盘结果不落库、运行会新增合成消息（reset 可清）；未做真实平台/真实供应商联调；PROD-19~21 边界沿用；2 个 `.miora` 文件仍未纳入版本控制。
+
+## 上一轮交接（2026-12-20：PROD-21 交班简报 / 值班日报落地并收口，53/57；G0–G8 全闭，G8=15/19）
 
 - **写本文时状态**：`status` **53/57**；`validate` / `ci` 绿；**G0–G8 全闭**（`gate_state.json` 全 `passed=true`，G8=15/19：13 Must + PROD-20 + PROD-21）；剩余 4 项 Could（PROD-22~25，`verification.ready=false` 未冻结）。
 - **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「继续下一动作」）；按上一轮交接先决条件，先冻结 PROD-21 规则 + ADR-0009（`97f33cf`）再实施。

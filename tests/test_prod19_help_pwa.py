@@ -84,7 +84,7 @@ class HelpOnboardingTests(unittest.TestCase):
                        'action.type === "view"', 'action.type === "refresh"',
                        'action.type === "close"'):
             self.assertIn(action, text)
-        self.assertIn("const view = views[action.index];", text)
+        self.assertIn("const view = views.value[action.index];", text)
         self.assertIn("if (helpOpen.value) closeHelp();", text)
 
     def test_node_help_logic_tests_pass(self):

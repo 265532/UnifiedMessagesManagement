@@ -18,8 +18,10 @@ import NotificationCenter from "./components/NotificationCenter.vue";
 import HelpOverlay from "./components/HelpOverlay.vue";
 import GlobalErrorPage from "./components/GlobalErrorPage.vue";
 import BriefingPanel from "./components/BriefingPanel.vue";
+import SandboxPanel from "./components/SandboxPanel.vue";
 import { createClient } from "./api/client.js";
 import { createStream } from "./api/stream.js";
+import { API_BASE } from "./config.js";
 import { createInitialState, reduce, CONNECTION_LABELS, STATUS_LABELS } from "./store/state.js";
 import { NOTIFY_LABELS, loadPrefs as loadNotifyPrefs, savePrefs as saveNotifyPrefs, notifyFromEvent, updateBadge, requestNotificationPermission } from "./notify/desktop.js";
 import { createNotificationCenter } from "./notify/center.js";
@@ -50,6 +52,8 @@ let toastTimer = null;
 // PROD-19：首次引导 / 快捷键帮助弹层；全局错误页状态来自 errors.js（main.js 已安装捕获）。
 const helpOpen = ref(false);
 const helpMode = ref("shortcuts");
+// PROD-22：仅演示入口挂载「可靠性演练」视图（探测 /api/v1/demo/mode；真实入口 404 → 不显示）。
+const demoMode = ref(false);
 // PROD-21：交班简报数字回链 → 消息列表的临时过滤（{bucket,label,messageIds} | null）。
 const briefingFocus = ref(null);
 
@@ -91,7 +95,7 @@ function toggleTheme() {
 function changeDensity(event) { prefs.density = event.target.value; savePrefs(prefs); applyDisplayPrefs(); }
 function toggleMotion() { prefs.motion = !prefs.motion; savePrefs(prefs); applyDisplayPrefs(); }
 
-const views = [
+const BASE_VIEWS = [
   { key: "inbox", label: "消息值班台", icon: "inbox" },
   { key: "todos", label: "待办中心", icon: "todo" },
   { key: "status", label: "状态回流", icon: "status" },
@@ -101,9 +105,12 @@ const views = [
   { key: "ops", label: "运维面板", icon: "shield" },
   { key: "settings", label: "设置中心", icon: "sliders" },
 ];
+// PROD-22：演示模式才追加第 9 个视图（不占 Alt+1..8 快捷键；rail 归到「运维」组）。
+const SANDBOX_VIEW = { key: "sandbox", label: "可靠性演练", icon: "bolt" };
+const views = computed(() => (demoMode.value ? [...BASE_VIEWS, SANDBOX_VIEW] : BASE_VIEWS));
 const consoleMode = computed(() => state.activeView === "inbox" || state.activeView === "reply");
 const activeNav = computed(() => (state.activeView === "reply" ? "inbox" : state.activeView));
-const viewTitle = computed(() => (views.find((view) => view.key === activeNav.value) || views[0]).label);
+const viewTitle = computed(() => (views.value.find((view) => view.key === activeNav.value) || views.value[0]).label);
 const selected = computed(() => state.messages.find((item) => item.message_id === state.selectedId) || null);
 const failures = computed(() => state.messages.filter((item) => ["send_failed", "dead", "parse_failed"].includes(item.status)));
 const bannerClass = computed(() => state.connection === "online" ? "" : (state.connection === "offline" ? "error" : "warn"));
@@ -219,6 +226,21 @@ function maybeShowOnboarding() {
   }
 }
 
+// PROD-22：探测演示模式（demo 端点契约外，直接 fetch）。真实入口 404 → 不追加沙盘视图。
+async function probeDemoMode() {
+  try {
+    const response = await fetch(`${API_BASE}/demo/mode`, { credentials: "include" });
+    if (response.status === 200) {
+      const data = await response.json();
+      demoMode.value = Boolean(data && data.demo === true);
+    } else {
+      demoMode.value = false;
+    }
+  } catch {
+    demoMode.value = false;
+  }
+}
+
 function reloadPage() {
   window.location.reload();
 }
@@ -240,7 +262,7 @@ function onKeydown(event) {
     return;
   }
   if (action.type === "view") {
-    const view = views[action.index];
+    const view = views.value[action.index];
     if (view) {
       event.preventDefault();
       selectView(view);
@@ -310,6 +332,7 @@ async function onLogin(credentials) {
   await refresh();
   startStream();
   maybeShowOnboarding();
+  probeDemoMode();
 }
 
 async function onLogout() {
@@ -320,6 +343,8 @@ async function onLogout() {
   notifyCenter.reset();
   syncNotifyCenter();
   paletteOpen.value = false;
+  demoMode.value = false;
+  briefingFocus.value = null;
 }
 
 onMounted(async () => {
@@ -333,6 +358,7 @@ onMounted(async () => {
     await refresh();
     startStream();
     maybeShowOnboarding();
+    probeDemoMode();
   } catch (error) {
     // 首访未登录：保持匿名登录页，不误报「会话已失效」；登录态内失效由 401 回调处理。
   }
@@ -447,8 +473,11 @@ onUnmounted(() => {
           <span class="nav-label"><UiIcon :name="view.icon" :size="15" />{{ view.label }}</span>
           <span v-if="view.key in counts" class="n">{{ counts[view.key] }}</span>
         </button>
+        <button v-if="demoMode && views.length > 8" :key="views[8].key" :class="{ active: activeNav === 'sandbox' }" :aria-current="activeNav === 'sandbox' ? 'page' : undefined" @click="selectView(views[8])">
+          <span class="nav-label"><UiIcon name="bolt" :size="15" />{{ views[8].label }}</span>
+        </button>
         <div class="group">配置</div>
-        <button v-for="view in views.slice(6)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
+        <button v-for="view in views.slice(6, 8)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
           <span class="nav-label"><UiIcon :name="view.icon" :size="15" />{{ view.label }}</span>
           <span v-if="view.key in counts" class="n">{{ counts[view.key] }}</span>
         </button>
@@ -503,6 +532,7 @@ onUnmounted(() => {
         <TodoCenter v-if="state.activeView === 'todos'" :todos="state.todos" :overdue-todos="todoOverdue" :client="client" @refresh="refresh" />
         <StatsPanel v-else-if="state.activeView === 'stats'" :client="client" />
         <BriefingPanel v-else-if="state.activeView === 'briefing'" :client="client" @drill="focusFromBriefing" />
+        <SandboxPanel v-else-if="state.activeView === 'sandbox'" @select="selectMessage" />
         <FailureCenter v-else-if="state.activeView === 'failures'" :failures="failures" :connection="state.connection" :client="client" @refresh="refresh" />
         <StatusTimeline v-else-if="state.activeView === 'status'" :message="selected" :show-graph="true" />
         <SettingsCenter v-else-if="state.activeView === 'settings'" :client="client" :session="session" :notify-prefs="notifyPrefs"

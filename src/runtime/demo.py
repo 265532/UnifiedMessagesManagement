@@ -21,6 +21,7 @@ import uuid
 from .ingress import Ingress
 from .outbox import OutboxSender
 from .repo import RuntimeRepo
+from .sandbox import SandboxRunner, list_scenarios
 
 __all__ = ["DemoRuntime", "DEMO_PLATFORMS", "register_demo_routes"]
 
@@ -204,3 +205,21 @@ def register_demo_routes(app, demo: DemoRuntime, require) -> None:
     async def demo_reset(request: Request):
         require(request)
         return demo.reset()
+
+    # --- PROD-22 可靠性沙盘（契约外，仅演示入口挂载；ADR-0010） ---------------
+    runner = SandboxRunner(demo.repo, demo.hub, demo.ingress)
+
+    @app.get("/api/v1/demo/scenarios")
+    async def demo_scenarios(request: Request):
+        """列出可靠性演练场景（5 个）：预期、说明与对应单测名。"""
+        require(request)
+        return list_scenarios()
+
+    @app.post("/api/v1/demo/scenarios/{scenario_id}/run")
+    async def demo_scenario_run(request: Request, scenario_id: str):
+        """执行一个可靠性演练：合成事件 + 沙盘 MockTransport，返回预期对照/状态流转/重试/降级。"""
+        require(request)
+        try:
+            return runner.run(scenario_id)
+        except KeyError:
+            return _error(404, "not_found", f"未知沙盘场景: {scenario_id}")

@@ -363,3 +363,30 @@ PROD-21 交班简报 / 值班日报（ADR-0009）改动了本任务绑定的 `we
 | npm run build / npm run lint | 0 | 构建/lint 成功 |
 
 口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；Mock 供应商 != 真实模型效果；未向真实企业或真实用户发送任何消息，未使用真实凭据。
+## PROD-22 重验登记（2026-12-20）
+
+PROD-22 可交互可靠性沙盘（仅演示端点，ADR-0010；**无冻结契约增量**）改动了本任务绑定的 `web/src/App.vue`
+（`demoMode` 探测 `/api/v1/demo/mode`、`views` 改为 computed、演示模式追加第 9 个视图「可靠性演练」`SANDBOX_VIEW`、
+rail 运维组加分沙盘按钮、`<SandboxPanel @select>` 挂载；Alt+1..8 映射与 `BASE_VIEWS` 顺序不变）与
+`web/src/styles.css`（`.sandbox-*`，复用既有令牌）。交付物字节变化后按 LF 规范化重算 SHA-256 并重绑定本证据；
+ENH-01 的三栏/令牌/状态机诚实语义/无乐观成功等口径与阈值均未改动。
+`regression_current` 更新为 **38 路由 / 754 单测** / 主闭环退出 0；`regression` 保留冻结的 17 路由 / 273 单测基线。
+
+本轮实测：产品单测 **754** 项 OK（12 跳过=MySQL 环境门；PROD-22 新增 29 项）；Harness 43；前端 12 文件 **146/146**；
+`npm run build` / `npm run lint` 退出 0；`check_web`/`check_cl01`/`check_prod_archive_view`/`check_prod_ai_provider`/
+`check_prod_desktop_notify`/`check_enh_ui` 均 8/8；隔离演示库 + 无头 Chrome/CDP 实机 **25/25**（演示模式 rail 出现
+「可靠性演练」→ 5 场景按钮 → 429 重试 5/4 + 退避 500/1000/2000/4000 + 已降级 + send_failed → Token 2 次尝试/刷新 1 →
+replied → 超时 1/0 send_failed → 崩溃恢复 → 重复事件幂等 → 合成消息回链 → 0 意外控制台报错）。
+
+证据 JSON SHA-256（LF 规范化）：`2778cda536f5b2a917d20bd48c513715943472ea7802962b49cab2d9ac7a74ff`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12） | 0 | 754 用例 OK（12 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（前端 12 个纯逻辑文件） | 0 | 146/146 通过 |
+| npm run build / npm run lint | 0 | 构建/lint 成功 |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；Mock/沙盘 MockTransport != 真实平台故障实测；未向真实企业或真实用户发送任何消息，未使用真实凭据。

@@ -694,3 +694,60 @@ a { color: var(--primary); }
   .briefing-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .briefing-actions { width: 100%; }
 }
+
+/* PROD-22 可交互可靠性沙盘（仅演示模式可见）：复用既有令牌/卡片/按钮，不引入新色值 */
+.sandbox-page { display: flex; flex-direction: column; gap: 12px; }
+.sandbox-intro p { margin: 0; line-height: 1.7; }
+.sandbox-scenarios h4 { margin: 0 0 8px; font-size: var(--fs-base); }
+.sandbox-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.sandbox-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 11px; text-align: left;
+  border: 1px solid var(--line2); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); }
+.sandbox-btn:hover:not(:disabled) { border-color: var(--primary); }
+.sandbox-btn.on { border-color: var(--primary); background: var(--primary-soft); }
+.sandbox-btn:disabled { opacity: .6; cursor: default; }
+.sandbox-btn-title { font-size: var(--fs-body); font-weight: 600; line-height: 1.4; }
+.sandbox-btn-fault { font-size: var(--fs-caption); color: var(--text3); }
+.sandbox-result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sandbox-kicker { margin: 0 0 3px; font-size: var(--fs-caption); color: var(--primary); }
+.sandbox-result-head h3 { margin: 0 0 4px; font-size: var(--fs-title); }
+.sandbox-verdict { font-size: var(--fs-caption); padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line2); }
+.sandbox-verdict.pass { color: var(--green); border-color: var(--green); }
+.sandbox-verdict.mismatch { color: var(--rose); border-color: var(--bad-line); }
+.sandbox-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.sandbox-expect, .sandbox-actual { padding: 9px 11px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface2); }
+.sandbox-expect p, .sandbox-actual p { margin: 0; font-size: var(--fs-body); line-height: 1.65; }
+.sandbox-label { margin-bottom: 4px !important; font-size: var(--fs-caption); color: var(--text3); }
+.sandbox-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 8px 0; }
+.sandbox-metric { display: flex; flex-direction: column; gap: 2px; padding: 7px 9px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface2); min-width: 0; }
+.sandbox-metric strong { font-size: var(--fs-body); font-variant-numeric: tabular-nums; word-break: break-word; }
+.sandbox-metric strong.degraded { color: var(--amber); }
+.sandbox-flow { font-weight: 500 !important; font-size: var(--fs-caption) !important; }
+.sandbox-degrade { margin: 0 0 4px; }
+.sandbox-block { border-top: 1px solid var(--line); margin-top: 9px; padding-top: 9px; display: flex; flex-direction: column; gap: 5px; }
+.sandbox-block h4 { margin: 0; font-size: var(--fs-caption); color: var(--text3); font-weight: 600; }
+.sandbox-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.sandbox-checks li { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; font-size: var(--fs-body); }
+.sandbox-check-mark { color: var(--green); font-weight: 700; }
+.sandbox-checks li.bad .sandbox-check-mark { color: var(--rose); }
+.sandbox-check-name { font-weight: 600; }
+.sandbox-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.sandbox-steps li { display: flex; align-items: flex-start; gap: 8px; font-size: var(--fs-body); }
+.sandbox-steps li.bad .sandbox-step-n { color: var(--rose); border-color: var(--rose); }
+.sandbox-step-n { flex: none; width: 21px; height: 21px; display: grid; place-items: center; border: 1px solid var(--line2); border-radius: 999px;
+  font-size: var(--fs-caption); color: var(--text2); }
+.sandbox-step-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.sandbox-step-body strong { font-weight: 600; }
+.sandbox-state { flex: none; padding: 0 6px; border: 1px solid var(--line2); border-radius: 999px; font-size: var(--fs-caption); color: var(--text2); }
+.sandbox-refs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-caption); color: var(--text2); }
+.sandbox-refs code { font-family: inherit; color: var(--text3); }
+@media (max-width: 1100px) {
+  .sandbox-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .sandbox-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .sandbox-buttons { grid-template-columns: minmax(0, 1fr); }
+  .sandbox-compare { grid-template-columns: minmax(0, 1fr); }
+}

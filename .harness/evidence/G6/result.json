@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "gate": "G6",
-  "verified_at": "2026-12-20T11:03:31.192636+00:00",
-  "git_head": "97f33cf1e5f02845f6f082319b6cc77595f6d09c",
+  "verified_at": "2026-12-20T12:03:10.838991+00:00",
+  "git_head": "77da3d3defd02b51163a1cb7858da0dc34b58b9e",
   "passed": true,
   "human_approved_by": "廖俊健",
   "required_features": [
