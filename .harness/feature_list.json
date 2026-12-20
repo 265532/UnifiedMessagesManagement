@@ -5792,10 +5792,26 @@
         "模型不可用退化为关键词搜索；只读、沿用会话权限"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": "src/runtime/ask.py",
+            "contains": [
+              "ask",
+              "message_id"
+            ]
+          },
+          {
+            "path": "web/src/components/AskPanel.vue",
+            "contains": [
+              "问消息"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod24_ask -v"
+        ]
       },
       "last_verification": null
     },
