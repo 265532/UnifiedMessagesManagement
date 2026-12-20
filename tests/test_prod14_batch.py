@@ -412,8 +412,9 @@ class ContractAndWiringTests(unittest.TestCase):
         self.assertIn(ACTION_MESSAGE_BATCH, schemas["AuditLogEntry"]["properties"]["action"]["enum"])
         self.assertIn(ACTION_MESSAGE_BATCH, ACTIONS)
         # 冻结口径：PROD-14 自身只新增 batch 一条路由，不给 UnifiedMessage / MessagePage 加字段。
-        # 计数是精确 pin：24 为 PROD-14 验收当时，PROD-13 经 ADR-0007 批准新增待办 PATCH 后为 25。
-        self.assertEqual(len(contract["paths"]), 25)
+        # 计数是精确 pin：24 为 PROD-14 验收当时，PROD-13 经 ADR-0007 批准新增待办 PATCH 后为 25，
+        # PROD-15 经 ADR-0007 批准新增附件清单与下载两条路由后为 27。
+        self.assertEqual(len(contract["paths"]), 27)
         self.assertNotIn("ignored", schemas["UnifiedMessageBase"]["properties"])
         self.assertEqual(set(schemas["MessagePage"]["properties"]), {"items", "next_cursor", "total"})
 

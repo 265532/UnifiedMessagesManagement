@@ -40,6 +40,9 @@
     },
     {
       "name": "Templates"
+    },
+    {
+      "name": "Attachments"
     }
   ],
   "paths": {
@@ -1292,6 +1295,149 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/messages/{messageId}/attachments": {
+      "get": {
+        "tags": [
+          "Attachments"
+        ],
+        "summary": "入站附件清单（登录用户可读；未落地的 downloaded=false）",
+        "description": "PROD-15：按消息 content.attachments[] 列出附件；已下载的带实算 SHA-256 与下载时间。",
+        "operationId": "listMessageAttachments",
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "附件清单",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/messages/{messageId}/attachments/{attachmentIndex}/download": {
+      "post": {
+        "tags": [
+          "Attachments"
+        ],
+        "summary": "下载并落地一条入站附件（校验白名单/大小/SHA-256，内容寻址存储；幂等）",
+        "description": "PROD-15：按 content.attachments[attachmentIndex] 的 platform_file_id（飞书 file_key / 钉钉 downloadCode）经平台通道下载；成功后写 attachment.download 审计。未配置下载通道时 502 失败关闭。",
+        "operationId": "downloadMessageAttachment",
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "attachmentIndex",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "已落地附件元数据（含实算 sha256）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Attachments"
+        ],
+        "summary": "下载附件字节（未落地时先按 POST 同口径下载校验落地）",
+        "description": "PROD-15：成功返回原始字节 + Content-Disposition + X-Content-SHA256；未落地时自动触发下载、白名单/大小/哈希校验与内容寻址落地。",
+        "operationId": "fetchMessageAttachment",
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "attachmentIndex",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "附件字节（application/octet-stream 或声明的 MIME）",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
@@ -2605,7 +2751,8 @@
               "template.create",
               "template.update",
               "template.reorder",
-              "todo.update"
+              "todo.update",
+              "attachment.download"
             ]
           },
           "object_id": {
@@ -2843,6 +2990,79 @@
           }
         },
         "description": "待办附加字段侧表投影；消息 status / version 不受影响。"
+      },
+      "AttachmentItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "file_name",
+          "mime_type",
+          "size_bytes",
+          "sha256",
+          "downloaded",
+          "downloaded_at",
+          "download_url"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "该消息 content.attachments[] 中的下标"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "已落地为实算 SHA-256；未落地为声明校验和或 null"
+          },
+          "downloaded": {
+            "type": "boolean",
+            "description": "是否已下载并通过白名单/大小/SHA-256 校验落地"
+          },
+          "downloaded_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "download_url": {
+            "type": "string",
+            "description": "GET 取字节 / POST 触发落地的同一路径"
+          }
+        }
+      },
+      "AttachmentList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
       }
     },
     "securitySchemes": {

@@ -65,6 +65,19 @@ def get_json(url: str, headers: dict | None = None, timeout: float = 20.0):
     return status, parsed
 
 
+def get_bytes(url: str, headers: dict | None = None, timeout: float = 60.0):
+    """GET 二进制（PROD-15 附件下载），返回 (HTTP 状态码, content-type, 原始字节)。"""
+    request = urllib.request.Request(url, method="GET", headers=headers or {})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, response.headers.get("Content-Type", ""), response.read()
+    except urllib.error.HTTPError as exc:
+        content_type = exc.headers.get("Content-Type", "") if exc.headers else ""
+        return exc.code, content_type, exc.read()
+    except urllib.error.URLError as exc:
+        raise TransportError(f"网络不可达: {exc.reason}") from exc
+
+
 def post_json(url: str, body: dict, headers: dict | None = None, timeout: float = 20.0):
     """POST JSON，返回 (HTTP 状态码, 解析后的响应体)；HTTP 4xx/5xx 也返回响应体。"""
     data = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -287,6 +300,28 @@ def make_dingtalk_transport(app_key: str, app_secret: str, timeout: float = 20.0
             body = dict(body)
             body.setdefault("http_status", status)
             return body
+        if channel == "media_download":
+            # PROD-15：钉钉机器人消息文件下载（downloadCode → downloadUrl → 二进制）。
+            status, body = post_json(
+                f"{DINGTALK_API}/v1.0/robot/messageFiles/download",
+                {"downloadCode": payload["download_code"],
+                 "robotCode": payload.get("robot_code") or app_key},
+                headers={"x-acs-dingtalk-access-token": token.get()},
+                timeout=timeout,
+            )
+            if status != 200 or not body.get("downloadUrl"):
+                return {
+                    "errcode": body.get("code") or status,
+                    "errmsg": body.get("message") or "缺少 downloadUrl",
+                    "http_status": status,
+                }
+            try:
+                dl_status, content_type, data = get_bytes(body["downloadUrl"], timeout=timeout)
+            except TransportError as exc:
+                return {"errcode": -1, "errmsg": str(exc), "http_status": status}
+            if dl_status != 200:
+                return {"errcode": dl_status, "errmsg": "附件下载失败", "http_status": dl_status}
+            return {"http_status": dl_status, "content_type": content_type, "content_bytes": data}
         raise TransportError(f"钉钉不支持的发送通道: {channel}")
 
     return transport
@@ -359,6 +394,33 @@ def make_feishu_transport(app_id: str, app_secret: str, timeout: float = 20.0, t
             body = dict(body)
             body.setdefault("http_status", status)
             return body
+        if channel == "media_download":
+            # PROD-15：飞书获取消息中的资源文件（im/v1/messages/{id}/resources/{file_key}?type=file）。
+            url = (
+                f"{FEISHU_API}/im/v1/messages/{payload['message_id']}/resources/"
+                f"{payload['file_key']}?type=file"
+            )
+            headers = {"Authorization": f"Bearer {token.get()}"}
+            status, content_type, data = get_bytes(url, headers=headers, timeout=timeout)
+            if status == 200 and "application/json" in (content_type or "").lower():
+                try:
+                    body = json.loads(data.decode("utf-8", "replace")) if data else {}
+                except json.JSONDecodeError:
+                    body = {}
+                if body.get("code") == 99991668:
+                    token.invalidate()
+                    status, content_type, data = get_bytes(url, headers={"Authorization": f"Bearer {token.get()}"}, timeout=timeout)
+                    if status == 200 and "application/json" not in (content_type or "").lower():
+                        return {"http_status": status, "content_type": content_type, "content_bytes": data}
+                    try:
+                        body = json.loads(data.decode("utf-8", "replace")) if data else {}
+                    except json.JSONDecodeError:
+                        body = {}
+                return {"code": body.get("code") or status, "msg": body.get("msg") or "下载失败",
+                        "http_status": status}
+            if status != 200:
+                return {"code": status, "msg": "下载失败", "http_status": status}
+            return {"http_status": status, "content_type": content_type, "content_bytes": data}
         raise TransportError(f"飞书不支持的发送通道: {channel}")
 
     return transport

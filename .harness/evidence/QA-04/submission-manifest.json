@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "QA-04",
-  "generated_at": "2026-12-19T02:41:49.710380+00:00",
+  "generated_at": "2026-12-20T01:50:36.779006+00:00",
   "items": [
     {
       "category": "design",
@@ -78,13 +78,13 @@
         },
         {
           "path": "connectors/dingtalk_adapter.py",
-          "sha256": "78c58b909d25cf266447e74035b7fc28c67cdfb9be578f35b7d56a093e343bd3",
-          "bytes": 19391
+          "sha256": "b08b0fbf972aabe85d87b4c652c447bdaaf2a296e0fcf45e7ce5d30ab2b2cc8a",
+          "bytes": 23353
         },
         {
           "path": "connectors/feishu_adapter.py",
-          "sha256": "546d7f310d38b37227d7d88d65e5cf73c2f039b6496cb5fd0cfb25ec62526316",
-          "bytes": 21963
+          "sha256": "9cbe5952fe8e7a3d8fcfd14d984525457d02e13af3dbb72e0fbe2d72c65f30a8",
+          "bytes": 25097
         },
         {
           "path": "docker-compose.yml",

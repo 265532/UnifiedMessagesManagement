@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-09",
-  "verified_at": "2026-12-19T17:09:41.006132+00:00",
-  "git_head": "fc287a423713781099e7dd69cd24666d173d77b7",
+  "verified_at": "2026-12-20T01:44:00.632176+00:00",
+  "git_head": "afc68b787ac99c3e661dea1ad3d4d6f654d1d875",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -19,7 +19,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod09_users -v",
       "exit_code": 0,
-      "output_tail": "d_again) ... ok\ntest_duplicate_username_is_conflict (tests.test_prod09_users.UserStoreUnitTests.test_duplicate_username_is_conflict) ... ok\ntest_hash_password_is_sha256_and_plaintext_is_not_stored (tests.test_prod09_users.UserStoreUnitTests.test_hash_password_is_sha256_and_plaintext_is_not_stored) ... ok\ntest_inactive_admin_does_not_count_for_last_admin_guard (tests.test_prod09_users.UserStoreUnitTests.test_inactive_admin_does_not_count_for_last_admin_guard) ... ok\ntest_password_change_invalidates_old_password (tests.test_prod09_users.UserStoreUnitTests.test_password_change_invalidates_old_password) ... ok\ntest_provision_bootstrap_admin_is_idempotent_and_never_overrides (tests.test_prod09_users.UserStoreUnitTests.test_provision_bootstrap_admin_is_idempotent_and_never_overrides) ... ok\ntest_public_view_and_list_never_expose_password_material (tests.test_prod09_users.UserStoreUnitTests.test_public_view_and_list_never_expose_password_material) ... ok\ntest_role_and_display_name_updates_are_persisted (tests.test_prod09_users.UserStoreUnitTests.test_role_and_display_name_updates_are_persisted) ... ok\ntest_roles_constant_is_admin_and_agent_only (tests.test_prod09_users.UserStoreUnitTests.test_roles_constant_is_admin_and_agent_only) ... ok\ntest_update_requires_fields_and_known_user (tests.test_prod09_users.UserStoreUnitTests.test_update_requires_fields_and_known_user) ... ok\n\n----------------------------------------------------------------------\nRan 43 tests in 0.744s\n\nOK (skipped=1)"
+      "output_tail": "d_again) ... ok\ntest_duplicate_username_is_conflict (tests.test_prod09_users.UserStoreUnitTests.test_duplicate_username_is_conflict) ... ok\ntest_hash_password_is_sha256_and_plaintext_is_not_stored (tests.test_prod09_users.UserStoreUnitTests.test_hash_password_is_sha256_and_plaintext_is_not_stored) ... ok\ntest_inactive_admin_does_not_count_for_last_admin_guard (tests.test_prod09_users.UserStoreUnitTests.test_inactive_admin_does_not_count_for_last_admin_guard) ... ok\ntest_password_change_invalidates_old_password (tests.test_prod09_users.UserStoreUnitTests.test_password_change_invalidates_old_password) ... ok\ntest_provision_bootstrap_admin_is_idempotent_and_never_overrides (tests.test_prod09_users.UserStoreUnitTests.test_provision_bootstrap_admin_is_idempotent_and_never_overrides) ... ok\ntest_public_view_and_list_never_expose_password_material (tests.test_prod09_users.UserStoreUnitTests.test_public_view_and_list_never_expose_password_material) ... ok\ntest_role_and_display_name_updates_are_persisted (tests.test_prod09_users.UserStoreUnitTests.test_role_and_display_name_updates_are_persisted) ... ok\ntest_roles_constant_is_admin_and_agent_only (tests.test_prod09_users.UserStoreUnitTests.test_roles_constant_is_admin_and_agent_only) ... ok\ntest_update_requires_fields_and_known_user (tests.test_prod09_users.UserStoreUnitTests.test_update_requires_fields_and_known_user) ... ok\n\n----------------------------------------------------------------------\nRan 43 tests in 0.712s\n\nOK (skipped=1)"
     }
   ],
   "errors": []

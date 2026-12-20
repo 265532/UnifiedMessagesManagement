@@ -255,8 +255,9 @@ class CenterLogicTests(unittest.TestCase):
         contract = json.loads(read(CONTRACT))
         self.assertEqual(set(contract["paths"]["/api/v1/stats"]), {"get"})
         # PROD-18 自身不新增任何路由：读侧复用已批准的统计端点。
-        # 计数是精确 pin：24 为 PROD-18 验收当时，PROD-13 经 ADR-0007 批准新增待办 PATCH 后为 25。
-        self.assertEqual(len(contract["paths"]), 25)
+        # 计数是精确 pin：24 为 PROD-18 验收当时，PROD-13 经 ADR-0007 批准新增待办 PATCH 后为 25，
+        # PROD-15 经 ADR-0007 批准新增附件清单与下载两条路由后为 27。
+        self.assertEqual(len(contract["paths"]), 27)
         routes = set(re.findall(r"['\"](/api/v1/[^'\"]+)['\"]", client))
         self.assertFalse(routes - set(contract["paths"]))
 

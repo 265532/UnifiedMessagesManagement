@@ -1,20 +1,20 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-20T01:16:27.920291+08:00",
+  "generated_at": "2026-12-20T01:37:30.735Z",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
     "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
     "adr": "7570835a2ab2ce5969a19d0b414ea65ec0b84cf1491510afcebaf08fb0a736e9",
-    "styles": "cfa93d3791d3e352558120095b87a31d8bcdae171165c2caf8c6af89d32371f5",
+    "styles": "543abf74412b32b3fb6f17407dcf8142ad90ea258bcc502767fff1d35a7e20db",
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
     "app": "c7c54ec91bab296e34e449b6d2a0aeb04513821ff9778a5657d1b8d311a39b37",
     "workbench": "1fb217b7e9f74e3713231901bd64aece2d11a5dbb7a155acfbaa0dda01ce0713",
-    "reply": "4509d8369aced6b025931c8c56d2cb326903a072741fffa13190e4b472f9b267",
+    "reply": "bf806e2ab2d713487402d7f468bfe580305943f5c530ca3461d8aa28c605e5fd",
     "panel": "907dae6d4ae8f1955938bf45e713f68db1785ac9a38dab237c2b91ee04641ec5",
     "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
     "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
-    "client": "457c43d0faa59d1ec7972aad2a6848b17a1e73032d9d30ab2bb4d070c5a13230"
+    "client": "be03a70c0cdbcac823b798a2eb298dafbd9e9e0325439b44a6ebe196415aed03"
   },
   "scenarios": [
     {
@@ -140,12 +140,12 @@
     }
   ],
   "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准",
-  "iteration": "2026-12-20 PROD-13 待办增强（ADR-0007 已批准的待办字段增量）：client.js 新增 updateTodo 与 /api/v1/todos/{messageId} PATCH 路由常量；App.vue 把 /stats 新增的 todo_due 建议适配为本地 todo.due 事件喂桌面通知（只对 syncStats 本次新增条目触发，避免重复弹窗），TodoCenter 传入 client 并接 refresh；styles.css 新增 .todo-overdue/.todo-meta/.todo-note/.todo-form/.todo-hint/.todo-error/.todo-actions（复用既有令牌，含 ≤620px 收窄）。新增 src/runtime/todo_ext.py 侧表模块、TodoCenter.vue 截止时间/负责人/内部备注编辑表单与 tests/test_prod13_todos.py（34 项）。三栏值班台、双主题令牌、状态机诚实语义、WS 5 事件与八项阈值均未改动；交付物字节变化后按 LF 规范化重绑哈希。",
+  "iteration": "2026-12-20 PROD-15 入站附件下载（ADR-0007）：ConversationReply 新增附件清单/待下载标记/下载入口 （listAttachments + attachmentDownloadUrl）、client.js 新增入站附件三条方法与两条契约路由、styles.css 新增 .conv-attachments/.att-* 复用既有令牌；交付物字节变化后按 LF 规范化重绑哈希，三栏/令牌/状态机诚实语义与功能断言、阈值均未改动",
   "regression_current": {
-    "routes": 25,
-    "unit_tests": 546,
+    "routes": 27,
+    "unit_tests": 581,
     "main_loop_exit_code": 0,
-    "note": "本轮实测；regression 字段保留 ENH-01 验收当时冻结的 17 路由 / 273 单测基线口径"
+    "note": "本轮实测；regression 字段保留 ENH-01 验收当时的冻结 17 路由 / 273 单测基线口径"
   },
   "reverified_for": "PROD-13",
   "executed_with": "C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe（Python 3.12.10）"

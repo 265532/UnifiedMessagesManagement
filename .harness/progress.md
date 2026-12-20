@@ -3,7 +3,18 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-20：PROD-13 待办增强落地并收口，48/57、G0–G7 全闭；G8=10/19）
+## 当前交接（2026-12-20：PROD-15 入站附件下载并入主产品落地并收口，49/57、G0–G7 全闭；G8=11/19）
+
+- **写本文时状态**：`status` **49/57**；`validate` / `ci` 绿；**G0–G7 全闭**（`gate_state.json` 均 `passed=true`）；G8=11/19（PROD-07~15、PROD-17、PROD-18）。
+- **owner 本轮裁决**：沿用既有批准线（廖俊健）与 commit+push 授权（「交接工作，继续完成p13剩下的任务」，审批策略 never ask）。
+- **完成 PROD-15（ADR-0007 附件下载路由）**：① 新增 `src/runtime/attachments.py`——扩展名/MIME 白名单（与 `prototype/file_transfer` 同口径，8 MiB 上限）、`safe_file_name` 净化、SHA-256 **内容寻址** blob（`<blob_dir>/<sha256>`，`UM_ATTACHMENT_DIR`，默认 `.runtime/attachments`）、`attachments` 侧表（`message_id+attachment_index` 主键，双后端 DDL）、`download_attachment`（声明校验 → 平台下载 → 大小/哈希复核 → 回读复核 → 落库；幂等缓存）、`list_message_attachments`、`clear_all`；② 平台入站：`FeishuAdapter.normalize` 识别 file/image（`file_key`/`image_key` → `platform_file_id`）、`DingTalkAdapter.normalize` 识别 file/image（`downloadCode` → `platform_file_id`），`mapping.to_unified` 保留 `content.attachments[]`；两 Adapter 新增 `download_media`；`transports.py` 新增 `get_bytes` + 两平台 `media_download` 分支（飞书资源文件；钉钉 messageFiles/download→downloadUrl）；③ `app.py` 新增 `GET /api/v1/messages/{messageId}/attachments`、`POST/GET /api/v1/messages/{messageId}/attachments/{attachmentIndex}/download`（GET 未落地时自动下载校验并落盘，响应含 `Content-Disposition`/`X-Content-SHA256`/`nosniff`）；成功下载写 `attachment.download` 审计（`audit.py` ACTIONS 15 项）；`demo.reset` 清附件；④ `contracts/openapi.json` 增 2 路径 / 2 schema（**27 路径 / 51 schema**）与审计枚举；⑤ 前端 `client.js` 新增 `listAttachments`/`downloadAttachment`/`attachmentDownloadUrl` + 2 条契约路由；`ConversationReply.vue` 原消息区附件清单（文件名/MIME/大小/「待下载」/「下载」）；`styles.css` 新增 `.conv-attachments`/`.att-*`；⑥ `tests/test_prod15_inbound_files.py` **35 项**（1 MySQL 环境门跳过）；设计说明 `docs/design/inbound-attachments-design.md`。
+- 回归：产品单测 **581** 项 OK（12 跳过=MySQL 环境门）；Harness 单测 **43** OK；前端 10 个纯逻辑文件 **128/128**；`npm run build` / `npm run lint` 0；真实进程冒烟（uvicorn + create_app + MockTransport + httpx）**11/11**：清单未下载→GET 返回字节+响应头→内容寻址 blob 落盘→清单 downloaded=true→POST 幂等→`attachment.download` 审计→白名单 422→未登录 401（`.runtime/p15-live-smoke.json`）；`check_web` 8/8、`check_cl01` 8/8、`check_prod_ai_provider` 8/8、`check_archive_view` 8/8、`check_submission` 8/8。
+- 收口：级联 **31** 项（含 IM-02/QA-01 因 `mapping.py`、IM-03/04 因 adapter、CL-01 因 `demo.py` 等）两轮重验；途中 **QA-04 因 manifest 绑定的 `connectors/*_adapter.py` 哈希变化失败** → 刷新 `QA-04/submission-manifest.json` 两个 connector 哈希/字节 + `submission-check-report.md`「第七轮（PROD-15）」登记（manifest SHA-256 `a801cbcd…`）→ `verify QA-04`（廖俊健）→ `gate G4` → `verify IM-07` → G2/G3/G5/G6/G7 重闭（G4–G7 廖俊健）；**ENH-01 证据 3 键（styles/reply/client）LF 重绑 + 报告「PROD-15 重验登记」**（`regression_current` 27 路由 / 581 单测）；`test_prod14_batch.py` / `test_prod18_notifications.py` 路由数 pin 25→27（注明 PROD-15 依据，未放宽）。
+- 提交：PROD-15 一笔提交并 push（harness/bootstrap）。
+- **唯一推荐下一动作**：**PROD-16 导出、备份与数据保留**（G8 ready，Dev-Core；剩余 Must 之一，due 2027-01-14）；之后 **PROD-19 帮助引导/快捷键/PWA**；三项 Must 全过后再 `gate G8`（人工批准人 廖俊健）并登记最终交接。
+- 边界与遗留：PROD-16/19 尚未实现、PROD-20~25 规则未冻结（G8 未闭，不提前声称 Phase 8 完成）；平台 `media_download` 真实 HTTP 分支未做真机联调（离线 MockTransport 验证）；MIME 白名单按声明+扩展名（不做魔数嗅探）、下载先入内存再按上限拒绝；附件元数据以 `(message_id, attachment_index)` 幂等，声明变化重下会覆盖；**模板管理界面缺口**仍未决（PROD-11 报告第 5 节）；未做真实平台联调、未向真实企业/用户发送消息；根目录两个 .miora 会话文件仍未纳入版本控制。
+
+## 上一轮交接（2026-12-20：PROD-13 待办增强落地并收口，48/57、G0–G7 全闭；G8=10/19）
 
 - **写本文时状态**：`status` **48/57**；`validate` / `ci` 绿；**G0–G7 全闭**（`gate_state.json` 逐条 `passed=true`）；G8=10/19（PROD-07~14、PROD-17、PROD-18）。
 - **交接说明**：PROD-13 的实现、证据重绑与五阶段级联已由上一会话（2026-12-20 01:0x–01:2x）完成，但**未 commit、未更新 progress、未 push**；本会话接手后复核（`validate`/`ci` 0、`gate_state` 全真、PROD-13 的 `verification`/DoD 未改、`passes` 仅 PROD-13 false→true、`tests.test_prod13_todos` 36 项通过、全量 546 项 OK），补写本交接并提交、push。

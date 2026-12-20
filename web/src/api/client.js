@@ -26,6 +26,8 @@ export const API_ROUTES = {
   replyTemplatesOrder: "/api/v1/reply-templates/order",
   users: "/api/v1/users",
   user: "/api/v1/users/{user_id}",
+  attachments: "/api/v1/messages/{messageId}/attachments",
+  attachmentDownload: "/api/v1/messages/{messageId}/attachments/{attachmentIndex}/download",
 };
 
 export class ApiError extends Error {
@@ -35,17 +37,20 @@ export class ApiError extends Error {
   }
 }
 
-function expand(route, messageId, templateId, userId) {
+function expand(route, messageId, templateId, userId, attachmentIndex) {
   let expanded = route;
   if (messageId !== undefined) expanded = expanded.replace("{messageId}", encodeURIComponent(messageId));
   if (templateId !== undefined) expanded = expanded.replace("{templateId}", encodeURIComponent(templateId));
   if (userId !== undefined) expanded = expanded.replace("{user_id}", encodeURIComponent(userId));
+  if (attachmentIndex !== undefined) {
+    expanded = expanded.replace("{attachmentIndex}", encodeURIComponent(attachmentIndex));
+  }
   return expanded;
 }
 
 export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = {}) {
-  async function request(route, { method = "GET", body, messageId, templateId, userId, query = "" } = {}) {
-    const url = expand(route, messageId, templateId, userId) + query;
+  async function request(route, { method = "GET", body, messageId, templateId, userId, attachmentIndex, query = "" } = {}) {
+    const url = expand(route, messageId, templateId, userId, attachmentIndex) + query;
     if (!url.startsWith(API_BASE)) {
       throw new ApiError("契约外路由", 400);
     }
@@ -146,5 +151,12 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
       }),
     updateUser: (userId, patch = {}) =>
       request(API_ROUTES.user, { method: "PATCH", userId, body: patch }),
+    // PROD-15（ADR-0007）：入站附件。清单任意登录用户可读；GET 下载地址在未落地时会先
+    // 经平台通道下载、白名单/大小/SHA-256 校验并内容寻址落地，再返回字节。
+    listAttachments: (messageId) => request(API_ROUTES.attachments, { messageId }),
+    downloadAttachment: (messageId, attachmentIndex) =>
+      request(API_ROUTES.attachmentDownload, { method: "POST", messageId, attachmentIndex }),
+    attachmentDownloadUrl: (messageId, attachmentIndex) =>
+      expand(API_ROUTES.attachmentDownload, messageId, undefined, undefined, attachmentIndex),
   };
 }

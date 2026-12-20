@@ -51,14 +51,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from urllib.parse import quote
 
 from ..core.feedback import ReceiptError, todo_status
 from ..core.state_machine import TransitionError
 from ..core.store import DuplicateReply, VersionConflict
 from .audit import (
     ACTION_AI_ACTIVE,
+    ACTION_ATTACHMENT_DOWNLOAD,
     ACTION_LOGIN,
     ACTION_LOGOUT,
     ACTION_MESSAGE_BATCH,
@@ -76,6 +78,13 @@ from .audit import (
     AuditLog,
 )
 from .ai import MODELS, AiService
+from .attachments import (
+    AttachmentError,
+    AttachmentStore,
+    default_blob_dir,
+    download_attachment,
+    list_message_attachments,
+)
 from .auth import (
     FORBIDDEN_MESSAGE,
     ForbiddenError,
@@ -132,6 +141,8 @@ def create_app(
     clock=None,
     demo=None,
     ai=None,
+    attachment_dir=None,
+    attachment_downloader=None,
 ):
     sessions = SessionStore(clock=clock)
     ai = ai if ai is not None else AiService(repo)
@@ -139,6 +150,25 @@ def create_app(
     audit = AuditLog(repo.store.conn, lock=getattr(repo, "lock", None))
     templates = TemplateStore(repo.store.conn, lock=getattr(repo, "lock", None))
     ignores = IgnoreStore(repo.store.conn, lock=getattr(repo, "lock", None))
+    attachments = AttachmentStore(
+        repo.store.conn, blob_dir=attachment_dir or default_blob_dir(),
+        lock=getattr(repo, "lock", None),
+    )
+
+    def _platform_downloader(platform, file_id, message):
+        """默认下载通道：Adapters[platform].download_media(file_id, platform_message_id)。"""
+        adapter = adapters.get(platform)
+        if adapter is None:
+            raise AttachmentError(502, "platform_unavailable", f"平台未装配: {platform}")
+        method = getattr(adapter, "download_media", None)
+        if method is None:
+            raise AttachmentError(502, "download_unavailable", "该平台未提供附件下载能力")
+        try:
+            return method(file_id, message.get("platform_message_id"))
+        except AttachmentError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - 平台下载异常统一 502 失败关闭
+            raise AttachmentError(502, "download_failed", f"平台附件下载失败: {exc}") from exc
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -616,6 +646,60 @@ def create_app(
             "message_id": message_id,
             "version": result.get("version"),
         }
+
+    # --- 入站附件（PROD-15 / ADR-0007 增量路由） ---------------------------
+    def _attachment_core(request: Request, message_id: int, attachment_index: int):
+        """下载并落地一条入站附件；成功写 attachment.download 审计。"""
+        user = require(request)
+        try:
+            message = repo.get_message(message_id)
+        except KeyError:
+            return None, None, _error(404, "not_found", "消息不存在")
+        try:
+            result = download_attachment(
+                attachments, message, attachment_index,
+                attachment_downloader or _platform_downloader,
+            )
+        except AttachmentError as exc:
+            return None, None, _error(exc.status, exc.code, exc.message, exc.retryable)
+        audit.record(actor=user["username"], action=ACTION_ATTACHMENT_DOWNLOAD,
+                     object_id=f"{message_id}:{attachment_index}", result="ok")
+        return user, result, None
+
+    @app.get("/api/v1/messages/{message_id}/attachments")
+    async def list_message_attachments_route(request: Request, message_id: int):
+        require(request)
+        try:
+            message = repo.get_message(message_id)
+        except KeyError:
+            return _error(404, "not_found", "消息不存在")
+        items = list_message_attachments(attachments, message)
+        return {"items": items, "total": len(items)}
+
+    @app.post("/api/v1/messages/{message_id}/attachments/{attachment_index}/download")
+    async def download_message_attachment(request: Request, message_id: int, attachment_index: int):
+        _user, result, error = _attachment_core(request, message_id, attachment_index)
+        if error is not None:
+            return error
+        return result["item"]
+
+    @app.get("/api/v1/messages/{message_id}/attachments/{attachment_index}/download")
+    async def fetch_message_attachment(request: Request, message_id: int, attachment_index: int):
+        _user, result, error = _attachment_core(request, message_id, attachment_index)
+        if error is not None:
+            return error
+        item = result["item"]
+        filename = item["file_name"]
+        ascii_name = filename.encode("ascii", "ignore").decode("ascii").replace('"', "") or "attachment"
+        headers = {
+            "Content-Disposition": (
+                f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}"
+            ),
+            "X-Content-SHA256": item["sha256"],
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        }
+        return Response(content=result["content"], media_type=item["mime_type"], headers=headers)
 
     # --- Todos --------------------------------------------------------
     @app.get("/api/v1/todos")

@@ -1,7 +1,7 @@
 <script setup>
 // 会话处理与回复：原消息、状态步骤条、回复草稿与模板、回执确认、失败重试。
 // 诚实语义：回复受理后保持 replying，最终状态由服务端 WS 回流，不乐观假报成功。
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { STATUS_LABELS } from "../store/state.js";
 import { formatTime, fullTime } from "../ui/time.js";
 import { activeTemplates, renderTemplate } from "../reply/templates.js";
@@ -12,6 +12,35 @@ const emit = defineEmits(["refresh"]);
 const text = ref("");
 const phase = ref("idle");
 const error = ref("");
+// PROD-15：入站附件清单（服务端 listAttachments）；下载入口走带 Cookie 的 GET 下载地址。
+const attachments = ref([]);
+let attachmentSeq = 0;
+
+function formatBytes(value) {
+  const size = Number(value) || 0;
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+async function loadAttachments() {
+  const seq = ++attachmentSeq;
+  if (!props.client || !props.message) {
+    attachments.value = [];
+    return;
+  }
+  try {
+    const page = await props.client.listAttachments(props.message.message_id);
+    if (seq === attachmentSeq) attachments.value = (page && page.items) || [];
+  } catch {
+    if (seq === attachmentSeq) attachments.value = [];
+  }
+}
+watch(
+  () => props.message && props.message.message_id,
+  () => { loadAttachments(); },
+  { immediate: true },
+);
 
 const currentStatus = computed(() => (props.message && props.message.status) || "");
 const canProcess = computed(() => ["stored", "displayed"].includes(currentStatus.value));
@@ -130,6 +159,21 @@ async function confirmReceipt() {
       <div class="conv-original">
         <p class="conv-label">原消息 <span class="muted" :title="fullTime(message.occurred_at)">{{ formatTime(message.occurred_at) }}</span></p>
         <p class="conv-text">{{ message.content_text }}</p>
+        <div v-if="attachments.length" class="conv-attachments" aria-label="附件">
+          <p class="conv-label">附件（{{ attachments.length }}）</p>
+          <ul class="att-list">
+            <li v-for="att in attachments" :key="att.index" class="att-row">
+              <span class="att-name">{{ att.file_name }}</span>
+              <span class="muted small">{{ att.mime_type }} · {{ formatBytes(att.size_bytes) }}</span>
+              <span v-if="!att.downloaded" class="tag" title="点击下载后按白名单、大小与 SHA-256 校验落地">待下载</span>
+              <a
+                class="tpl-chip att-link"
+                :href="client.attachmentDownloadUrl(message.message_id, att.index)"
+                :title="att.downloaded ? '下载附件' : '下载并校验附件'"
+              >下载</a>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <ol class="stepper" aria-label="状态步骤">

@@ -132,6 +132,10 @@ class DemoRuntime:
             from .todo_ext import TodoExtStore
 
             TodoExtStore(conn, lock=self.repo.lock).clear_all()
+            # PROD-15：附件元数据与 blob 也按 message_id 关联，演示库重置时一并清空。
+            from .attachments import AttachmentStore
+
+            AttachmentStore(conn, lock=self.repo.lock).clear_all()
             conn.commit()
         self._last_raw.clear()
         return {"ok": True, "demo_db": self.demo_db, "cleared_messages": cleared}

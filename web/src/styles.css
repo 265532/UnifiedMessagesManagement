@@ -250,6 +250,11 @@ a { color: var(--primary); }
 .conv-original { background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
 .conv-label { font-size: var(--fs-caption); color: var(--text3); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; }
 .conv-text { font-size: var(--fs-base); line-height: 1.7; }
+.conv-attachments { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.att-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.att-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.att-name { font-size: var(--fs-body); word-break: break-all; }
+.att-link { text-decoration: none; }
 .stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 12px 0 8px; }
 .stepper li { display: flex; align-items: center; gap: 4px; font-size: var(--fs-caption); color: var(--text3); }
 .stepper li + li::before { content: "→"; color: var(--line3); margin-right: 2px; font-size: var(--fs-caption); }

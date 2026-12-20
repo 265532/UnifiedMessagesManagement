@@ -35,6 +35,11 @@ def to_unified(platform: str, raw: Any) -> dict:
     sender_id = raw.get("sender_id")
     if not event_id or not conversation_id or not sender_id:
         raise MappingError("载荷缺少 event_id / conversation_id / sender_id")
+    content: dict = {"text": raw.get("text", "")}
+    # PROD-15：入站附件声明（file_name / mime_type / size_bytes / platform_file_id /
+    # checksum_sha256）原样带入统一消息的 content.attachments[]，不丢弃。
+    if isinstance(raw.get("attachments"), list) and raw["attachments"]:
+        content["attachments"] = raw["attachments"]
     message = {
         "schema_version": raw.get("schema_version", SCHEMA_VERSION),
         "message_id": None,
@@ -53,7 +58,7 @@ def to_unified(platform: str, raw: Any) -> dict:
         },
         "recipient": None,
         "message_type": raw.get("message_type", "text"),
-        "content": {"text": raw.get("text", "")},
+        "content": content,
         "direction": "inbound",
         "status": "received",
         "reply_to": raw.get("reply_to"),

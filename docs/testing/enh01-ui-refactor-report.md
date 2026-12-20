@@ -258,3 +258,21 @@ PROD-13 待办增强（截止 / 提醒 / 备注 / 指派，ADR-0007 已批准的
 | npm run lint（cwd=web） | 0 | 无告警 |
 
 口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。
+## PROD-15 重验登记（2026-12-20）
+
+PROD-15 入站附件下载（ADR-0007）改动了本任务绑定的 `web/src/components/ConversationReply.vue`（新增附件清单、未下载标记与下载入口）、`web/src/api/client.js`（新增 `listAttachments` / `downloadAttachment` / `attachmentDownloadUrl` 与两条契约路由）与 `web/src/styles.css`（新增 `.conv-attachments` / `.att-*`，复用既有令牌）。交付物字节变化后按 LF 规范化重算 SHA-256 并重绑定本证据；ENH-01 的三栏/令牌/状态机诚实语义/无乐观成功等口径与阈值均未改动。`regression_current` 更新为 27 路由 / 581 单测 / 主闭环退出 0；`regression` 保留冻结的 17 路由 / 273 单测基线。
+
+本轮实测：产品单测 **581** 项 OK（12 跳过=MySQL 环境门）；Harness 单测 **43** 项 OK；前端 10 个纯逻辑测试文件 **128/128**；`npm run build` 与 `npm run lint` 退出 0；`check_web.py` 8/8、`check_cl01.py` 8/8 通过。
+
+证据 JSON SHA-256（LF 规范化）：`27434a86e0994a30a0d84cbc5f43140f966c9e48d3c747b01cdca1500f5078a1`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 581 用例 OK（12 跳过=MySQL 环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（前端 10 个纯逻辑文件） | 0 | 128/128 通过 |
+| npm run build / npm run lint | 0 | 构建/lint 成功 |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。
