@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-21",
-  "verified_at": "2026-12-20T11:03:55.722674+00:00",
-  "git_head": "97f33cf1e5f02845f6f082319b6cc77595f6d09c",
+  "verified_at": "2026-12-20T12:34:11.206386+00:00",
+  "git_head": "d75cfacb2b51271f78b8f27b24c9c7ee24ddbe57",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -16,14 +16,14 @@
     },
     {
       "path": "web/src/api/client.js",
-      "sha256": "f2e6b54434bfc9ace62dd37d139a08ed0049823b0755820b2f8befc90aa336ad"
+      "sha256": "a6ce96bbfaac3e615240657cd9f4a470b0f64098860c245fb9f71482a1e35f14"
     }
   ],
   "commands": [
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod21_briefing -v",
       "exit_code": 0,
-      "output_tail": "ontains_counts_links_summary_and_handover) ... ok\ntest_blank_model_output_degrades (tests.test_prod21_briefing.SummaryDegradeTests.test_blank_model_output_degrades) ... ok\ntest_budget_exceeded_falls_back_to_data_only (tests.test_prod21_briefing.SummaryDegradeTests.test_budget_exceeded_falls_back_to_data_only) ... ok\ntest_degraded_snapshot_is_still_persisted_and_listed (tests.test_prod21_briefing.SummaryDegradeTests.test_degraded_snapshot_is_still_persisted_and_listed) ... ok\ntest_markdown_marks_degraded_as_data_only (tests.test_prod21_briefing.SummaryDegradeTests.test_markdown_marks_degraded_as_data_only) ... ok\ntest_missing_key_falls_back_to_data_only (tests.test_prod21_briefing.SummaryDegradeTests.test_missing_key_falls_back_to_data_only) ... ok\ntest_timeout_and_provider_error_fall_back (tests.test_prod21_briefing.SummaryDegradeTests.test_timeout_and_provider_error_fall_back) ... ok\ntest_default_window_is_last_eight_hours (tests.test_prod21_briefing.WindowTests.test_default_window_is_last_eight_hours) ... ok\ntest_explicit_window_and_label (tests.test_prod21_briefing.WindowTests.test_explicit_window_and_label) ... ok\ntest_invalid_windows_rejected (tests.test_prod21_briefing.WindowTests.test_invalid_windows_rejected) ... ok\ntest_window_bounds_are_inclusive_and_naive_time_is_utc (tests.test_prod21_briefing.WindowTests.test_window_bounds_are_inclusive_and_naive_time_is_utc) ... ok\n\n----------------------------------------------------------------------\nRan 42 tests in 0.249s\n\nOK"
+      "output_tail": "ontains_counts_links_summary_and_handover) ... ok\ntest_blank_model_output_degrades (tests.test_prod21_briefing.SummaryDegradeTests.test_blank_model_output_degrades) ... ok\ntest_budget_exceeded_falls_back_to_data_only (tests.test_prod21_briefing.SummaryDegradeTests.test_budget_exceeded_falls_back_to_data_only) ... ok\ntest_degraded_snapshot_is_still_persisted_and_listed (tests.test_prod21_briefing.SummaryDegradeTests.test_degraded_snapshot_is_still_persisted_and_listed) ... ok\ntest_markdown_marks_degraded_as_data_only (tests.test_prod21_briefing.SummaryDegradeTests.test_markdown_marks_degraded_as_data_only) ... ok\ntest_missing_key_falls_back_to_data_only (tests.test_prod21_briefing.SummaryDegradeTests.test_missing_key_falls_back_to_data_only) ... ok\ntest_timeout_and_provider_error_fall_back (tests.test_prod21_briefing.SummaryDegradeTests.test_timeout_and_provider_error_fall_back) ... ok\ntest_default_window_is_last_eight_hours (tests.test_prod21_briefing.WindowTests.test_default_window_is_last_eight_hours) ... ok\ntest_explicit_window_and_label (tests.test_prod21_briefing.WindowTests.test_explicit_window_and_label) ... ok\ntest_invalid_windows_rejected (tests.test_prod21_briefing.WindowTests.test_invalid_windows_rejected) ... ok\ntest_window_bounds_are_inclusive_and_naive_time_is_utc (tests.test_prod21_briefing.WindowTests.test_window_bounds_are_inclusive_and_naive_time_is_utc) ... ok\n\n----------------------------------------------------------------------\nRan 42 tests in 0.353s\n\nOK"
     }
   ],
   "errors": []

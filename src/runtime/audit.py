@@ -35,6 +35,10 @@ ACTION_ATTACHMENT_DOWNLOAD = "attachment.download"
 ACTION_EXPORT_CSV = "export.csv"
 ACTION_RETENTION_UPDATE = "retention.update"
 ACTION_RETENTION_CLEANUP = "retention.cleanup"
+# PROD-23（ADR-0011）：规则自动化中心 —— 创建 / 更新（含启停）/ 执行都留痕。
+ACTION_RULE_CREATE = "rule.create"
+ACTION_RULE_UPDATE = "rule.update"
+ACTION_RULE_RUN = "rule.run"
 
 ACTIONS = (
     ACTION_LOGIN,
@@ -55,6 +59,9 @@ ACTIONS = (
     ACTION_EXPORT_CSV,
     ACTION_RETENTION_UPDATE,
     ACTION_RETENTION_CLEANUP,
+    ACTION_RULE_CREATE,
+    ACTION_RULE_UPDATE,
+    ACTION_RULE_RUN,
 )
 
 _ACTION_PATTERN = re.compile(r"[a-z][a-z0-9_.]{1,47}")

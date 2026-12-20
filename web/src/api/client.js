@@ -27,6 +27,12 @@ export const API_ROUTES = {
   briefing: "/api/v1/briefings/{briefingId}",
   briefingExport: "/api/v1/briefings/{briefingId}/export",
   briefingHandover: "/api/v1/briefings/{briefingId}/handover",
+  rules: "/api/v1/rules",
+  rule: "/api/v1/rules/{ruleId}",
+  rulePreview: "/api/v1/rules/{ruleId}/preview",
+  ruleRun: "/api/v1/rules/{ruleId}/run",
+  ruleMarks: "/api/v1/rules/marks",
+  audit: "/api/v1/audit",
   health: "/api/v1/health",
   replyTemplates: "/api/v1/reply-templates",
   replyTemplate: "/api/v1/reply-templates/{templateId}",
@@ -48,11 +54,12 @@ export class ApiError extends Error {
   }
 }
 
-function expand(route, messageId, templateId, userId, attachmentIndex, exportKind, adviceId, briefingId) {
+function expand(route, messageId, templateId, userId, attachmentIndex, exportKind, adviceId, briefingId, ruleId) {
   let expanded = route;
   if (messageId !== undefined) expanded = expanded.replace("{messageId}", encodeURIComponent(messageId));
   if (adviceId !== undefined) expanded = expanded.replace("{adviceId}", encodeURIComponent(adviceId));
   if (briefingId !== undefined) expanded = expanded.replace("{briefingId}", encodeURIComponent(briefingId));
+  if (ruleId !== undefined) expanded = expanded.replace("{ruleId}", encodeURIComponent(ruleId));
   if (templateId !== undefined) expanded = expanded.replace("{templateId}", encodeURIComponent(templateId));
   if (userId !== undefined) expanded = expanded.replace("{user_id}", encodeURIComponent(userId));
   if (attachmentIndex !== undefined) {
@@ -65,8 +72,8 @@ function expand(route, messageId, templateId, userId, attachmentIndex, exportKin
 }
 
 export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = {}) {
-  async function request(route, { method = "GET", body, messageId, templateId, userId, attachmentIndex, adviceId, briefingId, query = "", text = false } = {}) {
-    const url = expand(route, messageId, templateId, userId, attachmentIndex, undefined, adviceId, briefingId) + query;
+  async function request(route, { method = "GET", body, messageId, templateId, userId, attachmentIndex, adviceId, briefingId, ruleId, query = "", text = false } = {}) {
+    const url = expand(route, messageId, templateId, userId, attachmentIndex, undefined, adviceId, briefingId, ruleId) + query;
     if (!url.startsWith(API_BASE)) {
       throw new ApiError("契约外路由", 400);
     }
@@ -172,6 +179,15 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
       }),
     handoverBriefing: (briefingId, note = "") =>
       request(API_ROUTES.briefingHandover, { method: "POST", briefingId, body: note ? { note } : {} }),
+    // PROD-23（ADR-0011）：规则自动化中心。无代码规则（条件→内部动作）；预览只读、执行只写内部标记与审计。
+    listRules: () => request(API_ROUTES.rules),
+    createRule: (payload) => request(API_ROUTES.rules, { method: "POST", body: payload }),
+    updateRule: (ruleId, patch = {}) => request(API_ROUTES.rule, { method: "PATCH", ruleId, body: patch }),
+    previewRule: (ruleId) => request(API_ROUTES.rulePreview, { method: "POST", ruleId }),
+    runRule: (ruleId) => request(API_ROUTES.ruleRun, { method: "POST", ruleId }),
+    listRuleMarks: () => request(API_ROUTES.ruleMarks),
+    listAudit: (action = "") =>
+      request(API_ROUTES.audit, { query: `${action ? `?action=${encodeURIComponent(action)}&` : "?"}limit=10` }),
     health: () => request(API_ROUTES.health),
     // PROD-12（ADR-0007）：回复模板库。列表任意登录用户可读（回复框下拉），
     // 新增/编辑（含停用、position 排序）/批量排序仅 admin。

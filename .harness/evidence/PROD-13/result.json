@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "PROD-13",
-  "verified_at": "2026-12-20T10:58:49.798823+00:00",
-  "git_head": "97f33cf1e5f02845f6f082319b6cc77595f6d09c",
+  "verified_at": "2026-12-20T12:33:57.463773+00:00",
+  "git_head": "d75cfacb2b51271f78b8f27b24c9c7ee24ddbe57",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -15,7 +15,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod13_todos -v",
       "exit_code": 0,
-      "output_tail": "todo_fields (tests.test_prod13_todos.TodoHttpTests.test_non_todo_message_cannot_take_todo_fields) ... ok\ntest_overdue_filter_applies_before_limit (tests.test_prod13_todos.TodoHttpTests.test_overdue_filter_applies_before_limit) ... ok\ntest_overdue_filter_keeps_summary_as_full_population (tests.test_prod13_todos.TodoHttpTests.test_overdue_filter_keeps_summary_as_full_population) ... ok\ntest_patch_does_not_change_message_status_or_version (tests.test_prod13_todos.TodoHttpTests.test_patch_does_not_change_message_status_or_version) ... ok\ntest_processed_todo_drops_out_of_reminder_source (tests.test_prod13_todos.TodoHttpTests.test_processed_todo_drops_out_of_reminder_source) ... ok\ntest_processed_todo_is_no_longer_overdue (tests.test_prod13_todos.TodoHttpTests.test_processed_todo_is_no_longer_overdue) ... ok\ntest_stats_exposes_todo_due_alongside_pending_process (tests.test_prod13_todos.TodoHttpTests.test_stats_exposes_todo_due_alongside_pending_process) ... ok\ntest_stats_read_does_not_change_status_or_version (tests.test_prod13_todos.TodoHttpTests.test_stats_read_does_not_change_status_or_version) ... ok\ntest_stats_without_deadline_has_no_todo_due (tests.test_prod13_todos.TodoHttpTests.test_stats_without_deadline_has_no_todo_due) ... ok\ntest_update_writes_audit_without_message_body (tests.test_prod13_todos.TodoHttpTests.test_update_writes_audit_without_message_body) ... ok\n\n----------------------------------------------------------------------\nRan 36 tests in 0.759s\n\nOK (skipped=1)"
+      "output_tail": "todo_fields (tests.test_prod13_todos.TodoHttpTests.test_non_todo_message_cannot_take_todo_fields) ... ok\ntest_overdue_filter_applies_before_limit (tests.test_prod13_todos.TodoHttpTests.test_overdue_filter_applies_before_limit) ... ok\ntest_overdue_filter_keeps_summary_as_full_population (tests.test_prod13_todos.TodoHttpTests.test_overdue_filter_keeps_summary_as_full_population) ... ok\ntest_patch_does_not_change_message_status_or_version (tests.test_prod13_todos.TodoHttpTests.test_patch_does_not_change_message_status_or_version) ... ok\ntest_processed_todo_drops_out_of_reminder_source (tests.test_prod13_todos.TodoHttpTests.test_processed_todo_drops_out_of_reminder_source) ... ok\ntest_processed_todo_is_no_longer_overdue (tests.test_prod13_todos.TodoHttpTests.test_processed_todo_is_no_longer_overdue) ... ok\ntest_stats_exposes_todo_due_alongside_pending_process (tests.test_prod13_todos.TodoHttpTests.test_stats_exposes_todo_due_alongside_pending_process) ... ok\ntest_stats_read_does_not_change_status_or_version (tests.test_prod13_todos.TodoHttpTests.test_stats_read_does_not_change_status_or_version) ... ok\ntest_stats_without_deadline_has_no_todo_due (tests.test_prod13_todos.TodoHttpTests.test_stats_without_deadline_has_no_todo_due) ... ok\ntest_update_writes_audit_without_message_body (tests.test_prod13_todos.TodoHttpTests.test_update_writes_audit_without_message_body) ... ok\n\n----------------------------------------------------------------------\nRan 36 tests in 0.790s\n\nOK (skipped=1)"
     }
   ],
   "errors": []

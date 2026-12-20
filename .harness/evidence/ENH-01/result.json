@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "ENH-01",
-  "verified_at": "2026-12-20T12:01:43.160417+00:00",
-  "git_head": "77da3d3defd02b51163a1cb7858da0dc34b58b9e",
+  "verified_at": "2026-12-20T12:38:03.502065+00:00",
+  "git_head": "d75cfacb2b51271f78b8f27b24c9c7ee24ddbe57",
   "passed": true,
   "human_approved_by": null,
   "files": [
@@ -20,7 +20,7 @@
     },
     {
       "path": "web/src/styles.css",
-      "sha256": "ba41137567551ade6ddfc240fb9ae6e2fb98771e8968cf0928bd398acd162df7"
+      "sha256": "5ec5f930014f9df6e1d60c21969868bf153b26ddaf9d2e3e9c48e0993bdac562"
     },
     {
       "path": "web/src/ui/prefs.js",
@@ -32,7 +32,7 @@
     },
     {
       "path": "web/src/App.vue",
-      "sha256": "f6bde5aeefbfae7ac6d45674a18749f87fe1fe2036765cd2084a43fc31c65fb5"
+      "sha256": "48a97a1603629ba8e0ce93c0b91bd4c2e4ee26d007e01e309e94a732b97fff63"
     },
     {
       "path": "web/src/components/MessageWorkbench.vue",
@@ -48,7 +48,7 @@
     },
     {
       "path": "web/src/api/client.js",
-      "sha256": "f2e6b54434bfc9ace62dd37d139a08ed0049823b0755820b2f8befc90aa336ad"
+      "sha256": "a6ce96bbfaac3e615240657cd9f4a470b0f64098860c245fb9f71482a1e35f14"
     },
     {
       "path": "web/src/store/state.js",
@@ -56,7 +56,7 @@
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "bb3871d49786b6f827646b0d25356508868132e39e910439351d7f26de4b5ae1"
+      "sha256": "8018526f466f01b28ca600a6f19ca827acbfedf23792e3df64dd5bf6791a1151"
     },
     {
       "path": "web/package.json",
@@ -64,11 +64,11 @@
     },
     {
       "path": ".harness/evidence/ENH-01/enh-ui.json",
-      "sha256": "2778cda536f5b2a917d20bd48c513715943472ea7802962b49cab2d9ac7a74ff"
+      "sha256": "654ab09e23052ff43669f826fb3ff8c7383ff1f7f84c295eeb6b1f882b6a5cd0"
     },
     {
       "path": "docs/testing/enh01-ui-refactor-report.md",
-      "sha256": "4dfd7ba56637cd1e47731b4a479458c1f1d5017416443133ad18e93d3bd9c20b"
+      "sha256": "a57bd42b53be00ab002ea6ff2da35f343a35765e5bbe45d0852b06e56ab37e1c"
     }
   ],
   "commands": [
@@ -95,32 +95,32 @@
     {
       "command": "node --test web/src/ui/prefs.test.js",
       "exit_code": 0,
-      "output_tail": "鉁� theme 榛樿�ゆ繁鑹蹭笖鍙�鏋氫妇 (1.6102ms)\n鉁� theme 鍒囨崲鍦ㄥ弻涓婚�橀棿寰�杩� (0.1201ms)\n鉁� density 涓夌�嶅彇鍊煎潎琚�鎺ュ彈 (0.15ms)\n鉁� density 闈炴硶鍊煎洖钀� standard (0.1053ms)\n鉁� motion 甯冨皵寮�涓庡叧閮戒繚鐣� (0.1184ms)\n鉁� motion 闈炲竷灏斿洖钀� true (0.0688ms)\n鉁� fallback 瑙ｆ瀽鎹熷潖 JSON 涓� null 鍧囧洖钀介粯璁� (0.1731ms)\n鉁� fallback 鏃� storage 鏃� loadPrefs 涓嶆姏閿欎笖鍥炶惤榛樿�� (0.1182ms)\n鉁� loadPrefs 浠� storage 璇诲彇鍚堟硶 theme (0.1921ms)\n鉁� loadPrefs 閬囨崯鍧� storage 鍐呭�规椂 fallback (0.168ms)\n鉁� savePrefs 寰�杩斾笖鍙�鍐欒�勮寖鍖栧瓧娈� (0.1746ms)\n鉁� savePrefs 鍦� storage 鎶涢敊鏃堕潤榛橀檷绾т笖涓嶉樆鏂� (0.1296ms)\n鉁� applyPrefs 鍐� data-theme / data-density / data-motion (0.1192ms)\n鉁� applyPrefs 鏃� root 涓嶆姏閿欎笖杩斿洖瑙勮寖鍖栧亸濂斤紙鏃犲洖褰掞級 (0.0685ms)\n鈩� tests 14\n鈩� suites 0\n鈩� pass 14\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 115.7662"
+      "output_tail": "鉁� theme 榛樿�ゆ繁鑹蹭笖鍙�鏋氫妇 (1.504ms)\n鉁� theme 鍒囨崲鍦ㄥ弻涓婚�橀棿寰�杩� (0.0868ms)\n鉁� density 涓夌�嶅彇鍊煎潎琚�鎺ュ彈 (0.127ms)\n鉁� density 闈炴硶鍊煎洖钀� standard (0.071ms)\n鉁� motion 甯冨皵寮�涓庡叧閮戒繚鐣� (0.1042ms)\n鉁� motion 闈炲竷灏斿洖钀� true (0.0758ms)\n鉁� fallback 瑙ｆ瀽鎹熷潖 JSON 涓� null 鍧囧洖钀介粯璁� (0.1575ms)\n鉁� fallback 鏃� storage 鏃� loadPrefs 涓嶆姏閿欎笖鍥炶惤榛樿�� (0.1214ms)\n鉁� loadPrefs 浠� storage 璇诲彇鍚堟硶 theme (0.2117ms)\n鉁� loadPrefs 閬囨崯鍧� storage 鍐呭�规椂 fallback (0.2079ms)\n鉁� savePrefs 寰�杩斾笖鍙�鍐欒�勮寖鍖栧瓧娈� (0.1584ms)\n鉁� savePrefs 鍦� storage 鎶涢敊鏃堕潤榛橀檷绾т笖涓嶉樆鏂� (0.1063ms)\n鉁� applyPrefs 鍐� data-theme / data-density / data-motion (0.109ms)\n鉁� applyPrefs 鏃� root 涓嶆姏閿欎笖杩斿洖瑙勮寖鍖栧亸濂斤紙鏃犲洖褰掞級 (0.0885ms)\n鈩� tests 14\n鈩� suites 0\n鈩� pass 14\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 94.5658"
     },
     {
       "command": "node --test web/src/ai/provider.test.js",
       "exit_code": 0,
-      "output_tail": "鉁� providers 灞曞紑涓烘ā鍨嬮�夐」 (0.692ms)\n鉁� providers 缂虹渷瀹归敊涓虹┖鍒楄〃 (0.7059ms)\n鉁� providers 鐨� key_present 鏄犲皠涓� ready (0.1198ms)\n鉁� active 妯″瀷瑙ｆ瀽涓哄彲璇绘爣绛� (0.1856ms)\n鉁� active 鏈�鐭ユā鍨嬪洖閫�涓哄師濮� id (0.1056ms)\n鉁� active 鍒囨崲杞借嵎榛樿�ゅ満鏅�涓� summary (0.182ms)\n鉁� active 鍒囨崲杞借嵎淇濈暀鏄惧紡鍦烘櫙 (0.0778ms)\n鉁� active 鍒囨崲缂轰緵搴斿晢鏃舵嫆缁� (0.308ms)\n鉁� active 鍒囨崲缂烘ā鍨嬫椂鎷掔粷 (0.1197ms)\n鉁� degraded 涓虹湡鏃舵爣娉ㄨ�勫垯寮忛檷绾� (0.1373ms)\n鉁� degraded 涓哄亣鏃舵爣娉� AI 鎽樿�� (0.0707ms)\n鉁� 鍥涚被闄嶇骇鍘熷洜鍧囨湁鍙�璇绘枃妗� (0.15ms)\n鉁� 鎸囨爣鏍煎紡鍖栦负鐧惧垎姣斾笌姣�绉� (0.1326ms)\n鉁� 闆惰皟鐢ㄦ椂鎸囨爣涓嶄骇鐢� NaN (0.0862ms)\n鈩� tests 14\n鈩� suites 0\n鈩� pass 14\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 111.2312"
+      "output_tail": "鉁� providers 灞曞紑涓烘ā鍨嬮�夐」 (0.6441ms)\n鉁� providers 缂虹渷瀹归敊涓虹┖鍒楄〃 (0.3806ms)\n鉁� providers 鐨� key_present 鏄犲皠涓� ready (0.0948ms)\n鉁� active 妯″瀷瑙ｆ瀽涓哄彲璇绘爣绛� (0.0976ms)\n鉁� active 鏈�鐭ユā鍨嬪洖閫�涓哄師濮� id (0.0993ms)\n鉁� active 鍒囨崲杞借嵎榛樿�ゅ満鏅�涓� summary (0.1589ms)\n鉁� active 鍒囨崲杞借嵎淇濈暀鏄惧紡鍦烘櫙 (0.0787ms)\n鉁� active 鍒囨崲缂轰緵搴斿晢鏃舵嫆缁� (0.2791ms)\n鉁� active 鍒囨崲缂烘ā鍨嬫椂鎷掔粷 (0.1612ms)\n鉁� degraded 涓虹湡鏃舵爣娉ㄨ�勫垯寮忛檷绾� (0.1703ms)\n鉁� degraded 涓哄亣鏃舵爣娉� AI 鎽樿�� (0.0941ms)\n鉁� 鍥涚被闄嶇骇鍘熷洜鍧囨湁鍙�璇绘枃妗� (0.073ms)\n鉁� 鎸囨爣鏍煎紡鍖栦负鐧惧垎姣斾笌姣�绉� (0.1561ms)\n鉁� 闆惰皟鐢ㄦ椂鎸囨爣涓嶄骇鐢� NaN (0.1018ms)\n鈩� tests 14\n鈩� suites 0\n鈩� pass 14\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 94.0401"
     },
     {
       "command": "node --test web/src/archive/filter.test.js",
       "exit_code": 0,
-      "output_tail": "鉁� ARCHIVE_STATUSES 绮剧‘涓� confirmed/dead (1.2718ms)\n鉁� isArchived 鍙�鎸� status 鍒ゅ畾锛屽紓甯告�佷粛灞炴椿璺� (0.958ms)\n鉁� filterMessages 榛樿�� \"active\" 瑙嗗浘鍙�鏄剧ず娲昏穬娑堟伅 (0.2385ms)\n鉁� filterMessages \"archive\" 瑙嗗浘鍙�鏄剧ず confirmed/dead (0.1222ms)\n鉁� 娲昏穬涓庡綊妗ｄ簰鏂ヤ笖骞堕泦瑕嗙洊鍏ㄩ儴娑堟伅 (0.1431ms)\n鉁� occurred_at 鏃堕棿闂�鍖洪棿锛氬崟鏃ヨ竟鐣屽懡涓� (0.1134ms)\n鉁� 鏃堕棿鑼冨洿璺ㄥぉ鍛戒腑涓庣┖缁撴灉 (0.1166ms)\n鉁� 鏃堕棿杈圭晫鍙�璁句竴绔�涓庢湭鐭� occurred_at 鎺掗櫎 (0.1367ms)\n鉁� 鍏抽敭璇嶇瓫閫夊�嶇敤 content_text (0.1551ms)\n鉁� status/platform 涓庤�嗗浘缁勫悎绛涢�� (0.2473ms)\n鉁� 闈炴硶 view 涓庣┖鏁扮粍 / 缂哄瓧娈靛�归敊 (0.5005ms)\n鉁� inTimeRange 闂�鍖洪棿璇�涔夌嫭绔嬪彲娴� (0.1064ms)\n鈩� tests 12\n鈩� suites 0\n鈩� pass 12\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 107.6554"
+      "output_tail": "鉁� ARCHIVE_STATUSES 绮剧‘涓� confirmed/dead (1.1371ms)\n鉁� isArchived 鍙�鎸� status 鍒ゅ畾锛屽紓甯告�佷粛灞炴椿璺� (0.7787ms)\n鉁� filterMessages 榛樿�� \"active\" 瑙嗗浘鍙�鏄剧ず娲昏穬娑堟伅 (0.1824ms)\n鉁� filterMessages \"archive\" 瑙嗗浘鍙�鏄剧ず confirmed/dead (0.0926ms)\n鉁� 娲昏穬涓庡綊妗ｄ簰鏂ヤ笖骞堕泦瑕嗙洊鍏ㄩ儴娑堟伅 (0.1487ms)\n鉁� occurred_at 鏃堕棿闂�鍖洪棿锛氬崟鏃ヨ竟鐣屽懡涓� (0.1092ms)\n鉁� 鏃堕棿鑼冨洿璺ㄥぉ鍛戒腑涓庣┖缁撴灉 (0.1268ms)\n鉁� 鏃堕棿杈圭晫鍙�璁句竴绔�涓庢湭鐭� occurred_at 鎺掗櫎 (0.142ms)\n鉁� 鍏抽敭璇嶇瓫閫夊�嶇敤 content_text (0.1917ms)\n鉁� status/platform 涓庤�嗗浘缁勫悎绛涢�� (0.2213ms)\n鉁� 闈炴硶 view 涓庣┖鏁扮粍 / 缂哄瓧娈靛�归敊 (0.1818ms)\n鉁� inTimeRange 闂�鍖洪棿璇�涔夌嫭绔嬪彲娴� (0.0636ms)\n鈩� tests 12\n鈩� suites 0\n鈩� pass 12\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 92.6469"
     },
     {
       "command": "node --test web/src/notify/desktop.test.js",
       "exit_code": 0,
-      "output_tail": "(node:164344) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n鉁� notifyFromEvent: message.created 瑙﹀彂鏂版秷鎭�鎻愰啋 (1.3362ms)\n鉁� notifyFromEvent: message.send_failed 瑙﹀彂澶辫触鎻愰啋 (0.1011ms)\n鉁� notifyFromEvent: message.status_changed 瑙﹀彂寰呭洖鎵ф彁閱� (0.0964ms)\n鉁� prefs: 鍏抽棴鏌愪竴绫诲悗涓嶉�氱煡涓斾笉褰卞搷鍏朵粬绫� (0.3175ms)\n鉁� denied: 鏉冮檺鎷掔粷浼橀泤闄嶇骇锛屼笉璋冪敤閫氱煡鏋勯�犲櫒 (0.1157ms)\n鉁� default: 鏈�鍦ㄤ簨浠跺洖璋冧腑涓诲姩鐢宠�锋潈闄愶紝璧伴檷绾� (0.136ms)\n鉁� permissionOf: 缂哄皯娴忚�堝櫒 Notification API 鏃舵寜 denied 澶勭悊 (0.0868ms)\n鉁� badge: updateBadge 绱�鍔犱笌娓呴浂 (0.1342ms)\n鉁� badge: 鏉冮檺闄嶇骇鏃惰�掓爣浠嶇敓鏁堬紝markRead 娓呴浂 (0.2161ms)\n鉁� prefs: setPref 鍙�鎺ュ彈宸茬煡绫诲瀷涓斿己鍒跺竷灏� (0.1601ms)\n鉁� prefs: localStorage 璇诲啓涓庨潪娉曞�煎洖閫� (0.7115ms)\n鉁� 鏈�鐭ヤ簨浠朵笌濂戠害浜嬩欢鏄犲皠涓�鑷� (0.1221ms)\n鉁� 寰呭姙瓒呮湡鎻愰啋鍙�閰嶇疆涓旀潈闄愭嫆缁濇椂闄嶇骇锛圥ROD-13锛� (0.133ms)\n鈩� tests 13\n鈩� suites 0\n鈩� pass 13\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 126.439"
+      "output_tail": "(node:207532) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)\n鉁� notifyFromEvent: message.created 瑙﹀彂鏂版秷鎭�鎻愰啋 (1.1994ms)\n鉁� notifyFromEvent: message.send_failed 瑙﹀彂澶辫触鎻愰啋 (0.0853ms)\n鉁� notifyFromEvent: message.status_changed 瑙﹀彂寰呭洖鎵ф彁閱� (0.079ms)\n鉁� prefs: 鍏抽棴鏌愪竴绫诲悗涓嶉�氱煡涓斾笉褰卞搷鍏朵粬绫� (0.2187ms)\n鉁� denied: 鏉冮檺鎷掔粷浼橀泤闄嶇骇锛屼笉璋冪敤閫氱煡鏋勯�犲櫒 (0.1099ms)\n鉁� default: 鏈�鍦ㄤ簨浠跺洖璋冧腑涓诲姩鐢宠�锋潈闄愶紝璧伴檷绾� (0.1268ms)\n鉁� permissionOf: 缂哄皯娴忚�堝櫒 Notification API 鏃舵寜 denied 澶勭悊 (0.0813ms)\n鉁� badge: updateBadge 绱�鍔犱笌娓呴浂 (0.1353ms)\n鉁� badge: 鏉冮檺闄嶇骇鏃惰�掓爣浠嶇敓鏁堬紝markRead 娓呴浂 (0.234ms)\n鉁� prefs: setPref 鍙�鎺ュ彈宸茬煡绫诲瀷涓斿己鍒跺竷灏� (0.1859ms)\n鉁� prefs: localStorage 璇诲啓涓庨潪娉曞�煎洖閫� (0.5981ms)\n鉁� 鏈�鐭ヤ簨浠朵笌濂戠害浜嬩欢鏄犲皠涓�鑷� (0.0892ms)\n鉁� 寰呭姙瓒呮湡鎻愰啋鍙�閰嶇疆涓旀潈闄愭嫆缁濇椂闄嶇骇锛圥ROD-13锛� (0.1226ms)\n鈩� tests 13\n鈩� suites 0\n鈩� pass 13\n鈩� fail 0\n鈩� cancelled 0\n鈩� skipped 0\n鈩� todo 0\n鈩� duration_ms 94.5313"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "timed out\")\nTimeoutError: connect timed out\n...............................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-20 20:01:52,795 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpnftm0jbo\\unified.sqlite3)\n2026-12-20 20:01:52,795 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 20:01:52,795 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-20 20:01:52,834 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpwm6q0r6l\\unified.sqlite3)\n2026-12-20 20:01:52,834 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 20:01:52,834 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 754 tests in 7.821s\n\nOK (skipped=12)"
+      "output_tail": "ed out\n....................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-20 20:38:11,288 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpcmprvl6g\\unified.sqlite3)\n2026-12-20 20:38:11,288 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 20:38:11,288 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-20 20:38:11,320 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpmndvl54_\\unified.sqlite3)\n2026-12-20 20:38:11,320 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 20:38:11,320 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 791 tests in 6.256s\n\nOK (skipped=12)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 8.697s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 6.961s\n\nOK"
     }
   ],
   "errors": []

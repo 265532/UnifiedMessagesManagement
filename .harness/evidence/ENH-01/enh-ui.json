@@ -1,20 +1,20 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-20T11:54:24.999Z",
+  "generated_at": "2026-12-20T12:27:29.391Z",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
     "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
     "adr": "7570835a2ab2ce5969a19d0b414ea65ec0b84cf1491510afcebaf08fb0a736e9",
-    "styles": "ba41137567551ade6ddfc240fb9ae6e2fb98771e8968cf0928bd398acd162df7",
+    "styles": "5ec5f930014f9df6e1d60c21969868bf153b26ddaf9d2e3e9c48e0993bdac562",
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
-    "app": "f6bde5aeefbfae7ac6d45674a18749f87fe1fe2036765cd2084a43fc31c65fb5",
+    "app": "48a97a1603629ba8e0ce93c0b91bd4c2e4ee26d007e01e309e94a732b97fff63",
     "workbench": "18d6501dc46d747004b61d579604cdce7635135065576e8ef4d631e9d5b0bf98",
     "reply": "825049b5bae3f883f709b87af1c15a9e1a57b63e104d9799231260e5a99b27f0",
     "panel": "907dae6d4ae8f1955938bf45e713f68db1785ac9a38dab237c2b91ee04641ec5",
     "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
     "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
-    "client": "f2e6b54434bfc9ace62dd37d139a08ed0049823b0755820b2f8befc90aa336ad"
+    "client": "a6ce96bbfaac3e615240657cd9f4a470b0f64098860c245fb9f71482a1e35f14"
   },
   "scenarios": [
     {
@@ -140,10 +140,10 @@
     }
   ],
   "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准",
-  "iteration": "2026-12-20 PROD-22 可交互可靠性沙盘（仅演示端点，ADR-0010；无契约增量）：App.vue 增 demoMode 探测（/api/v1/demo/mode，仅演示入口 200）、views computed（演示模式追加第 9 个视图「可靠性演练」SANDBOX_VIEW，不占 Alt+1..8）、SandboxPanel 挂载与 @select 回链；styles.css 增 .sandbox-*（复用既有令牌）。交付物字节变化后按 LF 规范化重绑哈希；ENH-01 的三栏/令牌/状态机诚实语义与阈值均未改动",
+  "iteration": "2026-12-20 PROD-23 规则自动化中心（ADR-0011 契约增量 5 路径 / 11 schema）：App.vue 增第 10 个视图「规则自动化」（RULE_VIEW，views computed 始终含规则视图、演示模式再追加沙盘；rail 增「自动化」组；RuleCenter 挂载与 @select）；client.js 增 rules 系列 5 路由/6 方法 + audit 方法（{ruleId} 展开）；styles.css 增 .rule-*（复用既有令牌）。交付物字节变化后按 LF 规范化重绑哈希；ENH-01 的三栏/令牌/状态机诚实语义与阈值均未改动",
   "regression_current": {
-    "routes": 38,
-    "unit_tests": 754,
+    "routes": 43,
+    "unit_tests": 791,
     "main_loop_exit_code": 0,
     "note": "本轮实测；regression 字段保留 ENH-01 验收当时的冻结 17 路由 / 273 单测基线口径"
   },

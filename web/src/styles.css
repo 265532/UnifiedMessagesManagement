@@ -751,3 +751,40 @@ a { color: var(--primary); }
   .sandbox-buttons { grid-template-columns: minmax(0, 1fr); }
   .sandbox-compare { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* PROD-23 规则自动化中心：复用既有令牌/卡片/按钮/标签，不引入新色值 */
+.rule-page { display: flex; flex-direction: column; gap: 12px; }
+.rule-form h3, .rule-list-card h3, .rule-preview h3, .rule-run-result h3, .rule-marks-card h3, .rule-audit-card h3 { margin: 0 0 6px; font-size: var(--fs-base); }
+.rule-form-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.rule-form-grid > label { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-caption); color: var(--text3); }
+.rule-form-grid input:not([type="checkbox"]), .rule-form-grid select { min-width: 120px; }
+.rule-actions-row { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 5px; }
+.rule-check { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-body); color: var(--text2); }
+.rule-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.rule-item { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; background: var(--surface2); }
+.rule-item.off { opacity: .72; }
+.rule-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.rule-name { font-size: var(--fs-body); }
+.rule-hit { font-size: var(--fs-caption); color: var(--text2); }
+.rule-hit b { color: var(--primary); }
+.rule-on { color: var(--green); }
+.rule-off { color: var(--text3); }
+.rule-meta { margin: 4px 0 0; font-size: var(--fs-body); color: var(--text2); line-height: 1.6; }
+.rule-meta-k { display: inline-block; min-width: 34px; margin-right: 6px; font-size: var(--fs-caption); color: var(--text3); }
+.rule-matches, .rule-marks, .rule-audits { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-body); }
+.rule-matches li, .rule-marks li { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.rule-excerpt { color: var(--text2); }
+.rule-tag { color: var(--primary); }
+.rule-star { color: var(--amber); }
+.rule-todo { color: var(--green); }
+.rule-notify { color: var(--primary); }
+.rule-audits li { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; font-size: var(--fs-caption); }
+.rule-audits .tag { padding: 0 6px; border: 1px solid var(--line2); border-radius: 999px; font-size: var(--fs-caption); color: var(--text2); }
+@media (max-width: 620px) {
+  .rule-form-grid > label { width: 100%; }
+  .rule-form-grid input:not([type="checkbox"]), .rule-form-grid select { width: 100%; }
+}
+
+/* PROD-23 小修：动作勾选区不挤压换行 */
+.rule-actions-row { flex: 1 1 300px; }
+.rule-check { white-space: nowrap; }

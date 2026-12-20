@@ -49,6 +49,10 @@
     },
     {
       "name": "Retention"
+    },
+    {
+      "name": "Rules",
+      "description": "PROD-23 规则自动化中心（无代码规则，ADR-0011）"
     }
   ],
   "paths": {
@@ -1949,6 +1953,231 @@
           }
         }
       }
+    },
+    "/api/v1/rules": {
+      "get": {
+        "tags": [
+          "Rules"
+        ],
+        "summary": "规则自动化：规则列表（含命中计数）",
+        "description": "PROD-23 增量路由（ADR-0011）。任意登录用户可读；hit_count 由 rule_hits 实算。",
+        "operationId": "listRules",
+        "responses": {
+          "200": {
+            "description": "规则列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Rules"
+        ],
+        "summary": "新建无代码规则（admin）",
+        "description": "PROD-23 增量路由（ADR-0011）。条件（平台/关键词/发送人/类型/时段）→ 动作（打标/待办/通知/星标，仅内部动作）；创建写 rule.create 审计。不自动回复、不自动确认、不改消息状态。",
+        "operationId": "createRule",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "新建的规则",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/rules/{ruleId}": {
+      "patch": {
+        "tags": [
+          "Rules"
+        ],
+        "summary": "更新规则 / 启停（admin）",
+        "description": "PROD-23 增量路由（ADR-0011）。局部更新 name / conditions / actions / enabled（启停）；写 rule.update 审计。",
+        "operationId": "updateRule",
+        "parameters": [
+          {
+            "name": "ruleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的规则",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/rules/{ruleId}/preview": {
+      "post": {
+        "tags": [
+          "Rules"
+        ],
+        "summary": "规则预览（只读，不写任何数据）",
+        "description": "PROD-23 增量路由（ADR-0011）。按当前消息实算命中（最多返回 50 条摘要），不写 rule_hits / rule_marks / 审计，不改消息。",
+        "operationId": "previewRule",
+        "parameters": [
+          {
+            "name": "ruleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "预览结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulePreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/rules/{ruleId}/run": {
+      "post": {
+        "tags": [
+          "Rules"
+        ],
+        "summary": "执行规则（admin）：写命中与内部标记，写 rule.run 审计",
+        "description": "PROD-23 增量路由（ADR-0011）。对匹配消息写 rule_hits（幂等：同 rule+message 不重复计数）与 rule_marks（tag/starred/todo/notify）；只做内部动作——不回复、不确认、不改消息 status/version、不写 outbox、不发平台请求。",
+        "operationId": "runRule",
+        "parameters": [
+          {
+            "name": "ruleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "执行结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRunResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/rules/marks": {
+      "get": {
+        "tags": [
+          "Rules"
+        ],
+        "summary": "规则内部标记（打标/星标/待办/通知）与 message_id 回链",
+        "description": "PROD-23 增量路由（ADR-0011）。返回 rule_marks 与规则名；仅内部标记，不是消息状态/待办状态变更。",
+        "operationId": "listRuleMarks",
+        "responses": {
+          "200": {
+            "description": "内部标记列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleMarkList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3260,7 +3489,10 @@
               "attachment.download",
               "export.csv",
               "retention.update",
-              "retention.cleanup"
+              "retention.cleanup",
+              "rule.create",
+              "rule.update",
+              "rule.run"
             ]
           },
           "object_id": {
@@ -4327,6 +4559,367 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BriefingSnapshot"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "RuleConditions": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "条件（全部可选、至少 1 项；给出的条件全部满足才命中）",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "dingtalk",
+              "feishu"
+            ]
+          },
+          "keyword": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "正文包含关键词（忽略大小写）"
+          },
+          "sender": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "发送人显示名包含"
+          },
+          "message_type": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "time_from": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "消息 occurred_at 本地时刻起（HH:MM，可跨零点）"
+          },
+          "time_to": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          }
+        }
+      },
+      "RuleActions": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "动作（至少 1 项；只做内部动作，不回复/不确认/不改消息状态）",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "打标文本"
+          },
+          "todo": {
+            "type": "boolean",
+            "description": "生成内部待办条目（rule_marks.todo）"
+          },
+          "notify": {
+            "type": "boolean",
+            "description": "生成内部通知条目（rule_marks.notify）"
+          },
+          "star": {
+            "type": "boolean",
+            "description": "加星标"
+          }
+        }
+      },
+      "Rule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "name",
+          "enabled",
+          "conditions",
+          "actions",
+          "hit_count",
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/RuleConditions"
+          },
+          "actions": {
+            "$ref": "#/components/schemas/RuleActions"
+          },
+          "hit_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "由 rule_hits 实算的命中消息数"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "updated_by": {
+            "type": "string"
+          }
+        }
+      },
+      "RuleCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "conditions",
+          "actions"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/RuleConditions"
+          },
+          "actions": {
+            "$ref": "#/components/schemas/RuleActions"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "RuleUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "局部更新：name / conditions / actions / enabled（启停）",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/RuleConditions"
+          },
+          "actions": {
+            "$ref": "#/components/schemas/RuleActions"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RuleList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "RuleMatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "platform",
+          "sender_name",
+          "message_type",
+          "occurred_at",
+          "content_excerpt"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "platform": {
+            "type": "string"
+          },
+          "sender_name": {
+            "type": "string"
+          },
+          "message_type": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "type": "string"
+          },
+          "content_excerpt": {
+            "type": "string"
+          }
+        }
+      },
+      "RulePreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "rule_name",
+          "enabled",
+          "conditions",
+          "actions",
+          "matched_count",
+          "matches"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rule_name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/RuleConditions"
+          },
+          "actions": {
+            "$ref": "#/components/schemas/RuleActions"
+          },
+          "matched_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleMatch"
+            }
+          }
+        }
+      },
+      "RuleRunResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "rule_name",
+          "matched",
+          "new_hits",
+          "hit_count",
+          "applied"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rule_name": {
+            "type": "string"
+          },
+          "matched": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "new_hits": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "本次新增命中（幂等：已命中不重复计数）"
+          },
+          "hit_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "applied": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "本次写入/刷新内部标记的消息数"
+          }
+        }
+      },
+      "RuleMark": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "rule_id",
+          "rule_name",
+          "tag",
+          "starred",
+          "todo",
+          "notify",
+          "created_at"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rule_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rule_name": {
+            "type": "string"
+          },
+          "tag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "starred": {
+            "type": "boolean"
+          },
+          "todo": {
+            "type": "boolean"
+          },
+          "notify": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RuleMarkList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleMark"
             }
           },
           "total": {

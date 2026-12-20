@@ -145,6 +145,10 @@ class DemoRuntime:
             from .briefing import clear_briefings
 
             clear_briefings(conn, lock=self.repo.lock)
+            # PROD-23：规则定义/命中/标记与演示库消息关联，重置时一并清空。
+            from .rules import clear_rules
+
+            clear_rules(conn, lock=self.repo.lock)
             conn.commit()
         self._last_raw.clear()
         return {"ok": True, "demo_db": self.demo_db, "cleared_messages": cleared}

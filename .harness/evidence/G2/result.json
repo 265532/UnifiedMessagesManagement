@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "gate": "G2",
-  "verified_at": "2026-12-20T12:02:08.269920+00:00",
-  "git_head": "77da3d3defd02b51163a1cb7858da0dc34b58b9e",
+  "verified_at": "2026-12-20T12:38:25.522799+00:00",
+  "git_head": "d75cfacb2b51271f78b8f27b24c9c7ee24ddbe57",
   "passed": true,
   "human_approved_by": null,
   "required_features": [

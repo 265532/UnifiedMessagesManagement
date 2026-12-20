@@ -81,6 +81,9 @@ from .audit import (
     ACTION_MESSAGE_PROCESS,
     ACTION_MESSAGE_REPLY,
     ACTION_MESSAGE_RETRY,
+    ACTION_RULE_CREATE,
+    ACTION_RULE_RUN,
+    ACTION_RULE_UPDATE,
     ACTION_TEMPLATE_CREATE,
     ACTION_TEMPLATE_REORDER,
     ACTION_TEMPLATE_UPDATE,
@@ -116,6 +119,7 @@ from .export import EXPORT_KINDS, ExportError, export_catalog, export_csv, expor
 from .heartbeat import heartbeat_path, read_worker_heartbeat
 from .repo import RuntimeRepo, flatten
 from .retention import RetentionError, RetentionStore, cutoff_date
+from .rules import RuleError, RuleNotFound, RuleStore
 from .stats import build_stats
 from .templates import TemplateError, TemplateNotFound, TemplateStore
 from .todo_ext import TodoExtError, clean_patch
@@ -167,6 +171,8 @@ def create_app(
     advisor = AdvisorService(repo, ai)
     # PROD-21 交班简报（ADR-0009）：按时间窗实算 + 快照落库 + 人工交班确认；只统计。
     briefings = BriefingService(repo, ai)
+    # PROD-23 规则自动化中心（ADR-0011）：无代码规则只在内部标记/待办条目/通知条目；不改消息状态。
+    rules = RuleStore(repo)
     users = UserStore(repo.store.conn, lock=getattr(repo, "lock", None))
     audit = AuditLog(repo.store.conn, lock=getattr(repo, "lock", None))
     templates = TemplateStore(repo.store.conn, lock=getattr(repo, "lock", None))
@@ -991,6 +997,73 @@ def create_app(
             return _error(404, "not_found", "简报不存在")
         except BriefingError as exc:
             return _error(422, "validation_error", str(exc))
+
+    # --- 规则自动化中心（PROD-23 / ADR-0011 增量路由） ---------------------
+    @app.get("/api/v1/rules")
+    async def list_rules(request: Request):
+        require(request)
+        return rules.list()
+
+    @app.post("/api/v1/rules")
+    async def create_rule(request: Request):
+        actor = require_admin(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        unknown = sorted(set(body) - {"name", "conditions", "actions", "enabled"})
+        if unknown:
+            return _error(422, "validation_error", f"不支持的字段: {', '.join(unknown)}")
+        try:
+            created = rules.create(body, actor=actor.get("username", ""))
+        except RuleError as exc:
+            return _error(422, "validation_error", str(exc))
+        audit.record(actor=actor["username"], action=ACTION_RULE_CREATE,
+                     object_id=str(created["rule_id"]), result="ok")
+        return created
+
+    @app.patch("/api/v1/rules/{rule_id}")
+    async def update_rule(request: Request, rule_id: int):
+        actor = require_admin(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        try:
+            updated = rules.update(rule_id, body, actor=actor.get("username", ""))
+        except RuleNotFound:
+            return _error(404, "not_found", "规则不存在")
+        except RuleError as exc:
+            return _error(422, "validation_error", str(exc))
+        audit.record(actor=actor["username"], action=ACTION_RULE_UPDATE,
+                     object_id=str(rule_id), result=f"enabled={str(updated['enabled']).lower()}")
+        return updated
+
+    @app.post("/api/v1/rules/{rule_id}/preview")
+    async def preview_rule(request: Request, rule_id: int):
+        """只读预览：按当前消息实算命中；不写任何数据（非 admin 也可查看）。"""
+        require(request)
+        try:
+            return rules.preview(rule_id)
+        except RuleNotFound:
+            return _error(404, "not_found", "规则不存在")
+
+    @app.post("/api/v1/rules/{rule_id}/run")
+    async def run_rule(request: Request, rule_id: int):
+        """执行规则：仅写命中/内部标记（打标/待办/通知/星标）；不回复、不确认、不改消息状态。"""
+        actor = require_admin(request)
+        try:
+            result = rules.run(rule_id, actor=actor.get("username", ""))
+        except RuleNotFound:
+            return _error(404, "not_found", "规则不存在")
+        except RuleError as exc:
+            return _error(422, "validation_error", str(exc))
+        audit.record(actor=actor["username"], action=ACTION_RULE_RUN, object_id=str(rule_id),
+                     result=f"matched={result['matched']};new={result['new_hits']};hits={result['hit_count']}")
+        return result
+
+    @app.get("/api/v1/rules/marks")
+    async def list_rule_marks(request: Request):
+        require(request)
+        return rules.marks()
 
     # --- System -------------------------------------------------------
     @app.get("/api/v1/health")

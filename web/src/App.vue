@@ -19,6 +19,7 @@ import HelpOverlay from "./components/HelpOverlay.vue";
 import GlobalErrorPage from "./components/GlobalErrorPage.vue";
 import BriefingPanel from "./components/BriefingPanel.vue";
 import SandboxPanel from "./components/SandboxPanel.vue";
+import RuleCenter from "./components/RuleCenter.vue";
 import { createClient } from "./api/client.js";
 import { createStream } from "./api/stream.js";
 import { API_BASE } from "./config.js";
@@ -107,7 +108,13 @@ const BASE_VIEWS = [
 ];
 // PROD-22：演示模式才追加第 9 个视图（不占 Alt+1..8 快捷键；rail 归到「运维」组）。
 const SANDBOX_VIEW = { key: "sandbox", label: "可靠性演练", icon: "bolt" };
-const views = computed(() => (demoMode.value ? [...BASE_VIEWS, SANDBOX_VIEW] : BASE_VIEWS));
+// PROD-23：规则自动化中心（任意模式可用；rail 归到「自动化」组；不占 Alt+1..8）。
+const RULE_VIEW = { key: "rules", label: "规则自动化", icon: "filter" };
+const views = computed(() => {
+  const list = [...BASE_VIEWS, RULE_VIEW];
+  if (demoMode.value) list.push(SANDBOX_VIEW);
+  return list;
+});
 const consoleMode = computed(() => state.activeView === "inbox" || state.activeView === "reply");
 const activeNav = computed(() => (state.activeView === "reply" ? "inbox" : state.activeView));
 const viewTitle = computed(() => (views.value.find((view) => view.key === activeNav.value) || views.value[0]).label);
@@ -473,8 +480,12 @@ onUnmounted(() => {
           <span class="nav-label"><UiIcon :name="view.icon" :size="15" />{{ view.label }}</span>
           <span v-if="view.key in counts" class="n">{{ counts[view.key] }}</span>
         </button>
-        <button v-if="demoMode && views.length > 8" :key="views[8].key" :class="{ active: activeNav === 'sandbox' }" :aria-current="activeNav === 'sandbox' ? 'page' : undefined" @click="selectView(views[8])">
-          <span class="nav-label"><UiIcon name="bolt" :size="15" />{{ views[8].label }}</span>
+        <div class="group">自动化</div>
+        <button :key="views[8].key" :class="{ active: activeNav === 'rules' }" :aria-current="activeNav === 'rules' ? 'page' : undefined" @click="selectView(views[8])">
+          <span class="nav-label"><UiIcon name="filter" :size="15" />{{ views[8].label }}</span>
+        </button>
+        <button v-if="demoMode && views.length > 9" :key="views[9].key" :class="{ active: activeNav === 'sandbox' }" :aria-current="activeNav === 'sandbox' ? 'page' : undefined" @click="selectView(views[9])">
+          <span class="nav-label"><UiIcon name="bolt" :size="15" />{{ views[9].label }}</span>
         </button>
         <div class="group">配置</div>
         <button v-for="view in views.slice(6, 8)" :key="view.key" :class="{ active: activeNav === view.key }" :aria-current="activeNav === view.key ? 'page' : undefined" @click="selectView(view)">
@@ -532,6 +543,7 @@ onUnmounted(() => {
         <TodoCenter v-if="state.activeView === 'todos'" :todos="state.todos" :overdue-todos="todoOverdue" :client="client" @refresh="refresh" />
         <StatsPanel v-else-if="state.activeView === 'stats'" :client="client" />
         <BriefingPanel v-else-if="state.activeView === 'briefing'" :client="client" @drill="focusFromBriefing" />
+        <RuleCenter v-else-if="state.activeView === 'rules'" :client="client" @select="selectMessage" />
         <SandboxPanel v-else-if="state.activeView === 'sandbox'" @select="selectMessage" />
         <FailureCenter v-else-if="state.activeView === 'failures'" :failures="failures" :connection="state.connection" :client="client" @refresh="refresh" />
         <StatusTimeline v-else-if="state.activeView === 'status'" :message="selected" :show-graph="true" />
