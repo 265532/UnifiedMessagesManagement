@@ -5729,10 +5729,26 @@
         "规则预览、启停、命中计数、审计；不自动回复、不自动确认"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": "src/runtime/rules.py",
+            "contains": [
+              "rule",
+              "hit_count"
+            ]
+          },
+          {
+            "path": "web/src/components/RuleCenter.vue",
+            "contains": [
+              "规则自动化"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod23_rules -v"
+        ]
       },
       "last_verification": null
     },
