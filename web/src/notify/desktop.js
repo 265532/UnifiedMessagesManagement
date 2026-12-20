@@ -6,12 +6,15 @@ export const DEFAULT_NOTIFY_PREFS = {
   "new_message": true,
   "send_failed": true,
   "receipt_pending": true,
+  "todo_due": true,
 };
 
 export const EVENT_TO_REMINDER = {
   "message.created": "new_message",
   "message.send_failed": "send_failed",
   "message.status_changed": "receipt_pending",
+  // PROD-13：到期待办由服务端 stats.suggestions 的 todo_due 适配而来，不是 WS 契约事件。
+  "todo.due": "todo_due",
   // message.reply_accepted / connection.ready 不产生提醒
 };
 
@@ -19,6 +22,7 @@ export const NOTIFY_LABELS = {
   "new_message": "新消息",
   "send_failed": "失败",
   "receipt_pending": "待回执",
+  "todo_due": "待办超期",
 };
 
 const PREFS_KEY = "umm.notify.prefs";

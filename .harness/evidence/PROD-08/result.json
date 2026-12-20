@@ -1,29 +1,29 @@
 {
   "schema_version": 1,
   "task_id": "PROD-08",
-  "verified_at": "2026-12-19T13:34:15.814156+00:00",
-  "git_head": "da820d46a81f07b04551d2fc51bb77740df0f817",
+  "verified_at": "2026-12-19T17:09:38.666783+00:00",
+  "git_head": "fc287a423713781099e7dd69cd24666d173d77b7",
   "passed": true,
   "human_approved_by": null,
   "files": [
     {
       "path": "src/runtime/repo.py",
-      "sha256": "e016dc2f20a7a78a8836c79bcd1134c2dc98306b79165bffbaa90fe7d4f65e61"
+      "sha256": "abb6a697285484a5f12175ec5d5bf073852736fcbcad79381ae59f05f36c947f"
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "566020b8a782a8cd0b7ec689e43555678c408654f26c1d66fdd5435de6698b08"
+      "sha256": "c11ff832f8b099bf4036425ad136f7f1d3b351bf3e42bfe18858a5b8e12034c7"
     },
     {
       "path": "web/src/api/client.js",
-      "sha256": "45a5d7ad73eeb2c8e5ca7749ac06e8c770c0b38d3bd3069baf13f98d11dbbdb7"
+      "sha256": "457c43d0faa59d1ec7972aad2a6848b17a1e73032d9d30ab2bb4d070c5a13230"
     }
   ],
   "commands": [
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod08_search -v",
       "exit_code": 0,
-      "output_tail": "t_prod08_search.PaginationTests.test_offset_applies_after_filtering) ... ok\ntest_offset_beyond_total_keeps_total (tests.test_prod08_search.PaginationTests.test_offset_beyond_total_keeps_total) ... ok\ntest_offset_pages_do_not_overlap (tests.test_prod08_search.PaginationTests.test_offset_pages_do_not_overlap) ... ok\ntest_total_counts_all_matches_not_just_page (tests.test_prod08_search.PaginationTests.test_total_counts_all_matches_not_just_page) ... ok\ntest_endpoint_honours_cursor (tests.test_prod08_search.SearchHttpTests.test_endpoint_honours_cursor) ... ok\ntest_endpoint_keyword_and_date_range (tests.test_prod08_search.SearchHttpTests.test_endpoint_keyword_and_date_range) ... ok\ntest_endpoint_returns_total_and_offset (tests.test_prod08_search.SearchHttpTests.test_endpoint_returns_total_and_offset) ... ok\ntest_invalid_date_returns_422 (tests.test_prod08_search.SearchHttpTests.test_invalid_date_returns_422) ... ok\ntest_negative_cursor_returns_422 (tests.test_prod08_search.SearchHttpTests.test_negative_cursor_returns_422) ... ok\ntest_negative_offset_is_clamped (tests.test_prod08_search.SearchHttpTests.test_negative_offset_is_clamped) ... ok\ntest_reversed_range_returns_422 (tests.test_prod08_search.SearchHttpTests.test_reversed_range_returns_422) ... ok\ntest_search_requires_authentication (tests.test_prod08_search.SearchHttpTests.test_search_requires_authentication) ... ok\n\n----------------------------------------------------------------------\nRan 46 tests in 0.271s\n\nOK (skipped=5)"
+      "output_tail": "t_prod08_search.PaginationTests.test_offset_applies_after_filtering) ... ok\ntest_offset_beyond_total_keeps_total (tests.test_prod08_search.PaginationTests.test_offset_beyond_total_keeps_total) ... ok\ntest_offset_pages_do_not_overlap (tests.test_prod08_search.PaginationTests.test_offset_pages_do_not_overlap) ... ok\ntest_total_counts_all_matches_not_just_page (tests.test_prod08_search.PaginationTests.test_total_counts_all_matches_not_just_page) ... ok\ntest_endpoint_honours_cursor (tests.test_prod08_search.SearchHttpTests.test_endpoint_honours_cursor) ... ok\ntest_endpoint_keyword_and_date_range (tests.test_prod08_search.SearchHttpTests.test_endpoint_keyword_and_date_range) ... ok\ntest_endpoint_returns_total_and_offset (tests.test_prod08_search.SearchHttpTests.test_endpoint_returns_total_and_offset) ... ok\ntest_invalid_date_returns_422 (tests.test_prod08_search.SearchHttpTests.test_invalid_date_returns_422) ... ok\ntest_negative_cursor_returns_422 (tests.test_prod08_search.SearchHttpTests.test_negative_cursor_returns_422) ... ok\ntest_negative_offset_is_clamped (tests.test_prod08_search.SearchHttpTests.test_negative_offset_is_clamped) ... ok\ntest_reversed_range_returns_422 (tests.test_prod08_search.SearchHttpTests.test_reversed_range_returns_422) ... ok\ntest_search_requires_authentication (tests.test_prod08_search.SearchHttpTests.test_search_requires_authentication) ... ok\n\n----------------------------------------------------------------------\nRan 46 tests in 0.277s\n\nOK (skipped=5)"
     }
   ],
   "errors": []

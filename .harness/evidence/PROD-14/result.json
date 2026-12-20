@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "task_id": "PROD-14",
-  "verified_at": "2026-12-19T13:35:12.775469+00:00",
-  "git_head": "da820d46a81f07b04551d2fc51bb77740df0f817",
+  "verified_at": "2026-12-19T17:10:46.969498+00:00",
+  "git_head": "fc287a423713781099e7dd69cd24666d173d77b7",
   "passed": true,
   "human_approved_by": null,
   "files": [
     {
       "path": "src/runtime/app.py",
-      "sha256": "5ff713f2cdeb7974585e2a34abd60125415603839aa7cf1e6984caac8c2df2d1"
+      "sha256": "0de0ec599ae373508d0f257a47e81f6ab43459d253419370217ba9a406972c49"
     },
     {
       "path": "web/src/components/MessageWorkbench.vue",
@@ -19,7 +19,7 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod14_batch -v",
       "exit_code": 0,
-      "output_tail": "eport_already_not_a_second_transition (tests.test_prod14_batch.RunBatchTests.test_already_processed_statuses_report_already_not_a_second_transition) ... ok\ntest_ignore_writes_only_the_mark_and_process_clears_it (tests.test_prod14_batch.RunBatchTests.test_ignore_writes_only_the_mark_and_process_clears_it) ... ok\ntest_item_failure_is_isolated_as_rejected (tests.test_prod14_batch.RunBatchTests.test_item_failure_is_isolated_as_rejected) ... ok\ntest_one_bad_item_does_not_abort_the_rest (tests.test_prod14_batch.RunBatchTests.test_one_bad_item_does_not_abort_the_rest) ... ok\ntest_process_advances_each_item_and_reports_per_item_result (tests.test_prod14_batch.RunBatchTests.test_process_advances_each_item_and_reports_per_item_result) ... ok\ntest_repeat_process_is_idempotent_and_adds_no_history (tests.test_prod14_batch.RunBatchTests.test_repeat_process_is_idempotent_and_adds_no_history) ... ok\ntest_retry_only_accepts_send_failed_and_treats_replying_as_already (tests.test_prod14_batch.RunBatchTests.test_retry_only_accepts_send_failed_and_treats_replying_as_already) ... ok\ntest_status_action_is_read_only_and_returns_marks (tests.test_prod14_batch.RunBatchTests.test_status_action_is_read_only_and_returns_marks) ... ok\ntest_unignore_restores_terminal_messages_without_touching_status (tests.test_prod14_batch.RunBatchTests.test_unignore_restores_terminal_messages_without_touching_status) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.512s\n\nOK"
+      "output_tail": "eport_already_not_a_second_transition (tests.test_prod14_batch.RunBatchTests.test_already_processed_statuses_report_already_not_a_second_transition) ... ok\ntest_ignore_writes_only_the_mark_and_process_clears_it (tests.test_prod14_batch.RunBatchTests.test_ignore_writes_only_the_mark_and_process_clears_it) ... ok\ntest_item_failure_is_isolated_as_rejected (tests.test_prod14_batch.RunBatchTests.test_item_failure_is_isolated_as_rejected) ... ok\ntest_one_bad_item_does_not_abort_the_rest (tests.test_prod14_batch.RunBatchTests.test_one_bad_item_does_not_abort_the_rest) ... ok\ntest_process_advances_each_item_and_reports_per_item_result (tests.test_prod14_batch.RunBatchTests.test_process_advances_each_item_and_reports_per_item_result) ... ok\ntest_repeat_process_is_idempotent_and_adds_no_history (tests.test_prod14_batch.RunBatchTests.test_repeat_process_is_idempotent_and_adds_no_history) ... ok\ntest_retry_only_accepts_send_failed_and_treats_replying_as_already (tests.test_prod14_batch.RunBatchTests.test_retry_only_accepts_send_failed_and_treats_replying_as_already) ... ok\ntest_status_action_is_read_only_and_returns_marks (tests.test_prod14_batch.RunBatchTests.test_status_action_is_read_only_and_returns_marks) ... ok\ntest_unignore_restores_terminal_messages_without_touching_status (tests.test_prod14_batch.RunBatchTests.test_unignore_restores_terminal_messages_without_touching_status) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.537s\n\nOK"
     }
   ],
   "errors": []

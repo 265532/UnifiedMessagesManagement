@@ -128,6 +128,10 @@ class DemoRuntime:
             from .batch import IgnoreStore
 
             IgnoreStore(conn, lock=self.repo.lock).clear_all()
+            # PROD-13：待办附加字段同理按 message_id 存放，不清会挂到新消息上。
+            from .todo_ext import TodoExtStore
+
+            TodoExtStore(conn, lock=self.repo.lock).clear_all()
             conn.commit()
         self._last_raw.clear()
         return {"ok": True, "demo_db": self.demo_db, "cleared_messages": cleared}

@@ -93,7 +93,7 @@ test("entryFromEvent: 未映射事件与缺消息载荷返回 null", () => {
   assert.equal(entryFromEvent(null), null);
 });
 
-test("entriesFromStats: 超期只取 receipt_follow_up，其余建议不进通知", () => {
+test("entriesFromStats: 超期只取服务端超期建议，其余建议不进通知", () => {
   const stats = {
     cursor: 30,
     suggestions: [
@@ -109,6 +109,34 @@ test("entriesFromStats: 超期只取 receipt_follow_up，其余建议不进通�
   assert.equal(entries[0].body, "回执超时未确认");
   assert.deepEqual(entriesFromStats(null), []);
   assert.deepEqual(entriesFromStats({ suggestions: [] }), []);
+});
+
+test("entriesFromStats: 待办超期取服务端 todo_due，与回执超期同分类不同 key（PROD-13）", () => {
+  const stats = {
+    cursor: 40,
+    suggestions: [
+      { message_id: 7, platform: "feishu", status: "stored", kind: "todo_due", reason: "待办已过截止时间仍未处理" },
+      { message_id: 7, platform: "feishu", status: "stored", kind: "pending_process", reason: "待处理" },
+      { message_id: 9, platform: "dingtalk", status: "replied", kind: "receipt_follow_up", reason: "回执超时未确认" },
+    ],
+  };
+  const entries = entriesFromStats(stats);
+  assert.deepEqual(entries.map((item) => item.key), ["todo_due:7", "receipt_overdue:9"]);
+  assert.deepEqual(entries.map((item) => item.kind), ["receipt_overdue", "receipt_overdue"]);
+  assert.deepEqual(entries.map((item) => item.source), ["todo", "receipt"]);
+  assert.equal(entries[0].title, "#7 待办已超期");
+  assert.equal(entries[0].body, "待办已过截止时间仍未处理");
+  assert.equal(entries[0].seq, 40);
+});
+
+test("syncStats 返回本次新增条目，重复统计不再触发桌面提醒（PROD-13）", () => {
+  const center = createNotificationCenter({ storage: memoryStorage() });
+  const stats = { cursor: 5, suggestions: [{ message_id: 7, platform: "feishu", status: "stored", kind: "todo_due", reason: "已超期" }] };
+  const added = center.syncStats(stats);
+  assert.deepEqual(added.map((item) => item.key), ["todo_due:7"]);
+  assert.equal(center.getUnread(), 1);
+  assert.deepEqual(center.syncStats(stats), []);
+  assert.equal(center.getUnread(), 1);
 });
 
 test("mergeEntries: 同 key 幂等，新条目置顶且有条数上限", () => {

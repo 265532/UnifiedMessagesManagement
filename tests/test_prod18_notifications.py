@@ -190,7 +190,11 @@ class CenterLogicTests(unittest.TestCase):
         text = read(LOGIC)
         self.assertIn(f'export const OVERDUE_SUGGESTION_KIND = "{OVERDUE_KIND}";', text)
         self.assertIn("item.kind === OVERDUE_SUGGESTION_KIND", text)
-        self.assertNotIn("due_at", text, "PROD-13 未实现，不得引用待办截止时间")
+        # PROD-13 落地后待办超期同样只认服务端建议类型；前端仍不得自造截止时间。
+        self.assertIn('export const TODO_DUE_SUGGESTION_KIND = "todo_due";', text)
+        self.assertIn("item.kind === TODO_DUE_SUGGESTION_KIND", text)
+        for token in ("new Date(", "Date.now("):
+            self.assertNotIn(token, text, "超期判定不得在前端自造截止时间")
 
     def test_read_state_persists_to_local_storage_with_caps(self):
         text = read(LOGIC)
@@ -250,8 +254,9 @@ class CenterLogicTests(unittest.TestCase):
         self.assertIn('stats: "/api/v1/stats"', client)
         contract = json.loads(read(CONTRACT))
         self.assertEqual(set(contract["paths"]["/api/v1/stats"]), {"get"})
-        # 本轮不新增任何路由：读侧复用已批准的统计端点。
-        self.assertEqual(len(contract["paths"]), 24)
+        # PROD-18 自身不新增任何路由：读侧复用已批准的统计端点。
+        # 计数是精确 pin：24 为 PROD-18 验收当时，PROD-13 经 ADR-0007 批准新增待办 PATCH 后为 25。
+        self.assertEqual(len(contract["paths"]), 25)
         routes = set(re.findall(r"['\"](/api/v1/[^'\"]+)['\"]", client))
         self.assertFalse(routes - set(contract["paths"]))
 

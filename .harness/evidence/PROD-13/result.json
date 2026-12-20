@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "PROD-13",
+  "verified_at": "2026-12-19T17:10:43.366235+00:00",
+  "git_head": "fc287a423713781099e7dd69cd24666d173d77b7",
+  "passed": true,
+  "human_approved_by": null,
+  "files": [
+    {
+      "path": "src/runtime/todo_ext.py",
+      "sha256": "4de47b713598caee84631aab7765c656f0092301acb6a5c3e4ef73babbebc0aa"
+    }
+  ],
+  "commands": [
+    {
+      "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest tests.test_prod13_todos -v",
+      "exit_code": 0,
+      "output_tail": "todo_fields (tests.test_prod13_todos.TodoHttpTests.test_non_todo_message_cannot_take_todo_fields) ... ok\ntest_overdue_filter_applies_before_limit (tests.test_prod13_todos.TodoHttpTests.test_overdue_filter_applies_before_limit) ... ok\ntest_overdue_filter_keeps_summary_as_full_population (tests.test_prod13_todos.TodoHttpTests.test_overdue_filter_keeps_summary_as_full_population) ... ok\ntest_patch_does_not_change_message_status_or_version (tests.test_prod13_todos.TodoHttpTests.test_patch_does_not_change_message_status_or_version) ... ok\ntest_processed_todo_drops_out_of_reminder_source (tests.test_prod13_todos.TodoHttpTests.test_processed_todo_drops_out_of_reminder_source) ... ok\ntest_processed_todo_is_no_longer_overdue (tests.test_prod13_todos.TodoHttpTests.test_processed_todo_is_no_longer_overdue) ... ok\ntest_stats_exposes_todo_due_alongside_pending_process (tests.test_prod13_todos.TodoHttpTests.test_stats_exposes_todo_due_alongside_pending_process) ... ok\ntest_stats_read_does_not_change_status_or_version (tests.test_prod13_todos.TodoHttpTests.test_stats_read_does_not_change_status_or_version) ... ok\ntest_stats_without_deadline_has_no_todo_due (tests.test_prod13_todos.TodoHttpTests.test_stats_without_deadline_has_no_todo_due) ... ok\ntest_update_writes_audit_without_message_body (tests.test_prod13_todos.TodoHttpTests.test_update_writes_audit_without_message_body) ... ok\n\n----------------------------------------------------------------------\nRan 36 tests in 0.913s\n\nOK (skipped=1)"
+    }
+  ],
+  "errors": []
+}

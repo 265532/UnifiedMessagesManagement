@@ -3,7 +3,18 @@
 > 本文件只记录导航信息，不替代事实源。实时任务状态运行 `python .harness/scripts/harness.py status` 查看；唯一任务状态见 `feature_list.json`，唯一验收结论见验证命令与 `evidence/`。
 > 2026-12-17 之前的完整交接历史已归档到 `.harness/history/progress-archive-2026-12-17.md`。平时只读本页；需要追溯时再查归档或 Git 历史。
 
-## 当前交接（2026-12-19：PROD-18 站内通知中心与未读计数落地并收口，47/57、G0–G7 全闭；G8=9/19）
+## 当前交接（2026-12-20：PROD-13 待办增强落地并收口，48/57、G0–G7 全闭；G8=10/19）
+
+- **写本文时状态**：`status` **48/57**；`validate` / `ci` 绿；**G0–G7 全闭**（`gate_state.json` 逐条 `passed=true`）；G8=10/19（PROD-07~14、PROD-17、PROD-18）。
+- **交接说明**：PROD-13 的实现、证据重绑与五阶段级联已由上一会话（2026-12-20 01:0x–01:2x）完成，但**未 commit、未更新 progress、未 push**；本会话接手后复核（`validate`/`ci` 0、`gate_state` 全真、PROD-13 的 `verification`/DoD 未改、`passes` 仅 PROD-13 false→true、`tests.test_prod13_todos` 36 项通过、全量 546 项 OK），补写本交接并提交、push。
+- **完成 PROD-13（待办增强：截止 / 提醒 / 备注 / 指派）**：① 新增 `src/runtime/todo_ext.py`——`todo_extensions` 侧表（SQLite/MySQL 双方言；`message_id` PK + `due_at`/`assignee`/`note`/`updated_at`/`updated_by`）、`parse_due_at`（必须带时区→UTC）、`clean_patch`（只接受 due_at/assignee/note；64/500 上限）、`is_overdue`（仅 pending 且 `due_at<=now`）、`TodoExtStore`（get/for_ids/apply/overdue_ids/decorate/clear_all）；② `repo.todos(overdue=True)` 用 `overdue_ids` 在聚合 `limit` **之前**做行级过滤（`feedback.aggregate_todos(..., keep=)`），再 `decorate` 四字段；`summary` 口径不变；③ `app.py` 新增 `PATCH /api/v1/todos/{messageId}`（require → clean_patch → assignee 须为**已启用账号用户名** → 须是待办 → upsert 侧表 → `todo.update` 审计；不改 status/version），`GET /api/v1/todos` 增 `overdue` 参数；④ `stats.py` 为超期待办另出 `todo_due` 建议（与 `pending_process` 并存）；`audit.py` 增 `ACTION_TODO_UPDATE`；`demo.reset()` 清侧表；⑤ `contracts/openapi.json`：`TodoItem` + `due_at`/`assignee`/`note`/`overdue`，新增 `TodoPatchRequest`/`TodoExtension`，`SuggestionItem.kind` + `todo_due`，`AuditLogEntry.action` + `todo.update`（**25 路由 / 49 schema**）；⑥ 前端：`client.updateTodo()` 且非 401 失败透出服务端 `message`；`TodoCenter.vue` 四档筛选（全部/待处理/已处理/**超期**）+ 元信息 + 内部备注块 + 「设置」内联表单（`datetime-local`/负责人/备注+不外发提示）；`App.vue` refresh 并行取 `listTodos("?overdue=true")` 做超期档真值与计数、`syncOverdue` 只对本次新增 `source="todo"` 条目触发桌面提醒；`desktop.js` 第四类 `todo_due`（默认开）+ 本地适配事件 `todo.due`；`center.js` 同产回执超期与待办超期条目并返回本次新增；`styles.css` 新样式；⑦ `tests/test_prod13_todos.py` 36 项（1 MySQL 环境门跳过）；报告 `docs/testing/prod13-todos-report.md`。
+- 回归：产品单测 **546** 项 OK（11 跳过=MySQL/环境门）；Harness 单测 **43** OK；前端 10 个纯逻辑测试文件 **128/128**；`npm run build`（38 modules）与 `npm run lint` 均 0；隔离演示库 `.runtime/p13-demo.sqlite3` + 无头 Chrome/CDP 真实鼠标键盘实机 **27/27**、10 张截图（`p13-browser-check.json`，临时产物不入库）、0 意外控制台报错；`check_web` 8/8、`check_cl01` 8/8、`check_prod_desktop_notify` 8/8、`check_enh_ui` 8/8。
+- 收口：级联 16 个绑定面任务（fail → gates1 → round2 30 项 → gates2）；PROD-03 / ENH-01 证据 LF 重绑 + 报告分别登记「PROD-13 重验登记」（ENH-01 12 键，`regression_current` 25 路由 / 546 单测；冻结基线 17/273 保留）；`@G4` 先于 IM-07、ENH-01 排最后；G2–G7 全部重闭（G4–G7 廖俊健）。**实测发现并修复 2 个真实缺口**：超期筛选改为服务端 `overdue=true` 全量档（原页内过滤漏项）；`client.js` 非 401 失败透出服务端原因（原一律「请求失败 422」）。
+- 提交：PROD-13 一笔提交并 push（harness/bootstrap）。
+- **唯一推荐下一动作**：**PROD-15 入站文件下载并入主产品**（G8 ready，Dev-Connector，剩余 Must 中 due 最早 2027-01-16；另 PROD-16 / PROD-19 同为 Must 待做）。
+- 边界与遗留：PROD-15/16/19 尚未实现、PROD-20~25 规则未冻结（G8 未闭，不提前声称 Phase 8 完成）；**模板管理界面缺口**仍未决（PROD-11 报告第 5 节，需 Owner 决定扩范围或另开任务）；待办三档仍是页内口径（仅超期档全量服务端）；到期检测为读时判定（无后台定时推送）；真实 MySQL 方言对照用例需 `UM_TEST_MYSQL_URL`（本轮未设）；内部备注只存侧表、不进 outbox/消息详情/审计正文；未做真实平台联调、未向真实企业/用户发送消息；根目录两个 .miora 会话文件仍未纳入版本控制。
+
+## 上一轮交接（2026-12-19：PROD-18 站内通知中心与未读计数落地并收口，47/57、G0–G7 全闭；G8=9/19）
 
 - **写本文时状态**：`status` **47/57**；`validate` 绿；**G0–G7 全闭**（已逐条核对 `gate_state.json` 的 `passed=true`，不只看 status）；G8=9/19（PROD-07~12、PROD-14、PROD-17、PROD-18）。
 - **owner 本轮裁决**：人工批准沿用廖俊健；**本轮只提交、未 push**——ADR-0007 要求 push 另行明确批准，此前轮次的 push 授权不延伸到本轮。

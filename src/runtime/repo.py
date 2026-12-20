@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from ..core.feedback import FeedbackTracker
 from ..core.service import MAX_SEND_RETRIES, MessageService
 from ..core.store import DuplicateReply, MessageStore, VersionConflict
+from .todo_ext import TodoExtStore
 
 # PROD-07：运行时发送重试上限沿用核心层 MAX_SEND_RETRIES（=5）。累计失败达到该值后
 # 消息转 dead（终态，需人工介入）；attempts 以状态历史中 replying->send_failed 次数计量，
@@ -102,6 +103,7 @@ class RuntimeRepo:
                 MYSQL_DDL if self.store.conn.is_mysql else SQLITE_DDL
             )
             self.store.conn.commit()
+            self.todo_ext = TodoExtStore(self.store.conn, lock=self.lock)
 
     # --- 入站 -------------------------------------------------------------
     def receive(self, platform: str, raw_payload: dict, adapter) -> dict:
@@ -389,10 +391,23 @@ class RuntimeRepo:
             self.store.conn.commit()
             return flatten(self.store.get_message(message_id))
 
-    def todos(self, limit: int = 50, platform: str | None = None, status: str | None = None) -> dict:
-        """跨平台待办聚合由核心 feedback 模块承担；items 对齐 /api/v1/todos 枚举。"""
+    def todos(self, limit: int = 50, platform: str | None = None, status: str | None = None,
+              overdue: bool = False, now=None) -> dict:
+        """跨平台待办聚合由核心 feedback 模块承担；items 对齐 /api/v1/todos 枚举。
+
+        PROD-13：截止时间 / 负责人 / 内部备注存在 todo_extensions 侧表，聚合后合并进行视图；
+        超期筛选在聚合层的 limit 之前生效，避免先截断再过滤导致漏项。
+        """
         with self.lock:
-            return self.feedback.aggregate_todos(platform=platform, status=status, limit=limit)
+            keep = None
+            if overdue:
+                ids = self.todo_ext.overdue_ids(now=now)
+                keep = lambda message_id, mapped: mapped == "pending" and message_id in ids
+            page = self.feedback.aggregate_todos(
+                platform=platform, status=status, limit=limit, keep=keep
+            )
+            page["items"] = self.todo_ext.decorate(page["items"], now=now)
+            return page
 
 
 __all__ = ["RuntimeRepo", "flatten", "DuplicateReply", "VersionConflict"]

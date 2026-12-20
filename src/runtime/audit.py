@@ -29,6 +29,7 @@ ACTION_USER_UPDATE = "user.update"
 ACTION_TEMPLATE_CREATE = "template.create"
 ACTION_TEMPLATE_UPDATE = "template.update"
 ACTION_TEMPLATE_REORDER = "template.reorder"
+ACTION_TODO_UPDATE = "todo.update"
 
 ACTIONS = (
     ACTION_LOGIN,
@@ -44,6 +45,7 @@ ACTIONS = (
     ACTION_TEMPLATE_CREATE,
     ACTION_TEMPLATE_UPDATE,
     ACTION_TEMPLATE_REORDER,
+    ACTION_TODO_UPDATE,
 )
 
 _ACTION_PATTERN = re.compile(r"[a-z][a-z0-9_.]{1,47}")

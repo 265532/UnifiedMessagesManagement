@@ -576,7 +576,7 @@
         "tags": [
           "Todos"
         ],
-        "summary": "查询跨平台待办列表",
+        "summary": "查询跨平台待办列表（含截止时间 / 负责人 / 内部备注 / 超期标记）",
         "operationId": "listTodos",
         "parameters": [
           {
@@ -606,6 +606,15 @@
               "maximum": 100,
               "default": 20
             }
+          },
+          {
+            "name": "overdue",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "true 只返回已过截止时间且仍未处理的待办；在 limit 截断之前生效"
           }
         ],
         "responses": {
@@ -623,7 +632,11 @@
                       "platform": "dingtalk",
                       "title": "付款申请审批",
                       "status": "pending",
-                      "occurred_at": "2026-11-20T09:38:00+08:00"
+                      "occurred_at": "2026-11-20T09:38:00+08:00",
+                      "due_at": "2026-11-21T18:00:00+08:00",
+                      "assignee": "duty-admin",
+                      "note": "内部备注：等财务复核，不发往平台",
+                      "overdue": true
                     }
                   ]
                 }
@@ -1226,6 +1239,56 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/todos/{messageId}": {
+      "patch": {
+        "tags": [
+          "Todos"
+        ],
+        "summary": "设置待办截止时间 / 负责人 / 内部备注（任意已登录用户）",
+        "operationId": "updateTodo",
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TodoPatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已更新待办字段（消息状态与版本不变）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoExtension"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -1900,7 +1963,8 @@
               "pending_process",
               "retry",
               "manual",
-              "receipt_follow_up"
+              "receipt_follow_up",
+              "todo_due"
             ]
           },
           "reason": {
@@ -2022,6 +2086,32 @@
           "occurred_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "due_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "截止时间（UTC ISO-8601）；null 表示未设置"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "负责人登录用户名；须为已启用账号，null 表示未指派"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "内部备注，仅本系统可见，不进 outbox、不发往平台"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "服务端判定：due_at 已过且待办仍 pending"
           }
         }
       },
@@ -2508,13 +2598,14 @@
               "message.reply",
               "message.retry",
               "message.confirm",
-        "message.batch",
+              "message.batch",
               "ai.active",
               "user.create",
               "user.update",
               "template.create",
               "template.update",
-              "template.reorder"
+              "template.reorder",
+              "todo.update"
             ]
           },
           "object_id": {
@@ -2685,6 +2776,73 @@
             "description": "必须恰好是当前全部模板 id 的一个排列；按数组顺序写入 position=0..n-1"
           }
         }
+      },
+      "TodoPatchRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "due_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "必须带时区偏移，服务端归一化为 UTC；null 清除截止时间"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64,
+            "description": "已启用账号的用户名；null 取消指派"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "内部备注；null 清除。绝不发往平台"
+          }
+        },
+        "description": "按字段增量更新；未提交的字段保持原值。不接受其他字段。"
+      },
+      "TodoExtension": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message_id",
+          "due_at",
+          "assignee",
+          "note"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "integer"
+          },
+          "due_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "待办附加字段侧表投影；消息 status / version 不受影响。"
       }
     },
     "securitySchemes": {

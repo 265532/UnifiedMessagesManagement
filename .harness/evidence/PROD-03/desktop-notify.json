@@ -1,11 +1,11 @@
 {
   "task": "PROD-03",
-  "generated_at": "2026-12-16T12:26:06.667792+08:00",
+  "generated_at": "2026-12-20T01:16:27.920291+08:00",
   "method": "离线单测 + 代码路径核实；未真机浏览器实测，未做真实发送",
   "sha256": {
-    "design": "e11761b7e3787e13d778e1d0cd508cbcd173267e08e7788b32238d9408beeb94",
-    "module": "e11053dc21390c9463bd9a24b738dceda310943c66b7577d97066b9cf43f3a09",
-    "test": "096779fd587e7930713f1108aabda72cc00b8640b5b69296d7da5dc60d213187"
+    "design": "0462010e65a181b02d09f3025705281d2f62b8324a372165314863a8b8207d8b",
+    "module": "55c76b3f6ed8be5cc4204d3b4d5f83e5e5dc8a85d19aa11ed10ea0e6bf01362f",
+    "test": "d15cbe69ec73fdfc2600e1438ceffb5a4c7d8c744d5d95c48cb191677a0bd91f"
   },
   "reminders": {
     "new_message": {
@@ -57,14 +57,15 @@
     }
   },
   "prefs": {
-    "storage": "localStorage 仅存三个布尔开关",
+    "storage": "localStorage 仅存四个布尔开关（PROD-13 起含 todo_due）",
     "defaults": {
       "new_message": true,
       "send_failed": true,
-      "receipt_pending": true
+      "receipt_pending": true,
+      "todo_due": true
     }
   },
-  "test_cases": 12,
+  "test_cases": 13,
   "commands": [
     {
       "command": "python .harness/scripts/harness.py validate",
@@ -79,22 +80,26 @@
     {
       "command": "node --test web/src/notify/desktop.test.js",
       "exit_code": 0,
-      "output_tail": "# Subtest: 未知事件与契约事件映射一致\nok 12 - 未知事件与契约事件映射一致\n  ---\n  duration_ms: 1.1147\n  type: 'test'\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 151.3246"
+      "output_tail": "arning was created)\n✔ notifyFromEvent: message.created 触发新消息提醒 (2.3669ms)\n✔ notifyFromEvent: message.send_failed 触发失败提醒 (0.2884ms)\n✔ notifyFromEvent: message.status_changed 触发待回执提醒 (0.4567ms)\n✔ prefs: 关闭某一类后不通知且不影响其他类 (0.5256ms)\n✔ denied: 权限拒绝优雅降级，不调用通知构造器 (0.1868ms)\n✔ default: 未在事件回调中主动申请权限，走降级 (0.2279ms)\n✔ permissionOf: 缺少浏览器 Notification API 时按 denied 处理 (0.1431ms)\n✔ badge: updateBadge 累加与清零 (0.2328ms)\n✔ badge: 权限降级时角标仍生效，markRead 清零 (0.3216ms)\n✔ prefs: setPref 只接受已知类型且强制布尔 (0.1881ms)\n✔ prefs: localStorage 读写与非法值回退 (0.7744ms)\n✔ 未知事件与契约事件映射一致 (0.1153ms)\n✔ 待办超期提醒可配置且权限拒绝时降级（PROD-13） (0.1577ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 162.7998",
+      "_full": "(node:782332) Warning: `--localstorage-file` was provided without a valid path\n(Use `node.EXE --trace-warnings ...` to show where the warning was created)\n✔ notifyFromEvent: message.created 触发新消息提醒 (2.3669ms)\n✔ notifyFromEvent: message.send_failed 触发失败提醒 (0.2884ms)\n✔ notifyFromEvent: message.status_changed 触发待回执提醒 (0.4567ms)\n✔ prefs: 关闭某一类后不通知且不影响其他类 (0.5256ms)\n✔ denied: 权限拒绝优雅降级，不调用通知构造器 (0.1868ms)\n✔ default: 未在事件回调中主动申请权限，走降级 (0.2279ms)\n✔ permissionOf: 缺少浏览器 Notification API 时按 denied 处理 (0.1431ms)\n✔ badge: updateBadge 累加与清零 (0.2328ms)\n✔ badge: 权限降级时角标仍生效，markRead 清零 (0.3216ms)\n✔ prefs: setPref 只接受已知类型且强制布尔 (0.1881ms)\n✔ prefs: localStorage 读写与非法值回退 (0.7744ms)\n✔ 未知事件与契约事件映射一致 (0.1153ms)\n✔ 待办超期提醒可配置且权限拒绝时降级（PROD-13） (0.1577ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 162.7998"
     },
     {
       "command": "python -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "NFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 248 tests in 0.939s\n\nOK"
+      "output_tail": "NFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpcg8ufk0_\\unified.sqlite3)\n2026-12-20 01:16:35,145 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 01:16:35,145 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-20 01:16:35,195 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpqhd7fatp\\unified.sqlite3)\n2026-12-20 01:16:35,196 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 01:16:35,196 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 546 tests in 5.932s\n\nOK (skipped=11)",
+      "_full": ".....................................................................................................................ss..................................................sssss.............s...............................................................s...........s...........................................s....................................................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-20 01:16:35,144 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpcg8ufk0_\\unified.sqlite3)\n2026-12-20 01:16:35,145 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 01:16:35,145 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-20 01:16:35,195 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpqhd7fatp\\unified.sqlite3)\n2026-12-20 01:16:35,196 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 01:16:35,196 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 546 tests in 5.932s\n\nOK (skipped=11)"
     },
     {
       "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": ".................................\n----------------------------------------------------------------------\nRan 33 tests in 4.304s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 11.301s\n\nOK",
+      "_full": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 11.301s\n\nOK"
     },
     {
-      "command": "npm run build --prefix web",
+      "command": "npm run build",
       "exit_code": 0,
-      "output_tail": "ss  \u001b[39m\u001b[1m\u001b[2m 2.40 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.95 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-B0SH1DPR.js   \u001b[39m\u001b[1m\u001b[2m91.36 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 35.65 kB\u001b[22m\n\u001b[32m✓ built in 1.02s\u001b[39m"
+      "output_tail": "> unified-messages-web@0.1.0 build\n> vite build\n\n\u001b[36mvite v5.4.21 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 38 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.32 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-DAunVD82.css  \u001b[39m\u001b[1m\u001b[2m 35.43 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  7.04 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-C-oY1XL6.js   \u001b[39m\u001b[1m\u001b[2m166.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 61.61 kB\u001b[22m\n\u001b[32m✓ built in 1.03s\u001b[39m",
+      "_full": "> unified-messages-web@0.1.0 build\n> vite build\n\n\u001b[36mvite v5.4.21 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 38 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.41 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.32 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-DAunVD82.css  \u001b[39m\u001b[1m\u001b[2m 35.43 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  7.04 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-C-oY1XL6.js   \u001b[39m\u001b[1m\u001b[2m166.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 61.61 kB\u001b[22m\n\u001b[32m✓ built in 1.03s\u001b[39m"
     }
   ],
   "boundaries": [
@@ -102,5 +107,18 @@
     "权限拒绝/未授权时降级为标题角标，不阻断消息入库与状态流转",
     "页面完全关闭时无后台推送；未做 Service Worker / PWA",
     "不改变后端契约、数据库结构与平台接入逻辑"
-  ]
+  ],
+  "stats_reminders": {
+    "todo_due": {
+      "enabled": true,
+      "label": "待办超期",
+      "adapted_event": "todo.due",
+      "source": "GET /api/v1/stats suggestions[kind=todo_due]",
+      "ws_contract_event": false,
+      "note": "PROD-13 增量：前端把服务端超期建议适配为本地事件，不新增 WS 契约事件"
+    }
+  },
+  "executed_with": "C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe（Python 3.12.10）；node v25.8.2",
+  "reverified_for": "PROD-13",
+  "iteration": "2026-12-20 PROD-13 待办增强：desktop.js 新增第四类可配置提醒 todo_due（默认开）与本地适配事件 todo.due；desktop.test.js 增至 13 项并把 NOTIFY_LABELS 键数断言由 3 改为 4 + 精确键列表；设计文档补 §8 说明事件源为 /stats 的 todo_due 建议、不新增 WS 契约事件。三类 WS 提醒行为、权限三态、角标与降级口径及八项阈值均未改动；交付物字节变化后按 LF 规范化重绑哈希。"
 }

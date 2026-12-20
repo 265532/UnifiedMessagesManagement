@@ -1,6 +1,7 @@
 // PROD-18 站内通知中心纯逻辑。与桌面通知共用同一张 WS 事件映射表（EVENT_TO_REMINDER），
 // 但不读桌面开关、不查通知权限：桌面通知关了或被拒权限时，站内铃铛仍然有提醒。
-// 「超期」取服务端 stats.suggestions 的 receipt_follow_up（replied + 回执超时），不自造截止时间。
+// 「超期」取服务端 stats.suggestions：receipt_follow_up（replied + 回执超时）与
+// PROD-13 的 todo_due（待办已过 due_at 仍未处理），均不自造截止时间。
 // 浏览器存储通过 storage 注入，便于 node --test 离线验证，不发起任何网络请求。
 import { EVENT_TO_REMINDER } from "./desktop.js";
 
@@ -16,6 +17,7 @@ export const CENTER_LABELS = {
 // 回执提醒只认这两个目标态；其余流转不刷通知，避免每次状态变化都产生噪音。
 export const RECEIPT_STATUSES = ["replied", "confirmed"];
 export const OVERDUE_SUGGESTION_KIND = "receipt_follow_up";
+export const TODO_DUE_SUGGESTION_KIND = "todo_due";
 export const MAX_ENTRIES = 100;
 export const MAX_READ_KEYS = 400;
 export const READ_STORAGE_KEY = "umm.notify.read";
@@ -60,22 +62,41 @@ export function entryFromEvent(event) {
   };
 }
 
+// 「超期」分类同时承载回执超期与待办超期，分类 id 沿用 PROD-18 冻结的 receipt_overdue；
+// 两者用 source 与前缀不同的 key 区分，互不覆盖。
 export function entriesFromStats(stats) {
   const items = (stats && stats.suggestions) || [];
   const seq = Number.isInteger(stats && stats.cursor) ? stats.cursor : 0;
-  return items
-    .filter((item) => item && item.kind === OVERDUE_SUGGESTION_KIND && Number.isInteger(item.message_id))
-    .map((item) => ({
-      key: `receipt_overdue:${item.message_id}`,
+  const entries = [];
+  for (const item of items) {
+    if (!item || !Number.isInteger(item.message_id)) continue;
+    const base = {
       kind: "receipt_overdue",
       messageId: item.message_id,
       platform: item.platform || "",
       status: item.status || "",
-      title: `#${item.message_id} 回执超期未确认`,
-      body: item.reason || "回执超时未确认，建议跟进平台送达状态",
       at: "",
       seq,
-    }));
+    };
+    if (item.kind === OVERDUE_SUGGESTION_KIND) {
+      entries.push({
+        ...base,
+        key: `receipt_overdue:${item.message_id}`,
+        source: "receipt",
+        title: `#${item.message_id} 回执超期未确认`,
+        body: item.reason || "回执超时未确认，建议跟进平台送达状态",
+      });
+    } else if (item.kind === TODO_DUE_SUGGESTION_KIND) {
+      entries.push({
+        ...base,
+        key: `todo_due:${item.message_id}`,
+        source: "todo",
+        title: `#${item.message_id} 待办已超期`,
+        body: item.reason || "待办已过截止时间仍未处理，建议尽快跟进",
+      });
+    }
+  }
+  return entries;
 }
 
 // 同 key 即同一条通知：WS 重放与重复统计只保留首次位置，不重排、不重复计未读。
@@ -159,8 +180,9 @@ export function createNotificationCenter({ storage } = {}) {
     },
     syncStats(stats) {
       const incoming = entriesFromStats(stats);
+      const known = new Set(entries.map((item) => item.key));
       entries = mergeEntries(entries, incoming);
-      return incoming.length;
+      return incoming.filter((item) => !known.has(item.key));
     },
     getEntries() { return entries.slice(); },
     getReadKeys() { return readKeys.slice(); },

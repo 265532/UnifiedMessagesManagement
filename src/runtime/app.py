@@ -33,6 +33,12 @@ PROD-12（ADR-0007）新增回复模板库路由 ``GET/POST /api/v1/reply-templa
 ``PUT /api/v1/reply-templates/order``、``PATCH /api/v1/reply-templates/{templateId}``：
 读取任意已登录用户可读，写操作仅 admin；回复框下拉改用服务端模板（含 ``{sender}`` /
 ``{message_id}`` 占位符渲染，前端纯逻辑在 ``web/src/reply/templates.js``）。
+
+PROD-13（ADR-0007）待办字段增量：``GET /api/v1/todos`` 新增 ``overdue`` 筛选、items 附带
+``due_at`` / ``assignee`` / ``note`` / ``overdue``；新增 ``PATCH /api/v1/todos/{messageId}``
+设置这三个字段（任意已登录用户可写，负责人须为已启用账号）。字段只存 ``todo_extensions``
+侧表，消息 status / version 不变，内部备注不进 outbox、不发往平台；到期待办由
+``stats.suggestions`` 的 ``todo_due`` 进入站内与桌面提醒共用的事件源。
 """
 
 from __future__ import annotations
@@ -48,7 +54,7 @@ from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from ..core.feedback import ReceiptError
+from ..core.feedback import ReceiptError, todo_status
 from ..core.state_machine import TransitionError
 from ..core.store import DuplicateReply, VersionConflict
 from .audit import (
@@ -63,6 +69,7 @@ from .audit import (
     ACTION_TEMPLATE_CREATE,
     ACTION_TEMPLATE_REORDER,
     ACTION_TEMPLATE_UPDATE,
+    ACTION_TODO_UPDATE,
     ACTION_USER_CREATE,
     ACTION_USER_UPDATE,
     ACTIONS,
@@ -85,6 +92,7 @@ from .heartbeat import heartbeat_path, read_worker_heartbeat
 from .repo import RuntimeRepo, flatten
 from .stats import build_stats
 from .templates import TemplateError, TemplateNotFound, TemplateStore
+from .todo_ext import TodoExtError, clean_patch
 from .users import UserConflict, UserError, UserNotFound, UserStore, hash_password
 
 __all__ = ["SESSION_COOKIE", "SessionStore", "create_app"]
@@ -612,12 +620,43 @@ def create_app(
     # --- Todos --------------------------------------------------------
     @app.get("/api/v1/todos")
     async def list_todos(request: Request, limit: int = 50, platform: str | None = None,
-                         status: str | None = None):
+                         status: str | None = None, overdue: bool = False):
         require(request)
         if status not in (None, "pending", "processed"):
             return _error(422, "validation_error", "status 只能是 pending 或 processed")
         # 过滤条件交给聚合层，保证 items 与 summary 的统计口径一致
-        return repo.todos(limit=max(1, min(int(limit), 100)), platform=platform, status=status)
+        return repo.todos(limit=max(1, min(int(limit), 100)), platform=platform, status=status,
+                          overdue=overdue)
+
+    @app.patch("/api/v1/todos/{message_id}")
+    async def update_todo(message_id: int, request: Request):
+        """PROD-13：设置待办截止时间 / 负责人 / 内部备注。
+
+        只写 todo_extensions 侧表，消息 status / version 不变；内部备注不进 outbox、不发往平台。
+        负责人必须是本系统已启用的账号（PROD-09），避免指派到不存在的人。
+        """
+        user = require(request)
+        body, error = await _json_object(request)
+        if error is not None:
+            return error
+        try:
+            patch = clean_patch(body)
+        except TodoExtError as exc:
+            return _error(422, "validation_error", str(exc))
+        if patch.get("assignee"):
+            assignee = users.get_by_username(patch["assignee"])
+            if assignee is None or not assignee["active"]:
+                return _error(422, "validation_error", "assignee 必须是已启用的账号用户名")
+        try:
+            message = repo.get_message(message_id)
+        except KeyError:
+            return _error(404, "not_found", "消息不存在")
+        if todo_status(message["status"]) is None:
+            return _error(422, "validation_error", "该消息不是待办，不能设置待办字段")
+        fields = repo.todo_ext.apply(message_id, patch, user["username"])
+        audit.record(actor=user["username"], action=ACTION_TODO_UPDATE,
+                     object_id=message_id, result="ok")
+        return {"message_id": message_id, **fields}
 
     # --- 统计与分类建议（CL-01 / ADR-0003 增量路由） ---------------------
     @app.get("/api/v1/stats")

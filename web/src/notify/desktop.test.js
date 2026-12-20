@@ -128,5 +128,23 @@ test("未知事件与契约事件映射一致", () => {
   assert.equal(notifyFromEvent({ type: "connection.ready" }).reason, "unmapped_event");
   assert.equal(notifyFromEvent(null).reason, "unmapped_event");
   assert.equal(EVENT_TO_REMINDER["message.reply_accepted"], undefined);
-  assert.equal(Object.keys(NOTIFY_LABELS).length, 3);
+  // PROD-03 的三类提醒行为不变；PROD-13 增加待办超期第四类，仍为精确 pin。
+  assert.equal(Object.keys(NOTIFY_LABELS).length, 4);
+  assert.deepEqual(Object.keys(NOTIFY_LABELS), ["new_message", "send_failed", "receipt_pending", "todo_due"]);
+});
+
+test("待办超期提醒可配置且权限拒绝时降级（PROD-13）", () => {
+  const shown = [];
+  const env = { notification: { permission: "granted", show: (title, options) => shown.push({ title, options }) } };
+  const event = { type: "todo.due", message_id: "#7" };
+  const granted = notifyFromEvent(event, DEFAULT_NOTIFY_PREFS, env);
+  assert.equal(granted.kind, "todo_due");
+  assert.equal(granted.notified, true);
+  assert.equal(shown[0].title, "统一消息管理 · 待办超期");
+  assert.equal(shown[0].options.body, "#7");
+  const off = { ...DEFAULT_NOTIFY_PREFS, todo_due: false };
+  assert.equal(notifyFromEvent(event, off, env).reason, "disabled");
+  const denied = notifyFromEvent(event, DEFAULT_NOTIFY_PREFS, { notification: { permission: "denied" } });
+  assert.equal(denied.degraded, true);
+  assert.equal(denied.notified, false);
 });

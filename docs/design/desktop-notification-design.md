@@ -24,7 +24,7 @@
 
 ## 3. 可配置开关与持久化
 
-`DEFAULT_NOTIFY_PREFS` 含三个布尔键，与三类提醒一一对应。设置面板在侧边栏提供三个复选框，用户可按提醒类型独立开关；开关写入 `localStorage`（键名仅保存布尔值，不含任何凭据或个人信息），读取时对缺失/非法值回退到默认值。`notifyFromEvent(event, prefs)` 在处理事件前先查开关，被关闭的类型返回 `reason="disabled"` 且不调用通知、不计入角标。配置只影响本地浏览器，不上传服务端，也不改变其他值班人员的设置。
+`DEFAULT_NOTIFY_PREFS` 与三类 WS 提醒一一对应（PROD-13 起追加 `todo_due`，见 §8）。设置面板在侧边栏按 `NOTIFY_LABELS` 渲染复选框，用户可按提醒类型独立开关；开关写入 `localStorage`（键名仅保存布尔值，不含任何凭据或个人信息），读取时对缺失/非法值回退到默认值。`notifyFromEvent(event, prefs)` 在处理事件前先查开关，被关闭的类型返回 `reason="disabled"` 且不调用通知、不计入角标。配置只影响本地浏览器，不上传服务端，也不改变其他值班人员的设置。
 
 ## 4. 权限三态与降级
 
@@ -52,3 +52,19 @@
 - 未做通知点击跳转、声音、分组与免打扰时段；未做多用户/多端未读同步。
 - 权限被拒后只能靠角标降级，不提供二次强提示，避免干扰值班。
 - 真机浏览器弹窗效果、不同操作系统的角标呈现，需后续在演示环境人工复核；本次不以单测结果替代该项。
+
+## 8. PROD-13 增量：待办超期第四类提醒（2026-12-20 重验登记）
+
+PROD-13「待办增强」按 ADR-0007 已批准的契约增量落地后，本模块新增第四类可配置提醒 `todo_due`（待办超期），默认开。§1–§7 的三类 WS 提醒行为、权限三态、角标口径与降级路径全部不变。
+
+| 提醒类型 | 事件源 | 默认开关 | 说明 |
+| --- | --- | --- | --- |
+| `todo_due`（待办超期） | `todo.due`（**前端适配事件，非 WS 契约事件**） | 开 | 由 `/api/v1/stats` 的 `suggestions[kind=todo_due]` 派生 |
+
+口径与红线：
+
+- **不新增 WS 契约事件**。`web/src/api/stream.js` 的 `EVENT_TYPES` 与 `docs/design/websocket-events.md` 保持 5 种不变；`todo.due` 只是 `App.vue` 把 stats 建议适配成 `notifyFromEvent` 入参的本地事件名，因此不出现在 stream 白名单里，也不会被 WS 通道投递。
+- **超期判定在服务端**。`src/runtime/todo_ext.py` 用服务端时钟判断 `due_at` 已过且待办仍 `pending`，前端只读 `todo_due` 建议，不自造截止时间、不做本地倒计时。
+- **去重**。`App.vue` 只对 `notifyCenter.syncStats()` 本次**新增**的 `source="todo"` 条目调用桌面通知，重复轮询同一条超期不再重复弹窗；站内通知中心把它归入既有「超期」分类，key 为 `todo_due:<message_id>`，与回执超期 `receipt_overdue:<message_id>` 区分。
+- **降级不变**。`todo_due` 同样受权限三态约束：`denied`/`default` 时 `degraded=true`、不弹通知，站内通知与角标仍计数。
+- 离线用例：`web/src/notify/desktop.test.js` 增至 13 项（新增「待办超期提醒可配置且权限拒绝时降级」），`NOTIFY_LABELS` 键数断言由 3 改为 4 并追加精确键列表；`web/src/settings/center.test.js` 的开关行数同步改为 4。阈值仍为 >= 8 项，未降低。

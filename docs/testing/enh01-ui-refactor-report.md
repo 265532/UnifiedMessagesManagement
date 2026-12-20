@@ -231,3 +231,30 @@ PROD-18 站内通知中心与未读计数改动了本任务绑定的两份交付
 | npm run lint（cwd=web） | 0 | 无告警 |
 
 口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。
+
+## PROD-13 重验登记（2026-12-20）
+
+PROD-13 待办增强（截止 / 提醒 / 备注 / 指派，ADR-0007 已批准的待办字段增量）改动了本任务绑定的三份交付物：`web/src/api/client.js`（新增 `todo: "/api/v1/todos/{messageId}"` 路由常量与 `updateTodo(messageId, patch)`；非 401 失败改为优先透出服务端 `message`，让待办校验原因能显示到表单上）、`web/src/App.vue`（`refresh` 并行多取一次 `client.listTodos("?overdue=true")` 作为超期页真值；`syncOverdue` 改为消费 `notifyCenter.syncStats()` 返回的**本次新增**条目，对 `source="todo"` 的超期建议适配出本地 `todo.due` 事件喂桌面通知；`TodoCenter` 传入 `client` 并接 `refresh`）、`web/src/styles.css`（新增 `.todo-overdue` / `.todo-meta` / `.todo-note` / `.todo-form` / `.todo-hint` / `.todo-error` / `.todo-actions`，全部复用既有令牌，含 ≤620px 收窄）。
+
+契约按 ADR-0007 增量：`GET /api/v1/todos` 新增 `overdue` 布尔筛选，新增 `PATCH /api/v1/todos/{messageId}`，`TodoItem` 增 `due_at` / `assignee` / `note` / `overdue`，新增 `TodoPatchRequest` / `TodoExtension` schema，`SuggestionItem.kind` 增 `todo_due`，`AuditLogEntry.action` 增 `todo.update`；路由 24 → **25** 条。新增后端侧表模块 `src/runtime/todo_ext.py`（不碰 `messages` 表、不改状态机）、`TodoCenter.vue` 的截止时间/负责人/内部备注编辑表单与 `tests/test_prod13_todos.py`（36 项）。
+
+未改动：`web/src/api/stream.js`（WS 仍契约 5 事件，`todo.due` 只是前端适配事件名，不进 WS 白名单）、`store/state.js`、`ui/prefs.js`、`ui/prefs.test.js`、`MessageWorkbench.vue`、`ConversationReply.vue`、`AiProviderPanel.vue`、`docs/design/adr/0005-ui-refactor.md`。ENH-01 的三栏值班台、双主题令牌、状态机诚实语义（无乐观 replied）、包依赖冻结与八项阈值均未改动。内部备注只存侧表、只回待办视图，离线用例已断言其不出现在 outbox 载荷与消息详情中。
+
+本轮实测：产品单测 **546** 项 OK（11 跳过=MySQL/环境门）；Harness 单测 **43** 项 OK；前端 10 个纯逻辑测试文件合并跑 **128/128**；`npm run build` 退出 0（38 modules）；`npm run lint` 无告警；`check_web.py` 8/8；`check_cl01.py --min-steps 7 --min-test-count 8` 8/8（主闭环退出 0）。
+
+`regression` 字段保留 ENH-01 验收当时冻结的 17 路由 / 273 单测基线口径不变；本轮真实数字另记于证据的 `regression_current`（25 路由 / 546 单测 / 主闭环退出 0），两者不混淆。
+
+证据 JSON SHA-256（LF 规范化）：`e51bb01e7f81a769ea1eb1c2d1fb6fc92506e98af1f304dc7f9d7d14c4e71e79`
+
+| 命令 | 退出码 | 结果 |
+|---|---|---|
+| python .harness/scripts/check_web.py | 0 | 8/8 通过 |
+| python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8 | 0 | 8/8 通过 |
+| python -m unittest discover -s tests -p "test_*.py"（Python 3.12.10） | 0 | 546 用例 OK（11 跳过=MySQL/环境门） |
+| python -m unittest discover -s .harness/scripts -p "test_*.py" | 0 | 43 用例 OK |
+| node --test（prefs / provider / filter / desktop 各 1 条） | 0 | 全部通过（14 / 14 / 12 / 13） |
+| node --test（前端 10 个纯逻辑测试文件） | 0 | 128/128 通过 |
+| npm run build（cwd=web） | 0 | 构建成功（38 modules） |
+| npm run lint（cwd=web） | 0 | 无告警 |
+
+口径声明不变：离线单测 + headless 结构验证 != 真机浏览器联调；样式稿 != 产品实现闭环。本轮未向真实企业或真实用户发送任何消息，未使用真实凭据。

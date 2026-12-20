@@ -114,11 +114,11 @@ test("sessionView 只暴露会话可见字段，不回显会话凭据", () => {
   assert.equal(JSON.stringify(view).includes("leaked"), false);
 });
 
-test("notifyRows 与三类提醒标签一一对应", () => {
-  const rows = notifyRows({ new_message: true, send_failed: false, receipt_pending: true });
-  assert.deepEqual(rows.map((row) => row.kind), ["new_message", "send_failed", "receipt_pending"]);
-  assert.deepEqual(rows.map((row) => row.enabled), [true, false, true]);
-  assert.deepEqual(notifyRows(null).map((row) => row.enabled), [false, false, false]);
+test("notifyRows 与四类提醒标签一一对应（PROD-13 增加待办超期）", () => {
+  const rows = notifyRows({ new_message: true, send_failed: false, receipt_pending: true, todo_due: true });
+  assert.deepEqual(rows.map((row) => row.kind), ["new_message", "send_failed", "receipt_pending", "todo_due"]);
+  assert.deepEqual(rows.map((row) => row.enabled), [true, false, true, true]);
+  assert.deepEqual(notifyRows(null).map((row) => row.enabled), [false, false, false, false]);
 });
 
 test("retentionFacts 只读展示后端事实，缺失项标注未知", () => {

@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 from ..core.feedback import todo_status
+from .todo_ext import TODO_DUE_SUGGESTION_KIND
 
 __all__ = ["build_stats"]
 
@@ -21,6 +22,7 @@ def build_stats(repo) -> dict:
         rows = repo.store.conn.execute("SELECT id FROM messages ORDER BY id").fetchall()
         messages = [repo.store.get_message(int(row["id"])) for row in rows]
         failures = repo.feedback.list_failures()
+        overdue_ids = repo.todo_ext.overdue_ids()
         cursor = repo.store.cursor()
 
     by_platform: dict = {}
@@ -55,6 +57,15 @@ def build_stats(repo) -> dict:
             "kind": kind,
             "reason": reason,
         })
+        # PROD-13：到期待办另出一条 todo_due，供站内与桌面提醒共用；不顶掉 pending_process。
+        if todo_status(status) == "pending" and message_id in overdue_ids:
+            suggestions.append({
+                "message_id": message_id,
+                "platform": message["platform"],
+                "status": status,
+                "kind": TODO_DUE_SUGGESTION_KIND,
+                "reason": "待办已过截止时间仍未处理，建议尽快跟进",
+            })
 
     return {
         "total": total,

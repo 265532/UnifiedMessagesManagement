@@ -14,6 +14,7 @@ export const API_ROUTES = {
   confirm: "/api/v1/messages/{messageId}/confirm",
   batch: "/api/v1/messages/batch",
   todos: "/api/v1/todos",
+  todo: "/api/v1/todos/{messageId}",
   stats: "/api/v1/stats",
   aiProviders: "/api/v1/ai/providers",
   aiActive: "/api/v1/ai/active",
@@ -59,7 +60,14 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
       throw new ApiError("unauthorized", 401);
     }
     if (!response.ok) {
-      throw new ApiError(`请求失败 ${response.status}`, response.status);
+      // 服务端校验失败的具体原因（如「assignee 必须是已启用的账号用户名」）要能显示到表单上。
+      let detail = "";
+      try {
+        detail = (await response.json()).message || "";
+      } catch {
+        detail = "";
+      }
+      throw new ApiError(detail || `请求失败 ${response.status}`, response.status);
     }
     return response.status === 204 ? null : response.json();
   }
@@ -109,6 +117,8 @@ export function createClient({ fetchImpl = fetch, onUnauthorized = () => {} } = 
         body: note ? { action, message_ids: messageIds, note } : { action, message_ids: messageIds },
       }),
     listTodos: (query = "") => request(API_ROUTES.todos, { query }),
+    updateTodo: (messageId, patch = {}) =>
+      request(API_ROUTES.todo, { method: "PATCH", messageId, body: patch }),
     stats: () => request(API_ROUTES.stats),
     // PROD-06（ADR-0004）：AI 供应商注册表、运行时切换、按 message_id 摘要、AI 指标。
     listAiProviders: () => request(API_ROUTES.aiProviders),

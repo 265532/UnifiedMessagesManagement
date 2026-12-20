@@ -47,6 +47,7 @@ let toastTimer = null;
 const prefs = reactive(loadPrefs());
 const railOpen = ref(false);
 const ctxOpen = ref(false);
+const todoOverdue = ref([]);
 // P1：右栏 Tab 化（时间线 / AI 摘要 / 详情）；顶栏弹出层（通知 / 显示设置）互斥打开。
 const ctxTab = ref("timeline");
 const ctxTabs = [
@@ -122,11 +123,17 @@ function syncNotifyCenter() {
   updateBadge(unread.value);
 }
 
-// 超期来自服务端统计的 receipt_follow_up 建议（replied + 回执超时），不在前端自造截止时间。
+// 超期来自服务端统计建议：receipt_follow_up（回执超时）与 todo_due（待办过 due_at），
+// 不在前端自造截止时间。PROD-13：新增的待办超期同时进桌面提醒，两通道共用同一服务端判定。
 async function syncOverdue() {
   try {
-    notifyCenter.syncStats(await client.stats());
+    const added = notifyCenter.syncStats(await client.stats());
     syncNotifyCenter();
+    for (const item of added) {
+      if (item.source === "todo") {
+        notifyFromEvent({ type: "todo.due", message_id: `#${item.messageId}` }, notifyPrefs);
+      }
+    }
   } catch (error) {
     // 统计不可用只影响超期类提醒，WS 三类通知与主闭环不受影响。
   }
@@ -192,9 +199,13 @@ function upsertFromEvent(event) {
 async function refresh() {
   apply({ type: "load.start" });
   try {
-    const [page, todos] = await Promise.all([client.listMessages(), client.listTodos()]);
+    // 超期页单独取服务端判定结果：超期筛选不能只在已加载的那一页里挑。
+    const [page, todos, overdue] = await Promise.all([
+      client.listMessages(), client.listTodos(), client.listTodos("?overdue=true"),
+    ]);
     apply({ type: "messages.set", messages: page.items || [] });
     apply({ type: "todos.set", todos: todos.items || [] });
+    todoOverdue.value = overdue.items || [];
     if (state.selectedId !== null && state.selectedId !== undefined) hydrateSelected(state.selectedId);
     await syncOverdue();
   } catch (error) {
@@ -411,7 +422,7 @@ onUnmounted(() => {
         <header class="view-head">
           <div><h2>{{ viewTitle }}</h2></div>
         </header>
-        <TodoCenter v-if="state.activeView === 'todos'" :todos="state.todos" />
+        <TodoCenter v-if="state.activeView === 'todos'" :todos="state.todos" :overdue-todos="todoOverdue" :client="client" @refresh="refresh" />
         <StatsPanel v-else-if="state.activeView === 'stats'" :client="client" />
         <FailureCenter v-else-if="state.activeView === 'failures'" :failures="failures" :connection="state.connection" :client="client" @refresh="refresh" />
         <StatusTimeline v-else-if="state.activeView === 'status'" :message="selected" :show-graph="true" />

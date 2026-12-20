@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "CL-04",
-  "verified_at": "2026-12-19T14:18:09.312153+00:00",
-  "git_head": "fe97a12e0b29e1401c6f73d7e87eef3e514af125",
+  "verified_at": "2026-12-19T17:14:58.024500+00:00",
+  "git_head": "fc287a423713781099e7dd69cd24666d173d77b7",
   "passed": true,
   "human_approved_by": "廖俊健",
   "files": [
@@ -54,17 +54,17 @@
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" scripts/cl04_fallback_probe.py --out .runtime/cl04-fallback-verify.json",
       "exit_code": 0,
-      "output_tail": "CL-04 fallback probe: PASS port=13604 health=200 login=True demo=True message=1 cleanup=True"
+      "output_tail": "CL-04 fallback probe: PASS port=7664 health=200 login=True demo=True message=1 cleanup=True"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 22:18:16,195 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp3yxpw_yz\\unified.sqlite3)\n2026-12-19 22:18:16,196 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 22:18:16,196 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 22:18:16,238 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmp7mfsiw5p\\unified.sqlite3)\n2026-12-19 22:18:16,238 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 22:18:16,239 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 510 tests in 4.727s\n\nOK (skipped=10)"
+      "output_tail": "...........................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-20 01:15:07,161 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpm_afcx_5\\unified.sqlite3)\n2026-12-20 01:15:07,162 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 01:15:07,162 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-20 01:15:07,214 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpcfklg_h6\\unified.sqlite3)\n2026-12-20 01:15:07,216 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 01:15:07,216 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 546 tests in 6.343s\n\nOK (skipped=11)"
     },
     {
       "command": "\"C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 10.373s\n\nOK"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 11.785s\n\nOK"
     }
   ],
   "errors": []

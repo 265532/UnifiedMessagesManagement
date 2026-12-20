@@ -1,20 +1,20 @@
 {
   "task": "ENH-01",
-  "generated_at": "2026-12-19T14:11:21.289911+00:00",
+  "generated_at": "2026-12-20T01:16:27.920291+08:00",
   "method": "真实执行：4 条 python 回归命令 + 4 条 node --test；routes 从 contracts/openapi.json 实算，unit_tests 从 unittest 输出解析，cascade 按 feature_list.json 真实 passes 登记；SHA-256 为 LF 规范化字节",
   "sha256": {
     "design": "315161e982586f2279bdec7c5b1c2ce76b15eef37ba54028296a4190bd02e23c",
     "adr": "7570835a2ab2ce5969a19d0b414ea65ec0b84cf1491510afcebaf08fb0a736e9",
-    "styles": "f370b8efdf409525fafd2f3191a6e4910e0da98231cba9d12077eed08e036b49",
+    "styles": "cfa93d3791d3e352558120095b87a31d8bcdae171165c2caf8c6af89d32371f5",
     "prefs": "9dca1a1dd034c8c6c079a200fbf91ec4ae5091325cceafdd2f373fbc103e2718",
     "prefs_test": "9a46bb3b0f102db410e347d21f8e7f8e6d0a5565eab82345c06a4b28f5e1056e",
-    "app": "bc2e6f442656d873695f49518bebac492c2ad2495d903e99445ed8739b8d3ce2",
+    "app": "c7c54ec91bab296e34e449b6d2a0aeb04513821ff9778a5657d1b8d311a39b37",
     "workbench": "1fb217b7e9f74e3713231901bd64aece2d11a5dbb7a155acfbaa0dda01ce0713",
     "reply": "4509d8369aced6b025931c8c56d2cb326903a072741fffa13190e4b472f9b267",
     "panel": "907dae6d4ae8f1955938bf45e713f68db1785ac9a38dab237c2b91ee04641ec5",
     "state": "f1a4d28c4773e27f3ce0d86231e83ac36ff9c0503a04bf1d603bc3c790735beb",
     "stream": "825001bb0e582dc6792042b4ae8a37230c9411d26d0697c91d66c6787277a277",
-    "client": "45a5d7ad73eeb2c8e5ca7749ac06e8c770c0b38d3bd3069baf13f98d11dbbdb7"
+    "client": "457c43d0faa59d1ec7972aad2a6848b17a1e73032d9d30ab2bb4d070c5a13230"
   },
   "scenarios": [
     {
@@ -93,51 +93,60 @@
     {
       "command": "python .harness/scripts/check_web.py",
       "exit_code": 0,
-      "output_tail": "[PASS] 前端入口文件 8/8\n[PASS] 界面组件 6/6\n[PASS] API 路由 8/8\n[PASS] WebSocket 事件 5/5\n[PASS] 断线补拉 4/4\n[PASS] 登录与失败可见性 1/1\n[PASS] 平台隔离 1/1\n       - web/src 无平台专有地址或凭据\n[PASS] 测试套件 2/2\nIM-05 web check: PASS (8/8 项通过)\n"
+      "output_tail": "[PASS] 前端入口文件 8/8\n[PASS] 界面组件 6/6\n[PASS] API 路由 8/8\n[PASS] WebSocket 事件 5/5\n[PASS] 断线补拉 4/4\n[PASS] 登录与失败可见性 1/1\n[PASS] 平台隔离 1/1\n       - web/src 无平台专有地址或凭据\n[PASS] 测试套件 2/2\nIM-05 web check: PASS (8/8 项通过)",
+      "_full": "[PASS] 前端入口文件 8/8\n[PASS] 界面组件 6/6\n[PASS] API 路由 8/8\n[PASS] WebSocket 事件 5/5\n[PASS] 断线补拉 4/4\n[PASS] 登录与失败可见性 1/1\n[PASS] 平台隔离 1/1\n       - web/src 无平台专有地址或凭据\n[PASS] 测试套件 2/2\nIM-05 web check: PASS (8/8 项通过)"
     },
     {
       "command": "python .harness/scripts/check_cl01.py --min-steps 7 --min-test-count 8",
       "exit_code": 0,
-      "output_tail": "[PASS] 交付物 7/7\n[PASS] 演示隔离 4/4\n[PASS] 真实管线复用 3/3\n[PASS] 回执接线 4/4\n[PASS] 统计与分类 3/3\n[PASS] 演示路径证据 5/5\n[PASS] 离线测试与脚本 3/3\n[PASS] 契约/ADR/报告 4/4\ncl01 check: PASS (8/8 项通过)\n"
+      "output_tail": "[PASS] 交付物 7/7\n[PASS] 演示隔离 4/4\n[PASS] 真实管线复用 3/3\n[PASS] 回执接线 4/4\n[PASS] 统计与分类 3/3\n[PASS] 演示路径证据 5/5\n[PASS] 离线测试与脚本 3/3\n[PASS] 契约/ADR/报告 4/4\ncl01 check: PASS (8/8 项通过)",
+      "_full": "[PASS] 交付物 7/7\n[PASS] 演示隔离 4/4\n[PASS] 真实管线复用 3/3\n[PASS] 回执接线 4/4\n[PASS] 统计与分类 3/3\n[PASS] 演示路径证据 5/5\n[PASS] 离线测试与脚本 3/3\n[PASS] 契约/ADR/报告 4/4\ncl01 check: PASS (8/8 项通过)"
     },
     {
       "command": "python -m unittest discover -s tests -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "Id，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-19 22:11:09,525 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpnfra8kqv\\unified.sqlite3)\n2026-12-19 22:11:09,526 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 22:11:09,526 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-19 22:11:09,569 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpi4ceba4n\\unified.sqlite3)\n2026-12-19 22:11:09,570 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-19 22:11:09,570 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 510 tests in 5.020s\n\nOK (skipped=10)\n"
+      "output_tail": "NFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpcg8ufk0_\\unified.sqlite3)\n2026-12-20 01:16:35,145 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 01:16:35,145 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-20 01:16:35,195 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpqhd7fatp\\unified.sqlite3)\n2026-12-20 01:16:35,196 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 01:16:35,196 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 546 tests in 5.932s\n\nOK (skipped=11)",
+      "_full": ".....................................................................................................................ss..................................................sssss.............s...............................................................s...........s...........................................s....................................................................................................................................入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n............................回执查询失败 message_id=1: network down\n..........出站载荷构造失败 message_id=1: 单聊缺少真实 senderStaffId，拒绝用加密 senderId 冒充收件人\n...入站解析失败: 缺少 msgId，无法作为 platform_event_id 幂等键\n.平台 feishu 未装配 Adapter，拒绝处理\n.......2026-12-20 01:16:35,144 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpcg8ufk0_\\unified.sqlite3)\n2026-12-20 01:16:35,145 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 01:16:35,145 WARNING runtime.worker 本轮补偿跳过（数据库忙）: database is locked\n...2026-12-20 01:16:35,195 INFO runtime.worker 数据库后端: sqlite (C:\\Users\\15113\\AppData\\Local\\Temp\\tmpqhd7fatp\\unified.sqlite3)\n2026-12-20 01:16:35,196 INFO runtime.worker 回执查询通道装配: platforms=dingtalk,feishu\n2026-12-20 01:16:35,196 INFO runtime.worker 补偿完成: receipt_timeouts=0 confirmed=0\n.............................................\n----------------------------------------------------------------------\nRan 546 tests in 5.932s\n\nOK (skipped=11)"
     },
     {
       "command": "python -m unittest discover -s .harness/scripts -p \"test_*.py\"",
       "exit_code": 0,
-      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 10.196s\n\nOK\n"
+      "output_tail": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 11.301s\n\nOK",
+      "_full": "...........................................\n----------------------------------------------------------------------\nRan 43 tests in 11.301s\n\nOK"
     },
     {
       "command": "node --test web/src/ui/prefs.test.js",
       "exit_code": 0,
-      "output_tail": "✔ theme 默认深色且可枚举 (2.2705ms)\n✔ theme 切换在双主题间往返 (0.1614ms)\n✔ density 三种取值均被接受 (0.1775ms)\n✔ density 非法值回落 standard (0.1257ms)\n✔ motion 布尔开与关都保留 (0.1195ms)\n✔ motion 非布尔回落 true (0.0955ms)\n✔ fallback 解析损坏 JSON 与 null 均回落默认 (0.2149ms)\n✔ fallback 无 storage 时 loadPrefs 不抛错且回落默认 (0.1519ms)\n✔ loadPrefs 从 storage 读取合法 theme (0.2571ms)\n✔ loadPrefs 遇损坏 storage 内容时 fallback (0.2142ms)\n✔ savePrefs 往返且只写规范化字段 (0.2632ms)\n✔ savePrefs 在 storage 抛错时静默降级且不阻断 (0.1355ms)\n✔ applyPrefs 写 data-theme / data-density / data-motion (0.1233ms)\n✔ applyPrefs 无 root 不抛错且返回规范化偏好（无回归） (0.0732ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 168.9949\n"
+      "output_tail": "✔ theme 默认深色且可枚举 (2.17ms)\n✔ theme 切换在双主题间往返 (0.1625ms)\n✔ density 三种取值均被接受 (0.1877ms)\n✔ density 非法值回落 standard (0.12ms)\n✔ motion 布尔开与关都保留 (0.1345ms)\n✔ motion 非布尔回落 true (0.0981ms)\n✔ fallback 解析损坏 JSON 与 null 均回落默认 (0.202ms)\n✔ fallback 无 storage 时 loadPrefs 不抛错且回落默认 (0.1739ms)\n✔ loadPrefs 从 storage 读取合法 theme (0.3453ms)\n✔ loadPrefs 遇损坏 storage 内容时 fallback (0.3473ms)\n✔ savePrefs 往返且只写规范化字段 (0.3142ms)\n✔ savePrefs 在 storage 抛错时静默降级且不阻断 (0.1704ms)\n✔ applyPrefs 写 data-theme / data-density / data-motion (0.1819ms)\n✔ applyPrefs 无 root 不抛错且返回规范化偏好（无回归） (0.1291ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 179.4005",
+      "_full": "✔ theme 默认深色且可枚举 (2.17ms)\n✔ theme 切换在双主题间往返 (0.1625ms)\n✔ density 三种取值均被接受 (0.1877ms)\n✔ density 非法值回落 standard (0.12ms)\n✔ motion 布尔开与关都保留 (0.1345ms)\n✔ motion 非布尔回落 true (0.0981ms)\n✔ fallback 解析损坏 JSON 与 null 均回落默认 (0.202ms)\n✔ fallback 无 storage 时 loadPrefs 不抛错且回落默认 (0.1739ms)\n✔ loadPrefs 从 storage 读取合法 theme (0.3453ms)\n✔ loadPrefs 遇损坏 storage 内容时 fallback (0.3473ms)\n✔ savePrefs 往返且只写规范化字段 (0.3142ms)\n✔ savePrefs 在 storage 抛错时静默降级且不阻断 (0.1704ms)\n✔ applyPrefs 写 data-theme / data-density / data-motion (0.1819ms)\n✔ applyPrefs 无 root 不抛错且返回规范化偏好（无回归） (0.1291ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 179.4005"
     },
     {
       "command": "node --test web/src/ai/provider.test.js",
       "exit_code": 0,
-      "output_tail": "✔ providers 展开为模型选项 (0.7544ms)\n✔ providers 缺省容错为空列表 (0.5108ms)\n✔ providers 的 key_present 映射为 ready (0.1293ms)\n✔ active 模型解析为可读标签 (0.1158ms)\n✔ active 未知模型回退为原始 id (0.1068ms)\n✔ active 切换载荷默认场景为 summary (0.1912ms)\n✔ active 切换载荷保留显式场景 (0.0857ms)\n✔ active 切换缺供应商时拒绝 (0.3447ms)\n✔ active 切换缺模型时拒绝 (0.1491ms)\n✔ degraded 为真时标注规则式降级 (0.1574ms)\n✔ degraded 为假时标注 AI 摘要 (0.1153ms)\n✔ 四类降级原因均有可读文案 (0.0965ms)\n✔ 指标格式化为百分比与毫秒 (0.1394ms)\n✔ 零调用时指标不产生 NaN (0.0892ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 150.0351\n"
+      "output_tail": "✔ providers 展开为模型选项 (0.8074ms)\n✔ providers 缺省容错为空列表 (0.4801ms)\n✔ providers 的 key_present 映射为 ready (0.1212ms)\n✔ active 模型解析为可读标签 (0.37ms)\n✔ active 未知模型回退为原始 id (0.1458ms)\n✔ active 切换载荷默认场景为 summary (0.2265ms)\n✔ active 切换载荷保留显式场景 (0.0916ms)\n✔ active 切换缺供应商时拒绝 (0.3731ms)\n✔ active 切换缺模型时拒绝 (0.1834ms)\n✔ degraded 为真时标注规则式降级 (0.2791ms)\n✔ degraded 为假时标注 AI 摘要 (0.154ms)\n✔ 四类降级原因均有可读文案 (0.0814ms)\n✔ 指标格式化为百分比与毫秒 (0.16ms)\n✔ 零调用时指标不产生 NaN (0.1189ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 160.9856",
+      "_full": "✔ providers 展开为模型选项 (0.8074ms)\n✔ providers 缺省容错为空列表 (0.4801ms)\n✔ providers 的 key_present 映射为 ready (0.1212ms)\n✔ active 模型解析为可读标签 (0.37ms)\n✔ active 未知模型回退为原始 id (0.1458ms)\n✔ active 切换载荷默认场景为 summary (0.2265ms)\n✔ active 切换载荷保留显式场景 (0.0916ms)\n✔ active 切换缺供应商时拒绝 (0.3731ms)\n✔ active 切换缺模型时拒绝 (0.1834ms)\n✔ degraded 为真时标注规则式降级 (0.2791ms)\n✔ degraded 为假时标注 AI 摘要 (0.154ms)\n✔ 四类降级原因均有可读文案 (0.0814ms)\n✔ 指标格式化为百分比与毫秒 (0.16ms)\n✔ 零调用时指标不产生 NaN (0.1189ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 160.9856"
     },
     {
       "command": "node --test web/src/archive/filter.test.js",
       "exit_code": 0,
-      "output_tail": "✔ ARCHIVE_STATUSES 精确为 confirmed/dead (1.2803ms)\n✔ isArchived 只按 status 判定，异常态仍属活跃 (0.6949ms)\n✔ filterMessages 默认 \"active\" 视图只显示活跃消息 (0.2114ms)\n✔ filterMessages \"archive\" 视图只显示 confirmed/dead (0.112ms)\n✔ 活跃与归档互斥且并集覆盖全部消息 (0.1257ms)\n✔ occurred_at 时间闭区间：单日边界命中 (0.1067ms)\n✔ 时间范围跨天命中与空结果 (0.106ms)\n✔ 时间边界只设一端与未知 occurred_at 排除 (0.1189ms)\n✔ 关键词筛选复用 content_text (0.1368ms)\n✔ status/platform 与视图组合筛选 (0.2212ms)\n✔ 非法 view 与空数组 / 缺字段容错 (0.1464ms)\n✔ inTimeRange 闭区间语义独立可测 (0.1684ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 162.2174\n"
+      "output_tail": "✔ ARCHIVE_STATUSES 精确为 confirmed/dead (1.1291ms)\n✔ isArchived 只按 status 判定，异常态仍属活跃 (0.8117ms)\n✔ filterMessages 默认 \"active\" 视图只显示活跃消息 (0.3446ms)\n✔ filterMessages \"archive\" 视图只显示 confirmed/dead (0.2643ms)\n✔ 活跃与归档互斥且并集覆盖全部消息 (0.1493ms)\n✔ occurred_at 时间闭区间：单日边界命中 (0.1114ms)\n✔ 时间范围跨天命中与空结果 (0.1285ms)\n✔ 时间边界只设一端与未知 occurred_at 排除 (0.1366ms)\n✔ 关键词筛选复用 content_text (0.2068ms)\n✔ status/platform 与视图组合筛选 (0.256ms)\n✔ 非法 view 与空数组 / 缺字段容错 (0.2087ms)\n✔ inTimeRange 闭区间语义独立可测 (0.1037ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 161.4788",
+      "_full": "✔ ARCHIVE_STATUSES 精确为 confirmed/dead (1.1291ms)\n✔ isArchived 只按 status 判定，异常态仍属活跃 (0.8117ms)\n✔ filterMessages 默认 \"active\" 视图只显示活跃消息 (0.3446ms)\n✔ filterMessages \"archive\" 视图只显示 confirmed/dead (0.2643ms)\n✔ 活跃与归档互斥且并集覆盖全部消息 (0.1493ms)\n✔ occurred_at 时间闭区间：单日边界命中 (0.1114ms)\n✔ 时间范围跨天命中与空结果 (0.1285ms)\n✔ 时间边界只设一端与未知 occurred_at 排除 (0.1366ms)\n✔ 关键词筛选复用 content_text (0.2068ms)\n✔ status/platform 与视图组合筛选 (0.256ms)\n✔ 非法 view 与空数组 / 缺字段容错 (0.2087ms)\n✔ inTimeRange 闭区间语义独立可测 (0.1037ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 161.4788"
     },
     {
       "command": "node --test web/src/notify/desktop.test.js",
       "exit_code": 0,
-      "output_tail": "(node:689604) Warning: `--localstorage-file` was provided without a valid path\n(Use `node.EXE --trace-warnings ...` to show where the warning was created)\n✔ notifyFromEvent: message.created 触发新消息提醒 (1.1005ms)\n✔ notifyFromEvent: message.send_failed 触发失败提醒 (0.8445ms)\n✔ notifyFromEvent: message.status_changed 触发待回执提醒 (0.1059ms)\n✔ prefs: 关闭某一类后不通知且不影响其他类 (0.3524ms)\n✔ denied: 权限拒绝优雅降级，不调用通知构造器 (0.1156ms)\n✔ default: 未在事件回调中主动申请权限，走降级 (0.14ms)\n✔ permissionOf: 缺少浏览器 Notification API 时按 denied 处理 (0.0856ms)\n✔ badge: updateBadge 累加与清零 (0.1497ms)\n✔ badge: 权限降级时角标仍生效，markRead 清零 (0.2057ms)\n✔ prefs: setPref 只接受已知类型且强制布尔 (0.1783ms)\n✔ prefs: localStorage 读写与非法值回退 (0.7039ms)\n✔ 未知事件与契约事件映射一致 (0.0894ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 147.3586\n"
+      "output_tail": "arning was created)\n✔ notifyFromEvent: message.created 触发新消息提醒 (2.3669ms)\n✔ notifyFromEvent: message.send_failed 触发失败提醒 (0.2884ms)\n✔ notifyFromEvent: message.status_changed 触发待回执提醒 (0.4567ms)\n✔ prefs: 关闭某一类后不通知且不影响其他类 (0.5256ms)\n✔ denied: 权限拒绝优雅降级，不调用通知构造器 (0.1868ms)\n✔ default: 未在事件回调中主动申请权限，走降级 (0.2279ms)\n✔ permissionOf: 缺少浏览器 Notification API 时按 denied 处理 (0.1431ms)\n✔ badge: updateBadge 累加与清零 (0.2328ms)\n✔ badge: 权限降级时角标仍生效，markRead 清零 (0.3216ms)\n✔ prefs: setPref 只接受已知类型且强制布尔 (0.1881ms)\n✔ prefs: localStorage 读写与非法值回退 (0.7744ms)\n✔ 未知事件与契约事件映射一致 (0.1153ms)\n✔ 待办超期提醒可配置且权限拒绝时降级（PROD-13） (0.1577ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 162.7998",
+      "_full": "(node:782332) Warning: `--localstorage-file` was provided without a valid path\n(Use `node.EXE --trace-warnings ...` to show where the warning was created)\n✔ notifyFromEvent: message.created 触发新消息提醒 (2.3669ms)\n✔ notifyFromEvent: message.send_failed 触发失败提醒 (0.2884ms)\n✔ notifyFromEvent: message.status_changed 触发待回执提醒 (0.4567ms)\n✔ prefs: 关闭某一类后不通知且不影响其他类 (0.5256ms)\n✔ denied: 权限拒绝优雅降级，不调用通知构造器 (0.1868ms)\n✔ default: 未在事件回调中主动申请权限，走降级 (0.2279ms)\n✔ permissionOf: 缺少浏览器 Notification API 时按 denied 处理 (0.1431ms)\n✔ badge: updateBadge 累加与清零 (0.2328ms)\n✔ badge: 权限降级时角标仍生效，markRead 清零 (0.3216ms)\n✔ prefs: setPref 只接受已知类型且强制布尔 (0.1881ms)\n✔ prefs: localStorage 读写与非法值回退 (0.7744ms)\n✔ 未知事件与契约事件映射一致 (0.1153ms)\n✔ 待办超期提醒可配置且权限拒绝时降级（PROD-13） (0.1577ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 162.7998"
     }
   ],
   "note_doc_sync": "2026-12-17 文档同步：design/adr 补记真机只读联调与重验完成；设计文档与 ADR 表述的边界以 2026-12-17 补记为准",
-  "iteration": "2026-12-19 PROD-14 批量操作与多选：MessageWorkbench.vue 新增多选框/吸顶批量坞/逐条结果回显与「已忽略」筛选，client.js 新增 batchMessages（ADR-0007 已批准的 POST /api/v1/messages/batch），styles.css 新增 .batch-dock/.batch-bar/.batch-results/.msg-check/.tag.mark-ignored（复用既有令牌）；新增 web/src/batch/select.js 纯逻辑模块与 13 项 node 单测。交付物字节变化后按 LF 规范化重绑哈希，三栏/令牌/状态机诚实语义与八项阈值均未改动",
+  "iteration": "2026-12-20 PROD-13 待办增强（ADR-0007 已批准的待办字段增量）：client.js 新增 updateTodo 与 /api/v1/todos/{messageId} PATCH 路由常量；App.vue 把 /stats 新增的 todo_due 建议适配为本地 todo.due 事件喂桌面通知（只对 syncStats 本次新增条目触发，避免重复弹窗），TodoCenter 传入 client 并接 refresh；styles.css 新增 .todo-overdue/.todo-meta/.todo-note/.todo-form/.todo-hint/.todo-error/.todo-actions（复用既有令牌，含 ≤620px 收窄）。新增 src/runtime/todo_ext.py 侧表模块、TodoCenter.vue 截止时间/负责人/内部备注编辑表单与 tests/test_prod13_todos.py（34 项）。三栏值班台、双主题令牌、状态机诚实语义、WS 5 事件与八项阈值均未改动；交付物字节变化后按 LF 规范化重绑哈希。",
   "regression_current": {
-    "routes": 24,
-    "unit_tests": 510,
+    "routes": 25,
+    "unit_tests": 546,
     "main_loop_exit_code": 0,
     "note": "本轮实测；regression 字段保留 ENH-01 验收当时冻结的 17 路由 / 273 单测基线口径"
   },
-  "reverified_for": "PROD-18"
+  "reverified_for": "PROD-13",
+  "executed_with": "C:\\Users\\15113\\AppData\\Local\\Programs\\Python\\Python312\\python.exe（Python 3.12.10）"
 }

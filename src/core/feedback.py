@@ -242,8 +242,12 @@ class FeedbackTracker:
 
     # --- 待办聚合 ---------------------------------------------------------
     def aggregate_todos(self, platform: str | None = None, status: str | None = None,
-                        limit: int = 100) -> dict:
-        """跨平台待办聚合：items 对齐 /api/v1/todos，summary 按 status / message_type / platform 计数。"""
+                        limit: int = 100, keep=None) -> dict:
+        """跨平台待办聚合：items 对齐 /api/v1/todos，summary 按 status / message_type / platform 计数。
+
+        ``keep(message_id, mapped_status)`` 是可选的行级筛选，在 limit 截断之前生效
+        （PROD-13 超期筛选用），与 status 一样只影响 items、不影响 summary 口径。
+        """
         if status is not None and status not in TODO_STATUS_FILTERS:
             raise ValueError(f"待办 status 只能是 {TODO_STATUS_FILTERS}，收到 {status!r}")
         sql, params = "SELECT id FROM messages", []
@@ -259,7 +263,9 @@ class FeedbackTracker:
                 continue
             by_message_type[message["message_type"]] = by_message_type.get(message["message_type"], 0) + 1
             by_platform[message["platform"]] = by_platform.get(message["platform"], 0) + 1
-            if (status is None or status == mapped) and len(items) < limit:
+            if (status is None or status == mapped) and len(items) < limit and (
+                keep is None or keep(message["message_id"], mapped)
+            ):
                 items.append({
                     "message_id": message["message_id"], "platform": message["platform"],
                     "title": message["content"]["text"] or "（无文本）", "status": mapped,
