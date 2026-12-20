@@ -5666,10 +5666,26 @@
         "合成事件 + MockTransport，不向真实平台发请求"
       ],
       "verification": {
-        "ready": false,
+        "ready": true,
         "manual": false,
-        "files": [],
-        "commands": []
+        "files": [
+          {
+            "path": "src/runtime/sandbox.py",
+            "contains": [
+              "scenario",
+              "degraded"
+            ]
+          },
+          {
+            "path": "web/src/components/SandboxPanel.vue",
+            "contains": [
+              "可靠性演练"
+            ]
+          }
+        ],
+        "commands": [
+          "python -m unittest tests.test_prod22_sandbox -v"
+        ]
       },
       "last_verification": null
     },
